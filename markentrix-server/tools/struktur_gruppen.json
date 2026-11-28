@@ -134,6 +134,7 @@
     "routes_zeit",
     "routes_kontakte",
     "routes_postfach",
+    "routes_suche",
     "datev",
     "routes_angebottermin",
     "routes_belege",
