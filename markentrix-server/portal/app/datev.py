@@ -4,8 +4,8 @@ import re
 from datetime import datetime
 
 STANDARD = {
-    "03": {"erloes": "8400", "erloes_7": "8300", "erloes_steuerfrei": "8195", "bank": "1200"},
-    "04": {"erloes": "4400", "erloes_7": "4300", "erloes_steuerfrei": "", "bank": "1800"},
+    "03": {"erloes": "8400", "erloes_7": "8300", "erloes_steuerfrei": "8195", "bank": "1200", "aufwand": "4980", "kreditor": "1600"},
+    "04": {"erloes": "4400", "erloes_7": "4300", "erloes_steuerfrei": "", "bank": "1800", "aufwand": "6850", "kreditor": "3300"},
 }
 SACHKONTENLAENGE = 4
 SPALTEN = ["Umsatz (ohne Soll/Haben-Kz)", "Soll/Haben-Kennzeichen", "WKZ Umsatz", "Kurs", "Basis-Umsatz", "WKZ Basis-Umsatz", "Konto", "Gegenkonto (ohne BU-Schlüssel)",
@@ -50,7 +50,7 @@ def _feld(v) -> str:
     return '"' + str(v).replace('"', '""') + '"' if v != "" else ""
 
 
-def zeilen_bauen(rechnungen: list[dict], zahlungen: list[dict], k: dict) -> list[list[str]]:
+def zeilen_bauen(rechnungen: list[dict], zahlungen: list[dict], k: dict, ausgaben: list[dict] | None = None) -> list[list[str]]:
     out = []
     for r in rechnungen:
         satz = float(r["ust_satz"] or 0)
@@ -70,6 +70,10 @@ def zeilen_bauen(rechnungen: list[dict], zahlungen: list[dict], k: dict) -> list
     for z in zahlungen:
         out.append([_zahl(z["bezahlt_cent"] or z["brutto_cent"]), "S", "EUR", "", "", "", k["bank"], debitor(z["kundennummer"]), "", z["bezahlt_am"].strftime("%d%m"), _text(z["nummer"], 36), "", "",
                     _text(f"Zahlung {z['nummer']} {z['firma']}", 60)])
+    for x in ausgaben or []:
+        bu = {19: "9", 7: "8"}.get(int(float(x["ust_satz"] or 0)), "")   # Vorsteuer 19 % / 7 %: Umsatz ist brutto, DATEV rechnet die Steuer heraus
+        out.append([_zahl(x["brutto_cent"]), "S", "EUR", "", "", "", k["aufwand"], k["bank"] if x["bezahlt_am"] else k["kreditor"], bu, x["datum"].strftime("%d%m"),
+                    _text(x["belegnummer"] or "A-" + str(x["id"])[:8], 36), "", "", _text(f"{x['lieferant']} {x['bezeichnung'] or ''}", 60)])
     return out
 
 
@@ -78,7 +82,7 @@ def stapel(zeilen: list[list[str]], k: dict, von, bis, bezeichnung: str, jahr: i
     ts = (jetzt or datetime.now()).strftime("%Y%m%d%H%M%S") + "000"
     kopf = ["EXTF", "700", "21", '"Buchungsstapel"', "13", ts, "", '"RE"', '""', '""', k["berater"], k["mandant"], f"{jahr}0101", str(SACHKONTENLAENGE), von.strftime("%Y%m%d"), bis.strftime("%Y%m%d"),
             _feld(_text(bezeichnung, 30)), '""', "1", "0", "0", '"EUR"', "", '""', "", "", f'"{k["skr"]}"', "", "", '""', '""']
-    texte = {0, 1, 2, 6, 7, 8, 10, 11, 13}   # Spalten, die als Text in Anführungszeichen stehen
+    texte = {1, 2, 10, 11, 13}   # Spalten, die als Text in Anführungszeichen stehen
     zeilen_txt = [";".join(kopf), ";".join(SPALTEN)]
     for z in zeilen:
         zeilen_txt.append(";".join(_feld(v) if (i in texte and i not in (0, 6, 7) and v != "") else v for i, v in enumerate(z)))

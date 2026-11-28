@@ -35,6 +35,7 @@ AUFBEWAHREN = {
     "avv": "Auftragsverarbeitungsvertrag: Nachweis",
     "vertragsdokumente": "Verträge: gesetzliche Aufbewahrung und Nachweis",
     "buchungen": "Buchhaltung",
+    "ausgaben": "Eingangsbelege: gesetzliche Aufbewahrung (Zuordnung zum Kunden wird beim Löschen gelöst, der Beleg bleibt)",
     "provisionen": "Provisionsabrechnung gegenüber dem Vertriebler (Buchhaltung)",
     "abrechnungsplaene": "Abrechnung: Buchhaltung",
     "sepa_mandate": "Lastschriftmandat: Nachweisfrist nach Vorgabe des Anwalts (offen)",

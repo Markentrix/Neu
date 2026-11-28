@@ -121,6 +121,8 @@ class DatevIn(BaseModel):
     erloes_7: str = Field(default="", max_length=8)
     erloes_steuerfrei: str = Field(default="", max_length=8)
     bank: str = Field(default="", max_length=8)
+    aufwand: str = Field(default="", max_length=8)
+    kreditor: str = Field(default="", max_length=8)
 
 
 @router.get("/datev-einstellungen")
@@ -144,8 +146,8 @@ def datev_setzen(data: DatevIn, user: dict = Depends(require_admin)):
 
 
 @router.get("/datev-export.csv")
-def datev_export(jahr: int | None = None, monat: int | None = None, zahlungen: bool = True, user: dict = Depends(require_admin)):
-    """DATEV-Buchungsstapel (CSV) der ausgestellten Rechnungen eines Jahres oder Monats, auf Wunsch mit den Zahlungseingängen des Zeitraums."""
+def datev_export(jahr: int | None = None, monat: int | None = None, zahlungen: bool = True, ausgaben: bool = True, user: dict = Depends(require_admin)):
+    """DATEV-Buchungsstapel (CSV) der ausgestellten Rechnungen eines Jahres oder Monats, auf Wunsch mit den Zahlungseingängen und den erfassten Ausgaben des Zeitraums."""
     j, m = _jahr(jahr), _monat(monat)
     with tx("admin") as cur:
         try:
@@ -162,15 +164,19 @@ def datev_export(jahr: int | None = None, monat: int | None = None, zahlungen: b
                            WHERE b.art='rechnung' AND b.status='bezahlt' AND b.storno_von IS NULL AND b.brutto_cent > 0 AND b.bezahlt_am IS NOT NULL AND extract(year FROM b.bezahlt_am) = %s"""
                         + (" AND extract(month FROM b.bezahlt_am) = %s" if m else "") + " ORDER BY b.bezahlt_am, b.nummer", par)
             zl = cur.fetchall()
-        if len(rechnungen) + len(zl) > 5000:
+        ag = []
+        if ausgaben:
+            cur.execute("SELECT id, datum, lieferant, bezeichnung, belegnummer, brutto_cent, ust_satz, bezahlt_am FROM ausgaben WHERE extract(year FROM datum) = %s" + (" AND extract(month FROM datum) = %s" if m else "") + " ORDER BY datum, erfasst_am", par)
+            ag = cur.fetchall()
+        if len(rechnungen) + len(zl) + len(ag) > 5000:
             raise HTTPException(400, "Zu viele Buchungen für einen Export. Bitte einen einzelnen Monat wählen.")
         try:
-            zeilen = datev.zeilen_bauen(rechnungen, zl, k)
+            zeilen = datev.zeilen_bauen(rechnungen, zl, k, ag)
         except datev.DatevFehler as e:
             raise HTTPException(400, str(e))
         von = date(j, m or 1, 1)
         bis = date(j + (m == 12), (m % 12) + 1 if m else 1, 1) if m else date(j + 1, 1, 1)
         bis = date.fromordinal(bis.toordinal() - 1)
         daten = datev.stapel(zeilen, k, von, bis, f"Rechnungen {j}" + (f"-{m:02d}" if m else ""), j)
-        audit(cur, user, "datev_export", None, {"jahr": j, "monat": m, "rechnungen": len(rechnungen), "zahlungen": len(zl)})
+        audit(cur, user, "datev_export", None, {"jahr": j, "monat": m, "rechnungen": len(rechnungen), "zahlungen": len(zl), "ausgaben": len(ag)})
     return Response(daten, media_type="text/csv; charset=windows-1252", headers={"Content-Disposition": f'attachment; filename="EXTF_Buchungsstapel_{j}{f"-{m:02d}" if m else ""}.csv"'})

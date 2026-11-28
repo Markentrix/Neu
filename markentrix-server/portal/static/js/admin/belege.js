@@ -4,6 +4,7 @@ import { neukundenAngebot } from './leadangebot.js';
 import { terminFelder } from './terminfelder.js';
 import { angebotsAuswertungKarte } from './angebotsplus.js';
 import { rechnungenJahrKarte } from './rechnungsjahr.js';
+import { ausgabenKarte } from './ausgaben.js';
 import { V, auswahl, fehler, filterKarte, fmtEuro, knopf, kopf, sicher, tabelle } from './kern.js';
 
 // ---------------------------------------------------------------- Angebote und Rechnungen
@@ -145,6 +146,7 @@ V.belege = async () => {
   return h('div', { class: 'stack' }, kopf('Angebote & Rechnungen', knopf('+ Rechnung schreiben', () => neueRechnung(), 'btn'), knopf('+ Angebot an Neukunden', () => neukundenAngebot(), 'sec'), s.ueberfaellig_n ? knopf('Zahlungserinnerungen prüfen (' + s.ueberfaellig_n + ')', () => erinnerungsDialog(), 'btn') : ''),
     h('p', { class: 'small' }, h('a', { href: '/api/admin/belege-export.csv', target: '_blank', rel: 'noopener' }, 'Rechnungen als CSV exportieren (Buchhaltung/sevDesk)')),
     await sicher(rechnungenJahrKarte),
+    await sicher(ausgabenKarte),
     await sicher(angebotsAuswertungKarte),
     await abgleichKarte(),
     await sicher(lastschriftKarte),
