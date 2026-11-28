@@ -795,6 +795,16 @@ def _trend(jetzt_n, davor_n, einheit_ein, einheit_mehr):
     return t + (f" ({d} mehr als davor)" if d > 0 else f" ({-d} weniger als davor)" if d < 0 else " (wie davor)")
 
 
+def monatsabschluss(cfg):
+    """Ab dem 1. eines Monats (nach 6 Uhr Berlin) die Aufgabenliste für den Monatsabschluss des Vormonats anlegen."""
+    from zoneinfo import ZoneInfo
+    lokal = datetime.now(ZoneInfo("Europe/Berlin"))
+    if lokal.day != 1 or lokal.hour < 6 or not _marker("monatsabschluss-%d-%02d" % (lokal.year, lokal.month)):
+        return
+    from . import routes_ablaeufe
+    routes_ablaeufe.monatsabschluss_job()
+
+
 def wochenrueckblick(cfg):
     """Montags ab 8 Uhr (Berlin) ein Satz zur letzten Woche als Push: für Kunden, Vertriebler und Admins. Nur Zahlen, keine Namen."""
     from zoneinfo import ZoneInfo
@@ -1293,7 +1303,7 @@ def tick():
     betrieb.notieren("jobs")   # Herzschlag für die Betriebs-Ampel
     with tx("system") as cur:
         cfg = einstellungen_lesen(cur)
-    for job in (push_spaeter_senden, tag_pushes, anruf_pushes, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
+    for job in (push_spaeter_senden, tag_pushes, anruf_pushes, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         return

@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 31 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 50 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 164 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 166 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `domaincheck`, `funnelcheck` und 43 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 310 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 5 weitere |
@@ -24,7 +24,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `pdf` | 1 | 271 | `anleitung_pdf`, `avv`, `belege`, `berichte` und 5 weitere |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 28 weitere |
-| `security` | 1 | 247 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 91 weitere |
+| `security` | 1 | 247 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 92 weitere |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `routes_betriebplus`, `sitedienste` und 1 weitere |
 
@@ -173,6 +173,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
+| `ablaeufe` | 2 | 31 | `routes_ablaeufe` |
 | `anleitung_pdf` | 2 | 72 | `routes_hilfe`, `zugang` |
 | `aufgabendetail` | 2 | 68 | `jobs`, `t96.py` |
 | `berichte` | 2 | 229 | `jobs`, `offboarding`, `routes_admin`, `routes_briefing` und 2 weitere |
@@ -183,6 +184,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `onboarding` | 2 | 135 | `aufgabendetail`, `routes_admin`, `routes_diagramme`, `routes_kunde` und 3 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |
+| `routes_ablaeufe` | 3 | 111 | `jobs`, `main` |
 | `routes_aufgaben` | 3 | 261 | `main`, `routes_admin` |
 | `routes_briefing` | 3 | 181 | `main` |
 | `routes_diagramme` | 3 | 131 | `main` |
@@ -191,7 +193,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_hilfe` | 3 | 83 | `main` |
 | `routes_kunde` | 3 | 592 | `main` |
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
-| `routes_kundengesundheit` | 3 | 73 | `main` |
+| `routes_kundengesundheit` | 3 | 76 | `main` |
 | `routes_kundenwerkzeuge` | 3 | 269 | `main` |
 | `routes_onboarding` | 3 | 131 | `main` |
 | `routes_telefon` | 3 | 210 | `main` |
@@ -200,7 +202,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_wert` | 3 | 56 | `main` |
 | `routes_wissen` | 3 | 329 | `main` |
 | `routes_zeitleiste` | 3 | 101 | `main` |
-| `routes_zusammenarbeit` | 3 | 711 | `angebotsfluss`, `jobs`, `main`, `routes_angebotsinhalte` und 21 weitere |
+| `routes_zusammenarbeit` | 3 | 711 | `angebotsfluss`, `jobs`, `main`, `routes_ablaeufe` und 22 weitere |
 
 ## Admin und Betrieb (`admin`)
 
@@ -227,6 +229,6 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 184 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1320 | `main`, `routes_admin`, `routes_einstellungen`, `t108.py` und 9 weitere |
-| `main` | 4 | 328 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `jobs` | 4 | 1330 | `main`, `routes_admin`, `routes_einstellungen`, `t108.py` und 9 weitere |
+| `main` | 4 | 329 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

@@ -18,6 +18,7 @@ SELECT k.id,
   (SELECT count(*) FROM mail_verlauf m WHERE m.kunden_id=k.id AND (NOT m.ok OR m.zurueck) AND NOT m.uebersprungen AND m.zeit > now() - interval '30 days' AND lower(m.an)=lower(coalesce(k.email,''))) AS mail_fehler_30,
   (SELECT max(b.letzter_login) FROM benutzer b WHERE b.kunden_id=k.id) AS letzter_login,
   (SELECT count(*) FROM benutzer b WHERE b.kunden_id=k.id AND b.kunden_rolle='inhaber' AND b.aktiv AND NOT b.totp_aktiv AND NOT EXISTS (SELECT 1 FROM passkeys p WHERE p.benutzer_id=b.id)) AS ohne_zwei_faktor,
+  (SELECT count(*) FROM aufgaben a WHERE a.kunden_id=k.id AND a.status='offen' AND a.faellig_am < current_date - 2) AS aufgaben_ueberfaellig,
   (SELECT count(*) FROM login_protokoll l WHERE l.kunden_id=k.id AND NOT l.ok AND l.zeit > now() - interval '7 days') AS login_fehler_7
 FROM kunden k WHERE k.id = ANY(%s::uuid[])"""
 
@@ -31,6 +32,8 @@ def bewerten_gesamt(k: dict, a: dict, e: dict) -> dict:
         punkte += 10 * min(len(a["gelb"]), 3); gruende.append(a["gelb"][0].rstrip("."))
     if e["ueberfaellig"]:
         punkte += 30; gruende.append(f"{e['ueberfaellig']} Rechnung(en) überfällig")
+    if e["aufgaben_ueberfaellig"]:
+        punkte += 15; gruende.append(f"{e['aufgaben_ueberfaellig']} Aufgabe(n) seit über 2 Tagen überfällig")
     if e["mail_fehler_30"]:
         punkte += 20; gruende.append("Mails an die hinterlegte Adresse kommen nicht an")
     if e["erinnerungen_30"] >= 3:

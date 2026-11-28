@@ -189,6 +189,8 @@
     "routes_zeitleiste",
     "routes_kundenwerkzeuge",
     "routes_onboarding",
+    "routes_ablaeufe",
+    "ablaeufe",
     "routes_telefon",
     "routes_umfrage",
     "routes_vorlagen",

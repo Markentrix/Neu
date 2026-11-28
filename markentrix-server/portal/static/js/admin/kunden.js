@@ -8,6 +8,7 @@ import { terminvorschlagKarte } from './terminvorschlag.js';
 import { mailKarte } from '../mailverlauf.js';
 import { anmeldungenKarte } from '../anmeldungen.js';
 import { zeitleisteKarte } from '../zeitleiste.js';
+import { ablaeufeKarte } from './ablaeufe.js';
 import { stammdatenKarte } from './stammdatencheck.js';
 import { bildZone } from './bildzone.js';
 import { referenzKarte } from './vertraege.js';
@@ -541,6 +542,7 @@ export async function kundeDetail(kid) {
     await websiteProblemKarte(kid),
     await zeitachseKarte(kid),
     await sicher(() => zeitleisteKarte('/api/admin/kunden/' + kid + '/zeitleiste')),
+    await sicher(() => ablaeufeKarte(kid)),
     await sicher(() => stammdatenKarte(kid)),
     await sicher(() => mailKarte('/api/admin/kunden/' + kid + '/mails', true)),
     await sicher(() => anmeldungenKarte('/api/admin/kunden/' + kid + '/anmeldungen', 'Anmeldungen der Zugänge')),
