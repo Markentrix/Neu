@@ -805,6 +805,24 @@ def monatsabschluss(cfg):
     routes_ablaeufe.monatsabschluss_job()
 
 
+def postfach_abruf(cfg):
+    """Alle 5 Minuten das Postfach lesen, wenn es eingeschaltet ist (Standard: aus). Mails älter als 90 Tage werden gelöscht."""
+    from . import einstellungen, routes_postfach
+    with tx("system") as cur:
+        c = einstellungen.lesen(cur, "postfach")
+    if not c.get("aktiv"):
+        return
+    jetzt = datetime.now(timezone.utc)
+    if _marker("postfach-%s-%02d-%d" % (jetzt.strftime("%Y%m%d%H"), jetzt.minute // 5, 0)):
+        try:
+            routes_postfach.abruf_ausfuehren()
+        except Exception:  # noqa: BLE001  (Fehler steht in den Einstellungen und im Systemstatus)
+            log.warning("Postfach-Abruf fehlgeschlagen", exc_info=True)
+    if jetzt.hour == 3 and _marker("postfach-aufraeumen-" + jetzt.strftime("%Y%m%d")):
+        with tx("system") as cur:
+            cur.execute("DELETE FROM postfach_eingang WHERE zeit < now() - interval '90 days'")
+
+
 def wochenrueckblick(cfg):
     """Montags ab 8 Uhr (Berlin) ein Satz zur letzten Woche als Push: für Kunden, Vertriebler und Admins. Nur Zahlen, keine Namen."""
     from zoneinfo import ZoneInfo
@@ -1303,7 +1321,7 @@ def tick():
     betrieb.notieren("jobs")   # Herzschlag für die Betriebs-Ampel
     with tx("system") as cur:
         cfg = einstellungen_lesen(cur)
-    for job in (push_spaeter_senden, tag_pushes, anruf_pushes, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
+    for job in (push_spaeter_senden, tag_pushes, anruf_pushes, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         return

@@ -25,7 +25,7 @@ V.einstellungen = async () => {
   return einklappen(h('div', { class: 'stack' }, kopf('Einstellungen'),
     !d.geheimnis_ok ? h('div', { class: 'msg err' }, 'Das Server-Geheimnis (PORTAL_SECRET) fehlt. Bitte install.sh erneut ausführen, sonst können keine Zugangsdaten gespeichert werden.') : '',
     h('div', { class: 'card' }, h('h2', {}, 'E-Mail-Versand (SMTP)'), h('p', { class: 'small muted' }, 'Zugangsdaten deines Postfachs. Damit verschickt das Portal Einladungen und Passwort-Links automatisch. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt.'), m1, fs, ft),
-    await zustellungKarte(), await vertragKarte(), await angebotErinnerungKarte(), await mailGrenzeKarte(), passkeyKarte(), await visitenkarteKarte('/api/admin'), await eigeneSeiteKarte(), await agbKarte(), zweiFaktorKarte(), await sicherheitKarte(), pushKarte('admin'), await textvorlagenKarte(), await leitfadenKarte(), await zahlungKarte(), await telefonKarte(), await websiteCheckKarte(), await placesKarte(), await firmaKarte(), await benachrKarte(), await rechtKarte(), await avvEinstKarte(), await uavAenderungKarte(), await folgemailsKarte(), await buchungKarte(), ...(ich && ich.admin_rechte ? [] : [await mitarbeiterKarte()]),
+    await zustellungKarte(), await vertragKarte(), await angebotErinnerungKarte(), await mailGrenzeKarte(), await postfachKarte(), passkeyKarte(), await visitenkarteKarte('/api/admin'), await eigeneSeiteKarte(), await agbKarte(), zweiFaktorKarte(), await sicherheitKarte(), pushKarte('admin'), await textvorlagenKarte(), await leitfadenKarte(), await zahlungKarte(), await telefonKarte(), await websiteCheckKarte(), await placesKarte(), await firmaKarte(), await benachrKarte(), await rechtKarte(), await avvEinstKarte(), await uavAenderungKarte(), await folgemailsKarte(), await buchungKarte(), ...(ich && ich.admin_rechte ? [] : [await mitarbeiterKarte()]),
     h('div', { class: 'card' }, h('h2', {}, 'KI-Assistent im Kunden-Chat'), h('p', { class: 'small muted' }, d.ki.key_gesetzt ? 'API-Key ist hinterlegt – der Chat antwortet direkt über das Portal.' : 'Noch kein API-Key – der Chat nutzt den n8n-Webhook, falls eingerichtet. Den Key gibt es in der Anthropic-Konsole (console.anthropic.com), getrennt vom Claude-Abo.'), m2, fk, h('p', {}, knopf('KI-Verbindung testen', async () => { melde(m3, 'Der Test läuft …', 'info'); try { const r = await api('/api/admin/einstellungen/ki-test', { method: 'POST' }); melde(m3, 'Verbindung steht. Modell ' + r.modell + ' hat geantwortet: „' + r.antwort + '“', 'ok'); } catch (x) { melde(m3, x.message); } }, 'sec'))), m3), { 'E-Mail-Versand (SMTP)': [!!(d.smtp.host && d.smtp.absender), d.smtp.host && d.smtp.absender ? 'eingerichtet' : 'fehlt'], 'KI-Assistent im Kunden-Chat': [!!d.ki.key_gesetzt, d.ki.key_gesetzt ? 'Key hinterlegt' : 'Key fehlt'] });
 };
 
@@ -371,6 +371,30 @@ export async function zustellungKarte() {
 
 
 /** Automatische Erinnerung an unbeantwortete Angebote (Standard aus). */
+/** Postfach-Anbindung (nur lesend, Standard aus): eingehende Mails landen in der Akte, Rückläufer werden markiert. */
+export async function postfachKarte() {
+  const d = await api('/api/admin/postfach/einstellungen'), m = h('div'), box = h('div', { class: 'card' });
+  const fld = (n, w, o = {}) => h('input', { name: n, value: w ?? '', 'aria-label': o.label || n, ...o });
+  const f = { host: fld('host', d.host, { label: 'IMAP-Server', placeholder: 'imap.gmail.com' }), port: fld('port', d.port, { label: 'Port', type: 'number', style: 'width:90px' }), benutzer: fld('benutzer', d.benutzer, { label: 'Benutzer', placeholder: 'info@markentrix.de' }),
+    passwort: fld('passwort', '', { label: 'App-Passwort', type: 'password', autocomplete: 'new-password', placeholder: d.passwort_gesetzt ? 'gespeichert (leer lassen = unverändert)' : 'App-Passwort' }), ordner: fld('ordner', d.ordner, { label: 'Ordner' }) };
+  const an = h('input', { type: 'checkbox', style: 'width:auto', checked: d.aktiv, id: 'pfaktiv' });
+  const speichern = async () => api('/api/admin/postfach/einstellungen', { method: 'PUT', body: { aktiv: an.checked, host: f.host.value, port: Number(f.port.value) || 993, benutzer: f.benutzer.value, passwort: f.passwort.value, ordner: f.ordner.value } });
+  const kn = (t, fn, k = '') => h('button', { class: 'btn small ' + k, type: 'button', onclick: async () => { try { melde(m, await fn(), 'ok'); } catch (x) { melde(m, x.message); } } }, t);
+  const offen = await api('/api/admin/postfach/offen').catch(() => []);
+  box.append(h('h2', {}, 'Postfach anbinden (nur lesend)'),
+    h('p', { class: 'small muted' }, 'Das Portal liest ungelesene Mails per IMAP, ohne etwas zu verändern, zu verschieben oder zu löschen. Mails von Kunden und Leads erscheinen in deren Zeitleiste, Rückläufer (Zustellfehler) werden automatisch markiert. Gespeichert werden nur Absender, Betreff und ein kurzer Textauszug für 90 Tage. Das Passwort wird verschlüsselt im Portal abgelegt. Datenschutz-Prüfung durch den Anwalt vor dem Einschalten empfohlen.'),
+    h('div', { class: 'stack' }, f.host, h('div', { class: 'row', style: 'gap:8px' }, f.port, f.ordner), f.benutzer, f.passwort,
+      h('label', { class: 'row', style: 'gap:8px;align-items:center', for: 'pfaktiv' }, an, 'Postfach automatisch alle 5 Minuten lesen'),
+      h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, kn('Speichern', async () => { await speichern(); return 'Gespeichert.'; }),
+        kn('Verbindung testen', async () => { await speichern(); await api('/api/admin/postfach/testen', { method: 'POST' }); return 'Verbindung steht.'; }, 'sec'),
+        kn('Jetzt abrufen', async () => { const r = await api('/api/admin/postfach/abrufen', { method: 'POST' }); return r.gelesen + ' Mail(s) gelesen, ' + r.zugeordnet + ' zugeordnet, ' + r.rueckblaeufer + ' Rückläufer, ' + r.offen + ' ohne Zuordnung.'; }, 'sec')), m,
+      d.letzter_abruf ? h('p', { class: 'small muted' }, 'Letzter Abruf: ' + zeit(d.letzter_abruf) + (d.letzter_fehler ? ' · Fehler: ' + d.letzter_fehler : '')) : ''),
+    offen.length ? h('div', {}, h('h3', {}, 'Ohne Zuordnung (' + offen.length + ')'), h('ul', { style: 'list-style:none;padding:0' }, offen.slice(0, 10).map(o => h('li', { style: 'padding:5px 0;border-bottom:1px solid var(--line)' },
+      h('b', {}, o.absender), ' · ', o.betreff || '(ohne Betreff)', ' ', h('span', { class: 'small muted' }, zeit(o.zeit)), ' ',
+      h('button', { class: 'btn small sec', type: 'button', onclick: async () => { try { await api('/api/admin/postfach/' + o.id, { method: 'DELETE' }); location.reload(); } catch (x) { melde(m, x.message); } } }, 'Löschen'))))) : '');
+  return box;
+}
+
 export async function mailGrenzeKarte() {
   const d = await api('/api/admin/mail-grenzen'), m = h('div');
   const max = h('input', { type: 'number', min: 0, max: 20, value: d.erinnerung_max, style: 'width:80px', 'aria-label': 'Höchstzahl Erinnerungen' });
