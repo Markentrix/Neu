@@ -7,6 +7,7 @@ import { zeitachseKarte } from './start.js';
 import { terminvorschlagKarte } from './terminvorschlag.js';
 import { mailKarte } from '../mailverlauf.js';
 import { anmeldungenKarte } from '../anmeldungen.js';
+import { zeitleisteKarte } from '../zeitleiste.js';
 import { stammdatenKarte } from './stammdatencheck.js';
 import { bildZone } from './bildzone.js';
 import { referenzKarte } from './vertraege.js';
@@ -539,6 +540,7 @@ export async function kundeDetail(kid) {
     kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden')),
     await websiteProblemKarte(kid),
     await zeitachseKarte(kid),
+    await sicher(() => zeitleisteKarte('/api/admin/kunden/' + kid + '/zeitleiste')),
     await sicher(() => stammdatenKarte(kid)),
     await sicher(() => mailKarte('/api/admin/kunden/' + kid + '/mails', true)),
     await sicher(() => anmeldungenKarte('/api/admin/kunden/' + kid + '/anmeldungen', 'Anmeldungen der Zugänge')),

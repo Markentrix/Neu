@@ -185,6 +185,7 @@
     "routes_kunde",
     "routes_kundenampel",
     "routes_kundengesundheit",
+    "routes_zeitleiste",
     "routes_kundenwerkzeuge",
     "routes_onboarding",
     "routes_telefon",
