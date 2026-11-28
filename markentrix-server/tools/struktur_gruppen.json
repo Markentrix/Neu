@@ -130,6 +130,7 @@
     "routes_angebotsplus",
     "routes_belegexport",
     "routes_ausgaben",
+    "routes_zeit",
     "datev",
     "routes_angebottermin",
     "routes_belege",

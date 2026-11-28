@@ -1,7 +1,7 @@
 import { h, api, zeit, datum, euro } from './common.js';
 
-const ARTEN = { mail: 'E-Mails', anmeldung: 'Anmeldungen', aktion: 'Aktionen im Portal', auftrag: 'Aufträge', anfrage: 'Anfragen', aufgabe: 'Aufgaben', termin: 'Termine', notiz: 'Notizen' };
-const SYMBOL = { mail: '✉', anmeldung: '🔑', aktion: '⚙', auftrag: '🛠', anfrage: '💬', aufgabe: '☑', termin: '📅', notiz: '📝' };
+const ARTEN = { mail: 'E-Mails', anmeldung: 'Anmeldungen', aktion: 'Aktionen im Portal', auftrag: 'Aufträge', anfrage: 'Anfragen', aufgabe: 'Aufgaben', termin: 'Termine', notiz: 'Notizen', zeit: 'Arbeitszeit' };
+const SYMBOL = { mail: '✉', anmeldung: '🔑', aktion: '⚙', auftrag: '🛠', anfrage: '💬', aufgabe: '☑', termin: '📅', notiz: '📝', zeit: '⏱' };
 
 /** Zeitleiste: alles, was bei diesem Kunden/Lead passiert ist, neueste zuerst, mit Filter nach Art und „Als Nächstes“ oben. `url` liefert { eintraege, naechste }. */
 export async function zeitleisteKarte(url, titel = 'Zeitleiste') {

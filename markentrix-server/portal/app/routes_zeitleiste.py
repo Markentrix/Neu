@@ -29,7 +29,8 @@ UNION ALL SELECT a.erstellt_am, 'aufgabe', 'Aufgabe: ' || a.titel, coalesce(a.zu
 UNION ALL SELECT a.erledigt_am, 'aufgabe', 'Aufgabe erledigt: ' || a.titel, '', coalesce(a.erledigt_von,'Team') FROM aufgaben a WHERE a.kunden_id=%(id)s AND a.erledigt_am IS NOT NULL
 UNION ALL SELECT g.erstellt_am, 'termin', 'Beratungsgespräch gebucht für ' || to_char(g.start AT TIME ZONE 'Europe/Berlin', 'DD.MM.YYYY HH24:MI'), g.status, 'Kunde' FROM gespraechstermine g WHERE g.kunden_id=%(id)s OR g.lead_id IN (SELECT id FROM leads WHERE kunden_id=%(id)s)
 UNION ALL SELECT v.erstellt_am, 'termin', 'Terminvorschläge gesendet', v.status, coalesce(v.erstellt_von,'Team') FROM terminvorschlaege v WHERE v.kunden_id=%(id)s OR v.lead_id IN (SELECT id FROM leads WHERE kunden_id=%(id)s)
-UNION ALL SELECT x.zeit, 'notiz', initcap(replace(x.art,'_',' ')), left(coalesce(x.inhalt,''), 200), coalesce(x.von,'') FROM lead_aktivitaeten x WHERE x.lead_id IN (SELECT id FROM leads WHERE kunden_id=%(id)s)"""
+UNION ALL SELECT x.zeit, 'notiz', initcap(replace(x.art,'_',' ')), left(coalesce(x.inhalt,''), 200), coalesce(x.von,'') FROM lead_aktivitaeten x WHERE x.lead_id IN (SELECT id FROM leads WHERE kunden_id=%(id)s)
+UNION ALL SELECT z.erstellt_am, 'zeit', z.minuten || ' Min. Arbeitszeit (' || z.art || ')', coalesce(z.taetigkeit,''), coalesce(z.von,'Team') FROM zeiteintraege z WHERE z.kunden_id=%(id)s"""
 
 
 LEAD_SQL = """
@@ -51,7 +52,7 @@ def _lesen(cur, sql: str, oid: str, art: str | None, limit: int) -> list[dict]:
 
 
 def _arten(art: str | None) -> str | None:
-    if art and art not in ("mail", "anmeldung", "aktion", "auftrag", "anfrage", "aufgabe", "termin", "notiz"):
+    if art and art not in ("mail", "anmeldung", "aktion", "auftrag", "anfrage", "aufgabe", "termin", "notiz", "zeit"):
         raise HTTPException(400, "Unbekannte Art.")
     return art or None
 
