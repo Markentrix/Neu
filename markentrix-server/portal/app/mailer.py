@@ -40,9 +40,14 @@ def anhaenge(anhang) -> list:
 
 
 def senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | None = None, reply_to: str | None = None,
-           von_name: str | None = None, kunden_id=None, art: str = "system", vorlage: dict | None = None, html: tuple[str, bytes | None] | None = None, lead_id=None) -> tuple[bool, str]:
+           von_name: str | None = None, kunden_id=None, art: str = "system", vorlage: dict | None = None, html: tuple[str, bytes | None] | None = None, lead_id=None,
+           automatisch: bool = False) -> tuple[bool, str]:
     """Gibt (ok, Fehlertext) zurück. Wirft nie. Das Ergebnis wird für die Betriebs-Ampel und das Zustell-Protokoll festgehalten.
-    html = (fertiges HTML, PNG-Logo für cid:logo@mail oder None): eigenes Layout statt der Standard-Mailvorlage."""
+    html = (fertiges HTML, PNG-Logo für cid:logo@mail oder None): eigenes Layout statt der Standard-Mailvorlage.
+    automatisch=True + art="erinnerung": unterbleibt, wenn die Obergrenze (Admin → Einstellungen, Standard aus) für diesen Empfänger erreicht ist."""
+    if automatisch and art == "erinnerung" and verlauf.erinnerung_gesperrt(an, kunden_id, lead_id):
+        verlauf.notieren(an, betreff, art, False, "nicht gesendet: Obergrenze für Erinnerungen erreicht", kunden_id, lead_id, uebersprungen=True)
+        return False, "Nicht gesendet: Obergrenze für Erinnerungen erreicht."
     ok, grund = _senden(an, betreff, text, anhang, reply_to, von_name, vorlage, html)
     if grund != "E-Mail-Versand ist noch nicht eingerichtet.":
         zustellung.protokoll(kunden_id, art, an, ok, grund)

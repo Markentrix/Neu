@@ -8,8 +8,9 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
+from pydantic import BaseModel, Field
 
-from . import belege
+from . import belege, datev, einstellungen
 from .db import tx
 from .security import audit, require_admin
 
@@ -109,3 +110,67 @@ def export_zip(jahr: int | None = None, monat: int | None = None, user: dict = D
                 "Stornorechnungen stehen mit negativen Beträgen in der Liste und mindern den Umsatz.\r\n").encode("utf-8"))
         audit(cur, user, "rechnungen_export", None, {"jahr": j, "monat": m, "anzahl": len(zeilen)})
     return Response(puffer.getvalue(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="Rechnungen-{j}{f"-{m:02d}" if m else ""}.zip"'})
+
+
+# ---------------------------------------------------------------- DATEV
+class DatevIn(BaseModel):
+    skr: str = Field(default="03", pattern=r"^0[34]$")
+    berater: str = Field(default="", max_length=7)
+    mandant: str = Field(default="", max_length=5)
+    erloes: str = Field(default="", max_length=8)
+    erloes_7: str = Field(default="", max_length=8)
+    erloes_steuerfrei: str = Field(default="", max_length=8)
+    bank: str = Field(default="", max_length=8)
+
+
+@router.get("/datev-einstellungen")
+def datev_lesen(user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        c = einstellungen.lesen(cur, "datev")
+    skr = c.get("skr") or "03"
+    return {"skr": skr, "berater": c.get("berater", ""), "mandant": c.get("mandant", ""), **{f: c.get(f, "") for f in datev.STANDARD[skr]}, "standard": datev.STANDARD}
+
+
+@router.put("/datev-einstellungen")
+def datev_setzen(data: DatevIn, user: dict = Depends(require_admin)):
+    wert = data.model_dump()
+    for f, v in wert.items():
+        if f not in ("skr",) and v and not re.fullmatch(r"\d+", v):
+            raise HTTPException(400, "Bitte nur Ziffern eintragen.")
+    with tx("admin") as cur:
+        einstellungen.schreiben(cur, "datev", wert)
+        audit(cur, user, "datev_einstellungen", None, {"skr": data.skr})
+    return {"ok": True}
+
+
+@router.get("/datev-export.csv")
+def datev_export(jahr: int | None = None, monat: int | None = None, zahlungen: bool = True, user: dict = Depends(require_admin)):
+    """DATEV-Buchungsstapel (CSV) der ausgestellten Rechnungen eines Jahres oder Monats, auf Wunsch mit den Zahlungseingängen des Zeitraums."""
+    j, m = _jahr(jahr), _monat(monat)
+    with tx("admin") as cur:
+        try:
+            k = datev.konten(einstellungen.lesen(cur, "datev"))
+        except datev.DatevFehler as e:
+            raise HTTPException(400, str(e))
+        bed, par = (" AND extract(month FROM b.datum) = %s", (j, m)) if m else ("", (j,))
+        cur.execute(SELECT + bed + " ORDER BY b.datum, b.nummer", par)
+        rechnungen = cur.fetchall()
+        zl = []
+        if zahlungen:
+            cur.execute("""SELECT b.nummer, b.bezahlt_am, b.bezahlt_cent, b.brutto_cent, k.kundennummer, coalesce(k.firma, b.empfaenger->>'firma', '') AS firma
+                           FROM belege b LEFT JOIN kunden k ON k.id = b.kunden_id
+                           WHERE b.art='rechnung' AND b.status='bezahlt' AND b.storno_von IS NULL AND b.brutto_cent > 0 AND b.bezahlt_am IS NOT NULL AND extract(year FROM b.bezahlt_am) = %s"""
+                        + (" AND extract(month FROM b.bezahlt_am) = %s" if m else "") + " ORDER BY b.bezahlt_am, b.nummer", par)
+            zl = cur.fetchall()
+        if len(rechnungen) + len(zl) > 5000:
+            raise HTTPException(400, "Zu viele Buchungen für einen Export. Bitte einen einzelnen Monat wählen.")
+        try:
+            zeilen = datev.zeilen_bauen(rechnungen, zl, k)
+        except datev.DatevFehler as e:
+            raise HTTPException(400, str(e))
+        von = date(j, m or 1, 1)
+        bis = date(j + (m == 12), (m % 12) + 1 if m else 1, 1) if m else date(j + 1, 1, 1)
+        bis = date.fromordinal(bis.toordinal() - 1)
+        daten = datev.stapel(zeilen, k, von, bis, f"Rechnungen {j}" + (f"-{m:02d}" if m else ""), j)
+        audit(cur, user, "datev_export", None, {"jahr": j, "monat": m, "rechnungen": len(rechnungen), "zahlungen": len(zl)})
+    return Response(daten, media_type="text/csv; charset=windows-1252", headers={"Content-Disposition": f'attachment; filename="EXTF_Buchungsstapel_{j}{f"-{m:02d}" if m else ""}.csv"'})

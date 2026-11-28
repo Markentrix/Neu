@@ -139,7 +139,10 @@ def ausfuehren(bid: str, benutzer: dict | None, text: str | None = None, betreff
         if betreff_neu and betreff_neu.strip():
             betreff = betreff_neu.strip()
         pdf, name = belege.beleg_pdf(cur, bid, f) if p["lead"] else belege.beleg_pdf(cur, bid)
-    ok, grund = mailer.senden(p["an"], betreff, text_neu, (name, pdf, "application/pdf"), kunden_id=b["kunden_id"], art="angebot")
+    ok, grund = mailer.senden(p["an"], betreff, text_neu, (name, pdf, "application/pdf"), kunden_id=b["kunden_id"], lead_id=b["lead_id"],
+                              art="erinnerung" if p["stufe"] > 0 else "angebot", automatisch=benutzer is None)
+    if not ok and grund.startswith("Nicht gesendet: Obergrenze"):
+        return {"gesendet": False, "grund": grund, "stufe": p["stufe"], "an": p["an"]}   # kein Mailfehler: bewusst zurückgehalten
     mail_ergebnis(bid, ok, grund)
     if ok:
         with tx("admin") as cur:

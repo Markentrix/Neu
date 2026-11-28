@@ -25,7 +25,7 @@ V.einstellungen = async () => {
   return einklappen(h('div', { class: 'stack' }, kopf('Einstellungen'),
     !d.geheimnis_ok ? h('div', { class: 'msg err' }, 'Das Server-Geheimnis (PORTAL_SECRET) fehlt. Bitte install.sh erneut ausführen, sonst können keine Zugangsdaten gespeichert werden.') : '',
     h('div', { class: 'card' }, h('h2', {}, 'E-Mail-Versand (SMTP)'), h('p', { class: 'small muted' }, 'Zugangsdaten deines Postfachs. Damit verschickt das Portal Einladungen und Passwort-Links automatisch. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt.'), m1, fs, ft),
-    await zustellungKarte(), await vertragKarte(), await angebotErinnerungKarte(), passkeyKarte(), await visitenkarteKarte('/api/admin'), await eigeneSeiteKarte(), await agbKarte(), zweiFaktorKarte(), await sicherheitKarte(), pushKarte('admin'), await textvorlagenKarte(), await leitfadenKarte(), await zahlungKarte(), await telefonKarte(), await websiteCheckKarte(), await placesKarte(), await firmaKarte(), await benachrKarte(), await rechtKarte(), await avvEinstKarte(), await uavAenderungKarte(), await folgemailsKarte(), await buchungKarte(), ...(ich && ich.admin_rechte ? [] : [await mitarbeiterKarte()]),
+    await zustellungKarte(), await vertragKarte(), await angebotErinnerungKarte(), await mailGrenzeKarte(), passkeyKarte(), await visitenkarteKarte('/api/admin'), await eigeneSeiteKarte(), await agbKarte(), zweiFaktorKarte(), await sicherheitKarte(), pushKarte('admin'), await textvorlagenKarte(), await leitfadenKarte(), await zahlungKarte(), await telefonKarte(), await websiteCheckKarte(), await placesKarte(), await firmaKarte(), await benachrKarte(), await rechtKarte(), await avvEinstKarte(), await uavAenderungKarte(), await folgemailsKarte(), await buchungKarte(), ...(ich && ich.admin_rechte ? [] : [await mitarbeiterKarte()]),
     h('div', { class: 'card' }, h('h2', {}, 'KI-Assistent im Kunden-Chat'), h('p', { class: 'small muted' }, d.ki.key_gesetzt ? 'API-Key ist hinterlegt – der Chat antwortet direkt über das Portal.' : 'Noch kein API-Key – der Chat nutzt den n8n-Webhook, falls eingerichtet. Den Key gibt es in der Anthropic-Konsole (console.anthropic.com), getrennt vom Claude-Abo.'), m2, fk, h('p', {}, knopf('KI-Verbindung testen', async () => { melde(m3, 'Der Test läuft …', 'info'); try { const r = await api('/api/admin/einstellungen/ki-test', { method: 'POST' }); melde(m3, 'Verbindung steht. Modell ' + r.modell + ' hat geantwortet: „' + r.antwort + '“', 'ok'); } catch (x) { melde(m3, x.message); } }, 'sec'))), m3), { 'E-Mail-Versand (SMTP)': [!!(d.smtp.host && d.smtp.absender), d.smtp.host && d.smtp.absender ? 'eingerichtet' : 'fehlt'], 'KI-Assistent im Kunden-Chat': [!!d.ki.key_gesetzt, d.ki.key_gesetzt ? 'Key hinterlegt' : 'Key fehlt'] });
 };
 
@@ -371,6 +371,16 @@ export async function zustellungKarte() {
 
 
 /** Automatische Erinnerung an unbeantwortete Angebote (Standard aus). */
+export async function mailGrenzeKarte() {
+  const d = await api('/api/admin/mail-grenzen'), m = h('div');
+  const max = h('input', { type: 'number', min: 0, max: 20, value: d.erinnerung_max, style: 'width:80px', 'aria-label': 'Höchstzahl Erinnerungen' });
+  const tage = h('input', { type: 'number', min: 1, max: 180, value: d.tage, style: 'width:80px', 'aria-label': 'Zeitraum in Tagen' });
+  return h('div', { class: 'card' }, h('h2', {}, 'Erinnerungen: Obergrenze je Empfänger'),
+    h('p', { class: 'small muted' }, 'Damit niemand mit Erinnerungen überschüttet wird: Automatische Erinnerungen (z. B. an Angebote) unterbleiben, sobald ein Empfänger im gewählten Zeitraum so viele bekommen hat. Mahnungen, Terminbestätigungen und von Hand gesendete Mails sind nie betroffen. 0 = aus (Standard). Zurückgehaltene Mails stehen im Mail-Verlauf des Kunden.'),
+    h('div', { class: 'row', style: 'gap:8px;align-items:center;flex-wrap:wrap' }, 'Höchstens', max, 'Erinnerungen in', tage, 'Tagen',
+      h('button', { class: 'btn small', onclick: async () => { try { await api('/api/admin/mail-grenzen', { method: 'PUT', body: { erinnerung_max: Number(max.value), tage: Number(tage.value) } }); melde(m, Number(max.value) ? 'Gespeichert: Obergrenze ist aktiv.' : 'Gespeichert: Obergrenze ist aus.', 'ok'); } catch (x) { melde(m, x.message); } } }, 'Speichern')), m);
+}
+
 export async function angebotErinnerungKarte() {
   const d = await api('/api/admin/einstellungen/angebote'), m = h('div');
   const an = h('input', { type: 'checkbox', style: 'width:auto', checked: d.auto_erinnerung, id: 'aerinn' });

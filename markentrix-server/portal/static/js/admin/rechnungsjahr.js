@@ -1,4 +1,4 @@
-import { h, api, datum, euro } from '../common.js';
+import { h, api, datum, euro, melde } from '../common.js';
 import { BELEG_ST } from './belege.js';
 import { tabelle } from './kern.js';
 
@@ -14,10 +14,14 @@ export async function rechnungenJahrKarte() {
     const zip = h('a', { class: 'btn', href: '#', target: '_blank', rel: 'noopener' }, 'Export für Steuerberater (ZIP)');
     const link = () => { zip.href = '/api/admin/belege-export.zip?jahr=' + d.jahr + (Number(monatWahl.value) ? '&monat=' + monatWahl.value : ''); };
     monatWahl.onchange = link; link();
+    const datevLink = h('a', { class: 'btn sec', href: '#', target: '_blank', rel: 'noopener' }, 'DATEV-Buchungsstapel (CSV)');
+    const datevHref = () => { datevLink.href = '/api/admin/datev-export.csv?jahr=' + d.jahr + (Number(monatWahl.value) ? '&monat=' + monatWahl.value : ''); };
+    monatWahl.addEventListener('change', datevHref); datevHref();
     const mit = d.monate.filter(m => m.anzahl);
     huelle.replaceChildren(
       h('h2', {}, 'Rechnungen nach Jahr'),
-      h('div', { class: 'row', style: 'align-items:center;gap:8px;flex-wrap:wrap' }, h('label', { class: 'small' }, 'Jahr '), jahrWahl, h('label', { class: 'small' }, ' Export für '), monatWahl, zip),
+      h('div', { class: 'row', style: 'align-items:center;gap:8px;flex-wrap:wrap' }, h('label', { class: 'small' }, 'Jahr '), jahrWahl, h('label', { class: 'small' }, ' Export für '), monatWahl, zip, datevLink),
+      await datevEinstellungen(),
       h('p', { class: 'small muted' }, 'Das ZIP enthält den Ordner „Rechnungen ' + d.jahr + '“ mit allen Rechnungen als PDF (mit eingebetteter E-Rechnung) und eine Rechnungsliste als CSV. Stornorechnungen mindern den Umsatz.'),
       h('div', { class: 'grid3' }, kachel('Umsatz netto ' + d.jahr, euro(s.netto_cent), s.anzahl + ' Rechnungen'), kachel('Umsatzsteuer', euro(s.ust_cent), 'brutto ' + euro(s.brutto_cent)),
         kachel('Bezahlt / offen', euro(s.bezahlt_cent), euro(s.offen_cent) + ' noch offen')),
@@ -29,4 +33,21 @@ export async function rechnungenJahrKarte() {
   };
   await zeige(0);
   return huelle;
+}
+
+async function datevEinstellungen() {
+  const c = await api('/api/admin/datev-einstellungen').catch(() => null);
+  if (!c) return '';
+  const m = h('div'), f = {};
+  const feld = (name, label, hilfe) => { f[name] = h('input', { value: c[name] || '', inputmode: 'numeric', style: 'width:110px', 'aria-label': label }); return h('label', { class: 'small', style: 'display:block;margin:4px 0' }, label, ' ', f[name], hilfe ? h('span', { class: 'muted' }, ' ' + hilfe) : ''); };
+  const skr = h('select', { 'aria-label': 'Kontenrahmen' }, ['03', '04'].map(x => h('option', { value: x, selected: x === c.skr }, 'SKR ' + x)));
+  skr.onchange = () => { const st = c.standard[skr.value]; for (const n of Object.keys(st)) if (!f[n].value) f[n].placeholder = st[n]; };
+  const box = h('details', {}, h('summary', {}, 'DATEV-Einstellungen' + (c.berater && c.mandant ? '' : ' (zuerst ausfüllen)')),
+    h('p', { class: 'small muted' }, 'Beraternummer und Mandantennummer bekommst du vom Steuerberater. Die Konten sind Vorschläge für den gewählten Kontenrahmen: bitte mit dem Steuerberater abstimmen und mit einem Probestück prüfen, bevor du den echten Export einspielst.'),
+    h('label', { class: 'small' }, 'Kontenrahmen ', skr), feld('berater', 'Beraternummer'), feld('mandant', 'Mandantennummer'),
+    feld('erloes', 'Erlöskonto 19 %', 'leer = ' + (c.standard[c.skr].erloes)), feld('erloes_7', 'Erlöskonto 7 %', 'leer = ' + c.standard[c.skr].erloes_7),
+    feld('erloes_steuerfrei', 'Erlöskonto ohne USt (z. B. Kleinunternehmer)', c.standard[c.skr].erloes_steuerfrei ? 'leer = ' + c.standard[c.skr].erloes_steuerfrei : 'bei SKR 04 selbst eintragen'), feld('bank', 'Bankkonto', 'leer = ' + c.standard[c.skr].bank),
+    h('p', {}, h('button', { class: 'btn small', onclick: async () => { try { await api('/api/admin/datev-einstellungen', { method: 'PUT', body: { skr: skr.value, ...Object.fromEntries(Object.entries(f).map(([n, el]) => [n, el.value.trim()])) } }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { melde(m, x.message); } } }, 'Speichern')), m,
+    h('p', { class: 'small muted' }, 'Kunden bekommen als Debitor 10000 plus die Zahl ihrer Kundennummer (MK-1001 wird 11001). Der Export enthält die Rechnungen und auf Wunsch die Zahlungseingänge des Zeitraums.'));
+  return box;
 }

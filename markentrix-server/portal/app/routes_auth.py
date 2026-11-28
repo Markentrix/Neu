@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from . import agb, config, mailer, zweifaktor
+from . import agb, config, loginlog, mailer, zweifaktor
 from .db import tx
 from .security import (COOKIE, EMAIL_RE, _sicherheit, _zwei_faktor_fehlt, audit, check_password_rules, client_ip, current_user, hash_password,
                        new_token, rate_limit, sitzung_stunden, token_hash, verify_password)
@@ -58,7 +58,11 @@ def login(data: LoginIn, request: Request, response: Response):
                     n = u["fehlversuche"] + 1
                     cur.execute("UPDATE benutzer SET fehlversuche=%s, gesperrt_bis=CASE WHEN %s>=5 THEN now()+interval '15 minutes' END WHERE id=%s", (n, n, u["id"]))
                 fehler = (401, "Der Code stimmt nicht." if (u and pw_ok and data.code and u["totp_aktiv"]) else "E-Mail oder Passwort stimmt nicht.")
+    ua = request.headers.get("user-agent", "")
     if fehler:
+        grund = "gesperrt" if fehler[0] == 429 else ("code" if (u and pw_ok and data.code and u["totp_aktiv"]) else ("inaktiv" if (u and pw_ok and not u["aktiv"]) else "passwort"))
+        if u:
+            loginlog.notieren(u["id"], u["kunden_id"], False, "passwort", client_ip(request), ua, grund)
         # erst nach dem Commit abbrechen, sonst wird der Fehlversuch zurückgerollt
         raise HTTPException(*fehler)
     if zwei:
@@ -71,6 +75,7 @@ def login(data: LoginIn, request: Request, response: Response):
         cur.execute("UPDATE benutzer SET fehlversuche=0, gesperrt_bis=NULL, letzter_login=now() WHERE id=%s", (u["id"],))
         audit(cur, {"id": u["id"]}, "login", u["kunden_id"])
         cur.execute("DELETE FROM sitzungen WHERE ablauf < now()")
+    loginlog.notieren(u["id"], u["kunden_id"], True, "passwort", client_ip(request), ua)
     response.set_cookie(COOKIE, tok, max_age=stunden * 3600, httponly=True, secure=config.COOKIE_SECURE, samesite="lax", path="/")
     return {"rolle": u["rolle"], "ziel": {"admin": "/admin", "vertrieb": "/vertrieb"}.get(u["rolle"], "/app")}
 

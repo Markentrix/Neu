@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from . import config, mailer
+from . import config, loginlog, mailer
 from .db import tx
 from .security import COOKIE, EMAIL_RE, audit, client_ip, new_token, rate_limit, token_hash
 
@@ -59,5 +59,6 @@ def einloesen(data: EinloesenIn, request: Request, response: Response):
         cur.execute("INSERT INTO sitzungen (token_hash, benutzer_id, ablauf, ip) VALUES (%s,%s,now()+make_interval(hours=>%s),%s)", (token_hash(tok), u["id"], config.SESSION_HOURS, client_ip(request)))
         cur.execute("UPDATE benutzer SET fehlversuche=0, gesperrt_bis=NULL, letzter_login=now() WHERE id=%s", (u["id"],))
         audit(cur, {"id": u["id"]}, "login_per_link", u["kunden_id"])
+    loginlog.notieren(u["id"], u["kunden_id"], True, "link", client_ip(request), request.headers.get("user-agent", ""))
     response.set_cookie(COOKIE, tok, max_age=config.SESSION_HOURS * 3600, httponly=True, secure=config.COOKIE_SECURE, samesite="lax", path="/")
     return {"rolle": u["rolle"], "ziel": {"vertrieb": "/vertrieb"}.get(u["rolle"], "/app")}

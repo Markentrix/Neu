@@ -1082,6 +1082,8 @@ def fristen_ausfuehren() -> dict:
             cur.execute("SELECT audit_aufraeumen() AS n"); protokoll("audit_log", cur.fetchone()["n"], regeln["audit_log"])
         from .routes_nutzung import aufraeumen
         protokoll("nutzung (Seitenzähler)", aufraeumen(cur))
+        from . import loginlog
+        protokoll("login_protokoll", loginlog.aufraeumen(cur))
     return ergebnis
 
 

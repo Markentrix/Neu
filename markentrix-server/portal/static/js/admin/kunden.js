@@ -6,6 +6,7 @@ import { DATEN_TABS, STATI, freigabenKundeKarte, nachrichtenKundeKarte, unterlag
 import { zeitachseKarte } from './start.js';
 import { terminvorschlagKarte } from './terminvorschlag.js';
 import { mailKarte } from '../mailverlauf.js';
+import { anmeldungenKarte } from '../anmeldungen.js';
 import { stammdatenKarte } from './stammdatencheck.js';
 import { bildZone } from './bildzone.js';
 import { referenzKarte } from './vertraege.js';
@@ -539,7 +540,8 @@ export async function kundeDetail(kid) {
     await websiteProblemKarte(kid),
     await zeitachseKarte(kid),
     await sicher(() => stammdatenKarte(kid)),
-    await sicher(() => mailKarte('/api/admin/kunden/' + kid + '/mails')),
+    await sicher(() => mailKarte('/api/admin/kunden/' + kid + '/mails', true)),
+    await sicher(() => anmeldungenKarte('/api/admin/kunden/' + kid + '/anmeldungen', 'Anmeldungen der Zugänge')),
     await sicher(() => terminvorschlagKarte({ kunden_id: kid }, k.email)),
     h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), mk, stamm),
     await onboardingKarte(kid),
