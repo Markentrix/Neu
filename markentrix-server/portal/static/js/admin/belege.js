@@ -5,6 +5,7 @@ import { terminFelder } from './terminfelder.js';
 import { angebotsAuswertungKarte } from './angebotsplus.js';
 import { rechnungenJahrKarte } from './rechnungsjahr.js';
 import { ausgabenKarte } from './ausgaben.js';
+import { ustvaKarte } from './ustva.js';
 import { rentabilitaetKarte } from './zeit.js';
 import { V, auswahl, fehler, filterKarte, fmtEuro, knopf, kopf, sicher, tabelle } from './kern.js';
 
@@ -148,6 +149,7 @@ V.belege = async () => {
     h('p', { class: 'small' }, h('a', { href: '/api/admin/belege-export.csv', target: '_blank', rel: 'noopener' }, 'Rechnungen als CSV exportieren (Buchhaltung/sevDesk)')),
     await sicher(rechnungenJahrKarte),
     await sicher(ausgabenKarte),
+    ustvaKarte(),
     await sicher(rentabilitaetKarte),
     await sicher(angebotsAuswertungKarte),
     await abgleichKarte(),
