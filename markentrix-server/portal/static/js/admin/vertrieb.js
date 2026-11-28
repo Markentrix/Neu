@@ -52,6 +52,8 @@ export function abrechnungsZeile(pid, liste, mp) {
   const sel = h('select', {}, ...monate.map(x => h('option', { value: x }, x)));
   return h('div', { class: 'row', style: 'margin-top:10px' }, h('span', { class: 'small muted' }, 'Abrechnung als PDF:'), sel,
     knopf('Öffnen', () => window.open('/api/admin/vertrieb/' + pid + '/abrechnung/' + sel.value, '_blank', 'noopener')),
+    knopf('Für Vertriebler freigeben', () => confirm('Monat ' + sel.value + ' für den Vertriebler freigeben? Er sieht dann die PDF mit der aktuellen Summe.') && bestaetigt(mp, () => api('/api/admin/vertrieb/' + pid + '/abrechnung/' + sel.value + '/freigabe', { method: 'POST' }), 'Freigegeben.'), 'sec'),
+    knopf('Freigabe zurückziehen', () => bestaetigt(mp, () => api('/api/admin/vertrieb/' + pid + '/abrechnung/' + sel.value + '/freigabe', { method: 'DELETE' }), 'Freigabe zurückgezogen.'), 'sec'),
     knopf('Verlängerung erfassen', async () => { const bid = prompt('Buchungs-ID der verlängerten Buchung (steht in der Kundenakte):'); if (!bid) return; const mon = prompt('Abrechnungsmonat (JJJJ-MM)', sel.value);
       if (mon) bestaetigt(mp, () => api('/api/admin/vertrieb/provisionen/verlaengerung', { method: 'POST', body: { buchung_id: bid.trim(), monat: mon } })); }));
 }

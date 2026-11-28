@@ -145,7 +145,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_leadangebot` | 3 | 354 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 2 weitere |
 | `routes_pakete` | 3 | 214 | `main`, `tipps` |
 | `routes_paketverwaltung` | 3 | 189 | `main` |
-| `routes_provision` | 3 | 181 | `main` |
+| `routes_provision` | 3 | 248 | `main` |
 | `routes_terminvorschlag` | 3 | 237 | `main` |
 | `routes_zahlung` | 3 | 312 | `jobs`, `main`, `t25.py` |
 | `routes_zeit` | 3 | 127 | `main` |

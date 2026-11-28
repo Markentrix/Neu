@@ -129,10 +129,77 @@ def abrechnung_admin(pid: str, monat: str, user: dict = Depends(require_admin)):
         raise HTTPException(404, "Nicht gefunden.")
 
 
+def _summe(cur, pid: str, m: date) -> int:
+    cur.execute("SELECT coalesce(sum(betrag_cent),0)::int AS s FROM provisionen WHERE vertriebspartner_id=%s AND monat=%s AND status<>'storniert'", (pid, m))
+    return cur.fetchone()["s"]
+
+
+@router.get("/vertrieb/{pid}/abrechnungen")
+def abrechnungen_admin(pid: str, user: dict = Depends(require_admin)):
+    """Alle Monate mit Provisionen und ob sie dem Vertriebler freigegeben sind."""
+    try:
+        with tx("admin") as cur:
+            cur.execute("""SELECT pr.monat, coalesce(sum(pr.betrag_cent) FILTER (WHERE pr.status<>'storniert'),0)::int AS summe, count(*)::int AS posten,
+                                  f.freigegeben_am, f.freigegeben_von, f.summe_cent AS freigegeben_summe
+                           FROM provisionen pr LEFT JOIN abrechnung_freigaben f ON f.vertriebspartner_id=pr.vertriebspartner_id AND f.monat=pr.monat
+                           WHERE pr.vertriebspartner_id=%s GROUP BY pr.monat, f.freigegeben_am, f.freigegeben_von, f.summe_cent ORDER BY pr.monat DESC""", (pid,))
+            rows = cur.fetchall()
+    except errors.InvalidTextRepresentation:
+        raise HTTPException(404, "Nicht gefunden.")
+    for r in rows:
+        r["geaendert"] = bool(r["freigegeben_am"]) and r["freigegeben_summe"] != r["summe"]
+    return rows
+
+
+@router.post("/vertrieb/{pid}/abrechnung/{monat}/freigabe")
+def abrechnung_freigeben(pid: str, monat: str, user: dict = Depends(require_admin)):
+    """Gibt den Monat frei. Merkt sich die Summe: ändert sich danach etwas, zeigt die Liste „geändert“ und der Admin gibt erneut frei."""
+    m = _monat(monat)
+    try:
+        with tx("admin") as cur:
+            cur.execute("SELECT 1 FROM vertriebspartner WHERE id=%s", (pid,))
+            if not cur.fetchone():
+                raise HTTPException(404, "Vertriebler nicht gefunden.")
+            s = _summe(cur, pid, m)
+            cur.execute("SELECT count(*)::int AS n FROM provisionen WHERE vertriebspartner_id=%s AND monat=%s", (pid, m))
+            if not cur.fetchone()["n"]:
+                raise HTTPException(400, "Für diesen Monat gibt es keine Provisionen.")
+            cur.execute("""INSERT INTO abrechnung_freigaben (vertriebspartner_id, monat, summe_cent, freigegeben_von) VALUES (%s,%s,%s,%s)
+                           ON CONFLICT (vertriebspartner_id, monat) DO UPDATE SET summe_cent=EXCLUDED.summe_cent, freigegeben_am=now(), freigegeben_von=EXCLUDED.freigegeben_von""", (pid, m, s, user["email"]))
+            audit(cur, user, "abrechnung_freigegeben", None, {"vertriebspartner": pid, "monat": monat, "summe_cent": s})
+    except errors.InvalidTextRepresentation:
+        raise HTTPException(404, "Nicht gefunden.")
+    return {"ok": True, "summe_cent": s}
+
+
+@router.delete("/vertrieb/{pid}/abrechnung/{monat}/freigabe")
+def abrechnung_zurueckziehen(pid: str, monat: str, user: dict = Depends(require_admin)):
+    m = _monat(monat)
+    try:
+        with tx("admin") as cur:
+            cur.execute("DELETE FROM abrechnung_freigaben WHERE vertriebspartner_id=%s AND monat=%s RETURNING 1", (pid, m))
+            if not cur.fetchone():
+                raise HTTPException(404, "Keine Freigabe vorhanden.")
+            audit(cur, user, "abrechnung_zurueckgezogen", None, {"vertriebspartner": pid, "monat": monat})
+    except errors.InvalidTextRepresentation:
+        raise HTTPException(404, "Nicht gefunden.")
+    return {"ok": True}
+
+
+@vertrieb_router.get("/abrechnungen")
+def abrechnungen_vertrieb(user: dict = Depends(require_vertrieb)):
+    with tx("system") as cur:
+        cur.execute("SELECT monat, summe_cent, freigegeben_am FROM abrechnung_freigaben WHERE vertriebspartner_id=%s ORDER BY monat DESC", (user["vertriebspartner_id"],))
+        return cur.fetchall()
+
+
 @vertrieb_router.get("/abrechnung/{monat}")
 def abrechnung_vertrieb(monat: str, user: dict = Depends(require_vertrieb)):
     m = _monat(monat)
     with tx("system") as cur:
+        cur.execute("SELECT 1 FROM abrechnung_freigaben WHERE vertriebspartner_id=%s AND monat=%s", (user["vertriebspartner_id"], m))
+        if not cur.fetchone():
+            raise HTTPException(403, "Diese Abrechnung ist noch nicht freigegeben.")
         return _pdf(_abrechnung(cur, user["vertriebspartner_id"], m), f"Provisionsabrechnung-{monat}.pdf")
 
 
