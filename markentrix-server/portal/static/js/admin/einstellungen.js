@@ -391,6 +391,7 @@ export async function postfachKarte() {
       d.letzter_abruf ? h('p', { class: 'small muted' }, 'Letzter Abruf: ' + zeit(d.letzter_abruf) + (d.letzter_fehler ? ' · Fehler: ' + d.letzter_fehler : '')) : ''),
     offen.length ? h('div', {}, h('h3', {}, 'Ohne Zuordnung (' + offen.length + ')'), h('ul', { style: 'list-style:none;padding:0' }, offen.slice(0, 10).map(o => h('li', { style: 'padding:5px 0;border-bottom:1px solid var(--line)' },
       h('b', {}, o.absender), ' · ', o.betreff || '(ohne Betreff)', ' ', h('span', { class: 'small muted' }, zeit(o.zeit)), ' ',
+      h('button', { class: 'btn small sec', type: 'button', onclick: async () => { const nr = prompt('Kundennummer, zu der die Mail gehört:'); if (!nr) return; try { await api('/api/admin/postfach/' + o.id + '/zuordnen', { method: 'POST', body: { kundennummer: nr.trim() } }); location.reload(); } catch (x) { melde(m, x.message); } } }, 'Kunde zuordnen'), ' ',
       h('button', { class: 'btn small sec', type: 'button', onclick: async () => { try { await api('/api/admin/postfach/' + o.id, { method: 'DELETE' }); location.reload(); } catch (x) { melde(m, x.message); } } }, 'Löschen'))))) : '');
   return box;
 }

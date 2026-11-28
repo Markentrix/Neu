@@ -20,7 +20,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 310 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 5 weitere |
 | `loginlog` | 1 | 54 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 2 weitere |
-| `mailer` | 1 | 516 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 37 weitere |
+| `mailer` | 1 | 516 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 38 weitere |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `pdf` | 1 | 271 | `anleitung_pdf`, `avv`, `belege`, `berichte` und 5 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
@@ -146,7 +146,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_leadangebot` | 3 | 354 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 2 weitere |
 | `routes_pakete` | 3 | 214 | `main`, `tipps` |
 | `routes_paketverwaltung` | 3 | 189 | `main` |
-| `routes_postfach` | 3 | 124 | `jobs`, `main` |
+| `routes_postfach` | 3 | 177 | `jobs`, `main` |
 | `routes_provision` | 3 | 248 | `main` |
 | `routes_terminvorschlag` | 3 | 237 | `main` |
 | `routes_zahlung` | 3 | 312 | `jobs`, `main`, `t25.py` |

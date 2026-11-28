@@ -1,3 +1,4 @@
+import { eingangKarte } from './eingang.js';
 import { listenKnopf, listenZiel, leadReiter, mehrMenue, leadDatenAnsicht } from '../common.js';
 import { anrufModus } from '../anrufmodus.js';
 import { bestaetigungKnopf } from '../terminbestaetigung.js';
@@ -267,6 +268,7 @@ export async function leadDetail(lid) {
     leadReiter(lid, [
       ['anrufen', 'Anrufen', h('div', { class: 'stack' },
         await zeitleisteKarte('/api/admin/leads/' + lid + '/zeitleiste'),
+        await eingangKarte('/api/admin/leads/' + lid),
         await mailKarte('/api/admin/leads/' + lid + '/mails', true),
         schrittKarte(sch.schritt, { anrufen: l.telefon ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : undefined, terminvorschlag: () => terminDialog(lid, l.email) }),
         h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Daten'), bestaetigungKnopf('/api/admin', lid, l, d.termin, (ich && (ich.name || ich.email)) || ''), h('button', { class: 'btn sec small', onclick: () => leadDatenDialog(lid, l) }, 'Daten bearbeiten')), leadDatenAnsicht(l, [['Quelle', l.quelle], ['Vertriebler', l.vertriebler]]), d.anrufzeit ? h('p', { class: 'small' }, '🕒 ' + d.anrufzeit.text) : ''),

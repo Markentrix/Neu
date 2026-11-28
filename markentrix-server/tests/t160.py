@@ -59,3 +59,20 @@ chk("Löschen",a.delete(f"/api/admin/postfach/{oid}").status_code==200 and a.del
 chk("Abruf merkt sich Zeit",a.get("/api/admin/postfach/einstellungen").json()["letzter_abruf"] is not None)
 a.put("/api/admin/postfach/einstellungen",json={"aktiv":False})
 chk("Ausschalten behält das Passwort",a.get("/api/admin/postfach/einstellungen").json()["passwort_gesetzt"])
+# --- Paket G: Antworten aus der Akte, Zuordnen per Kundennummer
+a.put("/api/admin/einstellungen/smtp",json={"host":"127.0.0.1","port":8025,"sicherung":"keine","absender":"info@markentrix.de"})
+a.put("/api/admin/postfach/einstellungen",json={"aktiv":False})
+eing=a.get(f"/api/admin/kunden/{kid}/postfach").json(); chk("Eingang in der Kundenakte",any(x["betreff"]=="Frage zur Rechnung" for x in eing),eing)
+eid=[x["id"] for x in eing if x["art"]=="eingang"][0]
+chk("Antwort ohne Text: 422",a.post(f"/api/admin/postfach/{eid}/antworten",json={"text":""}).status_code==422)
+r=a.post(f"/api/admin/postfach/{eid}/antworten",json={"text":"Danke, wir melden uns."}); chk("Antwort gesendet",r.status_code==200,r.text)
+mv=a.get(f"/api/admin/kunden/{kid}/mails").json()["mails"]; chk("Antwort im Mail-Verlauf mit Re: und Art antwort",any(x["art"]=="antwort" and x["betreff"].startswith("Re:") for x in mv),mv[:3])
+rb=[x["id"] for x in a.get(f"/api/admin/kunden/{kid}/postfach").json() if x["art"]=="rueckblaeufer"][0]
+chk("Auf Rückläufer antworten: 400",a.post(f"/api/admin/postfach/{rb}/antworten",json={"text":"x"}).status_code==400)
+chk("Antwort auf unbekannten Eintrag: 404",a.post("/api/admin/postfach/999999999/antworten",json={"text":"x"}).status_code==404)
+chk("Lead-Eingang lesbar",any(x["betreff"]=="Re: Angebot" for x in a.get(f"/api/admin/leads/{lid}/postfach").json()))
+sql(f"insert into postfach_eingang (message_id,absender,betreff,art) values ('<z{sfx}@t>','unbekannt{sfx}@x.de','Hallo','eingang')")
+oid2=[x["id"] for x in a.get("/api/admin/postfach/offen").json() if x["absender"]==f"unbekannt{sfx}@x.de"][0]
+kn=sql(f"select kundennummer from kunden where id='{kid}'")
+chk("Zuordnen mit falscher Kundennummer: 404",a.post(f"/api/admin/postfach/{oid2}/zuordnen",json={"kundennummer":"K-GIBTS-NICHT"}).status_code==404)
+chk("Zuordnen per Kundennummer",a.post(f"/api/admin/postfach/{oid2}/zuordnen",json={"kundennummer":kn}).status_code==200 and sql(f"select kunden_id='{kid}' from postfach_eingang where id={oid2}")=="t")
