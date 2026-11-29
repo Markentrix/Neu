@@ -28,6 +28,10 @@ function unterschrift(d) {
     codeKnopf.disabled = false;
   } }, 'Einmalcode per E-Mail anfordern');
   const senden = h('button', { class: 'btn', type: 'button', onclick: async () => {
+    if (!/^\d{6}$/.test(code.value.trim())) return melde(meld, 'Bitte geben Sie den 6-stelligen Code aus der E-Mail ein. Falls noch keiner da ist: oben „Einmalcode anfordern“.');
+    if (name.value.trim().length < 3) return melde(meld, 'Bitte geben Sie Ihren Vor- und Nachnamen ein.');
+    if (ort.value.trim().length < 2) return melde(meld, 'Bitte geben Sie den Ort ein.');
+    if (!hak.checked) return melde(meld, 'Bitte bestätigen Sie, dass Sie den Vertrag gelesen haben.');
     senden.disabled = true;
     try {
       await api(basis + '/unterschreiben', { method: 'POST', body: { code: code.value.trim(), name: name.value, ort: ort.value, akzeptiert: hak.checked, bild: zf.daten() } });
@@ -39,10 +43,10 @@ function unterschrift(d) {
     h('p', {}, h('a', { class: 'btn sec', href: basis + '/dokument.pdf', target: '_blank', rel: 'noopener' }, 'Vertrag als PDF ansehen')),
     h('p', { class: 'small muted' }, 'Prüfsumme des Dokuments (SHA-256): ' + d.pruefsumme),
     h('h2', {}, '1. Code anfordern'), codeKnopf, h('div', { style: 'margin-top:8px' }, h('label', { class: 'small', for: 'sigcode' }, 'Code aus der E-Mail'), code),
-    h('h2', {}, '2. Unterschreiben'), name, ort,
+    h('h2', {}, '2. Unterschreiben'), h('div', { style: 'display:grid;gap:8px' }, name, ort),
     h('p', { class: 'small' }, 'Handschriftliche Unterschrift (freiwillig, zusätzlich zu Ihrem getippten Namen):'), zf.c,
     h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: zf.leeren }, 'Fläche leeren')),
-    h('label', { class: 'row', style: 'gap:8px;align-items:flex-start', for: 'sigok' }, hak, h('span', {}, 'Ich habe den Vertrag gelesen und unterschreibe ihn mit einer einfachen elektronischen Signatur. Der Zeitpunkt, meine gekürzte IP-Adresse und mein Gerät werden im Signaturprotokoll festgehalten.')),
+    h('label', { style: 'display:flex;gap:10px;align-items:flex-start;margin-top:10px', for: 'sigok' }, hak, h('span', {}, 'Ich habe den Vertrag gelesen und unterschreibe ihn mit einer einfachen elektronischen Signatur. Der Zeitpunkt, meine gekürzte IP-Adresse und mein Gerät werden im Signaturprotokoll festgehalten.')),
     h('p', {}, senden), meld);
 }
 
