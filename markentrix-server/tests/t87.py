@@ -32,11 +32,12 @@ async def login(br,m,pw,pfad,w):
     pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("response",lambda r: errs.append(f"HTTP {r.status} {r.url}") if r.status>=500 else None)
     await pg.goto(B+"/"); await pg.fill("#e",m); await pg.fill("#p",pw); await pg.click("#b"); await pg.wait_for_url("**"+pfad+"*")
     await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
-    await pg.goto(B+pfad+"#heute" if pfad!="/admin" else B+pfad); await pg.wait_for_selector(".hilfesuche input",timeout=8000)
+    await pg.goto(B+pfad+"#heute" if pfad!="/admin" else B+pfad); await pg.wait_for_selector(".hilfesuche",timeout=8000)
     try: await pg.click(".dlgoverlay >> text=Überspringen",timeout=1500)
     except Exception: pass
     return ctx,pg,errs
 async def frage(pg,q):
+    if await pg.locator(".hilfetoggle").is_visible(): await pg.click(".hilfetoggle")   # am Handy ist die Suche eingeklappt
     f=pg.locator(".hilfesuche input"); await f.fill(""); await f.fill(q); await pg.wait_for_timeout(250)
     return await pg.locator(".hilfetreffer button").all_inner_texts()
 async def offen(pg,q,erwartet,inhalt,name):
@@ -51,6 +52,7 @@ async def ui():
         br=await pw.chromium.launch()
         for w in (390,1280):
             ctx,pg,errs=await login(br,mv,"VeraPasswort123","/vertrieb",w)
+            chk(f"Vertrieb@{w}: Hilfe-Suche "+("am Handy eingeklappt" if w==390 else "am Computer offen"),(await pg.locator(".hilfetoggle").is_visible()) == (w==390) and (await pg.locator(".hilfesuche input").is_visible()) == (w!=390))
             await offen(pg,"Leads anlegen","Lead anlegen (einzeln)","Lead speichern",f"Vertrieb@{w}")
             await offen(pg,"Wie komme ich an meine Provision","Meine Provision verstehen","Einzelposten",f"Vertrieb@{w}")
             await offen(pg,"Gespräch üben","Übungsmodus","nichts gespeichert",f"Vertrieb@{w}") if False else None

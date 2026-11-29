@@ -85,7 +85,8 @@ export function hilfeSuche(rolle) {
   const liste = h('div', { class: 'hilfetreffer', role: 'list' });
   const pdfLinks = (rolle === 'admin' ? [['vertrieb', 'Vertrieb'], ['kunde', 'Kunden'], ['admin', 'Admin']] : [[rolle, '']])
     .map(([r, n]) => h('a', { href: '/api/hilfe/anleitung.pdf?rolle=' + r, target: '_blank', rel: 'noopener', style: 'margin-right:12px' }, '📄 Anleitung' + (n ? ' ' + n : '') + ' als PDF'));
-  const box = h('div', { class: 'hilfesuche', style: 'position:relative;margin:0 0 12px' }, feld, liste, h('p', { class: 'small pdflinks', style: 'margin:4px 0 0' }, pdfLinks));
+  const aufklappen = h('button', { type: 'button', class: 'hilfetoggle', 'aria-expanded': 'false', onclick: () => { box.classList.remove('zu'); aufklappen.setAttribute('aria-expanded', 'true'); feld.focus(); } }, h('span', { 'aria-hidden': 'true' }, '🔍'), ' Hilfe suchen');
+  const box = h('div', { class: 'hilfesuche zu', style: 'position:relative;margin:0 0 12px' }, aufklappen, feld, liste, h('p', { class: 'small pdflinks', style: 'margin:4px 0 0' }, pdfLinks));
   const zeigeArtikel = (a) => { const frage = feld.value.trim(); liste.replaceChildren(); feld.value = ''; dialog(a.t, artikelKarte(a, frage || a.t)); };
   feld.addEventListener('input', async () => {
     await laden(rolle);

@@ -671,3 +671,13 @@ html.bequem ul.prio>li,html.bequem .heutezeile{padding-top:14px;padding-bottom:1
   table.stapel td[data-label=""]:first-child:has(input[type=checkbox]:only-child)+td{border-top:0}
 }
 @media(min-width:701px){.kalstreifen{max-width:560px}}
+
+/* Handy: Hilfe-Suche eingeklappt (ein Tipp öffnet sie), Zwei-Faktor-Hinweis nur auf „Heute“ */
+.hilfetoggle{display:none}
+@media(max-width:700px){
+  .hilfesuche.zu>input,.hilfesuche.zu>.hilfetreffer,.hilfesuche.zu>.pdflinks{display:none}
+  .hilfesuche.zu{margin:0 0 4px!important}
+  .hilfetoggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;background:none;border:0;color:var(--link);font:600 14px "Source Sans 3",sans-serif;cursor:pointer}
+  .hilfesuche:not(.zu)>.hilfetoggle{display:none}
+  .zfhinweis:not(.heute){display:none}
+}
