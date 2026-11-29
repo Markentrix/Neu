@@ -12,6 +12,7 @@ import { ablaeufeKarte } from './ablaeufe.js';
 import { zeitKarte } from './zeit.js';
 import { kontakteKarte } from './kontakte.js';
 import { eingangKarte } from './eingang.js';
+import { terminKarte } from './kalender_plus.js';
 import { signaturKarteAvv } from './signatur.js';
 import { stammdatenKarte } from './stammdatencheck.js';
 import { bildZone } from './bildzone.js';
@@ -550,6 +551,7 @@ export async function kundeDetail(kid) {
     await sicher(() => kontakteKarte(kid)),
     await sicher(() => zeitKarte(kid)),
     await sicher(() => stammdatenKarte(kid)),
+    await sicher(() => terminKarte({ kunden_id: kid }, k.firma, k.email)),
     await sicher(() => eingangKarte('/api/admin/kunden/' + kid)),
     await sicher(() => mailKarte('/api/admin/kunden/' + kid + '/mails', true)),
     await sicher(() => anmeldungenKarte('/api/admin/kunden/' + kid + '/anmeldungen', 'Anmeldungen der Zugänge')),

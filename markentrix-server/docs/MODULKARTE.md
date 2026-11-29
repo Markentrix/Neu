@@ -13,19 +13,19 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `agb` | 1 | 35 | `mailer`, `routes_agb`, `routes_auth`, `routes_leadangebot` |
 | `alarme` | 1 | 24 | `cli`, `fehlerhilfe`, `jobs` |
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
-| `config` | 1 | 31 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 52 weitere |
+| `config` | 1 | 31 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 53 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 174 weitere |
-| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `domaincheck`, `funnelcheck` und 47 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 176 weitere |
+| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `domaincheck`, `funnelcheck` und 48 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 310 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 5 weitere |
 | `loginlog` | 1 | 54 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
-| `mailer` | 1 | 516 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 39 weitere |
+| `mailer` | 1 | 516 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 40 weitere |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `pdf` | 1 | 271 | `anleitung_pdf`, `avv`, `belege`, `berichte` und 6 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
-| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 28 weitere |
-| `security` | 1 | 247 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 98 weitere |
+| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 29 weitere |
+| `security` | 1 | 247 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 99 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `routes_betriebplus`, `sitedienste` und 1 weitere |
@@ -93,6 +93,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung`, `t120.py` |
 | `heissleads` | 2 | 46 | `routes_vertriebsplus` |
+| `kalender_regeln` | 2 | 96 | `routes_kalender_plus`, `t165.py` |
 | `kalenderabo` | 2 | 92 | `main` |
 | `leadeingang` | 2 | 24 | `routes_buchung`, `routes_funnel`, `routes_websitecheck` |
 | `leadkontakt` | 2 | 85 | `jobs`, `routes_vertrieb`, `routes_vertriebsplus`, `routes_verwaltung` und 1 weitere |
@@ -104,7 +105,8 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `visitenkarte` | 2 | 186 | `main` |
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_buchung` | 3 | 245 | `jobs`, `main`, `routes_angebottermin`, `routes_kalender` und 3 weitere |
-| `routes_kalender` | 3 | 183 | `main` |
+| `routes_kalender` | 3 | 183 | `main`, `routes_kalender_plus` |
+| `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |
 | `routes_kundenbild` | 3 | 43 | `main` |
 | `routes_kundenservice` | 3 | 96 | `main` |
 | `routes_leadimport` | 3 | 261 | `main` |
@@ -237,6 +239,6 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 184 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1354 | `main`, `routes_admin`, `routes_einstellungen`, `t108.py` und 9 weitere |
-| `main` | 4 | 337 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `jobs` | 4 | 1360 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
+| `main` | 4 | 340 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

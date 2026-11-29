@@ -1,4 +1,5 @@
 import { eingangKarte } from './eingang.js';
+import { terminKarte } from './kalender_plus.js';
 import { signaturKarteHv } from './signatur.js';
 import { listenKnopf, listenZiel, leadReiter, mehrMenue, leadDatenAnsicht } from '../common.js';
 import { anrufModus } from '../anrufmodus.js';
@@ -269,6 +270,7 @@ export async function leadDetail(lid) {
     leadReiter(lid, [
       ['anrufen', 'Anrufen', h('div', { class: 'stack' },
         await zeitleisteKarte('/api/admin/leads/' + lid + '/zeitleiste'),
+        await terminKarte({ lead_id: lid }, l.firma, l.email),
         await eingangKarte('/api/admin/leads/' + lid),
         await mailKarte('/api/admin/leads/' + lid + '/mails', true),
         schrittKarte(sch.schritt, { anrufen: l.telefon ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : undefined, terminvorschlag: () => terminDialog(lid, l.email) }),

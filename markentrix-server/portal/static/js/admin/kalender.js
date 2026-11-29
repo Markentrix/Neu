@@ -1,5 +1,6 @@
 import { h, api, melde, toast, dialog } from '../common.js';
 import { V, kopf } from './kern.js';
+import { plusEreignisse, terminDialog, aboKarte } from './kalender_plus.js';
 
 const TZ = 'Europe/Berlin', WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -21,13 +22,15 @@ function ereignisse(d, offen) {
     // Mehrtägige Einträge erscheinen an jedem Tag
     const von = tagVon(e.start), bis = addTage(tagVon(new Date(new Date(e.ende).getTime() - 1000).toISOString()), 0);
     for (let t = von, n = 0; t <= bis && n < 130; t = addTage(t, 1), n++) {
-      liste.push({ tag: t, sort: e.ganztag ? '00:00' : (t === von ? uhrVon(e.start) : '00:00'), text: (e.ganztag ? 'ganztägig ' : t === von ? uhrVon(e.start) + ' ' : '') + e.titel, art: e.art, klick: () => offen('eintrag', e) });
+      liste.push({ tag: t, sort: e.ganztag ? '00:00' : (t === von ? uhrVon(e.start) : '00:00'), text: (e.ganztag ? 'ganztägig ' : t === von ? uhrVon(e.start) + ' ' : '') + e.titel, art: e.art, klick: () => offen(e.art === 'termin' ? 'termin' : 'eintrag', e) });
     }
   }
   for (const l of d.wiedervorlagen) liste.push({ tag: l.wiedervorlage_am, sort: '99:99', text: '↻ ' + l.name, art: 'wv', klick: () => { location.hash = '#lead/' + l.id; } });
   return liste.sort((a, b) => a.sort.localeCompare(b.sort));
 }
-const ART = { gespraech: ['Erstgespräch', '#045268'], termin: ['Eigener Termin', '#0C2128'], sperre: ['Gesperrt', '#B3261E'], wv: ['Wiedervorlage', '#4E5C5F'] };
+const ART = { gespraech: ['Erstgespräch', '#045268'], termin: ['Eigener Termin', '#0C2128'], sperre: ['Gesperrt', '#B3261E'], wv: ['Wiedervorlage', '#4E5C5F'], aufgabe: ['Aufgabe fällig', '#7A4B00'], rechnung: ['Rechnung fällig', '#6B2D8F'], signatur: ['Unterschrift', '#2F6B3A'] };
+const FILTER = { gespraech: 'Erstgespräche', termin: 'Termine', sperre: 'Sperren', wv: 'Wiedervorlagen', aufgabe: 'Aufgaben', rechnung: 'Rechnungen', signatur: 'Unterschriften' };
+const aus = new Set();
 const chip = (ev, voll) => h('button', { class: 'kalchip', type: 'button', onclick: ev.klick, style: 'border-left:4px solid ' + ART[ev.art][1], title: ART[ev.art][0] + ': ' + ev.text, 'aria-label': ART[ev.art][0] + ': ' + ev.text }, voll ? ev.text : ev.text.slice(0, 22));
 
 function eintragDialog(e, danach) {
@@ -93,10 +96,11 @@ V.kalender = async () => {
   };
   async function zeichnen() {
     const [v, b] = bereich();
-    let d;
-    try { d = await api('/api/admin/kalender?von=' + v + '&bis=' + b); } catch (x) { wurzel.replaceChildren(kopf('Kalender'), h('div', { class: 'msg err' }, x.message)); return; }
-    const offen = (art, x) => art === 'gespraech' ? gespraechDialog(x, zeichnen) : eintragDialog({ ...x, von: x.ganztag ? tagVon(x.start) : eingabe(x.start), bis: x.ganztag ? tagVon(new Date(new Date(x.ende).getTime() - 1000).toISOString()) : eingabe(x.ende) }, zeichnen);
-    const evs = ereignisse(d, offen), heute = heuteTag();
+    let d, mehr;
+    try { [d, mehr] = await Promise.all([api('/api/admin/kalender?von=' + v + '&bis=' + b), api('/api/admin/kalender/mehr?von=' + v + '&bis=' + b)]); } catch (x) { wurzel.replaceChildren(kopf('Kalender'), h('div', { class: 'msg err' }, x.message)); return; }
+    const termin = async (id) => terminDialog(await api('/api/admin/kalender/termine/' + id), zeichnen);
+    const offen = (art, x) => art === 'termin' ? termin(x.id) : art === 'gespraech' ? gespraechDialog(x, zeichnen) : eintragDialog({ ...x, von: x.ganztag ? tagVon(x.start) : eingabe(x.start), bis: x.ganztag ? tagVon(new Date(new Date(x.ende).getTime() - 1000).toISOString()) : eingabe(x.ende) }, zeichnen);
+    const evs = [...ereignisse(d, offen), ...plusEreignisse(mehr, termin)].filter(e => !aus.has(e.art)).sort((x, y) => x.sort.localeCompare(y.sort)), heute = heuteTag();
     const proTag = (t) => evs.filter(e => e.tag === t);
     const knoepfe = h('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center' },
       h('button', { class: 'btn sec small', type: 'button', 'aria-label': 'Zurück', onclick: () => springe(-1) }, '‹'),
@@ -106,7 +110,9 @@ V.kalender = async () => {
       h('span', { style: 'flex:1' }),
       h('button', { class: 'btn small' + (ansicht === 'monat' ? '' : ' sec'), type: 'button', 'aria-pressed': String(ansicht === 'monat'), onclick: () => { ansicht = 'monat'; zeichnen(); } }, 'Monat'),
       h('button', { class: 'btn small' + (ansicht === 'woche' ? '' : ' sec'), type: 'button', 'aria-pressed': String(ansicht === 'woche'), onclick: () => { ansicht = 'woche'; zeichnen(); } }, 'Woche'),
-      h('button', { class: 'btn small', type: 'button', onclick: () => eintragDialog({ art: 'termin', von: anker + 'T09:00', bis: anker + 'T10:00' }, zeichnen) }, '+ Eintrag'));
+      h('button', { class: 'btn small', type: 'button', onclick: () => terminDialog({ von: anker + 'T09:00', bis: anker + 'T10:00' }, zeichnen) }, '+ Termin'),
+      h('button', { class: 'btn sec small', type: 'button', onclick: () => eintragDialog({ art: 'sperre', von: anker + 'T00:00', bis: anker + 'T23:59' }, zeichnen) }, '+ Sperre'));
+    const filter = h('div', { class: 'row small', style: 'flex-wrap:wrap;gap:12px', role: 'group', 'aria-label': 'Anzeigen' }, ...Object.entries(FILTER).map(([k, n]) => h('label', { style: 'display:flex;gap:6px;align-items:center;color:inherit' }, h('input', { type: 'checkbox', style: 'width:auto', checked: !aus.has(k), onchange: (e) => { if (e.target.checked) aus.delete(k); else aus.add(k); zeichnen(); } }), n)));
     const legende = h('p', { class: 'small muted' }, ...Object.values(ART).flatMap(([n, f]) => [h('span', { style: 'border-left:4px solid ' + f + ';padding-left:6px;margin-right:14px' }, n)]),
       d.buchung.aktiv ? 'Online-Buchung ist eingeschaltet.' : h('span', {}, 'Online-Buchung ist aus (', h('a', { href: '#einstellungen' }, 'Einstellungen'), ').'));
     let inhalt;
@@ -126,8 +132,9 @@ V.kalender = async () => {
             ...l.slice(0, 3).map(e => chip(e, false)), l.length > 3 ? h('button', { class: 'kalmehr', type: 'button', onclick: () => { anker = t; ansicht = 'woche'; zeichnen(); } }, '+' + (l.length - 3) + ' weitere') : '');
         }));
     }
-    wurzel.replaceChildren(kopf('Kalender'), h('p', { class: 'small muted' }, 'Gebuchte Erstgespräche, eigene Termine, Sperren und Wiedervorlagen. Eigene Termine und Sperren blockieren die Online-Buchung.'), knoepfe, legende, inhalt);
+    wurzel.replaceChildren(kopf('Kalender'), h('p', { class: 'small muted' }, 'Alles an einem Ort: Erstgespräche, eigene Termine (auch wiederkehrend), Sperren, Wiedervorlagen, fällige Aufgaben und Rechnungen. Sperren blockieren die Online-Buchung.'), knoepfe, filter, legende, inhalt, abo);
   }
+  const abo = h('div'); aboKarte().then(k => abo.replaceChildren(k)).catch(() => {});
   await zeichnen();
   return wurzel;
 };

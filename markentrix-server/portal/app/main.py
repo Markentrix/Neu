@@ -39,6 +39,7 @@ from .routes_websitecheck import router as wcheck_router
 from .routes_folgemails import router as folge_router
 from .routes_buchung import herkunft_erlaubt, router as buchung_router
 from .routes_kalender import router as kalender_router
+from . import routes_kalender_plus
 from .routes_sitedienste import admin as site_admin_router
 from .routes_webupload import router as webupload_router
 from .routes_sitedienste import kunde as site_kunde_router
@@ -198,6 +199,8 @@ app.include_router(wcheck_router)
 app.include_router(folge_router)
 app.include_router(buchung_router)
 app.include_router(kalender_router)
+app.include_router(routes_kalender_plus.router)
+app.include_router(routes_kalender_plus.oeffentlich)
 app.include_router(site_router)
 app.include_router(siteapi_router)
 app.include_router(routes_shop.public)
