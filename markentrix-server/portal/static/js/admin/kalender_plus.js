@@ -96,3 +96,28 @@ export async function aboKarte() {
   zeigen((await api('/api/admin/kalender/abo').catch(() => ({}))).link || null);
   return box;
 }
+
+/**
+ * Tagesansicht für das Handy: Wochenstreifen oben (Punkt = es gibt etwas), darunter die Liste des gewählten Tages; Wischen wechselt den Tag.
+ * p: { anker, heute, start (Montag der Woche), evs, addTage, kurz, chip, wechsle(tag) }
+ */
+export function tagesAnsicht(p) {
+  const WT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], proTag = (t) => p.evs.filter(e => e.tag === t);
+  const streifen = h('div', { class: 'kalstreifen', role: 'group', 'aria-label': 'Woche' }, ...Array.from({ length: 7 }, (_, i) => {
+    const t = p.addTage(p.start, i), n = proTag(t).length;
+    return h('button', { type: 'button', class: 'kalstag' + (t === p.anker ? ' on' : '') + (t === p.heute ? ' heute' : ''), 'aria-pressed': String(t === p.anker), 'aria-label': p.kurz(t) + (n ? ', ' + n + ' Einträge' : ', frei'), onclick: () => p.wechsle(t) },
+      h('span', {}, WT[i]), h('b', {}, String(Number(t.slice(8)))), h('i', { class: n ? 'punkt' : 'leer', 'aria-hidden': 'true' }));
+  }));
+  const liste = proTag(p.anker);
+  const tag = h('section', { class: 'kaltagliste', 'aria-label': p.kurz(p.anker) },
+    h('h3', { style: 'margin:0 0 8px' }, p.kurz(p.anker), p.anker === p.heute ? ' · heute' : ''),
+    liste.length ? h('div', { class: 'kalliste' }, ...liste.map(e => p.chip(e, true))) : h('div', { class: 'kalleer' }, h('span', { 'aria-hidden': 'true' }, '🗓️'), h('p', {}, 'Nichts eingetragen.'), h('p', { class: 'small muted' }, 'Mit „+ Termin“ legen Sie etwas an.')));
+  const wurzel = h('div', { class: 'kaltag' }, streifen, tag);
+  let x0 = 0, y0 = 0;                                                         // Wischen: nach links = nächster Tag, nach rechts = vorheriger
+  wurzel.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  wurzel.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { try { navigator.vibrate?.(8); } catch { /* egal */ } p.wechsle(p.addTage(p.anker, dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+  return wurzel;
+}

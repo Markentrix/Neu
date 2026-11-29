@@ -1,6 +1,6 @@
 import { h, api, melde, toast, dialog } from '../common.js';
 import { V, kopf } from './kern.js';
-import { plusEreignisse, terminDialog, aboKarte } from './kalender_plus.js';
+import { plusEreignisse, terminDialog, aboKarte, tagesAnsicht } from './kalender_plus.js';
 
 const TZ = 'Europe/Berlin', WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -79,18 +79,20 @@ function gespraechDialog(g, danach) {
 
 V.kalender = async () => {
   const p = new URLSearchParams(location.hash.split('?')[1] || '');
-  let ansicht = p.get('a') === 'woche' ? 'woche' : 'monat', anker = /^\d{4}-\d{2}-\d{2}$/.test(p.get('t') || '') ? p.get('t') : heuteTag();
+  let ansicht = ['tag', 'woche', 'monat'].includes(p.get('a')) ? p.get('a') : window.matchMedia('(max-width: 700px)').matches ? 'tag' : 'monat', anker = /^\d{4}-\d{2}-\d{2}$/.test(p.get('t') || '') ? p.get('t') : heuteTag();
   const wurzel = h('div');
   const bereich = () => {
-    if (ansicht === 'woche') { const v = montag(anker); return [v, addTage(v, 6)]; }
+    if (ansicht === 'woche' || ansicht === 'tag') { const v = montag(anker); return [v, addTage(v, 6)]; }
     const erster = anker.slice(0, 8) + '01'; const v = montag(erster); return [v, addTage(v, 41)];
   };
   const titel = () => {
+    if (ansicht === 'tag') return kurz(anker) + ' ' + anker.slice(0, 4);
     if (ansicht === 'woche') { const [v, b] = bereich(); return kurz(v) + ' bis ' + kurz(b) + v.slice(0, 4); }
     return MONATE[Number(anker.slice(5, 7)) - 1] + ' ' + anker.slice(0, 4);
   };
   const springe = (n) => {
-    if (ansicht === 'woche') anker = addTage(anker, 7 * n);
+    if (ansicht === 'tag') anker = addTage(anker, n);
+    else if (ansicht === 'woche') anker = addTage(anker, 7 * n);
     else { const d = new Date(anker.slice(0, 8) + '01T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); anker = d.toISOString().slice(0, 10); }
     zeichnen();
   };
@@ -108,15 +110,18 @@ V.kalender = async () => {
       h('button', { class: 'btn sec small', type: 'button', 'aria-label': 'Weiter', onclick: () => springe(1) }, '›'),
       h('b', { style: 'min-width:150px', role: 'status' }, titel()),
       h('span', { style: 'flex:1' }),
+      h('button', { class: 'btn small' + (ansicht === 'tag' ? '' : ' sec'), type: 'button', 'aria-pressed': String(ansicht === 'tag'), onclick: () => { ansicht = 'tag'; zeichnen(); } }, 'Tag'),
       h('button', { class: 'btn small' + (ansicht === 'monat' ? '' : ' sec'), type: 'button', 'aria-pressed': String(ansicht === 'monat'), onclick: () => { ansicht = 'monat'; zeichnen(); } }, 'Monat'),
       h('button', { class: 'btn small' + (ansicht === 'woche' ? '' : ' sec'), type: 'button', 'aria-pressed': String(ansicht === 'woche'), onclick: () => { ansicht = 'woche'; zeichnen(); } }, 'Woche'),
       h('button', { class: 'btn small', type: 'button', onclick: () => terminDialog({ von: anker + 'T09:00', bis: anker + 'T10:00' }, zeichnen) }, '+ Termin'),
       h('button', { class: 'btn sec small', type: 'button', onclick: () => eintragDialog({ art: 'sperre', von: anker + 'T00:00', bis: anker + 'T23:59' }, zeichnen) }, '+ Sperre'));
-    const filter = h('div', { class: 'row small', style: 'flex-wrap:wrap;gap:12px', role: 'group', 'aria-label': 'Anzeigen' }, ...Object.entries(FILTER).map(([k, n]) => h('label', { style: 'display:flex;gap:6px;align-items:center;color:inherit' }, h('input', { type: 'checkbox', style: 'width:auto', checked: !aus.has(k), onchange: (e) => { if (e.target.checked) aus.delete(k); else aus.add(k); zeichnen(); } }), n)));
-    const legende = h('p', { class: 'small muted' }, ...Object.values(ART).flatMap(([n, f]) => [h('span', { style: 'border-left:4px solid ' + f + ';padding-left:6px;margin-right:14px' }, n)]),
+    const filter = h('div', { class: 'kalfilter', role: 'group', 'aria-label': 'Anzeigen' }, ...Object.entries(FILTER).map(([k, n]) => h('button', { type: 'button', class: 'kalfchip' + (aus.has(k) ? '' : ' on'), 'aria-pressed': String(!aus.has(k)), style: '--f:' + ART[k][1], onclick: () => { if (aus.has(k)) aus.delete(k); else aus.add(k); zeichnen(); } }, n)));
+    const legende = h('p', { class: 'small muted kallegende' }, ...Object.values(ART).flatMap(([n, f]) => [h('span', { style: 'border-left:4px solid ' + f + ';padding-left:6px;margin-right:14px' }, n)]),
       d.buchung.aktiv ? 'Online-Buchung ist eingeschaltet.' : h('span', {}, 'Online-Buchung ist aus (', h('a', { href: '#einstellungen' }, 'Einstellungen'), ').'));
     let inhalt;
-    if (ansicht === 'woche') {
+    if (ansicht === 'tag') {
+      inhalt = tagesAnsicht({ anker, heute, start: v, evs, addTage, kurz, chip, wechsle: (t) => { anker = t; zeichnen(); } });
+    } else if (ansicht === 'woche') {
       inhalt = h('div', { class: 'kalwoche' }, ...Array.from({ length: 7 }, (_, i) => {
         const t = addTage(v, i), l = proTag(t);
         return h('section', { class: 'card kaltag' + (t === heute ? ' heute' : ''), 'aria-label': kurz(t) },

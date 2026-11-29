@@ -650,3 +650,24 @@ html.bequem ul.prio>li,html.bequem .heutezeile{padding-top:14px;padding-bottom:1
 .tabbar a.on .ic,.tabbar button.on .ic{background:var(--tabpille,rgba(4,82,104,.14));transform:translateY(-1px)}
 .tabbar a:active .ic,.tabbar button:active .ic{transform:scale(.92)}
 @media(prefers-reduced-motion:reduce){.tabbar a .ic,.tabbar button .ic{transition:none}}
+
+/* App-Optik (Admin am Handy): Kalender-Filterchips, Tagesansicht mit Wochenstreifen, doppelte Seitenüberschrift, kompaktere Karten-Zeilen */
+.kalfilter{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kalfilter::-webkit-scrollbar{display:none}
+.kalfchip{flex:none;font:600 13px "Source Sans 3",sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--mut);cursor:pointer;border-left:4px solid var(--f,var(--line))}
+.kalfchip.on{background:var(--tint);color:var(--ink,inherit);border-color:var(--f,var(--line))}
+.kalstreifen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px}
+.kalstag{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;padding:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+.kalstag span{font-size:11.5px;color:var(--mut);font-weight:600}.kalstag b{font-size:17px}
+.kalstag.heute b{color:var(--link)}.kalstag.on{background:var(--grad);color:#fff;border-color:transparent}.kalstag.on span{color:#fff}.kalstag.on b{color:#fff}
+.kalstag i{width:6px;height:6px;border-radius:50%;display:block}.kalstag i.punkt{background:var(--link)}.kalstag.on i.punkt{background:#fff}.kalstag i.leer{background:transparent}
+.kaltagliste{min-height:40vh;touch-action:pan-y}
+.kalleer{text-align:center;padding:28px 12px;color:var(--mut)}.kalleer span{font-size:34px;display:block}.kalleer p{margin:6px 0}
+@media(max-width:700px){
+  .adminapp .main .top > h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .adminapp .main .top:not(:has(> :not(h1))){margin:0;min-height:0;height:0}
+  .kallegende{display:none}
+  table.stapel tbody tr{position:relative;padding-top:4px}
+  table.stapel td[data-label=""]:first-child:has(input[type=checkbox]:only-child){position:absolute;top:0;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0}
+  table.stapel td[data-label=""]:first-child:has(input[type=checkbox]:only-child)+td{border-top:0}
+}
+@media(min-width:701px){.kalstreifen{max-width:560px}}
