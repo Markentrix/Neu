@@ -4,6 +4,7 @@ import { tastatur } from './tastatur.js';
 import { wischRegeln } from './wischregeln.js';
 import { kartenListen } from './kartenliste.js';
 import { blaetter } from './blatt.js';
+import { passkeyAngebotSpaeter } from './passkeyangebot.js';
 
 const LANG = 'a.btn, button, a[href]';
 
@@ -133,5 +134,5 @@ function meldungsSprung() {
 export function appGefuehl() {
   if (typeof document === 'undefined') return;
   meldungsSprung();
-  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter();
+  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter();
 }

@@ -13,12 +13,12 @@ V.meintag = async () => {
   const block = (titel, liste, zeile, leer, kurz) => { if (!liste.length) { nichts.push(kurz || titel); return ''; } return h('div', { class: 'tagblock' }, h('h3', {}, titel, h('span', { class: 'badge', style: 'margin-left:8px' }, liste.length)), h('ul', { class: 'prio' }, liste.map(zeile))); };
   const zeile = (titel, text, aktion, knopfText) => h('li', {}, h('span', { class: 'punkt', 'aria-hidden': 'true' }), h('div', { class: 'pt' }, h('b', {}, titel), h('span', { class: 'small muted' }, text)),
     typeof aktion === 'function' ? h('button', { class: 'btn sec small', onclick: aktion }, knopfText) : h('a', { class: 'btn sec small', href: aktion }, knopfText));
-  const erledigt = async (a) => { try { await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'erledigt' } }); zeige(); } catch (x) { alert(x.message); } };
+  const erledigt = async (a, li) => { if (li) li.classList.add('weg'); try { await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'erledigt' } }); zeige(); } catch (x) { if (li) li.classList.remove('weg'); alert(x.message); } };
   const bezahlt = async (z) => { if (!confirm('Zahlungseingang für Rechnung ' + z.nummer + ' (' + z.firma + ') in voller Höhe bestätigen?')) return; try { await api('/api/admin/belege/' + z.id + '/bezahlt', { method: 'POST', body: {} }); zeige(); } catch (x) { alert(x.message); } };
   const BEREICH = { leads: 'Leads', kunden: 'Kunden', belege: 'Rechnungen' };
   const summe = (heute.gespraeche || []).length + (heute.vorschlaege || []).length + meine.length + heute.wiedervorlagen.length + heute.nachrichten.length + heute.rechnungen.length + heute.freigaben.length + heute.avv_fehlt.length;
   const blocke = [
-      block('Meine Aufgaben', meine, a => zeile(a.titel, (a.firma ? a.firma + ' · ' : '') + (a.faellig_am ? 'fällig ' + datum(a.faellig_am) : 'ohne Datum'), () => erledigt(a), 'Erledigt'), 'Keine fälligen Aufgaben für dich.', 'Aufgaben'),
+      block('Meine Aufgaben', meine, a => zeile(a.titel, (a.firma ? a.firma + ' · ' : '') + (a.faellig_am ? 'fällig ' + datum(a.faellig_am) : 'ohne Datum'), (e) => erledigt(a, e.currentTarget.closest('li')), 'Erledigt'), 'Keine fälligen Aufgaben für dich.', 'Aufgaben'),
       block('Beratungsgespräche heute und morgen', heute.gespraeche || [], z => zeile(z.firma, new Date(z.start).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr', z.lead_id ? '#lead/' + z.lead_id : z.kunden_id ? '#kunde/' + z.kunden_id : '#kalender', 'Öffnen'), 'Keine Gespräche in den nächsten 36 Stunden.', 'Gespräche'),
       block('Terminvorschläge ohne Antwort', heute.vorschlaege || [], z => zeile(z.name, 'seit ' + z.tage + (z.tage === 1 ? ' Tag' : ' Tagen') + (z.nachfass_anzahl ? ' · ' + z.nachfass_anzahl + '× nachgefasst' : ''), async (e) => {
         if (!confirm('Erinnerungsmail an ' + z.name + ' senden?')) return;

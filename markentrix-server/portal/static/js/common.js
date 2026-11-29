@@ -1057,8 +1057,21 @@ export function appStil(opt = {}) {
     const m = document.querySelector('.main'); if (!m) return;
     m.classList.add('laedt'); clearTimeout(frist); frist = window.setTimeout(() => m.classList.remove('laedt'), 6000);
   });
+  // Richtung des Seitenwechsels: Eine Akte öffnen schiebt von rechts herein, Zurück aus einer Akte von links, Wechsel zwischen Hauptseiten blendet nur ein.
+  // Jede neue Seite bekommt eine laufende Nummer im Verlauf (history.state.mkIdx); aus dem Vergleich ergibt sich vor oder zurück.
+  let richtung = '', letzter = 0, vorher = location.hash.slice(1);
+  try { const s0 = history.state || {}; letzter = typeof s0.mkIdx === 'number' ? s0.mkIdx : 0; history.replaceState({ ...s0, mkIdx: letzter }, ''); } catch { /* egal */ }
+  window.addEventListener('hashchange', () => {
+    const ziel = location.hash.slice(1), s0 = history.state || {};
+    if (typeof s0.mkIdx === 'number') { richtung = s0.mkIdx < letzter && /\//.test(vorher) ? 'zurueck' : s0.mkIdx > letzter && /\//.test(ziel) ? 'vor' : ''; letzter = s0.mkIdx; }
+    else { letzter++; try { history.replaceState({ ...s0, mkIdx: letzter }, ''); } catch { /* egal */ } richtung = /\//.test(ziel) ? 'vor' : ''; }
+    vorher = ziel;
+  });
   new MutationObserver(() => {
     const m = document.querySelector('.main:not(.angezeigt)');
-    if (m) { m.classList.add('angezeigt', 'seiteneu'); window.setTimeout(() => m.classList.remove('seiteneu'), 400); }
+    if (m) {
+      m.classList.add('angezeigt', 'seiteneu'); if (richtung) m.classList.add(richtung); richtung = '';
+      window.setTimeout(() => m.classList.remove('seiteneu', 'vor', 'zurueck'), 450);
+    }
   }).observe(root, { childList: true });
 }

@@ -742,3 +742,19 @@ ul.prio>li{position:relative}
   .main .stack>.card:nth-child(n+4),.heutezeile:nth-child(n+4),table.kompakt tbody tr:nth-child(n+4){animation-delay:.09s}
 }
 @media(max-width:700px){.heutezeile a.leadlink{display:flex;align-items:center;min-height:44px}}
+
+/* Seitenübergänge am Handy: Akte öffnen schiebt von rechts herein, Zurück von links; Hauptseiten blenden nur ein */
+@keyframes seitevor{from{transform:translateX(34px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes seitezurueck{from{transform:translateX(-34px);opacity:.2}to{transform:none;opacity:1}}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+  #app{overflow-x:clip}
+  .main.seiteneu.vor{animation:seitevor .26s cubic-bezier(.2,.8,.2,1)}
+  .main.seiteneu.zurueck{animation:seitezurueck .26s cubic-bezier(.2,.8,.2,1)}
+}
+/* Aufgabenliste im Admin: erledigter Eintrag gleitet sofort weg */
+ul.prio>li{transition:transform .18s ease,opacity .18s ease,max-height .2s ease}
+ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden;padding-top:0;padding-bottom:0;margin:0;pointer-events:none}
+
+/* Face-ID-Angebot (nur installierte App am Handy), oben unter der Statusleiste */
+.passkeyangebot{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:85;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);animation:einblenden .22s ease-out both}
+.passkeyangebot p{margin:4px 0 8px}.passkeyangebot .row{display:flex;gap:8px;flex-wrap:wrap}.passkeyangebot .btn{min-height:44px}
