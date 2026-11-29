@@ -681,3 +681,22 @@ html.bequem ul.prio>li,html.bequem .heutezeile{padding-top:14px;padding-bottom:1
   .hilfesuche:not(.zu)>.hilfetoggle{display:none}
   .zfhinweis:not(.heute){display:none}
 }
+
+/* Handy: Tippflächen mindestens 44 px, Eingabefelder 16 px (kein Zoomen auf dem iPhone), Platz unter dem Inhalt für Tab-Leiste und Knöpfe */
+@media(max-width:700px){
+  .btn,.btn.small,button.sec,summary.btn,.tab,.tabs a,.tabs button,.kalfchip,.kalchip,button.zurueck,.kalliste .kalchip{min-height:44px}
+  .btn,.btn.small,button.zurueck{min-width:44px}
+  .tab,.tabs a,.tabs button{display:inline-flex;align-items:center;justify-content:center}
+  .kalfchip{min-height:44px}
+  main a.lfirma,main td a,main p>a[href^="tel:"],main p>a[href^="mailto:"],main .small>a[href^="tel:"],main .small>a[href^="mailto:"],main li>a[href^="tel:"],main li>a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}
+  main input[type=checkbox],main input[type=radio],.dlg input[type=checkbox],.dlg input[type=radio]{width:24px;height:24px;margin:10px}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}
+  .shell.mobilleiste .main{padding-bottom:150px}
+}
+@media(max-width:700px){
+  .prio li>.btn,.prio li>button,.prio li>a.btn,table.stapel td .btn{min-height:44px}
+  .kkarte select{font-size:16px}
+  main .kkarte a,main .kkarte>div>a{display:inline-flex;align-items:center;min-height:44px}
+  main input[type=checkbox],main input[type=radio],.dlg input[type=checkbox],.dlg input[type=radio]{width:24px!important;height:24px!important;margin:10px!important}
+}
+@media(max-width:700px){main a[href^="tel:"],main a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}}
