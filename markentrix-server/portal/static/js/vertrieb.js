@@ -76,7 +76,7 @@ V.heute = async () => {
   const zeile = (l) => {
     const el = h('div', { class: 'heutezeile' });
     el.append(
-      h('div', { class: 'heutekopf' }, h('div', { class: 'grow' }, h('a', { href: '#lead/' + l.id, style: 'font-weight:600;text-decoration:none' }, (TEMP[l.temperatur] || '') + ' ' + l.firma),
+      h('div', { class: 'heutekopf' }, h('div', { class: 'grow' }, h('a', { class: 'leadlink', href: '#lead/' + l.id, style: 'font-weight:600;text-decoration:none' }, (TEMP[l.temperatur] || '') + ' ' + l.firma),
         h('div', { class: 'small muted' }, [l.ansprechpartner, l.gruppe || l.branche, l.ort].filter(Boolean).join(' · ') + (l.wiedervorlage_am ? ' · Wiedervorlage ' + datum(l.wiedervorlage_am) + (l.rueckruf_am ? ', Rückruf ' + new Date(l.rueckruf_am).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '') : '')),
         (l.gruende || []).length ? h('ul', { class: 'small', style: 'margin:4px 0 0;padding-left:18px' }, l.gruende.map(g => h('li', {}, g))) : ''),
         l.telefon ? h('a', { class: 'btn small', 'data-wisch': 'links', 'data-wisch-text': '📞 Anrufen', href: 'tel:' + l.telefon.replace(/[^+\d]/g, ''), 'data-lead': l.id, 'data-firma': l.firma }, '📞 ' + l.telefon) : h('span', { class: 'small muted' }, 'keine Nummer')),

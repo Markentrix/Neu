@@ -27,7 +27,7 @@ const OFFLINE_LESEN = /^\/api\/(vertrieb\/(heute|leadsuche|leads\/[\w-]+)|kunde\
 const WARTEND = /^\/api\/(vertrieb|admin)\/leads\/[\w-]+\/(kontakt|aktivitaet)$/;
 const OC = 'mk-oc:', QK = 'mk-queue';
 /** Zahl am App-Symbol (Android/iPhone, nur bei installierter App): was Aufmerksamkeit braucht. */
-async function badgeAktualisieren() {
+export async function badgeAktualisieren() {
   const nav = /** @type {any} */ (navigator);
   if (!nav.setAppBadge) return;
   try {
