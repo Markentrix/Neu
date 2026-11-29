@@ -972,7 +972,7 @@ function wischZeilen() {
   const zurueck = (el) => { el.style.transform = ''; el.classList.remove('wischt', 'wischt-rechts', 'wischt-links', 'wischt-bereit'); el.removeAttribute('data-wisch-hinweis'); };
   document.addEventListener('touchstart', (e) => {
     const t = e.target instanceof Element ? e.target : null;
-    const el = t && /** @type {HTMLElement|null} */ (t.closest('.heutezeile'));
+    const el = t && /** @type {HTMLElement|null} */ (t.closest('.heutezeile, table.stapel tbody tr, ul.prio > li'));
     if (!el || e.touches.length !== 1 || (t && t.closest('input, textarea, select, .dlg'))) { z = null; return; }
     if (!knopf(el, 'rechts') && !knopf(el, 'links')) { z = null; return; }
     z = { el, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, aktiv: false };

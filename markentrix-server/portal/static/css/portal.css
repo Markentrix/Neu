@@ -599,11 +599,11 @@ details.abschnitt>.abschnittinhalt{padding:0 16px 16px}
 .main.laedt::after{content:"";opacity:0;position:fixed;left:16px;right:16px;top:84px;height:132px;border-radius:12px;pointer-events:none;
   background:linear-gradient(var(--line),var(--line)) 0 0/62% 18px no-repeat,linear-gradient(var(--line),var(--line)) 0 34px/100% 14px no-repeat,linear-gradient(var(--line),var(--line)) 0 58px/88% 14px no-repeat,linear-gradient(var(--line),var(--line)) 0 82px/94% 14px no-repeat;animation:platzpuls .7s .3s ease-in-out infinite alternate}
 .heutezeile{position:relative;transition:transform .15s ease,box-shadow .15s}
-.heutezeile.wischt{transition:none}
-.heutezeile.wischt-rechts{box-shadow:inset 6px 0 0 #3bb273}.heutezeile.wischt-links{box-shadow:inset -6px 0 0 #3a86d6}
-.heutezeile.wischt::after{content:attr(data-wisch-hinweis);position:absolute;top:50%;transform:translateY(-50%);font-weight:700;font-size:14px;color:var(--txt);background:var(--surface);padding:4px 10px;border-radius:999px;border:1px solid var(--line);opacity:.85}
-.heutezeile.wischt-rechts::after{left:8px}.heutezeile.wischt-links::after{right:8px}
-.heutezeile.wischt-bereit::after{opacity:1;border-color:currentColor}
+.heutezeile.wischt,table.stapel tbody tr.wischt,ul.prio>li.wischt{transition:none}
+.heutezeile.wischt-rechts,table.stapel tbody tr.wischt-rechts,ul.prio>li.wischt-rechts{box-shadow:inset 6px 0 0 #3bb273}.heutezeile.wischt-links,table.stapel tbody tr.wischt-links,ul.prio>li.wischt-links{box-shadow:inset -6px 0 0 #3a86d6}
+.heutezeile.wischt::after,table.stapel tbody tr.wischt::after,ul.prio>li.wischt::after{content:attr(data-wisch-hinweis);position:absolute;top:50%;transform:translateY(-50%);font-weight:700;font-size:14px;color:var(--txt);background:var(--surface);padding:4px 10px;border-radius:999px;border:1px solid var(--line);opacity:.85}
+.heutezeile.wischt-rechts::after,table.stapel tbody tr.wischt-rechts::after,ul.prio>li.wischt-rechts::after{left:8px}.heutezeile.wischt-links::after,table.stapel tbody tr.wischt-links::after,ul.prio>li.wischt-links::after{right:8px}
+.heutezeile.wischt-bereit::after,table.stapel tbody tr.wischt-bereit::after,ul.prio>li.wischt-bereit::after{opacity:1;border-color:currentColor}
 .fab{display:none}
 @media(max-width:900px){
   .fab{display:inline-flex;align-items:center;justify-content:center;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:45;min-height:52px;padding:0 20px;border:0;border-radius:999px;background:var(--grad);color:#fff;font:inherit;font-weight:700;font-size:16px;box-shadow:0 6px 20px #0C212840;cursor:pointer}
@@ -700,3 +700,35 @@ html.bequem ul.prio>li,html.bequem .heutezeile{padding-top:14px;padding-bottom:1
   main input[type=checkbox],main input[type=radio],.dlg input[type=checkbox],.dlg input[type=radio]{width:24px!important;height:24px!important;margin:10px!important}
 }
 @media(max-width:700px){main a[href^="tel:"],main a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}}
+
+/* Handy: Formular-Dialoge als Vollseite, Speichern-Zeile unten fest über der Tastatur */
+@media(max-width:700px){
+  .dlg.vollseite{height:100dvh;max-height:100dvh;border-radius:0;padding:14px 14px 0;animation:seiterein .2s ease-out}
+  .dlg.vollseite .dlgkopf{top:0;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px;border-bottom:1px solid var(--line);margin:-14px -14px 10px;padding-left:14px;padding-right:14px}
+  .dlg.vollseite .dlgkopf::before{display:none}
+  .dlg.vollseite form>p.row:last-child,.dlg.vollseite form>div:last-child:has(>button:not(.sec)){position:sticky;bottom:0;z-index:3;margin:12px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .dlg.vollseite form>p.row:last-child .btn:not(.sec):not(.danger),.dlg.vollseite form>div:last-child>button:not(.sec):not(.danger){flex:1}
+  @keyframes seiterein{from{transform:translateX(30px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.dlg.vollseite{animation:none}}
+
+/* Handy: Listen als kompakte Karten (Kürzel, Name, Status, Kennzahl) */
+ul.prio>li{position:relative}
+@media(max-width:700px){
+  table.stapel.kompakt tbody tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"av t r" "av u s";column-gap:12px;row-gap:2px;align-items:center;padding:10px 12px;min-height:72px;cursor:pointer}
+  table.stapel.kompakt tbody tr:has(>td>input[type=checkbox]:only-child){padding-right:56px}
+  table.stapel.kompakt tbody tr::before{content:attr(data-kuerzel);grid-area:av;grid-row:1 / span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px Archivo,sans-serif;background:var(--tint);color:var(--link)}
+  table.stapel.kompakt tbody tr[data-farbe="1"]::before{background:#FBE9D6;color:#8A4B08}
+  table.stapel.kompakt tbody tr[data-farbe="2"]::before{background:#E4F2E6;color:#1F6B33}
+  table.stapel.kompakt tbody tr[data-farbe="3"]::before{background:#EFE6F7;color:#5B2D8F}
+  table.stapel.kompakt tbody tr[data-farbe="4"]::before{background:#FADDDD;color:#9A2020}
+  table.stapel.kompakt tbody tr[data-farbe="5"]::before{background:#E8ECEE;color:#3C4A4D}
+  table.stapel.kompakt td:not([data-rolle]):not(:has(>input[type=checkbox]:only-child)){display:none}
+  table.stapel.kompakt td[data-rolle]{display:block;padding:0;border:0;min-width:0}
+  table.stapel.kompakt td[data-rolle]::before{content:none}
+  table.stapel.kompakt td[data-rolle=titel]{grid-area:t;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis}
+  table.stapel.kompakt td[data-rolle=unter]{grid-area:u;font-size:13px;color:var(--mut)}
+  table.stapel.kompakt td[data-rolle=status]{grid-area:s;justify-self:end}
+  table.stapel.kompakt td[data-rolle=rechts]{grid-area:r;justify-self:end;font-weight:600;font-size:14px;white-space:nowrap}
+  table.stapel.kompakt td+td{border-top:0}
+}

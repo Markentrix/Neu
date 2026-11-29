@@ -22,8 +22,9 @@ import './admin/kalender.js';
 import { liveHinweis } from './admin/funnel.js';
 const root = document.getElementById('app');
 
+let aufruf = 0;   // zählt Seitenwechsel: eine langsame ältere Seite darf eine neuere nie überschreiben
 async function seiteZeigen() {
-  const hash = (location.hash || '#uebersicht').slice(1);
+  const nr = ++aufruf, hash = (location.hash || '#uebersicht').slice(1);
   let seite = hash.split('/')[0].split('?')[0], inhalt;
   if (seite === 'anrufen') {   // Kurzbefehl „Anruf-Modus“ vom App-Symbol
     if (!(await anrufmodus.starten())) { location.hash = '#leads'; toast('Gerade kein Lead zum Anrufen.', 'ok'); }
@@ -39,6 +40,7 @@ async function seiteZeigen() {
     else if (V[seite]) inhalt = await V[seite](hash.split('?')[0].split('/').slice(1).join('/') || undefined);
     else { seite = 'uebersicht'; inhalt = await V.uebersicht(); }
   } catch (e) { inhalt = h('div', { class: 'msg err' }, e.message); }
+  if (nr !== aufruf) return;
   root.replaceChildren(gerüst(seite === 'kunde' ? 'kunden' : seite === 'partner' ? 'vertrieb' : seite === 'lead' ? 'leads' : (seite === 'beleg' || seite === 'neubeleg') ? 'belege' : seite, inhalt));
 }
 

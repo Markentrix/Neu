@@ -1,5 +1,8 @@
 // App-Gefühl am Handy: Lang drücken auf Listeneinträge, gemerkte Position, Foto aufnehmen und Spracheingabe an Eingabefeldern.
 import { h, dialog, vibriere } from './common.js';
+import { tastatur } from './tastatur.js';
+import { wischRegeln } from './wischregeln.js';
+import { kartenListen } from './kartenliste.js';
 
 const LANG = 'a.btn, button, a[href]';
 
@@ -129,5 +132,5 @@ function meldungsSprung() {
 export function appGefuehl() {
   if (typeof document === 'undefined') return;
   meldungsSprung();
-  langDruck(); ortMerken(); eingabeKnoepfe();
+  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen();
 }
