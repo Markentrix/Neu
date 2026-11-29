@@ -21,7 +21,7 @@ from .routes_einstellungen import router as einstellungen_router
 from .routes_vertrieb import router as vertrieb_router
 from .routes_2fa import router as zweifaktor_router
 from .routes_public import router as public_router
-from . import routes_ablaeufe, routes_kontakte, routes_postfach, routes_suche, routes_ustva, routes_zeit, routes_ausgaben, routes_kundengesundheit, routes_zeitleiste, routes_loginprotokoll, routes_mailverlauf, routes_kundenservice, routes_leadmerge, routes_kundenbild, routes_terminvorschlag, routes_agb, routes_paketverwaltung, routes_eigeneseite, routes_vertriebfluss, kalenderabo, routes_dsgvo, routes_funnel, tipps, visitenkarte
+from . import routes_ablaeufe, routes_kontakte, routes_postfach, routes_suche, routes_ustva, routes_signatur, routes_zeit, routes_ausgaben, routes_kundengesundheit, routes_zeitleiste, routes_loginprotokoll, routes_mailverlauf, routes_kundenservice, routes_leadmerge, routes_kundenbild, routes_terminvorschlag, routes_agb, routes_paketverwaltung, routes_eigeneseite, routes_vertriebfluss, kalenderabo, routes_dsgvo, routes_funnel, tipps, visitenkarte
 from .routes_onboarding import router as onboarding_router
 from .routes_vertriebqualitaet import router as vqual_router
 from .routes_pakete import router as pakete_router
@@ -176,6 +176,8 @@ app.include_router(routes_kontakte.router)
 app.include_router(routes_postfach.router)
 app.include_router(routes_suche.router)
 app.include_router(routes_ustva.router)
+app.include_router(routes_signatur.router)
+app.include_router(routes_signatur.oeffentlich)
 app.include_router(admin_router)
 app.include_router(websites_router)
 app.include_router(verwaltung_router)
@@ -298,6 +300,7 @@ app.get("/vertrieb", include_in_schema=False)(seite("vertrieb.html"))
 app.get("/einladung", include_in_schema=False)(seite("einladung.html"))
 app.get("/buchen", include_in_schema=False)(seite("buchen.html"))
 app.get("/angebot", include_in_schema=False)(seite("angebot.html"))
+app.get("/signatur", include_in_schema=False)(seite("signatur.html"))
 app.get("/termin", include_in_schema=False)(seite("termin.html"))
 app.get("/freigabe", include_in_schema=False)(seite("freigabe.html"))
 app.get("/anmelden", include_in_schema=False)(seite("anmelden.html"))

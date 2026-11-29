@@ -823,6 +823,12 @@ def postfach_abruf(cfg):
             cur.execute("DELETE FROM postfach_eingang WHERE zeit < now() - interval '90 days'")
 
 
+def signatur_pflege(cfg):
+    """Digitale Unterschrift: abgelaufene Links beenden, nach 3 und 7 Tagen erinnern (nur wenn eingeschaltet)."""
+    from . import routes_signatur
+    routes_signatur.pflege()
+
+
 def wochenrueckblick(cfg):
     """Montags ab 8 Uhr (Berlin) ein Satz zur letzten Woche als Push: für Kunden, Vertriebler und Admins. Nur Zahlen, keine Namen."""
     from zoneinfo import ZoneInfo
@@ -1321,7 +1327,7 @@ def tick():
     betrieb.notieren("jobs")   # Herzschlag für die Betriebs-Ampel
     with tx("system") as cur:
         cfg = einstellungen_lesen(cur)
-    for job in (push_spaeter_senden, tag_pushes, anruf_pushes, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
+    for job in (push_spaeter_senden, tag_pushes, anruf_pushes, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         return

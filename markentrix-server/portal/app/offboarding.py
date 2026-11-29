@@ -34,6 +34,7 @@ AUFBEWAHREN = {
     "belege": "Rechnungen und Angebote: gesetzliche Aufbewahrungsfrist (Frist vom Steuerberater/Anwalt bestätigen lassen)",
     "avv": "Auftragsverarbeitungsvertrag: Nachweis",
     "vertragsdokumente": "Verträge: gesetzliche Aufbewahrung und Nachweis",
+    "signaturen": "Digitale Unterschrift: Nachweis zum Vertrag (Aufbewahrung wie der Vertrag)",
     "buchungen": "Buchhaltung",
     "ausgaben": "Eingangsbelege: gesetzliche Aufbewahrung (Zuordnung zum Kunden wird beim Löschen gelöst, der Beleg bleibt)",
     "provisionen": "Provisionsabrechnung gegenüber dem Vertriebler (Buchhaltung)",

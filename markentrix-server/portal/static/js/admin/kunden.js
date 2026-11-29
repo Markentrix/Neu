@@ -12,6 +12,7 @@ import { ablaeufeKarte } from './ablaeufe.js';
 import { zeitKarte } from './zeit.js';
 import { kontakteKarte } from './kontakte.js';
 import { eingangKarte } from './eingang.js';
+import { signaturKarteAvv } from './signatur.js';
 import { stammdatenKarte } from './stammdatencheck.js';
 import { bildZone } from './bildzone.js';
 import { referenzKarte } from './vertraege.js';
@@ -556,6 +557,7 @@ export async function kundeDetail(kid) {
     h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), mk, stamm),
     await onboardingKarte(kid),
     await avvKarte(kid),
+    await sicher(() => signaturKarteAvv(kid)),
     await referenzKarte(kid, k),
     h('div', { class: 'card' }, h('h2', {}, 'Vertriebler'), mv, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('select', { id: 'vsel' }, h('option', { value: '' }, '– kein Vertriebler –'), partnerListe.map(p => h('option', { value: p.id, selected: p.id === k.vertriebspartner_id }, p.name + (p.status !== 'aktiv' ? ' (' + p.status + ')' : ''))))),
       knopf('Zuordnen', async () => { try { await api('/api/admin/kunden/' + kid + '/partner', { method: 'PUT', body: { partner_id: el('vsel').value || null } }); melde(mv, 'Gespeichert.', 'ok'); } catch (x) { melde(mv, x.message); } }))),
