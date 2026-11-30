@@ -2382,3 +2382,5 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 /* Handy-Kopf: Telefonnummer statt Knopf */
 @media (max-width:1240px){.nav-partner-pill{white-space:nowrap;font-size:.9375rem;letter-spacing:0}}
 @media (max-width:360px){.nav-partner-pill{font-size:.8125rem;padding:0 4px}}
+
+.deal-grid--single{grid-template-columns:minmax(0,560px)!important;justify-content:center}

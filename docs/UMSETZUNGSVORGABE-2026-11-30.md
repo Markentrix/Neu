@@ -55,3 +55,8 @@ Nicht umgesetzt (braucht Material, Entscheidung oder Serverlogik):
 - Search-Console-Auswertung, Zusammenlegen und Weiterleiten von Regional- und Branchenseiten.
 - Neue Aufnahme für das Audio „Kurz erklärt“ (Skript und Stimme nötig).
 - Die 6 Pakete der Leistungsseiten (z. B. ONE/BUSINESS/KOMPLETT auf `/leistungen/ki-automatisierung`) zeigen weiter ihre eigenen Preise aus der Preisliste; sie sind nicht auf die drei Stufen umgeschrieben.
+
+## Änderung vom 30.11.2026: Nikolaus-Special statt Weihnachtsspecial
+Die Angebote Landingpage 599 € und Unternehmenswebsite 1.099 € (Weihnachtsspecial) sind **entfernt**. An ihrer Stelle steht auf Startseite, in der Angebotsleiste und auf den beiden Landingpages (`/lp/…`) ein **Nikolaus-Special bis einschließlich 6.12.2026**: Stufe Auftritt mit 50 % Rabatt auf den Einmalpreis, **2.245 € statt 4.490 €**, Monatsrate 89 € unverändert (erstes Jahr 3.313 €, netto, nur für Unternehmer). Aktionscode `nikolaus-auftritt` (Seite, Skript und `anfrage.php` bis 6.12.2026). Der Build entfernt das Special ab dem 7.12. selbst; `/preise` zeigt es nicht. Die frühere Zeile zum Weihnachtsspecial in `llms.txt` ist ersetzt und muss nach dem 6.12. gelöscht werden.
+- **Zu klären (Preisangabe):** „statt 4.490 €“ ist ein Bezug auf den regulären Preis. Dieser steht erst seit dem 30.11.2026 auf der Seite. Vor dem Einspielen von einer Juristin oder einem Juristen prüfen lassen, ob die Preisgegenüberstellung so zulässig ist und ob der reguläre Preis tatsächlich (auch außerhalb der Aktion) verlangt wird.
+- **Annahme:** 50 % bezieht sich nur auf den Einmalpreis (wie beim Pilotangebot). Gilt der Rabatt auch auf die Monatsrate, ist die Seite anzupassen.

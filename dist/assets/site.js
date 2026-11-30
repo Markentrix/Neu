@@ -128,7 +128,7 @@ $$('[data-danke-remove]').forEach(function(el){if(el.getAttribute('data-danke-re
 function initDeal(){$$('[data-deal-until]').forEach(function(sec){var until=sec.getAttribute('data-deal-until'),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(until);if(!m)return;var end=new Date(m[1]+'-'+m[2]+'-'+m[3]+'T23:59:59+01:00'),now=new Date();if(now>end){sec.parentNode.removeChild(sec);return;}
 var left=$('[data-deal-left]',sec);if(!left)return;var days=Math.ceil((end-now)/86400000);left.textContent=days<=1?'Heute letzter Tag':'Noch '+days+' Tage';});}
 function initAktion(){var a='';try{a=new URLSearchParams(w.location.search).get('aktion')||'';}catch(e){}
-if(!/^[a-z0-9-]{1,40}$/.test(a))return;var until={'landingpage-599':'2026-12-24','website-1099':'2026-12-24'}[a];if(until&&new Date()>new Date(until+'T23:59:59+01:00'))return;$$('form input[name=aktion]').forEach(function(i){if(!i.value)i.value=a;});}
+if(!/^[a-z0-9-]{1,40}$/.test(a))return;var until={'nikolaus-auftritt':'2026-12-06'}[a];if(until&&new Date()>new Date(until+'T23:59:59+01:00'))return;$$('form input[name=aktion]').forEach(function(i){if(!i.value)i.value=a;});}
 function initStufe(){var s='';try{s=new URLSearchParams(w.location.search).get('stufe')||'';}catch(e){}
 if(/^[123]$/.test(s))$$('form input[name=stufe]').forEach(function(i){if(!i.value)i.value=s;});var n='';try{n=new URLSearchParams(w.location.search).get('anrufe')||'';}catch(e){}
 if(/^\d{1,3}$/.test(n))$$('form input[name=verpasste_anrufe]').forEach(function(i){if(!i.value)i.value=n;});on(d,'click',function(e){var b=e.target.closest?e.target.closest('[data-stufe]'):null;if(b)track('stufe_gewaehlt',{stufe:b.getAttribute('data-stufe')});});}
