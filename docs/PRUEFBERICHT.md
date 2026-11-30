@@ -563,3 +563,7 @@ In allen Stufen jetzt enthalten: Google-Profil einmalig überarbeitet, Bewertung
 ## Nachtrag 30.11.2026: Englisch und Erinnerungen präzisiert
 
 Vom Inhaber geklärt: Die englische Website umfasst alle sieben Seiten; die Bewertungsanfrage wird nach 3 und nach 7 Tagen per E-Mail erinnert. Auf Startseite, `/preise`, Anfragen-System-Seite, Nikolaus-Special und `llms.txt` ergänzt („alle Seiten“, „Erinnerung nach 3 und 7 Tagen“). **Offen:** Wer die englischen Texte bei späteren Änderungen pflegt. Geprüft: Gate.
+
+## Nachtrag 30.11.2026: LANDING START entfernt, Landingpage 1.490 €, Einzeltabelle gestrafft
+
+Auf Anweisung des Inhabers: LANDING START (1.290 €) ist von 18 Seiten entfernt (Karten, Fließtexte, FAQ und deren strukturierte Daten, Blogartikel „Landingpage oder Unternehmenswebsite“ jetzt mit drei Paketen). Die normale Landingpage (LANDING) kostet **1.490 €** einmalig (Pflege 59 € im Monat angenommen), genannt auf `/preise`, den Landingpage-Seiten, im Blog und in `llms.txt`. Die Einzeltabelle auf `/preise` ist auf neun Zeilen gekürzt und ruhiger gestaltet; auf `/portal` entfällt die Karte „Bewertungsanfragen“, weil sie in allen Stufen enthalten ist. **Nicht geprüft:** alle Blogtexte auf Folgesätze zu „Vorlagenbasis“ (Stichproben ohne Befund), Pflegepreis 59 € bei 1.490 €. Geprüft: Gate 0 Fehler, axe ohne Verstoß.

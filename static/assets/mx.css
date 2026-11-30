@@ -2410,3 +2410,10 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
   .cmp--einzeln td.na::after{content:none}
 }
 .th-note{display:block;margin-top:2px;font-weight:400;font-size:.8125rem;color:var(--muted);line-height:1.3}
+
+/* Einzeln buchen: ruhig und hochwertig */
+.cmp--einzeln thead th{background:transparent;font-weight:600;color:var(--muted);letter-spacing:.1em}
+.cmp--einzeln th,.cmp--einzeln td{padding-top:16px;padding-bottom:16px}
+.cmp--einzeln tbody th[scope=row]{font-weight:700}
+.cmp--einzeln .cmp-group th{background:transparent;color:var(--pfau);padding-top:28px;padding-bottom:8px;border-bottom:2px solid var(--tiefsee)}
+.cmp--einzeln td:nth-child(3),.cmp--einzeln td:nth-child(4){font-family:var(--f-head);font-size:1.0625rem}

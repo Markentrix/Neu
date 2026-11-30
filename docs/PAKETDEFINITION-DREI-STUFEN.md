@@ -40,3 +40,8 @@ In **allen drei Stufen** enthalten (Preise unverändert):
 - Website auch auf Englisch (weitere Sprachen bleiben nicht enthalten)
 
 Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewertungsanfragen“ und in allen Stufen „Übersetzungen“. Die Herleitung der Stufenpreise im PDF (Zusammensetzung aus Preisliste) gilt für Stufe 1 nicht mehr unverändert, weil Stufe 1 jetzt mehr enthält. Auf der Seite ist die Änderung auf Startseite, `/preise` (Karten, Vergleichstabelle, „Nicht enthalten“), `/leistungen/anfragen-system`, Nikolaus-Special, strukturierten Daten und `llms.txt` umgesetzt. **Vom Inhaber geklärt (30.11.2026):** Englisch gilt für alle sieben Seiten, die Bewertungsanfrage wird nach 3 und nach 7 Tagen per E-Mail erinnert. **Noch offen:** Wer pflegt die englischen Texte bei späteren Änderungen (zählt das zu den kleinen Inhaltsänderungen in der Monatsrate)?
+
+## Änderung des Inhabers vom 30.11.2026 (Einzelpreise)
+- **LANDING START (1.290 €) wird nicht mehr angeboten** und ist von allen Seiten entfernt (Karten, Texte, FAQ, strukturierte Daten, `llms.txt`).
+- **LANDING (normale Landingpage): 1.490 € einmalig**, Pflege 59 € im Monat (unverändert angenommen; bitte bestätigen).
+- Die Einzeltabelle auf `/preise` ist gestrafft: Agent (ONE, BUSINESS, KOMPLETT), Website (LANDING, BUSINESS WEB, WEB + FUNNEL), Sichtbarkeit und Marke (Lokale Sichtbarkeit, Social Media, Logo und Erscheinungsbild ab 1.290 €). Entfallen sind ENTERPRISE (jetzt „mehrere Standorte auf Anfrage“), die einzelnen Bausteine Bewertungsanfragen, Newsletter und Google-Postings sowie die drei CI-Stufen als eigene Zeilen (CI BASIC 1.290 €, CI BUSINESS 2.490 €, CI PREMIUM 4.490 € bleiben im Angebot).
