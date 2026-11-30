@@ -581,3 +581,9 @@ Die Site-ID des Portal-Eintrags „Eigene Website (markentrix.de)“ steht jetzt
 ## Nachtrag 30.11.2026: Startseite umgestellt (Reihenfolge und Straffung)
 
 Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6.12.), Problem, So funktioniert es, „Sie sprechen mit dem, der Ihre Website baut“ (früher letzter Abschnitt), Projekte mit Bewertungszeile, Stufen, Garantie, Website-Check. Der Bewertungsblock ohne Zitate entfällt auf der Startseite (bleibt auf `/referenzen`). Stufenkarten auf der Startseite mit drei Stichpunkten und einer Zeile „In jeder Stufe“; Garantie zweispaltig mit den vier Schritten rechts. Die Kurzfassung der Stufen auf den neun Branchenseiten bleibt unverändert. Geprüft: Gate, axe, Darstellung bei 390 und 1280 px. **Nicht geprüft:** Einfluss auf Absprungrate und Anfragen (nach dem Einspielen vier Wochen messen).
+
+## Nachtrag 30.11.2026: Bewertungsblock wieder auf der Startseite
+**Geändert:** `{{> google-bewertungen}}` steht wieder auf der Startseite zwischen Projekten und Stufen; die statische Zeile „11 Bewertungen bei Google“ bei den Projekten entfällt (der Block zeigt dieselbe Zahl als Rückfall).
+**Geprüft:** Portal-Abruf (Herkunft markentrix.de) liefert weiterhin keine Bewertungen (Place-ID im Portal ist ein API-Schlüssel); der Block zeigt dann die Zahl 11 mit Links zu Google. `tools/qa.py`: 0 Fehler.
+**Nicht geprüft:** Darstellung mit echten Bewertungen von der Startseite aus (erst nach Korrektur der Place-ID im Portal). **OFFEN:** Place-ID im Portal korrigieren, Google-Schlüssel erneuern und einschränken.
+**Zielgruppe:** Inhaber nennt als Zielgruppe mittelständische Unternehmen; Seite spricht bisher Handwerk und Werkstätten an (H1, Titel, Branchenseiten). Anpassung OFFEN, nicht umgesetzt.
