@@ -35,5 +35,21 @@ Handy-Kopf „Anrufen“, „Livegang“ statt „Go-Live“, Knopftexte (Kern v
 4. Aussage „11 Bewertungen bei Google (Stand November 2026)“ ist von Hand gepflegt; Site-ID im Portal fehlt noch.
 5. `llms.txt` nennt das Weihnachtsspecial: nach dem 24.12. die Zeile entfernen.
 
-## Paket C: nicht umgesetzt
-Seiten `/leistungen/ki-automatisierung` (zu „Immer erreichbar“, Stand der Verfügbarkeit), `/leistungen/webdesign` (zu „Auftritt“), `/website-handwerker`, `/website-autowerkstatt`, `/portal` (Agent-Wortlaut); „Ein Wort für den Agenten“ auf allen Seiten; Eyebrow-Zeilen auf allen Seiten; Rechner auf verpasste Anrufe; Website-Check: drei Befunde in Alltagssprache; Zitate/Zahlen, echte Fotos; Search-Console-Auswertung und Zusammenlegen/Weiterleitungen der Regional- und Branchenseiten. Rund 60 Unterseiten nennen noch die alten Paketnamen (ONE, BUSINESS WEB, CI BASIC, LOCAL VISIBILITY …); die neue Preisseite zeigt sie nicht mehr.
+## Paket C: Stand 30.11.2026 (zweiter Durchgang)
+Erledigt:
+- „Agent“ statt „KI-Assistent“ im Fließtext (51 Stellen, auch in FAQ-Daten). Stehen geblieben: Überschriften, Linktexte und die Bedeutung „KI-Assistenten“ = fremde KI-Antwortsysteme (GEO-Seiten).
+- Eyebrow-Zeilen direkt über H1/H2 entfallen im Build (`strip_eyebrows` in `tools/build.py`); Eyebrows in Karten, Angebotsblock, Modal und Fußblock bleiben.
+- `/leistungen/ki-automatisierung` (Title mit „KI-Telefonassistent“, H1 „Der Agent für Telefon, WhatsApp und E-Mail …“, Stand nur noch „seit November 2026“), `/leistungen/webdesign` (H1 „Der Auftritt, der Anfragen annimmt“, Preiszeile), `/website-handwerker` und `/website-autowerkstatt` (H1 „Website und Agent …“).
+- Alle neun Branchenseiten: „Drei Wege“ mit den alten Paketkarten ersetzt durch die drei Stufen (Partial `stufen-kurz`), erfundene „Beispielszenarien“ entfernt.
+- Rechner `/roi-rechner`: auf verpasste Anrufe umgebaut (vier Eingaben, entgangener Rohertrag als Obergrenze, passende Stufe, Hinweis bei Nicht-Rechnen auf Stufe Auftritt, Eingabe der Anrufe geht ins Kontaktformular).
+- Website-Check: neue H1, Ergebnis-Knopf „Ergebnis in 30 Minuten besprechen“, zweiter Knopf entfällt.
+- Preisseite: Tabelle „Namen der Pakete auf den Leistungsseiten“ ordnet ONE, BUSINESS WEB, CI BASIC usw. den Stufen zu (keine neuen Preise).
+- Suchbegriffe: `docs/KEYWORDS.md`, Prüfung `tools/keyword_check.py` (in `tools/qa.py`), Titel von Start und Preise gekürzt, FAQPage-Daten auf der Preisseite, interne Links Startseite/Fuß auf die lokalen Seiten.
+
+Nicht umgesetzt (braucht Material, Entscheidung oder Serverlogik):
+- Website-Check: „Befunde in drei Sätzen“ und die neuen Bereichsnamen (Auswertung kommt vom Server, live nicht testbar).
+- Zitate und Zahlen der Referenzbetriebe, echte Fotos und Bildschirmfotos aus dem Portal, Nummer zum Ausprobieren des Agenten.
+- Weitere Leistungsseiten (Portal, Prozess, FAQ) nur im Wortlaut „Agent“/„Livegang“ angepasst, nicht inhaltlich umgebaut.
+- Search-Console-Auswertung, Zusammenlegen und Weiterleiten von Regional- und Branchenseiten.
+- Neue Aufnahme für das Audio „Kurz erklärt“ (Skript und Stimme nötig).
+- Die 6 Pakete der Leistungsseiten (z. B. ONE/BUSINESS/KOMPLETT auf `/leistungen/ki-automatisierung`) zeigen weiter ihre eigenen Preise aus der Preisliste; sie sind nicht auf die drei Stufen umgeschrieben.

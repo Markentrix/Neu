@@ -175,8 +175,8 @@
       var cta = el('div', 'card card--lg card--soft chk-cta');
       cta.appendChild(el('h3', null, 'Welche Punkte zuerst, und was bringen sie?'));
       cta.appendChild(el('p', 'muted', 'Die einzelnen Befunde, ihre Reihenfolge und die Umsetzung besprechen wir im kostenlosen Erstgespräch. Rund 30 Minuten, unverbindlich, Rückmeldung werktags innerhalb von 24 Stunden.'));
-      var row = el('div', 'row mt-2'); var a = el('a', 'btn btn--primary btn--lg', 'Erstgespräch buchen'); a.href = '/kontakt'; a.setAttribute('data-open-modal', ''); a.setAttribute('data-aktion', 'website-check'); row.appendChild(a);
-      var b2 = el('a', 'btn btn--secondary btn--lg', 'SEO und GEO ansehen'); b2.href = '/leistungen/seo-geo'; row.appendChild(b2); cta.appendChild(row); found.appendChild(cta);
+      var row = el('div', 'row mt-2'); var a = el('a', 'btn btn--primary btn--lg', 'Ergebnis in 30 Minuten besprechen'); a.href = '/kontakt'; a.setAttribute('data-open-modal', ''); a.setAttribute('data-aktion', 'website-check'); row.appendChild(a);
+      cta.appendChild(row); found.appendChild(cta);
       var smp = (r.sample && r.sample.length) ? ' Stichprobe interner Seiten: ' + r.sample.map(function (x) { return x.path; }).join(', ') + '.' : '';
       found.appendChild(el('p', 'tiny mt-3', 'Geprüft wurden Startseite, robots.txt, Sitemap, llms.txt, eine nicht vorhandene Adresse und eine Stichprobe interner Seiten, einmalig, in ' + r.seconds + ' Sekunden.' + smp + ' Nicht geprüft werden Rankings, die tatsächliche Ladezeit auf dem Smartphone, Texte, Backlinks, Google-Bewertungen und die rechtliche Vollständigkeit von Impressum und Datenschutzerklärung. Die Wertung ist eine Einordnung nach unserem Prüfkatalog, kein Google-Ranking, keine Zertifizierung und keine Prognose von Anfragen oder Umsatz.'));
       found.hidden = false;
@@ -577,20 +577,25 @@
   function initRoi() {
     var root = $('[data-roi]'); if (!root) return;
     var f = {};
-    ['missed', 'order', 'recover', 'sched', 'wage'].forEach(function (k) { f[k] = $('[name=' + k + ']', root); });
+    ['calls', 'share', 'value', 'margin'].forEach(function (k) { f[k] = $('[name=' + k + ']', root); });
     var o = {};
-    ['lost', 'recovered', 'hours', 'payback'].forEach(function (k) { o[k] = $('[data-out=' + k + ']', root); });
-    function paint(inp, fmt) { if (!inp || inp.type !== 'range') return; var pct = (inp.value - inp.min) / (inp.max - inp.min) * 100; inp.style.setProperty('--pct', pct + '%'); var out = $('output[for=' + inp.id + ']', root); if (out) out.textContent = fmt(inp.value); }
+    ['lost', 'tier', 'note'].forEach(function (k) { o[k] = $('[data-out=' + k + ']', root); });
+    var cta = $('[data-roi-cta]');
+    function paint(inp, fmt) { if (!inp || inp.type !== 'range') return; var pct = (inp.value - inp.min) / (inp.max - inp.min) * 100; inp.style.setProperty('--pct', pct + '%'); var out = $('output[for=' + inp.id + ']', root); if (out) out.textContent = fmt(+inp.value); }
     function calc() {
-      paint(f.missed, function (v) { return v; }); paint(f.order, fmtEUR); paint(f.recover, function (v) { return v + ' %'; });
-      paint(f.sched, function (v) { return v + ' h'; }); paint(f.wage, function (v) { return v + ' €'; });
-      var missed = +f.missed.value, order = +f.order.value, rec = +f.recover.value / 100, sched = +f.sched.value, wage = +f.wage.value;
-      var lost = missed * 4.33 * 0.2 * order;                 // entgangener Umsatz je Monat
-      var recovered = lost * rec;                              // davon zurückholbar
-      var hours = sched * 4.33 * 0.5;                          // vermeidbare Stunden je Monat
-      tween(o.lost, lost, fmtEUR); tween(o.recovered, recovered, fmtEUR);
-      tween(o.hours, Math.round(hours), function (v) { return Math.round(v) + ' h'; });
-      tween(o.payback, recovered + hours * wage, fmtEUR);
+      paint(f.calls, function (v) { return v; }); paint(f.share, function (v) { return v + ' %'; });
+      paint(f.value, fmtEUR); paint(f.margin, function (v) { return v + ' %'; });
+      var calls = +f.calls.value, share = +f.share.value / 100, value = +f.value.value, margin = +f.margin.value / 100;
+      var lost = calls * 4.33 * share * value * margin;      // entgangener Rohertrag je Monat (Obergrenze)
+      tween(o.lost, lost, fmtEUR);
+      if (lost >= 899) {
+        o.tier.textContent = 'Immer erreichbar';
+        o.note.textContent = 'Der Agent am Telefon kostet 899 € im Monat (einmalig 6.480 €). Bei Ihren Eingaben gehen rechnerisch bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat verloren.';
+      } else {
+        o.tier.textContent = 'Auftritt';
+        o.note.textContent = 'Bei Ihren Eingaben trägt sich der Agent am Telefon rechnerisch nicht (899 € im Monat gegenüber bis zu ' + fmtEUR(lost) + ' Rohertrag). Die Stufe Auftritt kostet 89 € im Monat (einmalig 4.490 €).';
+      }
+      if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (lost >= 899 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
     }
     Object.keys(f).forEach(function (k) { if (f[k]) { on(f[k], 'input', calc); on(f[k], 'change', calc); } });
     calc();
@@ -726,6 +731,8 @@
   function initStufe() {
     var s = ''; try { s = new URLSearchParams(w.location.search).get('stufe') || ''; } catch (e) { }
     if (/^[123]$/.test(s)) $$('form input[name=stufe]').forEach(function (i) { if (!i.value) i.value = s; });
+    var n = ''; try { n = new URLSearchParams(w.location.search).get('anrufe') || ''; } catch (e) { }
+    if (/^\d{1,3}$/.test(n)) $$('form input[name=verpasste_anrufe]').forEach(function (i) { if (!i.value) i.value = n; });
     on(d, 'click', function (e) { var b = e.target.closest ? e.target.closest('[data-stufe]') : null; if (b) track('stufe_gewaehlt', { stufe: b.getAttribute('data-stufe') }); });
   }
 

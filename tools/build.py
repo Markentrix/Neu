@@ -36,6 +36,11 @@ DEAL_RE = re.compile(r'<(a|section)\b[^>]*\bdata-deal-until="(\d{4}-\d{2}-\d{2})
 
 CARD_RE = re.compile(r'<a class="(card card--hover[^"]*)" href="([^"]+)"([^>]*)>(.*?)</a>', re.S)
 
+EYEBROW_RE = re.compile(r'<span class="eyebrow">[^<]*</span>\s*(?=<h[12]\b)')
+def strip_eyebrows(s):
+    """Kleine Großbuchstaben-Zeilen direkt über einer H1/H2 entfallen (Umsetzungsvorgabe 30.11.2026: die Überschrift trägt allein)."""
+    return EYEBROW_RE.sub('', s)
+
 def card_links(s):
     """Karten, die als ganzer Block ein Link sind, bekommen den Link nur auf der Überschrift (kurzer, aussagekräftiger Linktext).
     Die ganze Karte bleibt klickbar (Überlagerung per CSS .card-link::after). Betrifft alle Karten mit genau einer H3."""
@@ -159,7 +164,7 @@ def render(layout, meta, body, partials, overview=''):
                 break
             s = n
         return s
-    body = card_links(expire_deals(sub_partials(body)))
+    body = card_links(strip_eyebrows(expire_deals(sub_partials(body))))
     path = meta.get('path', '/')
     canonical = SITE + path
     ld = meta.get('ld', '').strip()

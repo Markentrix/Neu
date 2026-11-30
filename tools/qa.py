@@ -105,6 +105,11 @@ for js in glob.glob(ROOT + '/static/assets/*.js'):
     if re.search(r"localStorage\.getItem\(\s*['\"]mx-consent", open(js, encoding='utf-8').read()):
         err(f'{os.path.basename(js)} liest mx-consent direkt; Gültigkeit nur über window.mxConsent prüfen')
 
+# 4b Ziel-Suchbegriffe: Zielseite trägt den Begriff in Title, H1 und erstem Absatz (tools/keyword_check.py, docs/KEYWORDS.md)
+r = run([sys.executable, 'tools/keyword_check.py'])
+for line in r.stdout.splitlines():
+    if line.startswith('LÜCKE') or line.startswith('FEHLT'): err('Suchbegriff: ' + line.split('  ', 1)[0].strip() + ' ' + line.split('→', 1)[-1].strip() if '→' in line else 'Suchbegriff: ' + line.strip())
+
 # 5 Ausgabe -----------------------------------------------------------------------------------------------------------
 for n in sorted(set(notes)): print('HINWEIS', n)
 for e in errors: print('FEHLER ', e)

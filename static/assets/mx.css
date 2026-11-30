@@ -2378,3 +2378,4 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 .checks--cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
 @media (max-width:720px){.checks--cols{grid-template-columns:minmax(0,1fr)}}
 .zusagen{gap:clamp(14px,2.4vw,28px)}
+.cmp td a,.cmp th a{text-decoration:underline;text-underline-offset:.15em}
