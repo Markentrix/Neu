@@ -519,3 +519,7 @@ Auf Anweisung des Inhabers („alles in Perfektion“) umgesetzt: neuer Kopf und
 ## Nachtrag 30.11.2026: Abschluss der Umsetzungsvorgabe, Suchbegriffe
 
 Zweiter Durchgang (Einzelheiten in `docs/UMSETZUNGSVORGABE-2026-11-30.md`): Wortlaut „Agent“, Eyebrow-Zeilen, Leistungs- und Branchenseiten, Rechner auf verpasste Anrufe, Website-Check-Knöpfe, Zuordnung der alten Paketnamen, Suchbegriff-Prüfung (`docs/KEYWORDS.md`, `tools/keyword_check.py`, im Gate), FAQ-Daten auf der Preisseite, kürzere Titel von Start und Preise, interne Links. **Ranking:** Ein Platz auf Seite 1 bei Google lässt sich nicht zusagen; die Seite ist technisch und inhaltlich auf die Zielbegriffe ausgerichtet, die Wirkung hängt von Wettbewerb, Verlinkung, Bewertungen und Zeit ab (siehe `docs/KEYWORDS.md`). **Nicht geprüft:** tatsächliche Platzierungen (kein Search-Console-Zugang), Darstellung auf echten Geräten, rechtliche Wirksamkeit der Preis- und Garantieangaben, Rechnerergebnis gegen reale Betriebsdaten.
+
+## Nachtrag 30.11.2026: Entscheidungen des Inhabers umgesetzt
+
+(1) Stufenkarten nennen die enthaltenen Leistungen (Google-Profil und Bewertungsanfragen bei Stufe 2 und 3). (2) Garantie umformuliert: „Ihre Monatsrate beginnt erst, wenn Ihre Seite online ist. Ziel: live in 15 Werktagen.“ (Seite, Meta-Beschreibung der Preisseite, `llms.txt`); Entwurf für den Angebotssatz in `docs/ANGEBOT-KLAUSEL-LIVEGANG.md`, **juristische Prüfung steht aus**. (3) Weihnachtsspecial von `/preise` entfernt. Geprüft: Gate, axe, Darstellung. **Nicht geprüft:** rechtliche Wirksamkeit des Wortlauts.

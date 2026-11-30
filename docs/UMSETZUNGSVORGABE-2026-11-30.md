@@ -28,12 +28,14 @@ Handy-Kopf „Anrufen“, „Livegang“ statt „Go-Live“, Knopftexte (Kern v
 - Mehrverbrauch: 0,55 € je Minute (Zusatzoptionen der Vorgabe). Die Vorgabe nennt an anderer Stelle auch 0,49 €; bitte bestätigen.
 - Die Frage „Kann ich später in eine höhere Stufe wechseln?“ wird neutral beantwortet (Erweiterungen vorab schriftlich, Umfang und Preis vor Beginn). Ob ein Wechsel zugesagt wird, entscheiden Sie.
 
-## OFFEN: Ihre Bestätigung nötig
-1. **Preise Stufe 2:** 5.490 € / 549 € weichen von der Summe aus Preisliste (Business Web 4.490 + ONE 1.490 − 500 Kombivorteil = 5.480 €; Monatsraten 89 + 349 = 438 €) ab. Gewollt?
-2. **Garantie** („Live in 15 Werktagen. Sonst zahlen Sie keine Monatsrate, bis Ihre Seite online ist.“): Wortlaut mit den AGB abgleichen lassen. Die AGB (27.11.2026) enthalten keine Garantie; § 9 Abs. 2 regelt Beginn der Laufzeit.
-3. **Weihnachtsspecial (599 € / 1.099 €)** steht bis 24.12. neben den neuen Stufenpreisen; Einstieg „Landingpage“ kostet regulär 2.290 €. Gewollt?
-4. Aussage „11 Bewertungen bei Google (Stand November 2026)“ ist von Hand gepflegt; Site-ID im Portal fehlt noch.
-5. `llms.txt` nennt das Weihnachtsspecial: nach dem 24.12. die Zeile entfernen.
+## Entschieden am 30.11.2026 (Inhaber: „so“)
+1. **Stufe 2:** Die Karten nennen jetzt ausdrücklich, was in 5.490 € und 549 € im Monat steckt (Agent, Terminbuchung, Google-Profil und Bewertungsanfragen, auch bei Stufe 3). Preise unverändert. Wer die Summe aus der Preisliste bevorzugt (5.480 € / 438 €), sagt es, dann ändere ich die Beträge.
+2. **Garantie:** Überschrift jetzt „Ihre Monatsrate beginnt erst, wenn Ihre Seite online ist. Ziel: live in 15 Werktagen.“ Der Satz gehört ins Angebot: Entwurf in `docs/ANGEBOT-KLAUSEL-LIVEGANG.md`, vor dem Einspielen juristisch prüfen lassen. Auf der Startseite steht im Kopf weiterhin „Live in 15 Werktagen“ (Vorgabe).
+3. **Weihnachtsspecial:** von `/preise` entfernt; bis 24.12. nur noch Startseite, Landingpages und Angebotsleiste.
+
+## Weiterhin offen
+- Aussage „11 Bewertungen bei Google (Stand November 2026)“ ist von Hand gepflegt; Site-ID im Portal fehlt noch.
+- `llms.txt` nennt das Weihnachtsspecial: nach dem 24.12. die Zeile entfernen.
 
 ## Paket C: Stand 30.11.2026 (zweiter Durchgang)
 Erledigt:
