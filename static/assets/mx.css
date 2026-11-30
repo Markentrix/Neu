@@ -2429,3 +2429,35 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 .guarantee .guarantee-steps li:last-child{margin-bottom:0}
 @media (max-width:900px){.guarantee{grid-template-columns:minmax(0,1fr)}.guarantee .guarantee-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.guarantee .guarantee-steps li{margin-bottom:0}}
 @media (max-width:720px){.hero-proof{align-items:flex-start}.proof-face{width:40px;height:40px}}
+
+/* Conversion: Empfehlung, Anker, Verlust, Für wen, Erstgespräch */
+.offer-bar-left{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:700;white-space:nowrap}
+.offer-bar-left:empty{display:none}
+.tier--rec{position:relative;z-index:1}
+.tier--rec .tier-flag{font-size:.875rem;padding:6px 12px}
+@media (min-width:900px){.tiers .tier--rec{transform:translateY(-12px);box-shadow:0 18px 44px rgba(12,33,40,.16)}}
+.tier--top{border-top:4px solid var(--tiefsee)}
+.tier-flag--dark{background:var(--tiefsee);color:#FFFFFF}
+.vl-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.vl-card{padding:clamp(20px,3vw,36px);border:1px solid var(--border);border-radius:12px;background:#FFFFFF}
+.vl-card--alt{background:var(--salz,#F4F6F7)}
+.vl-card h2{margin-top:0}
+.vl-list{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.vl-list li{position:relative;padding-left:22px;color:var(--text)}
+.vl-list li::before{content:"";position:absolute;left:0;top:.7em;width:10px;height:2px;background:var(--tiefsee)}
+.fw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.fw-col{padding:clamp(20px,3vw,32px);border:1px solid var(--border);border-radius:12px;background:#FFFFFF}
+.fw-col h3{margin-top:0}
+.fw-col--not{background:var(--salz,#F4F6F7)}
+.nots{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.nots li{position:relative;padding-left:30px;color:var(--text)}
+.nots li::before{content:"";position:absolute;left:0;top:.72em;width:14px;height:2px;margin-left:3px;background:var(--muted)}
+.eg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.eg-steps{margin:0;padding:0;list-style:none;counter-reset:eg;display:flex;flex-direction:column;gap:14px}
+.eg-steps li{position:relative;padding:14px 0 14px 54px;border-top:1px solid var(--border);counter-increment:eg}
+.eg-steps li:first-child{border-top:0}
+.eg-steps li::before{content:counter(eg);position:absolute;left:0;top:12px;width:36px;height:36px;border-radius:50%;background:var(--pfau);color:#FFFFFF;font-family:var(--f-head);font-weight:700;display:flex;align-items:center;justify-content:center}
+.eg-steps b{display:block;color:var(--tiefsee)}
+@media (max-width:900px){.vl-grid,.fw-grid,.eg{grid-template-columns:minmax(0,1fr)}}
+
+.vl-card h2,.fw-col h3{font-size:clamp(1.375rem,2.2vw,1.625rem);line-height:1.2}

@@ -587,3 +587,21 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Geprüft:** Portal-Abruf (Herkunft markentrix.de) liefert weiterhin keine Bewertungen (Place-ID im Portal ist ein API-Schlüssel); der Block zeigt dann die Zahl 11 mit Links zu Google. `tools/qa.py`: 0 Fehler.
 **Nicht geprüft:** Darstellung mit echten Bewertungen von der Startseite aus (erst nach Korrektur der Place-ID im Portal). **OFFEN:** Place-ID im Portal korrigieren, Google-Schlüssel erneuern und einschränken.
 **Zielgruppe:** Inhaber nennt als Zielgruppe mittelständische Unternehmen; Seite spricht bisher Handwerk und Werkstätten an (H1, Titel, Branchenseiten). Anpassung OFFEN, nicht umgesetzt.
+
+## Nachtrag 30.11.2026: Conversion-Überarbeitung (Startseite, Preise)
+**Umgesetzt:**
+- Hero: H1 bleibt (Suchbegriff zuerst, Regel „höchstens 70 Zeichen / keine Absolutversprechen“). Ergebnis jetzt in der Unterzeile („Das Telefon klingelt, während Sie arbeiten? Der Agent nimmt an.“), Belegzeile: 11 Google-Bewertungen (Stand November 2026) · 3 Referenzen online · Festpreis · Christian Wien baut Ihre Seite selbst.
+- Stufen: Anfragen-System als „Unsere Empfehlung“ stärker hervorgehoben (größeres Etikett, ab 900 px angehoben, kräftigerer Schatten); „Immer erreichbar“ mit Etikett „Telefon inklusive“ und Satz „Der Agent geht ans Telefon, wenn Sie es nicht können“. Farbe bleibt Kupfer, kein Grün (Markenhandbuch).
+- Neuer Block unter den Preisen (`verlust`): „Was kostet Sie ein verlorener Auftrag?“ (nur Rechenweg mit 549 €, Verweis auf den Rechner, keine erfundene Auftragssumme) und „Was passiert, wenn Sie nichts ändern?“ (drei Aussagen ohne Zahlen). Startseite und /preise.
+- Website-Check als kleine Zusage direkt hinter dem Problem-Abschnitt (statt am Seitenende), Block „Was passiert im Erstgespräch?“ (`erstgespraech`) auf Startseite und /preise, Block „Für wen Markentrix gebaut ist. Und für wen nicht.“ (`fuer-wen`) auf der Startseite.
+- Person: „Grube“-Bild und „Ich baue jede Seite selbst: kein Praktikant, kein Ticketsystem“.
+- Nikolaus-Special: Restzeit („Noch 7 Tage“) auch in der Angebotsleiste, Hinweis „danach wieder 4.490 €“; Garantie nennt die Zahlung der zweiten Hälfte bei Abnahme (laut Zahlungsplan der Paketdefinition).
+**Geprüft:** `tools/qa.py` 0 Fehler; axe über 96 Seiten, 0 auffällig, keine JS-Fehler (390 und 1440 px); Sichtprüfung Desktop und Mobil (Hero, Stufen, Verlust, Für wen). Kein horizontales Scrollen.
+**Bewusst nicht umgesetzt (Begründung):**
+- H1 „In 15 Werktagen nie wieder einen Auftrag verlieren …“: Absolutversprechen, nicht belegbar, verstößt gegen H1-Regel.
+- „Nur noch X Plätze“, „X % mehr Anfragen“, „Rückrufquote 94 %“, Auftrag „à 800–1.200 €“: keine belegten Zahlen. Zahlen erst nach schriftlicher Freigabe des Kunden.
+- Video-Testimonials: Material fehlt. **OFFEN:** 30–45-Sekunden-Videos von ElbDetail, Pony Club Lila, Anadolu Market samt schriftlicher Freigabe.
+- Geld-zurück-Garantie nach 30 Tagen: wirtschaftliche und rechtliche Entscheidung des Inhabers; nicht auf die Seite gesetzt. **OFFEN:** Entscheidung und AGB-Abgleich.
+- Anrede „du“: Seite bleibt bei „Sie“ (einheitlich).
+- Zielgruppe Mittelstand statt Handwerk: Inhaber hat sich widersprüchlich geäußert; Anpassung von H1, Titel und Branchenseiten **OFFEN**.
+**Nicht geprüft:** Wirkung auf die Abschlussquote (keine Messdaten). Agenda des Erstgesprächs ist ein Vorschlag und vom Inhaber zu bestätigen. Der Hinweis „Pilotangebot: erste zwei Pilotkunden“ auf /preise steht noch und kollidiert eventuell mit dem Nikolaus-Special; Gültigkeit prüfen.

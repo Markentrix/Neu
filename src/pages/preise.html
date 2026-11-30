@@ -27,8 +27,8 @@ ld: |
     <h2 id="stufen-title" class="problem-h">Wählen Sie die Stufe, die zu Ihrem Betrieb passt.</h2>
     <div class="tiers">
       <article class="tier"><h3>Auftritt</h3><p class="tier-sub">Gefunden werden und gut aussehen.</p><p class="tier-price"><b>4.490 €</b><span>einmalig, und 89 € im Monat</span></p><ul class="checks tier-list"><li>Website mit bis zu sieben Seiten, Texte und Bildauswahl von Markentrix</li><li>Kundenportal enthalten</li><li>Kontaktformular und Rückrufwunsch</li><li>Grundlagen für Google und KI-Antworten</li><li>Google-Profil einmalig überarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen</li><li>Website auch auf Englisch, alle Seiten</li></ul><p class="tier-plan">Zahlung: 2.245 € bei Auftrag, 2.245 € bei Abnahme, danach 89 € monatlich ab Livegang.</p><a class="btn btn--secondary btn--block" href="/kontakt?stufe=1" rel="nofollow" data-stufe="1">Erstgespräch buchen</a></article>
-      <article class="tier tier--rec"><span class="tier-flag">Empfehlung</span><h3>Anfragen-System</h3><p class="tier-sub">Jede Anfrage wird beantwortet.</p><p class="tier-price"><b>5.490 €</b><span>einmalig, und 549 € im Monat</span></p><ul class="checks tier-list"><li>Website wie Auftritt</li><li>Agent für WhatsApp oder E-Mail, 1.500 Nachrichten</li><li>Online-Terminbuchung</li><li>Google-Profil einmalig überarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen</li><li>Website auch auf Englisch, alle Seiten</li></ul><p class="tier-plan">Zahlung: 2.745 € bei Auftrag, 2.745 € bei Abnahme, danach 549 € monatlich ab Livegang.</p><a class="btn btn--primary btn--block" href="/kontakt?stufe=2" rel="nofollow" data-stufe="2">Erstgespräch buchen</a></article>
-      <article class="tier"><h3>Immer erreichbar</h3><p class="tier-sub">Kein Anruf geht mehr verloren.</p><p class="tier-price"><b>6.480 €</b><span>einmalig, und 899 € im Monat</span></p><ul class="checks tier-list"><li>Website wie Auftritt</li><li>Agent für Telefon und WhatsApp, 600 Minuten, 3.000 Nachrichten</li><li>Online-Terminbuchung</li><li>Google-Profil einmalig überarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen</li><li>Website auch auf Englisch, alle Seiten</li></ul><p class="tier-plan">Zahlung: 3.240 € bei Auftrag, 3.240 € bei Abnahme, danach 899 € monatlich ab Livegang.</p><a class="btn btn--secondary btn--block" href="/kontakt?stufe=3" rel="nofollow" data-stufe="3">Erstgespräch buchen</a></article>
+      <article class="tier tier--rec"><span class="tier-flag">Unsere Empfehlung</span><h3>Anfragen-System</h3><p class="tier-sub">Jede Anfrage wird beantwortet.</p><p class="tier-price"><b>5.490 €</b><span>einmalig, und 549 € im Monat</span></p><ul class="checks tier-list"><li>Website wie Auftritt</li><li>Agent für WhatsApp oder E-Mail, 1.500 Nachrichten</li><li>Online-Terminbuchung</li><li>Google-Profil einmalig überarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen</li><li>Website auch auf Englisch, alle Seiten</li></ul><p class="tier-plan">Zahlung: 2.745 € bei Auftrag, 2.745 € bei Abnahme, danach 549 € monatlich ab Livegang.</p><a class="btn btn--primary btn--block" href="/kontakt?stufe=2" rel="nofollow" data-stufe="2">Erstgespräch buchen</a></article>
+      <article class="tier tier--top"><span class="tier-flag tier-flag--dark">Telefon inklusive</span><h3>Immer erreichbar</h3><p class="tier-sub">Der Agent geht ans Telefon, wenn Sie es nicht können.</p><p class="tier-price"><b>6.480 €</b><span>einmalig, und 899 € im Monat</span></p><ul class="checks tier-list"><li>Website wie Auftritt</li><li>Agent für Telefon und WhatsApp, 600 Minuten, 3.000 Nachrichten</li><li>Online-Terminbuchung</li><li>Google-Profil einmalig überarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen</li><li>Website auch auf Englisch, alle Seiten</li></ul><p class="tier-plan">Zahlung: 3.240 € bei Auftrag, 3.240 € bei Abnahme, danach 899 € monatlich ab Livegang.</p><a class="btn btn--secondary btn--block" href="/kontakt?stufe=3" rel="nofollow" data-stufe="3">Erstgespräch buchen</a></article>
     </div>
     <p class="tier-note small muted">Pilotangebot: Für die ersten zwei Pilotkunden (nur Unternehmen) gilt 50 % Nachlass auf die einmalige Einrichtung des Agenten, solange beide Plätze nicht vergeben sind. Die Monatsraten bleiben unverändert.</p>
     <details class="more cmp-wrap" open>
@@ -66,6 +66,8 @@ ld: |
 {{> garantie}}
 
 <!-- ══ Einzeln buchen ══ -->
+{{> verlust}}
+
 <section class="sec sec--sm pp-sec" id="einzeln" aria-labelledby="einzeln-title">
   <div class="wrap">
     <span id="einstiege"></span><span id="zusatz"></span>
@@ -174,6 +176,8 @@ ld: |
 {{> rueckruf}}
 
 {{> person-strip-info}}
+
+{{> erstgespraech}}
 
 <section class="sec" aria-labelledby="cta-title">
   <div class="wrap">
