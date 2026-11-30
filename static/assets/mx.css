@@ -2384,3 +2384,28 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 @media (max-width:360px){.nav-partner-pill{font-size:.8125rem;padding:0 4px}}
 
 .deal-grid--single{grid-template-columns:minmax(0,560px)!important;justify-content:center}
+
+.tier-plan{margin:2px 0 10px;font-size:.875rem;color:var(--muted);line-height:1.4}
+.cmp--einzeln .cmp-group th{background:var(--nebel);color:var(--pfau);font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;text-align:left}
+.cmp--einzeln td:nth-child(3),.cmp--einzeln td:nth-child(4){white-space:nowrap;font-weight:600;color:var(--tiefsee)}
+
+/* Einzeln buchbare Leistungen am Handy: Karten statt seitlich scrollender Tabelle */
+@media (max-width:720px){
+  .cmp--einzeln,.cmp--einzeln tbody{display:block;min-width:0;width:100%}
+  .cmp--einzeln tbody th{position:static;width:auto;box-shadow:none}
+  .cmp--einzeln th,.cmp--einzeln td{border-bottom:0}
+  .cmp--einzeln thead{display:none}
+  .cmp--einzeln tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;row-gap:2px;padding:12px 14px;border-bottom:1px solid var(--border)}
+  .cmp--einzeln tr.cmp-group{display:block;padding:0;border:0}
+  .cmp--einzeln tr.cmp-group th{display:block;padding:10px 14px}
+  .cmp--einzeln tbody th[scope=row]{grid-column:1;grid-row:1;padding:0;font-size:1rem;background:none;border:0;text-align:left}
+  .cmp--einzeln td{padding:0;border:0;background:none}
+  .cmp--einzeln td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:.9rem;color:var(--muted);line-height:1.35}
+  .cmp--einzeln td:nth-child(3){grid-column:2;grid-row:1;text-align:right}
+  .cmp--einzeln td:nth-child(4){grid-column:3;grid-row:1;text-align:right}
+  .cmp--einzeln td:nth-child(3)::after{content:" einmalig";font-weight:400;font-size:.8rem;color:var(--muted)}
+  .cmp--einzeln td:nth-child(4)::after{content:" / Monat";font-weight:400;font-size:.8rem;color:var(--muted)}
+  .cmp--einzeln td.anfrage{grid-column:2/4}
+  .cmp--einzeln td.anfrage::after,.cmp--einzeln td.na{display:none}
+  .cmp--einzeln td.na::after{content:none}
+}
