@@ -20,7 +20,7 @@ for (const [name,val] of cases) {
   const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage(); const reqs=[], posts=[];
   p.on('request',r=>reqs.push(r.url())); await p.route('**/api/anfrage.php',async r=>{posts.push(JSON.parse(r.request().postData()||'{}')); await r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'});});
   await p.addInitScript(([v])=>{ if(v!==null && !sessionStorage.getItem('__seeded')){ localStorage.setItem('mx-consent',v); sessionStorage.setItem('__seeded','1'); sessionStorage.setItem('mx-utm',JSON.stringify({utm_source:'alt'})); } },[val]);
-  await p.goto(BASE+'/?utm_source=neu&utm_medium=test',{waitUntil:'networkidle'}); await p.waitForTimeout(1500);
+  await p.goto(BASE+'/kontakt.html?utm_source=neu&utm_medium=test',{waitUntil:'networkidle'}); await p.waitForTimeout(1500);
   const banner=await p.locator('#mx-consent').isVisible().catch(()=>false);
   const trk=reqs.filter(bad).length; const utm=await p.evaluate(()=>sessionStorage.getItem('mx-utm'));
   const f=p.locator('form[name=rueckruf]').first(); await f.locator('[name=name]').fill('T'); await f.locator('[name=tel]').fill('0511123456'); await f.locator('input[name=einwilligung]').check(); await f.locator('input[name=unternehmer]').check(); await f.locator('[type=submit]').click(); await p.waitForTimeout(900);

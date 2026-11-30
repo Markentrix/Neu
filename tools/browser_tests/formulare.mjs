@@ -9,7 +9,7 @@ async function ctxPage(){ const ctx=await b.newContext({viewport:{width:1280,hei
   return {ctx,p,reqs,posts}; }
 const forms=[
  {name:'Kontakt',url:'/kontakt.html',sel:'form[name=kontakt]',fill:{'[name=name]':'Max Test','[name=email]':'max@example.org'},extra:async(p)=>{ await p.selectOption('form[name=kontakt] select[name=thema]',{index:1}).catch(()=>{}); }},
- {name:'Rückruf (Start)',url:'/',sel:'form[name=rueckruf]',fill:{'[name=name]':'Max Test','[name=tel]':'0511123456'}},
+ {name:'Rückruf (Preise)',url:'/preise.html',sel:'form[name=rueckruf]',fill:{'[name=name]':'Max Test','[name=tel]':'0511123456'}},
  {name:'Rückruf (Kontakt)',url:'/kontakt.html',sel:'form[name=rueckruf]',fill:{'[name=name]':'Max Test','[name=tel]':'0511123456'}},
  {name:'Bewerbung',url:'/partner-werden.html',sel:'form[name=bewerbung]',fill:{'[name=name]':'Max Test','[name=email]':'max@example.org'}},
  {name:'Website-Check',url:'/website-check.html',sel:'form[name=website-check-bericht]',fill:{'[name=name]':'Max Test','[name=email]':'max@example.org'},reveal:true},

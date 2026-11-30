@@ -74,6 +74,10 @@ foreach ($data as $key => $value) {
   $clean[$key] = mb_substr($value, 0, $CONFIG['max_len']);
 }
 
+// Gewählte Stufe (1 bis 3) und Zahl der verpassten Anrufe nur in dieser Form übernehmen
+if (isset($clean['stufe']) && !preg_match('/^[123]$/', $clean['stufe'])) { $clean['stufe'] = ''; }
+if (isset($clean['verpasste_anrufe'])) { $clean['verpasste_anrufe'] = mb_substr(preg_replace('/[^0-9a-zA-Z ,.\-]/', '', $clean['verpasste_anrufe']), 0, 12); }
+
 $name  = $clean['name']  ?? '';
 $email = $clean['email'] ?? '';
 $isCallback = (($clean['quelle'] ?? '') === 'Rückruf');
@@ -121,7 +125,7 @@ $hits[] = $now;
 
 // E-Mail zusammensetzen
 $quelle  = $clean['quelle'] ?? 'Website';
-$order   = ['quelle', 'name', 'firma', 'email', 'tel', 'thema', 'budget', 'aktion', 'bedarf', 'status', 'zeitplan', 'branche', 'kanal', 'anfragen', 'empfehlung', 'wunschtermin', 'wunschzeit', 'checkliste', 'termin_iso', 'nachricht_text', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_referrer', 'website_check', 'kontakt_gewuenscht', 'rolle', 'region', 'link', 'seite', 'zeit'];
+$order   = ['quelle', 'name', 'firma', 'email', 'tel', 'thema', 'budget', 'aktion', 'stufe', 'verpasste_anrufe', 'bedarf', 'status', 'zeitplan', 'branche', 'kanal', 'anfragen', 'empfehlung', 'wunschtermin', 'wunschzeit', 'checkliste', 'termin_iso', 'nachricht_text', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_referrer', 'website_check', 'kontakt_gewuenscht', 'rolle', 'region', 'link', 'seite', 'zeit'];
 $lines   = [];
 foreach ($order as $k) {
   if (isset($clean[$k]) && $clean[$k] !== '') $lines[] = str_pad($k, 14) . ': ' . $clean[$k];
@@ -172,7 +176,7 @@ $sent = deliver($CONFIG, $CONFIG['to'], $encodedSubject, $ownerBody, $headers);
 function mx_labels(): array {
   return [
   'thema' => 'Gewünschte Leistung', 'budget' => 'Budget', 'bedarf' => 'Bedarf', 'status' => 'Ausgangslage', 'zeitplan' => 'Zeitplan',
-  'branche' => 'Branche', 'aktion' => 'Aktion', 'anfragen' => 'Anfragen pro Monat', 'empfehlung' => 'Einschätzung', 'rolle' => 'Rolle', 'region' => 'Region',
+  'branche' => 'Branche', 'aktion' => 'Aktion', 'stufe' => 'Stufe', 'verpasste_anrufe' => 'Verpasste Anrufe pro Woche', 'anfragen' => 'Anfragen pro Monat', 'empfehlung' => 'Einschätzung', 'rolle' => 'Rolle', 'region' => 'Region',
   'link' => 'Link', 'kontakt_gewuenscht' => 'Kontakt gewünscht', 'wunschzeit' => 'Rückruf gewünscht', 'checkliste' => 'Checkliste',
   ];
 }

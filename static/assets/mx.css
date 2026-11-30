@@ -2324,3 +2324,57 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
   .pp-phone b{font-size:.875rem}
 }
 @media (max-width:1000px) and (min-width:721px){.pp-phone{grid-template-columns:minmax(0,1fr);align-items:start}}
+
+/* 51 · Kopf: Telefonnummer als Text, ein Hauptknopf */
+.nav-phone{display:none;align-items:center;min-height:44px;padding:0 6px;font-weight:600;color:var(--tiefsee);white-space:nowrap;text-decoration:none}
+.nav-phone:hover{color:var(--pfau);text-decoration:underline;text-underline-offset:3px}
+@media (min-width:1241px){.nav-phone{display:inline-flex}}
+@media (min-width:1241px) and (max-width:1365px){.nav-cta{padding:10px 12px;font-size:.9rem}}
+
+/* 52 · Startseite neu: Beleg, Problem, Ablauf, Stufen, Garantie */
+.hero--stage .h1-kw{display:block;font-size:clamp(1.05rem,.9rem + .7vw,1.45rem);font-weight:700;color:var(--pfau);letter-spacing:0;line-height:1.25;margin-bottom:6px}
+.hero-proof{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--border);font-size:.9375rem;color:var(--muted);line-height:1.45}
+.problem-h{max-width:20ch;margin:0 0 clamp(18px,3vw,32px)}
+.problem-grid{gap:clamp(16px,3vw,40px)}
+.problem-item{margin:0;font-size:1.0625rem;line-height:1.55;color:var(--text);padding-top:14px;border-top:3px solid var(--kupfer)}
+.problem-item b{display:block;color:var(--tiefsee);font-family:var(--f-head);font-size:1.2rem;margin-bottom:4px}
+.problem-links{margin:20px 0 0}
+.flow-steps{display:grid;gap:18px;margin:20px 0 0;padding:0}
+.flow-steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;line-height:1.5}
+.flow-n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--tiefsee);color:#FFFFFF;font-family:var(--f-head);font-weight:700}
+.flow-steps b{color:var(--tiefsee)}
+.trust-feature{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto;gap:clamp(16px,3vw,32px);align-items:start}
+.trust-big{grid-row:1/3}
+.trust-big .trust-shot img,.trust-mini .trust-shot img{display:block;width:100%;height:auto;border-radius:8px}
+.trust-mini h3{font-size:1.05rem;margin:10px 0 2px}
+.trust-reviews{margin:22px 0 0;font-size:1rem}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,24px);align-items:stretch}
+.tier{position:relative;display:flex;flex-direction:column;gap:6px;background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);padding:clamp(18px,2.6vw,28px)}
+.tier h3{margin:0;font-size:1.3rem}
+.tier-sub{margin:0;color:var(--muted)}
+.tier-price{margin:10px 0 6px;display:flex;flex-direction:column}
+.tier-price b{font-family:var(--f-head);font-size:clamp(2rem,1.5rem + 1.6vw,2.7rem);line-height:1.05;letter-spacing:-.03em;color:var(--tiefsee)}
+.tier-price span{color:var(--muted);font-size:.9375rem}
+.tier-list{font-size:.9375rem;gap:8px;margin-top:6px}
+.tier--rec{border:2px solid var(--kupfer);box-shadow:0 10px 28px rgba(12,33,40,.1)}
+.tier-flag{align-self:flex-start;background:var(--kupfer);color:var(--tiefsee);font-weight:700;font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:4px;margin-bottom:6px}
+.tier-note{margin:16px 0 0;max-width:70ch}
+.guarantee{max-width:900px;padding:clamp(20px,4vw,40px);border:2px solid var(--tiefsee);border-radius:var(--r-lg);background:var(--salz,#F4F6F7)}
+.guarantee h2{margin:0 0 12px;font-size:clamp(1.5rem,1.1rem + 1.6vw,2.3rem);line-height:1.12}
+.guarantee p{max-width:62ch}
+.guarantee-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:18px 0 0;counter-reset:gs}
+.guarantee-steps li{counter-increment:gs;padding-top:12px;border-top:3px solid var(--pfau);font-size:.9375rem;color:var(--muted)}
+.guarantee-steps li b{display:block;color:var(--tiefsee);font-size:1.0625rem}
+.chk-alt{margin:14px 0 0;text-align:center}
+@media (max-width:900px){.trust-feature{grid-template-columns:minmax(0,1fr)}.trust-big{grid-row:auto}.tiers{grid-template-columns:minmax(0,1fr)}.guarantee-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  .hero-proof{font-size:.875rem;margin-top:14px}
+  .problem-item{font-size:1rem}
+  .tier{padding:16px}
+  .tier-price b{font-size:1.9rem}
+}
+.tier .btn{margin-top:auto}
+.tier-list{margin-bottom:14px}
+.checks--cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+@media (max-width:720px){.checks--cols{grid-template-columns:minmax(0,1fr)}}
+.zusagen{gap:clamp(14px,2.4vw,28px)}

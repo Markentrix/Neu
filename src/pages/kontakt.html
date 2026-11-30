@@ -1,5 +1,5 @@
 ---
-title: Kontakt: Kostenloses Erstgespräch in Celle | Markentrix
+title: Kontakt: 30 Minuten Erstgespräch in Celle | Markentrix
 description: Kontakt zu Markentrix in Celle: kostenloses Erstgespräch, Rückmeldung werktags innerhalb von 24 Stunden. Termin online buchen, Formular, Telefon oder E-Mail.
 path: /kontakt
 lastmod: 2026-10-24
@@ -13,8 +13,7 @@ ld: |
     <ol class="breadcrumb"><li><a href="/">Startseite</a></li><li>Kontakt</li></ol>
     <div class="grid grid--sidebar-left">
       <div>
-        <span class="eyebrow">Kontakt</span>
-        <h1 id="page-title" class="h1--md">Kostenloses Erstgespräch für Ihr Unternehmen.</h1>
+        <h1 id="page-title" class="h1--md">30 Minuten, danach wissen Sie, was es bringt und was es kostet.</h1>
         <p class="lead">Rund 30 Minuten, per Telefon oder online, ohne Verkaufsdruck. Sie erzählen, wir hören zu. Wir melden uns persönlich werktags innerhalb von 24 Stunden, auf Wunsch per Rückruf. Wenn Sie Ihre Telefonnummer angeben, rufen wir Sie an.</p>
         <dl class="dl dl--lined mt-3">
           <dt>Ansprechpartner</dt><dd>Christian Wien · Inhaber</dd>
@@ -37,17 +36,18 @@ ld: |
       <div>
       <div class="card card--lg" id="termin">
         <span class="eyebrow">Direkt buchen</span>
-        <h2 class="h3">Termin für Ihr kostenloses Erstgespräch wählen.</h2>
+        <h2 class="h3">Termin für Ihr Erstgespräch wählen.</h2>
         <p class="muted small" data-book-intro>Wählen Sie einen freien Termin in unserem Kalender. Sie erhalten sofort eine Bestätigung per E-Mail.</p>
         <div data-mk-erstgespraech data-datenschutz="/datenschutz#s7" data-alternative="Gerade ist online kein Termin buchbar. Rufen Sie uns an: 0176 20370429, oder schreiben Sie uns über das Formular."></div>
         <p class="tiny muted mt-2">Lieber telefonisch? <a href="tel:+4917620370429">0176&nbsp;20370429</a>. Oder schreiben Sie uns über das <a href="#anfrage">Formular</a>.</p>
       </div>
 
       <div class="card card--lg mt-4" id="anfrage">
-        <h2 class="h3">Oder schreiben Sie uns.</h2>
+        <h2 class="h3">Oder schreiben Sie mir.</h2>
         <p class="muted small">Pflicht sind nur Name, E-Mail, die Einwilligung in die Datenverarbeitung und die Bestätigung, dass Sie als Unternehmer handeln (mit * gekennzeichnet). Alles andere hilft uns, besser vorbereitet zu sein.</p>
         <form class="form" name="kontakt" data-lead="Kontaktformular" data-success="#kontakt-danke" novalidate>
           <input type="hidden" name="aktion" value="">
+          <input type="hidden" name="stufe" value="">
           <div class="form-row">
             <div class="field"><label for="k-name">Name *</label><input id="k-name" name="name" type="text" autocomplete="name" required></div>
             <div class="field"><label for="k-firma">Unternehmen</label><input id="k-firma" name="firma" type="text" autocomplete="organization"></div>
@@ -78,6 +78,7 @@ ld: |
           <div class="field"><label for="k-kanal">Wie sind Sie auf uns aufmerksam geworden? <span class="opt">(optional)</span></label>
             <select id="k-kanal" name="kanal"><option value="">Bitte wählen</option><option>Google-Suche</option><option>Google Maps oder Unternehmensprofil</option><option>Empfehlung</option><option>Instagram oder Facebook</option><option>LinkedIn</option><option>YouTube oder TikTok</option><option>Anzeige</option><option>Sonstiges</option></select>
           </div>
+          <div class="field"><label for="k-anrufe">Wie viele Anrufe verpassen Sie etwa pro Woche? <span class="opt">(optional)</span></label><input id="k-anrufe" name="verpasste_anrufe" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
           <div class="field"><label for="k-msg">Kurze Projektbeschreibung <span class="opt">(optional)</span></label><textarea id="k-msg" name="nachricht_text" rows="4" placeholder="Zum Beispiel: neue Website für einen Elektrobetrieb in Celle, bestehende Seite ist von 2018."></textarea></div>
           <div class="hp" aria-hidden="true"><label for="k-web">Website (bitte leer lassen)</label><input id="k-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich stimme der Verarbeitung meiner Angaben gemäß <a href="/datenschutz">Datenschutzerklärung</a> zu. Die Einwilligung ist jederzeit widerrufbar. *</span></label>
