@@ -2417,3 +2417,15 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 .cmp--einzeln tbody th[scope=row]{font-weight:700}
 .cmp--einzeln .cmp-group th{background:transparent;color:var(--pfau);padding-top:28px;padding-bottom:8px;border-bottom:2px solid var(--tiefsee)}
 .cmp--einzeln td:nth-child(3),.cmp--einzeln td:nth-child(4){font-family:var(--f-head);font-size:1.0625rem}
+
+/* Startseite: Belegzeile mit Porträt, Stufen kompakt, Garantie zweispaltig */
+.hero-proof{display:flex;align-items:center;gap:12px}
+.proof-face{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FFFFFF;box-shadow:0 0 0 1px var(--border)}
+.tier-all{margin:16px 0 0;max-width:80ch;color:var(--tiefsee)}
+.guarantee{max-width:none;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,64px);align-items:center;background:var(--salz,#F4F6F7)}
+.guarantee-main h2{max-width:20ch}
+.guarantee .guarantee-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:0;counter-reset:gs}
+.guarantee .guarantee-steps li{display:grid;grid-template-columns:1fr;padding:14px 0 14px 18px;border-top:0;border-left:3px solid var(--pfau);margin-bottom:14px;font-size:1rem}
+.guarantee .guarantee-steps li:last-child{margin-bottom:0}
+@media (max-width:900px){.guarantee{grid-template-columns:minmax(0,1fr)}.guarantee .guarantee-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.guarantee .guarantee-steps li{margin-bottom:0}}
+@media (max-width:720px){.hero-proof{align-items:flex-start}.proof-face{width:40px;height:40px}}
