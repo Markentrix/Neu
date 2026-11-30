@@ -567,3 +567,7 @@ Vom Inhaber geklärt: Die englische Website umfasst alle sieben Seiten; die Bewe
 ## Nachtrag 30.11.2026: LANDING START entfernt, Landingpage 1.490 €, Einzeltabelle gestrafft
 
 Auf Anweisung des Inhabers: LANDING START (1.290 €) ist von 18 Seiten entfernt (Karten, Fließtexte, FAQ und deren strukturierte Daten, Blogartikel „Landingpage oder Unternehmenswebsite“ jetzt mit drei Paketen). Die normale Landingpage (LANDING) kostet **1.490 €** einmalig (Pflege 59 € im Monat angenommen), genannt auf `/preise`, den Landingpage-Seiten, im Blog und in `llms.txt`. Die Einzeltabelle auf `/preise` ist auf neun Zeilen gekürzt und ruhiger gestaltet; auf `/portal` entfällt die Karte „Bewertungsanfragen“, weil sie in allen Stufen enthalten ist. **Nicht geprüft:** alle Blogtexte auf Folgesätze zu „Vorlagenbasis“ (Stichproben ohne Befund), Pflegepreis 59 € bei 1.490 €. Geprüft: Gate 0 Fehler, axe ohne Verstoß.
+
+## Nachtrag 30.11.2026: Einzeltabelle weiter gekürzt, Social Posts 349 €
+
+BUSINESS WEB und WEB + FUNNEL aus der Einzeltabelle auf `/preise` entfernt. „Social Media“ (749 €) ersetzt durch „Social Posts“, vier Beiträge im Monat, 349 € (Tabelle, `/portal`, `llms.txt`). **Offen:** Umfang von Social Posts (Kanäle, Redaktionsplan, Reporting); die Leistungsseite `/leistungen/marketing/social-media-lokal` und andere Seiten nennen noch BUSINESS WEB, WEB + FUNNEL und SOCIAL MEDIA mit dem früheren Umfang. Geprüft: Gate, axe.

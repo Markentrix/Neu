@@ -45,3 +45,7 @@ Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewer
 - **LANDING START (1.290 €) wird nicht mehr angeboten** und ist von allen Seiten entfernt (Karten, Texte, FAQ, strukturierte Daten, `llms.txt`).
 - **LANDING (normale Landingpage): 1.490 € einmalig**, Pflege 59 € im Monat (unverändert angenommen; bitte bestätigen).
 - Die Einzeltabelle auf `/preise` ist gestrafft: Agent (ONE, BUSINESS, KOMPLETT), Website (LANDING, BUSINESS WEB, WEB + FUNNEL), Sichtbarkeit und Marke (Lokale Sichtbarkeit, Social Media, Logo und Erscheinungsbild ab 1.290 €). Entfallen sind ENTERPRISE (jetzt „mehrere Standorte auf Anfrage“), die einzelnen Bausteine Bewertungsanfragen, Newsletter und Google-Postings sowie die drei CI-Stufen als eigene Zeilen (CI BASIC 1.290 €, CI BUSINESS 2.490 €, CI PREMIUM 4.490 € bleiben im Angebot).
+
+## Änderung des Inhabers vom 30.11.2026 (zweite)
+- BUSINESS WEB und WEB + FUNNEL stehen nicht mehr in der Einzeltabelle auf `/preise` (Website einzeln: nur noch LANDING).
+- **Social Posts: 349 € im Monat** (vier Beiträge im Monat) ersetzt „Social Media“ für 749 € in der Tabelle, im Portal und in `llms.txt`. **Zu klären:** Kanäle, Redaktionsplan und Reporting sind für Social Posts nicht festgelegt; auf der Seite steht nur „Vier Beiträge im Monat“. Die Seite `/leistungen/marketing/social-media-lokal` beschreibt noch das frühere Paket SOCIAL MEDIA.
