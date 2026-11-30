@@ -4,7 +4,7 @@ Je Suchbegriff genau eine Zielseite. Der Begriff steht dort in Title, H1 und im 
 
 | Suchbegriff | Zielseite | Hinweis |
 |---|---|---|
-| webdesign celle | `/` | Title „Webdesign Celle: Kein Anruf geht verloren“, kleine Zeile in der H1 „Webdesign aus Celle für Handwerk und Werkstätten:“ |
+| webdesign celle | `/` | Title „Webdesign Celle: Kein Anruf geht verloren“, kleine Zeile in der H1 „Webdesign Celle für den Mittelstand:“ |
 | website erstellen lassen celle | `/leistungen/webdesign/website-erstellen-lassen` | |
 | landingpage erstellen lassen | `/leistungen/landingpage/landingpage-erstellen-lassen` | |
 | seo agentur celle | `/seo-celle` | |

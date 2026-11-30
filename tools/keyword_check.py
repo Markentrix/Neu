@@ -7,6 +7,7 @@ DIST = os.path.join(ROOT, 'dist')
 # Begriff -> (Seite, Wortbestandteile, die in Title UND H1 vorkommen müssen, Bestandteile für den ersten Absatz)
 MAP = [
   ('webdesign celle', '/', ['webdesign', 'celle'], ['celle']),
+  ('webdesign mittelstand celle', '/', ['webdesign', 'celle'], ['mittelständ'], ['mittelstand']),
   ('website erstellen lassen celle', '/leistungen/webdesign/website-erstellen-lassen', ['website erstellen lassen', 'celle'], ['website', 'celle']),
   ('landingpage erstellen lassen', '/leistungen/landingpage/landingpage-erstellen-lassen', ['landingpage erstellen lassen'], ['landingpage']),
   ('seo agentur celle', '/seo-celle', ['seo', 'celle'], ['seo', 'celle']),

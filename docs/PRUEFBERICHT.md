@@ -621,3 +621,12 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Rechtlich:** Die Zusagen (insbesondere die 30-Tage-Erstattung bei Behalt der Website) stehen noch in keinem Angebot und keinen AGB; Konflikt mit AGB § 7, § 8; Entwurfspunkte in `docs/ANGEBOT-KLAUSEL-LIVEGANG.md`. Vor Veröffentlichung prüfen lassen.
 - **AGB § 10 „Pilotkonditionen und Referenzen“** nennt das entfernte Pilotangebot noch; nicht geändert (AGB-Text des Inhabers).
 - Zielgruppe Mittelstand: Unterseiten und Keyword-Karte (`docs/KEYWORDS.md`) noch nicht auf Mittelstand ausgerichtet; Preise für größere Firmen (mehr Standorte, mehr Minuten) offen.
+
+## Nachtrag 30.11.2026: Keyword-Karte Mittelstand, Preislogik der Stufen (Befund)
+**Geändert:** Hero-Absatz nennt „mittelständischen Unternehmen“; `docs/KEYWORDS.md` und `tools/keyword_check.py` haben die Zeile „webdesign mittelstand celle“ (Startseite, H1). Gate 0 Fehler.
+**Befund, nicht geändert (OFFEN, Entscheidung des Inhabers):** Die Stufenpreise tragen keinen echten Vergleichsvorteil gegenüber der Zusammenstellung aus Einzelpreisen, die auf `/preise` steht.
+- Stufe 1 plus Agent ONE einzeln: 4.490 + 1.490 = 5.980 € einmalig, 89 + 349 = 438 € im Monat, erstes Jahr 11.236 €. Stufe 2: 5.490 € einmalig, 549 € im Monat, erstes Jahr 12.078 €, ab dem zweiten Jahr 6.588 € statt 5.256 €.
+- Stufe 1 plus Agent BUSINESS einzeln: 4.490 + 2.490 = 6.980 € einmalig, 89 + 699 = 788 € im Monat, erstes Jahr 16.436 €. Stufe 3: 6.480 € einmalig, 899 € im Monat, erstes Jahr 17.268 €.
+- Ursache: Die Monatsraten 549 und 899 entstanden aus 89 + Agent + 149 € Bewertungsanfragen (587 bzw. 937 €). Seit Bewertungsanfragen in allen Stufen enthalten sind, fehlt diese Position in der Rechnung.
+- Folge: Ein „Einzeln gebucht kostet …“-Vergleich (Decoy/Anker) wäre derzeit unwahr oder würde Stufe 2 und 3 teurer zeigen. Nicht auf die Seite gesetzt.
+**Nicht geprüft:** ob Terminbuchung und Portal in Stufe 2 und 3 den Aufpreis rechtfertigen (Wert nicht beziffert).
