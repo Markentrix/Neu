@@ -2379,3 +2379,6 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 @media (max-width:720px){.checks--cols{grid-template-columns:minmax(0,1fr)}}
 .zusagen{gap:clamp(14px,2.4vw,28px)}
 .cmp td a,.cmp th a{text-decoration:underline;text-underline-offset:.15em}
+/* Handy-Kopf: Telefonnummer statt Knopf */
+@media (max-width:1240px){.nav-partner-pill{white-space:nowrap;font-size:.9375rem;letter-spacing:0}}
+@media (max-width:360px){.nav-partner-pill{font-size:.8125rem;padding:0 4px}}

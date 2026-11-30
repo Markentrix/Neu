@@ -3,7 +3,7 @@
 Quelle: `Markentrix-Website-Umsetzungsvorgabe.pdf` (Kapitel 1 bis 12). Der Inhaber hat am 30.11.2026 die Umsetzung freigegeben („Mache und ändere alles wirklich in Perfektion“). Preise, Garantie, Ich-Form und Zielgruppe Handwerk/Werkstatt sind wie in der Vorgabe übernommen. **Keine Platzhalter auf der Seite:** Offenes steht nur hier.
 
 ## Paket A: erledigt
-Handy-Kopf „Anrufen“, „Livegang“ statt „Go-Live“, Knopftexte (Kern vereinheitlicht), Vertriebler-Abschnitt von „Über uns“ entfernt.
+Handy-Kopf mit Telefonnummer (zuerst „Anrufen“, am 30.11. auf Wunsch durch die Nummer ersetzt), „Livegang“ statt „Go-Live“, Knopftexte (Kern vereinheitlicht), Vertriebler-Abschnitt von „Über uns“ entfernt.
 
 ## Paket B: umgesetzt (Stand 30.11.2026)
 | Punkt | Stand |

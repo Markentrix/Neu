@@ -531,3 +531,7 @@ Auswertung und Vergleichsstand: `docs/SEARCH-CONSOLE-2026-11-30.md` (52 Klicks, 
 ## Nachtrag 30.11.2026: Zuordnungstabelle von der Preisseite entfernt
 
 Die Tabelle „Namen der Pakete auf den Leistungsseiten“ (Zwischenlösung) ist von `/preise` entfernt. **Offen:** Die alten Paketnamen (ONE, BUSINESS WEB, CI BASIC usw.) stehen noch auf den Leistungs- und Unterseiten und sind nicht auf die Stufen umgestellt. Geprüft: Gate 0 Fehler.
+
+## Nachtrag 30.11.2026: Telefonnummer im Handy-Kopf
+
+Im Kopf am Handy steht jetzt die Nummer „0176 20370429“ (antippbar) statt des Wortes „Anrufen“. Am großen Bildschirm bleibt die Nummer als Text neben dem Hauptknopf. Geprüft: Breiten 412, 390, 360 und 320 px ohne Überlauf, axe ohne Verstoß. Nicht geprüft: echtes Gerät.
