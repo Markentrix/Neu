@@ -555,3 +555,7 @@ Auf Wunsch des Inhabers werden die einzelnen Pakete weiter verkauft, die drei St
 ## Nachtrag 30.11.2026: Kosten im ersten und in jedem weiteren Jahr
 
 In der Stufenvergleichstabelle auf `/preise` heißen die Zeilen jetzt „Kosten im ersten Jahr (Einmalpreis plus 12 Monatsraten)“ und „Kosten in jedem weiteren Jahr (12 Monatsraten, monatlich kündbar)“; darunter ein Satz zur Berechnung (netto, Zahlung je zur Hälfte bei Auftrag und Abnahme, Monatsrate ab Livegang, Betrag unverändert). Zahlen unverändert aus der Paketdefinition. Geprüft: Gate, axe.
+
+## Nachtrag 30.11.2026: Umfang aller drei Stufen erweitert (Vorgabe des Inhabers)
+
+In allen Stufen jetzt enthalten: Google-Profil einmalig überarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung, Website auch auf Englisch. Angepasst: Karten auf Startseite und `/preise`, Vergleichstabelle (neue Zeilen „Sprachen“, „Google“, „Nicht enthalten“), Anfragen-System-Seite, Nikolaus-Special, strukturierte Daten, `llms.txt`, `docs/PAKETDEFINITION-DREI-STUFEN.md`. Preise unverändert. **Offen:** Umfang „Englisch“ (alle Seiten? spätere Änderungen?) und Zahl der Erinnerungsmails. Die englische Website selbst ist damit **nicht** erstellt; die Zusage steht auf der Seite, das Angebot muss sie abbilden. Geprüft: Gate, axe.

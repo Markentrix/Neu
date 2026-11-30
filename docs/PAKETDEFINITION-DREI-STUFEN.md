@@ -32,3 +32,11 @@ Die Zusammensetzung der Stufenpreise laut PDF: Stufe 2 = BUSINESS WEB 4.490 + ON
 9. Kosten der WhatsApp-Anbindung (eigene Gebühren des Anbieters?).
 
 Regelungen zu Laufzeit, Kündigung und Rechten bitte mit den AGB (27.11.2026) abgleichen lassen. Das ist keine Rechtsberatung.
+
+## Änderung des Inhabers vom 30.11.2026 (gegenüber dem PDF)
+In **allen drei Stufen** enthalten (Preise unverändert):
+- Google-Profil einmalig überarbeitet (laufende Pflege bleibt Zusatz, 449 € im Monat)
+- Bewertungsanfragen mit E-Mail-Erinnerung
+- Website auch auf Englisch (weitere Sprachen bleiben nicht enthalten)
+
+Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewertungsanfragen“ und in allen Stufen „Übersetzungen“. Die Herleitung der Stufenpreise im PDF (Zusammensetzung aus Preisliste) gilt für Stufe 1 nicht mehr unverändert, weil Stufe 1 jetzt mehr enthält. Auf der Seite ist die Änderung auf Startseite, `/preise` (Karten, Vergleichstabelle, „Nicht enthalten“), `/leistungen/anfragen-system`, Nikolaus-Special, strukturierten Daten und `llms.txt` umgesetzt. **Zu klären:** Gilt „Englisch“ für alle sieben Seiten? Wer pflegt die englischen Texte bei späteren Änderungen (kleine Inhaltsänderungen)? Wie lange läuft die E-Mail-Erinnerung (Zahl und Abstand der Erinnerungen)?
