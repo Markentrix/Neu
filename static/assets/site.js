@@ -16,10 +16,12 @@
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
   function fmtEUR(n) { return Math.round(n).toLocaleString('de-DE') + ' €'; }
   function track(name, params) { try { if (typeof w.gtag === 'function') w.gtag('event', name, params || {}); } catch (e) { } }
-  /* Telefon- und E-Mail-Klicks als eigene Ereignisse (getrennt von Formularanfragen) */
+  /* Telefon-, WhatsApp- und E-Mail-Klicks als eigene Ereignisse (getrennt von Formularanfragen); `place` nennt die Stelle auf der Seite */
   d.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"], a[href^="mailto:"]') : null; if (!a) return;
-    track(a.getAttribute('href').indexOf('tel:') === 0 ? 'phone_click' : 'mail_click', { location: location.pathname });
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"], a[href^="mailto:"], a[href*="wa.me/"]') : null; if (!a) return;
+    var h = a.getAttribute('href') || '', name = h.indexOf('tel:') === 0 ? 'phone_click' : (h.indexOf('mailto:') === 0 ? 'mail_click' : 'whatsapp_click');
+    var place = a.closest('.site-header') ? 'kopf' : a.closest('.mobile-panel') ? 'menue' : a.closest('.mobile-cta') ? 'leiste' : a.closest('.wa-float') ? 'schwebend' : a.closest('.site-footer') ? 'fuss' : 'inhalt';
+    track(name, { location: location.pathname, place: place });
   });
 
   /* ── Navigation ─────────────────────────────────────────────────────── */

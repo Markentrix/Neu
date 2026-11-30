@@ -535,3 +535,7 @@ Die Tabelle „Namen der Pakete auf den Leistungsseiten“ (Zwischenlösung) ist
 ## Nachtrag 30.11.2026: Telefonnummer im Handy-Kopf
 
 Im Kopf am Handy steht jetzt die Nummer „0176 20370429“ (antippbar) statt des Wortes „Anrufen“. Am großen Bildschirm bleibt die Nummer als Text neben dem Hauptknopf. Geprüft: Breiten 412, 390, 360 und 320 px ohne Überlauf, axe ohne Verstoß. Nicht geprüft: echtes Gerät.
+
+## Nachtrag 30.11.2026: Klicks auf Telefon, WhatsApp und E-Mail messen
+
+`site.js`: Antippen von Telefonnummer, WhatsApp-Link und E-Mail-Adresse löst die Ereignisse `phone_click`, `whatsapp_click` (neu) und `mail_click` aus, jetzt mit Parameter `place` (`kopf`, `menue`, `leiste`, `schwebend`, `fuss`, `inhalt`). Nur mit Einwilligung (ohne sie ist `gtag` nicht vorhanden). Dokumentiert in `docs/MESSUNG.md`. Geprüft: simulierte Klicks bei 1280 und 390 px erzeugen die erwarteten Ereignisse, Tracking-Test (keine Anfragen ohne Einwilligung) bestanden. **Nicht geprüft:** Ankunft der Ereignisse in Google Analytics (Echtzeit-Ansicht nach dem Einspielen prüfen).

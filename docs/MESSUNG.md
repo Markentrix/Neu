@@ -27,6 +27,7 @@ Alle Felder erscheinen in der Mail „Neue Anfrage über markentrix.de“ und in
 | Ereignis | Bedeutung | Parameter |
 |---|---|---|
 | `generate_lead` | **Die einzige Lead-Zählung.** Nur nach erfolgreichem Versand eines Formulars. | `lead_type`: `kontaktformular`, `website_check_bericht` (Kurzfassung angefordert), `rueckruf` (Rückruf-Karte), `checkliste_pdf` (Checkliste per E-Mail angefordert), `terminbuchung` (Termin im Portal-Kalender gebucht, Ereignis `mk-erstgespraech-gebucht` des Portal-Bausteins, ohne Termindaten); `location`, `channel` |
+| `phone_click`, `whatsapp_click`, `mail_click` | Antippen von Telefonnummer, WhatsApp- oder E-Mail-Link. Parameter `location` (Seite) und `place`: `kopf`, `menue`, `leiste` (Leiste unten am Handy), `schwebend` (WhatsApp-Knopf), `fuss`, `inhalt`. Nur mit Einwilligung. Keine Schlüsselereignisse, aber zum Vergleich der Kontaktwege (seit 30.11.2026 mit `whatsapp_click` und `place`). | `location`, `place` |
 | `form_submit` | Absendeversuch, vor der Serverantwort. Kann höher sein als `generate_lead` (Fehler, Zeitüberschreitung). Nicht als Schlüsselereignis markieren. | `lead_type`, `location` |
 | `website_check_start` | Adresse abgeschickt, Prüfung läuft. | – |
 | `website_check` | Prüfung abgeschlossen, Ergebnis angezeigt (noch kein Kontakt). | `score` (hoch, mittel, niedrig) |
