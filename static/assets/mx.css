@@ -2409,3 +2409,4 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
   .cmp--einzeln td.anfrage::after,.cmp--einzeln td.na{display:none}
   .cmp--einzeln td.na::after{content:none}
 }
+.th-note{display:block;margin-top:2px;font-weight:400;font-size:.8125rem;color:var(--muted);line-height:1.3}
