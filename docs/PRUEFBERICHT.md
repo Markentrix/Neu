@@ -523,3 +523,7 @@ Zweiter Durchgang (Einzelheiten in `docs/UMSETZUNGSVORGABE-2026-11-30.md`): Wort
 ## Nachtrag 30.11.2026: Entscheidungen des Inhabers umgesetzt
 
 (1) Stufenkarten nennen die enthaltenen Leistungen (Google-Profil und Bewertungsanfragen bei Stufe 2 und 3). (2) Garantie umformuliert: „Ihre Monatsrate beginnt erst, wenn Ihre Seite online ist. Ziel: live in 15 Werktagen.“ (Seite, Meta-Beschreibung der Preisseite, `llms.txt`); Entwurf für den Angebotssatz in `docs/ANGEBOT-KLAUSEL-LIVEGANG.md`, **juristische Prüfung steht aus**. (3) Weihnachtsspecial von `/preise` entfernt. Geprüft: Gate, axe, Darstellung. **Nicht geprüft:** rechtliche Wirksamkeit des Wortlauts.
+
+## Nachtrag 30.11.2026: Search-Console-Export ausgewertet
+
+Auswertung und Vergleichsstand: `docs/SEARCH-CONSOLE-2026-11-30.md` (52 Klicks, 6.511 Impressionen in 3 Monaten, Positionen überwiegend 40 bis 95, 72 Seiten indexiert, 27 nicht, davon 18 „gefunden – zurzeit nicht indexiert“). Daraus geändert: Title `/website-check` (wieder mit „Website-Check“), Title und Absatz `/ueber-uns` („Webdesigner in Celle“), Title `/referenzen`, erster Absatz `/leistungen/webdesign`; Suchbegriff-Prüfung um vier Seiten erweitert. **Nicht geprüft:** welche 18 Seiten nicht indexiert sind (Liste fehlt im Export), Wirkung der Änderungen auf die Position (erst nach einigen Wochen messbar).

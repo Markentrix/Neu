@@ -18,9 +18,16 @@ Je Suchbegriff genau eine Zielseite. Der Begriff steht dort in Title, H1 und im 
 | website für handwerker celle | `/website-handwerker` | |
 | website autowerkstatt | `/website-autowerkstatt` | |
 | preise website agent | `/preise` | FAQ-Daten (FAQPage) und Angebotsdaten (OfferCatalog) |
+| webdesigner celle | `/ueber-uns` | aus Search Console (Position 12) ergänzt |
+| website check | `/website-check` | bringt die meisten Klicks laut Search Console |
+| website referenzen celle | `/referenzen` | aus Search Console (Position 28) ergänzt |
+| responsive website erstellen lassen | `/leistungen/webdesign` | aus Search Console (172 Impressionen) ergänzt |
 
 ## Was gemacht ist
 Eine H1 je Seite, Title bis 65 Zeichen, Description 70 bis 160, Canonical je Seite, Sitemap mit allen indexierbaren Seiten, strukturierte Daten (Organisation, Angebote, Ablauf, FAQ), interne Links von Startseite und Fuß auf die lokalen Seiten, Seitenladezeit durch statische Seiten und lokale Schriften.
+
+## Messwerte
+Ausgangswerte und Auswertung des Search-Console-Exports vom 30.11.2026: `docs/SEARCH-CONSOLE-2026-11-30.md`.
 
 ## Was ich nicht zusagen kann
 Ein Platz auf Seite 1 bei Google lässt sich nicht garantieren. Er hängt von Wettbewerb, Verlinkung von außen (Backlinks, Verzeichnisse), Bewertungen, Nutzersignalen und Zeit ab. Technik und Texte stimmen jetzt, die größten Hebel liegen außerhalb der Seite:
