@@ -605,3 +605,8 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - Anrede „du“: Seite bleibt bei „Sie“ (einheitlich).
 - Zielgruppe Mittelstand statt Handwerk: Inhaber hat sich widersprüchlich geäußert; Anpassung von H1, Titel und Branchenseiten **OFFEN**.
 **Nicht geprüft:** Wirkung auf die Abschlussquote (keine Messdaten). Agenda des Erstgesprächs ist ein Vorschlag und vom Inhaber zu bestätigen. Der Hinweis „Pilotangebot: erste zwei Pilotkunden“ auf /preise steht noch und kollidiert eventuell mit dem Nikolaus-Special; Gültigkeit prüfen.
+
+## Nachtrag 30.11.2026: Conversion-Textkonzept (nur Dokument)
+**Neu:** `docs/COPY-KONZEPT-CONVERSION-2026-11-30.md` mit fertigen Texten und Begründungen für Startseite, Preise, drei Leistungsseiten, Referenzen, Über uns, Kontakt, Risikoumkehr-Optionen, CTA-Tabelle und Video-Leitfaden.
+**Nicht geändert:** Keine Seite, kein Skript. Nichts gebaut oder geprüft außer dem Dokument selbst.
+**Nicht geprüft:** Keine Wirkung, keine rechtliche Prüfung der Risikoumkehr-Optionen. Platzhalter `[BELEG]` stehen für Angaben, die der Inhaber liefern muss (Testnummer, Kundenzitat, Zahlen, Video, Lebenslauf-Aussagen).
