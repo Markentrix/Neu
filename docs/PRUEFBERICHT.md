@@ -527,3 +527,7 @@ Zweiter Durchgang (Einzelheiten in `docs/UMSETZUNGSVORGABE-2026-11-30.md`): Wort
 ## Nachtrag 30.11.2026: Search-Console-Export ausgewertet
 
 Auswertung und Vergleichsstand: `docs/SEARCH-CONSOLE-2026-11-30.md` (52 Klicks, 6.511 Impressionen in 3 Monaten, Positionen überwiegend 40 bis 95, 72 Seiten indexiert, 27 nicht, davon 18 „gefunden – zurzeit nicht indexiert“). Daraus geändert: Title `/website-check` (wieder mit „Website-Check“), Title und Absatz `/ueber-uns` („Webdesigner in Celle“), Title `/referenzen`, erster Absatz `/leistungen/webdesign`; Suchbegriff-Prüfung um vier Seiten erweitert. **Nicht geprüft:** welche 18 Seiten nicht indexiert sind (Liste fehlt im Export), Wirkung der Änderungen auf die Position (erst nach einigen Wochen messbar).
+
+## Nachtrag 30.11.2026: Zuordnungstabelle von der Preisseite entfernt
+
+Die Tabelle „Namen der Pakete auf den Leistungsseiten“ (Zwischenlösung) ist von `/preise` entfernt. **Offen:** Die alten Paketnamen (ONE, BUSINESS WEB, CI BASIC usw.) stehen noch auf den Leistungs- und Unterseiten und sind nicht auf die Stufen umgestellt. Geprüft: Gate 0 Fehler.

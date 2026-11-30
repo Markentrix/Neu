@@ -45,7 +45,7 @@ Erledigt:
 - Alle neun Branchenseiten: „Drei Wege“ mit den alten Paketkarten ersetzt durch die drei Stufen (Partial `stufen-kurz`), erfundene „Beispielszenarien“ entfernt.
 - Rechner `/roi-rechner`: auf verpasste Anrufe umgebaut (vier Eingaben, entgangener Rohertrag als Obergrenze, passende Stufe, Hinweis bei Nicht-Rechnen auf Stufe Auftritt, Eingabe der Anrufe geht ins Kontaktformular).
 - Website-Check: neue H1, Ergebnis-Knopf „Ergebnis in 30 Minuten besprechen“, zweiter Knopf entfällt.
-- Preisseite: Tabelle „Namen der Pakete auf den Leistungsseiten“ ordnet ONE, BUSINESS WEB, CI BASIC usw. den Stufen zu (keine neuen Preise).
+- Die Tabelle „Namen der Pakete auf den Leistungsseiten“ war nur eine Zwischenlösung und wurde am 30.11.2026 wieder von `/preise` entfernt. Die alten Paketnamen auf den Unterseiten sind noch nicht auf die Stufen umgestellt (offen).
 - Suchbegriffe: `docs/KEYWORDS.md`, Prüfung `tools/keyword_check.py` (in `tools/qa.py`), Titel von Start und Preise gekürzt, FAQPage-Daten auf der Preisseite, interne Links Startseite/Fuß auf die lokalen Seiten.
 
 Nicht umgesetzt (braucht Material, Entscheidung oder Serverlogik):
