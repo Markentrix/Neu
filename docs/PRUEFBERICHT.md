@@ -610,3 +610,14 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Neu:** `docs/COPY-KONZEPT-CONVERSION-2026-11-30.md` mit fertigen Texten und Begründungen für Startseite, Preise, drei Leistungsseiten, Referenzen, Über uns, Kontakt, Risikoumkehr-Optionen, CTA-Tabelle und Video-Leitfaden.
 **Nicht geändert:** Keine Seite, kein Skript. Nichts gebaut oder geprüft außer dem Dokument selbst.
 **Nicht geprüft:** Keine Wirkung, keine rechtliche Prüfung der Risikoumkehr-Optionen. Platzhalter `[BELEG]` stehen für Angaben, die der Inhaber liefern muss (Testnummer, Kundenzitat, Zahlen, Video, Lebenslauf-Aussagen).
+
+## Nachtrag 30.11.2026: Mittelstand, Risikoumkehr nach Vorgabe, Pilotangebot entfernt
+**Geändert:**
+- Zielgruppe Mittelstand: Startseite (H1 „Webdesign Celle für den Mittelstand: Kein Anruf geht mehr verloren.“, 67 Zeichen), Beschreibung, Unterzeile, Problem-Abschnitt, Person-Zitat, „Für wen“ (mit Hinweis auf mehrere Standorte auf Anfrage), `llms.txt`. Branchenseiten (Handwerk, Werkstätten u. a.) bleiben als Beispiele bestehen.
+- Risikoumkehr (Garantie-Block auf Startseite, /preise, /leistungen/anfragen-system): (1) live in 15 Werktagen oder kostenlos weiterarbeiten, bis es live ist; (2) Monatsrate erst ab Livegang, zweite Hälfte des Einmalpreises bei Abnahme; (3) 30 Tage nach Livegang nicht zufrieden: Einmalzahlung zurück, Website bleibt beim Kunden. Dazu der Satz „Die genauen Bedingungen halten wir vor Vertragsabschluss im Angebot schriftlich fest“.
+- Pilotangebot („erste zwei Pilotkunden, 50 %“) von allen Seiten, FAQ, strukturierten Daten und `llms.txt` entfernt (20 Dateien); Knöpfe „Pilotplatz anfragen“ heißen jetzt „Erstgespräch buchen“.
+**Geprüft:** `tools/qa.py` 0 Fehler; axe 96 Seiten (siehe Lauf); Sichtprüfung Garantie-Block.
+**Nicht geprüft / OFFEN:**
+- **Rechtlich:** Die Zusagen (insbesondere die 30-Tage-Erstattung bei Behalt der Website) stehen noch in keinem Angebot und keinen AGB; Konflikt mit AGB § 7, § 8; Entwurfspunkte in `docs/ANGEBOT-KLAUSEL-LIVEGANG.md`. Vor Veröffentlichung prüfen lassen.
+- **AGB § 10 „Pilotkonditionen und Referenzen“** nennt das entfernte Pilotangebot noch; nicht geändert (AGB-Text des Inhabers).
+- Zielgruppe Mittelstand: Unterseiten und Keyword-Karte (`docs/KEYWORDS.md`) noch nicht auf Mittelstand ausgerichtet; Preise für größere Firmen (mehr Standorte, mehr Minuten) offen.

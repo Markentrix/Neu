@@ -2461,3 +2461,8 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 @media (max-width:900px){.vl-grid,.fw-grid,.eg{grid-template-columns:minmax(0,1fr)}}
 
 .vl-card h2,.fw-col h3{font-size:clamp(1.375rem,2.2vw,1.625rem);line-height:1.2}
+
+/* Garantie: drei Zusagen */
+.guarantee-list{margin:14px 0 14px}
+.guarantee-list li b{color:var(--tiefsee)}
+.guarantee-main h2{max-width:24ch}
