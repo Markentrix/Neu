@@ -735,7 +735,7 @@
   function initAktion() {
     var a = ''; try { a = new URLSearchParams(w.location.search).get('aktion') || ''; } catch (e) { }
     if (!/^[a-z0-9-]{1,40}$/.test(a)) return;
-    var until = { 'landingpage-599': '2026-11-30', 'website-1099': '2026-11-30' }[a]; // Aktionen sind befristet
+    var until = { 'landingpage-599': '2026-12-24', 'website-1099': '2026-12-24' }[a]; // Aktionen sind befristet
     if (until && new Date() > new Date(until + 'T23:59:59+01:00')) return;
     $$('form input[name=aktion]').forEach(function (i) { if (!i.value) i.value = a; });
   }

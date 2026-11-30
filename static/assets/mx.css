@@ -2219,3 +2219,89 @@ p.h1-sub{display:block;font-family:var(--f-head);font-weight:600;font-size:clamp
 .card-link:focus-visible::after{outline:3px solid var(--tiefsee);outline-offset:-3px;border-radius:inherit}
 .sec--dark .card-link:focus-visible::after{outline-color:#FFFFFF}
 html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
+
+/* 50 · Paketseite: Karten mit Icon und Kernpunkten, am Handy als Wischleiste; Weihnachtsspecial kompakt */
+.pp-head{display:flex;gap:14px;align-items:center;margin:0 0 16px}
+.pp-head h2{margin:0}
+.pp-head .muted{margin:2px 0 0}
+.pp-head .eyebrow{margin:0 0 2px;display:block}
+.pp-head-ico,.pkg-ico{display:grid;place-items:center;background:var(--nebel);color:var(--pfau);flex:none}
+.pp-head-ico{width:52px;height:52px;border-radius:12px}
+.pp-head-ico svg{width:26px;height:26px}
+.pp-head-ico--sm{width:40px;height:40px;border-radius:10px;margin-bottom:8px}
+.pp-head-ico--sm svg{width:22px;height:22px}
+.pp-facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;margin:0 0 20px}
+.pp-facts li{display:flex;gap:8px;align-items:center;font-size:.9375rem;color:var(--tiefsee);font-weight:600}
+.pp-facts svg{width:18px;height:18px;color:var(--pfau);flex:none}
+.pkg-grid{gap:18px;align-items:stretch}
+.pkg{position:relative;display:flex;flex-direction:column;gap:12px;background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;min-width:0}
+.pkg--feat{border-color:rgba(4,82,104,.45);box-shadow:0 0 0 3px rgba(4,82,104,.10)}
+.pkg-badge{position:absolute;top:0;right:14px;transform:translateY(-50%);background:var(--kupfer);color:var(--tiefsee);font-weight:700;font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:4px}
+.pkg-top{display:flex;gap:12px;align-items:center}
+.pkg-ico{width:44px;height:44px;border-radius:10px}
+.pkg-ico svg{width:24px;height:24px}
+.pkg-name{margin:0;font-size:1.125rem;letter-spacing:.02em;line-height:1.2}
+.pkg-tag{margin:2px 0 0;font-size:.9375rem;color:var(--muted);line-height:1.3}
+.pkg-list{gap:8px;font-size:.9375rem}
+.pkg-list li{line-height:1.35}
+.pkg-price{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--border);font-weight:600;color:var(--tiefsee);font-size:.9375rem}
+.pkg-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.pkg-actions .link-arrow{font-size:.9375rem}
+.pp-sec+.pp-sec{border-top:1px solid var(--border)}
+.tabbar .tab-deal{background:var(--kupfer);border-color:var(--kupfer);color:var(--tiefsee);font-weight:700}
+.portal-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,48px);align-items:center;margin-top:32px;padding:clamp(18px,3vw,32px);background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg)}
+.portal-band-txt h3{margin:0 0 6px}
+.portal-band-txt p{margin:0 0 8px}
+.portal-band .portal-shot img{box-shadow:var(--shadow-sm)}
+@media (max-width:900px){.portal-band{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){
+  .pp-sec{padding-top:28px;padding-bottom:28px}
+  .pp-head{gap:12px;margin-bottom:12px}
+  .pp-head-ico{width:44px;height:44px;border-radius:10px}
+  .pp-head-ico svg{width:22px;height:22px}
+  .pp-head h2{font-size:1.4rem;line-height:1.15}
+  .pp-head .muted{font-size:.875rem;line-height:1.35}
+  .pp-facts{gap:6px 14px;margin-bottom:14px}
+  .pp-facts li{font-size:.875rem}
+  .pkg-grid.swipe{gap:12px;padding-top:14px}
+  .pkg{padding:16px;gap:10px}
+  .pkg-name{font-size:1.05rem}
+  .pkg-tag{font-size:.875rem}
+  .pkg-list{font-size:.9rem;gap:6px}
+  .pkg-actions .btn{min-height:44px}
+  .portal-band{margin-top:22px}
+  .portal-band .portal-shot{display:none}
+  .stmt-facts{display:none}
+}
+/* Weihnachtsspecial am Handy: kleiner und ruhiger */
+@media (max-width:640px){
+  html:root .deal-sec,html:root .page-home .deal-sec{padding:26px 0}
+  html:root .deal-badges{gap:6px 8px;margin-bottom:8px}
+  html:root .deal-badge,html:root .deal-left{font-size:.8125rem;padding:4px 10px}
+  html:root .deal-head h2,html:root .page-home .deal-head h2{font-size:1.4rem;line-height:1.15;max-width:none}
+  html:root .deal-head{margin-bottom:12px}
+  html:root .deal-head .lead{font-size:.9375rem;line-height:1.45}
+  html:root .offer-row{gap:8px;padding:14px 0}
+  html:root .offer-txt h3{font-size:1.1rem;margin:2px 0 2px}
+  html:root .offer-txt .eyebrow{font-size:.75rem}
+  html:root .offer-txt p{font-size:.9rem}
+  html:root .offer-row .deal-price b{font-size:2rem}
+  html:root .offer-row .deal-price span{font-size:.875rem}
+  html:root .offer-row .deal-month{font-size:.875rem;line-height:1.35}
+  html:root .offer-row .deal-month b{font-size:1rem}
+  html:root .offer-row .deal-total,html:root .offer-row .deal-tax{font-size:.8125rem}
+  html:root .offer-row .btn{min-height:44px;font-size:.9375rem;padding-top:10px;padding-bottom:10px}
+  html:root .offer-incl{font-size:.875rem;margin-top:12px}
+  html:root .deal-note{font-size:.75rem;line-height:1.4}
+  .offer-bar-in{display:block;padding:8px var(--gutter);line-height:1.35}
+  .offer-bar-in>b,.offer-bar-in>.offer-bar-m,.offer-bar-in>.offer-bar-go{display:inline}
+}
+@media (max-width:720px){
+  .page-preise .tabbar,.tabbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(-1 * var(--gutter));margin-right:calc(-1 * var(--gutter));padding:2px var(--gutter) 6px}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tabbar a{flex:none;white-space:nowrap}
+  .stmt{padding-top:28px;padding-bottom:28px}
+  .stmt-h{font-size:1.6rem}
+  .stmt-lead{font-size:1rem}
+}
+@media (max-width:640px){.offer-bar-in>.offer-bar-go{margin-left:8px}}
