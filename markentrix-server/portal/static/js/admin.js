@@ -19,6 +19,7 @@ import './admin/pipeline.js';
 import './admin/onboardingboard.js';
 import './admin/meintag.js';
 import './admin/kalender.js';
+import './admin/mailfreigabe.js';
 import { liveHinweis } from './admin/funnel.js';
 const root = document.getElementById('app');
 
@@ -60,6 +61,7 @@ anrufNachfrage({ leadApi: '/api/admin/leads/', leadHash: '#lead/' });
     setzeIch(me);
     setzePakete((await katP).produkte);
     try { const z = (await api('/api/admin/uebersicht')).zusammenarbeit; zaehlerAdmin.postfach = z.tickets_ungelesen; zaehlerAdmin.freigaben = z.freigaben_wartend; zaehlerAdmin.aufgaben = z.aufgaben_ueberfaellig; } catch (e) { /* Zähler sind optional */ }
+    try { zaehlerAdmin.mailfreigabe = (await api('/api/admin/mail-ausgang/anzahl', { leise: true })).n; } catch (e) { /* Zähler sind optional */ }
     try {
       const hh = await api('/api/admin/heute', { leise: true });
       zaehlerAdmin.leads = (hh.leads_gesamt || 0) + (hh.wiedervorlagen || []).length; zaehlerAdmin.belege = (hh.rechnungen || []).length; zaehlerAdmin.onboarding = (hh.onboarding || []).length;

@@ -32,6 +32,7 @@ UNION ALL SELECT v.erstellt_am, 'termin', 'Terminvorschläge gesendet', v.status
 UNION ALL SELECT x.zeit, 'notiz', initcap(replace(x.art,'_',' ')), left(coalesce(x.inhalt,''), 200), coalesce(x.von,'') FROM lead_aktivitaeten x WHERE x.lead_id IN (SELECT id FROM leads WHERE kunden_id=%(id)s)
 UNION ALL SELECT p.zeit, 'mail', CASE WHEN p.art='rueckblaeufer' THEN 'Mail nicht zugestellt (Rückläufer)' ELSE 'Eingegangene Mail: ' || coalesce(p.betreff,'') END, left(coalesce(p.vorschau,''), 200), p.absender FROM postfach_eingang p WHERE p.kunden_id=%(id)s OR p.lead_id IN (SELECT id FROM leads WHERE kunden_id=%(id)s)
 UNION ALL SELECT c.zeit, 'kontakt', initcap(c.kanal) || ' (' || c.richtung || ')', left(c.notiz, 200), coalesce(c.von,'Team') FROM kunden_kontakte c WHERE c.kunden_id=%(id)s
+UNION ALL SELECT w.erstellt_am, 'mail', CASE WHEN w.status='wartet' THEN 'Mail wartet auf deine Freigabe: ' ELSE 'Mail verworfen: ' END || w.betreff, 'an ' || w.an, 'automatisch' FROM mail_ausgang w WHERE w.status<>'gesendet' AND (w.kunden_id=%(id)s OR w.lead_id IN (SELECT id FROM leads WHERE kunden_id=%(id)s))
 UNION ALL SELECT z.erstellt_am, 'zeit', z.minuten || ' Min. Arbeitszeit (' || z.art || ')', coalesce(z.taetigkeit,''), coalesce(z.von,'Team') FROM zeiteintraege z WHERE z.kunden_id=%(id)s"""
 
 
@@ -39,6 +40,7 @@ LEAD_SQL = """
 SELECT m.zeit, 'mail' AS art, m.betreff AS titel, 'an ' || m.an || CASE WHEN m.uebersprungen THEN ' (zurückgehalten)' WHEN m.zurueck THEN ' (Rückläufer)' WHEN NOT m.ok THEN ' (fehlgeschlagen)' ELSE '' END AS detail, 'automatisch/Team' AS von
   FROM mail_verlauf m WHERE m.lead_id=%(id)s
 UNION ALL SELECT p.zeit, 'mail', CASE WHEN p.art='rueckblaeufer' THEN 'Mail nicht zugestellt (Rückläufer)' ELSE 'Eingegangene Mail: ' || coalesce(p.betreff,'') END, left(coalesce(p.vorschau,''), 200), p.absender FROM postfach_eingang p WHERE p.lead_id=%(id)s
+UNION ALL SELECT w.erstellt_am, 'mail', CASE WHEN w.status='wartet' THEN 'Mail wartet auf deine Freigabe: ' ELSE 'Mail verworfen: ' END || w.betreff, 'an ' || w.an, 'automatisch' FROM mail_ausgang w WHERE w.status<>'gesendet' AND w.lead_id=%(id)s
 UNION ALL SELECT g.erstellt_am, 'termin', 'Beratungsgespräch gebucht für ' || to_char(g.start AT TIME ZONE 'Europe/Berlin', 'DD.MM.YYYY HH24:MI'), g.status, 'Lead' FROM gespraechstermine g WHERE g.lead_id=%(id)s
 UNION ALL SELECT v.erstellt_am, 'termin', 'Terminvorschläge gesendet', v.status, coalesce(v.erstellt_von,'Team') FROM terminvorschlaege v WHERE v.lead_id=%(id)s
 UNION ALL SELECT x.zeit, 'notiz', initcap(replace(x.art,'_',' ')), left(coalesce(x.inhalt,''), 200), coalesce(x.von,'') FROM lead_aktivitaeten x WHERE x.lead_id=%(id)s"""

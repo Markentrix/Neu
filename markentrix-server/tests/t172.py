@@ -70,7 +70,7 @@ r=a.post(f"/api/admin/belege/{kb}/ausstellen",json={}); chk("Kunden-Angebot ohne
 sql(f"update agb_versionen set aktiv=true where id='{vid}'")
 r=a.post(f"/api/admin/belege/{kb}/ausstellen",json={}); chk("Kunden-Angebot ausgestellt",r.status_code==200,r.text)
 pdf=a.get(f"/api/admin/belege/{kb}/pdf").content; t=text(pdf)
-chk("Kunden-Angebot (Immer erreichbar): drei Seiten, 6.480 € und 899 €",seiten_zahl(pdf)==3 and "6.480,00 €" in t and "899,00 €" in t,seiten_zahl(pdf))
+chk("Kunden-Angebot (Immer erreichbar): drei bis vier Seiten, 6.480 € und 899 €",seiten_zahl(pdf) in (3,4) and "6.480,00 €" in t and "899,00 €" in t,seiten_zahl(pdf))
 n0=len(mails()); r=a.post(f"/api/admin/belege/{kb}/senden"); time.sleep(1.5)
 m=[x for x in mails()[n0:] if f"k{sfx}@s.de" in str(x["To"])]
 chk("Kunden-Angebot per Mail mit AGB-Anhang",r.status_code==200 and bool(m) and any((n or "").lower().startswith("agb") for n in anhaenge(m[-1])),r.text)

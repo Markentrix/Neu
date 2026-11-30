@@ -29,7 +29,7 @@
     return d;
   }
   function start(wirt) {
-    var wurzel = wirt.attachShadow({ mode: 'open' }), box = h('div', { class: 'k' }), gewaehlt = null, tagWahl = null;
+    var wurzel = wirt.attachShadow({ mode: 'open' }), box = h('div', { class: 'k' }), gewaehlt = null;
     wurzel.append(h('style', {}, CSS), box);
     var datenschutz = wirt.getAttribute('data-datenschutz') || '/datenschutz.html';
     var fall = wirt.getAttribute('data-alternative') || 'Bitte schreiben Sie uns über das Kontaktformular.';
@@ -54,7 +54,7 @@
       d.tage.forEach(function (tg) {
         var b = h('button', { class: 't', type: 'button', 'aria-pressed': 'false', onclick: function () {
           tage.querySelectorAll('.t').forEach(function (z) { z.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true');
-          tagWahl = tg; gewaehlt = null; form.hidden = true; zeiten.replaceChildren();
+          gewaehlt = null; form.hidden = true; zeiten.replaceChildren();
           tg.slots.forEach(function (s) {
             var zb = h('button', { class: 'z', type: 'button', 'aria-pressed': 'false', onclick: function () {
               zeiten.querySelectorAll('.z').forEach(function (z) { z.setAttribute('aria-pressed', 'false'); }); zb.setAttribute('aria-pressed', 'true');

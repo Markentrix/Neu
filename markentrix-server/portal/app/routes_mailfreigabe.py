@@ -1,0 +1,114 @@
+"""Mail-Freigabe (Admin): automatische Mails an Kunden und Leads ansehen, ändern, senden oder verwerfen. Schalter für volle Automatik (ab Werk aus)."""
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel, Field
+
+from . import einstellungen, mailer, mailfreigabe
+from .db import tx
+from .security import audit, rate_limit, require_admin
+
+router = APIRouter(prefix="/api/admin/mail-ausgang")
+
+SPALTEN = """m.id, m.erstellt_am, m.status, m.an, m.betreff, m.text, m.anhang_name, m.art, m.quelle, m.kunden_id, m.lead_id, m.entschieden_am, m.entschieden_von, m.fehler,
+             coalesce(k.firma, l.firma) AS wer"""
+VON = "FROM mail_ausgang m LEFT JOIN kunden k ON k.id=m.kunden_id LEFT JOIN leads l ON l.id=m.lead_id"
+
+
+def _zeile(r: dict) -> dict:
+    r["id"] = int(r["id"])
+    r["quelle_text"] = mailfreigabe.QUELLEN_TEXT.get(r["quelle"] or "", (r["quelle"] or "").replace("_", " ").capitalize())
+    return r
+
+
+class ModusIn(BaseModel):
+    automatik: bool
+
+
+class AendernIn(BaseModel):
+    betreff: str = Field(min_length=1, max_length=250)
+    text: str = Field(min_length=1, max_length=20000)
+
+
+@router.get("")
+def liste(user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        cur.execute(f"SELECT {SPALTEN} {VON} WHERE m.status='wartet' ORDER BY m.erstellt_am LIMIT 200")
+        wartend = [_zeile(r) for r in cur.fetchall()]
+        cur.execute(f"SELECT {SPALTEN} {VON} WHERE m.status<>'wartet' ORDER BY m.entschieden_am DESC NULLS LAST LIMIT 15")
+        erledigt = [_zeile(r) for r in cur.fetchall()]
+        automatik = mailfreigabe.automatik_an(cur)
+    return {"automatik": automatik, "wartend": wartend, "erledigt": erledigt, "immer_automatisch": ["Neue Anfragen an Kunden", "Terminerinnerungen", "Erinnerung ans Erstgespräch"]}
+
+
+@router.get("/anzahl")
+def anzahl(user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        cur.execute("SELECT count(*)::int AS n FROM mail_ausgang WHERE status='wartet'")
+        return cur.fetchone()
+
+
+@router.put("/modus")
+def modus(data: ModusIn, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        einstellungen.schreiben(cur, "mailfreigabe", {"automatik": data.automatik})
+        audit(cur, user, "mailfreigabe_modus", None, {"automatik": data.automatik})
+    return {"automatik": data.automatik}
+
+
+def _laden(cur, mid: int, nur_wartend=True) -> dict:
+    cur.execute("SELECT * FROM mail_ausgang WHERE id=%s", (mid,))
+    m = cur.fetchone()
+    if not m:
+        raise HTTPException(404, "Mail nicht gefunden.")
+    if nur_wartend and m["status"] != "wartet":
+        raise HTTPException(409, "Diese Mail ist schon entschieden.")
+    return m
+
+
+@router.put("/{mid}")
+def aendern(mid: int, data: AendernIn, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        _laden(cur, mid)
+        cur.execute("UPDATE mail_ausgang SET betreff=%s, text=%s WHERE id=%s AND status='wartet'", (data.betreff.strip(), data.text.strip(), mid))
+    return {"ok": True}
+
+
+@router.get("/{mid}/anhang")
+def anhang(mid: int, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        m = _laden(cur, mid, nur_wartend=False)
+    if not m["anhang"]:
+        raise HTTPException(404, "Kein Anhang.")
+    return Response(bytes(m["anhang"]), media_type=m["anhang_typ"] or "application/octet-stream", headers={"Content-Disposition": f'inline; filename="{(m["anhang_name"] or "anhang").replace(chr(34), "")}"'})
+
+
+@router.post("/{mid}/senden")
+def senden(mid: int, user: dict = Depends(require_admin)):
+    rate_limit("mailfreigabe:" + str(user["id"]), 120, 3600)
+    with tx("admin") as cur:
+        _laden(cur, mid)
+        cur.execute("UPDATE mail_ausgang SET status='gesendet', entschieden_am=now(), entschieden_von=%s WHERE id=%s AND status='wartet' RETURNING *", (user["email"], mid))
+        m = cur.fetchone()
+        if not m:
+            raise HTTPException(409, "Diese Mail ist schon entschieden.")
+    anh = (m["anhang_name"], bytes(m["anhang"]), m["anhang_typ"] or "application/octet-stream") if m["anhang"] else None
+    html = (m["html"], bytes(m["logo"]) if m["logo"] else None) if m["html"] else None
+    ok, grund = mailer.senden(m["an"], m["betreff"], m["text"], anh, m["reply_to"], m["von_name"], m["kunden_id"], m["art"], m["vorlage"], html, m["lead_id"])
+    with tx("admin") as cur:
+        if ok:
+            audit(cur, user, "mail_freigegeben", m["kunden_id"], {"an": m["an"], "betreff": m["betreff"][:120]})
+        else:
+            cur.execute("UPDATE mail_ausgang SET status='wartet', entschieden_am=NULL, entschieden_von=NULL, fehler=%s WHERE id=%s", (grund[:300], mid))
+    if not ok:
+        raise HTTPException(502, "Die Mail konnte nicht gesendet werden: " + grund)
+    return {"gesendet": True}
+
+
+@router.post("/{mid}/verwerfen")
+def verwerfen(mid: int, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        _laden(cur, mid)
+        cur.execute("UPDATE mail_ausgang SET status='verworfen', entschieden_am=now(), entschieden_von=%s WHERE id=%s AND status='wartet' RETURNING kunden_id, an, betreff", (user["email"], mid))
+        r = cur.fetchone()
+        if r:
+            audit(cur, user, "mail_verworfen", r["kunden_id"], {"an": r["an"], "betreff": r["betreff"][:120]})
+    return {"ok": True}

@@ -2,12 +2,12 @@
 Was je Kunde neu geschrieben wird, steht als ⟦Platzhalter⟧ drin; solange einer offen ist, lässt sich das Angebot nicht ausstellen oder versenden."""
 import copy
 
-_WEB = ("Bis zu sieben Seiten: Start, Leistungen, ⟦Unterseiten des Kunden⟧, Über uns, Kontakt. Texte und Bildauswahl von mir. Für Handy und Computer, "
+_WEB = ("Bis zu sieben Seiten: Start, Leistungen, ⟦Unterseiten des Kunden⟧, Über uns, Kontakt. Alle Seiten auf Deutsch und Englisch. Texte und Bildauswahl von mir. Für Handy und Computer, "
         "Grundlagen für Google und KI-Antworten, Impressum und Datenschutzseite nach Ihren Angaben.")
-_TERMIN = ("Online-Terminbuchung", "Kunden wählen freie Termine auf der Website. Anbindung an Ihren Kalender, Bestätigung per E-Mail.", 0)
+_TERMIN = ("Online-Terminbuchung", "Kunden wählen freie Termine auf der Website. Anbindung an Ihr Kalendersystem, sonst Google Calendar. Bestätigung per E-Mail, Erinnerung 24 Stunden, 6 Stunden und 1 Stunde vor dem Termin.", 0)
 _WA = ("Agent für ⟦Kanal, z. B. WhatsApp⟧", "Einrichtung auf Ihrer Geschäftsnummer, Gesprächsleitfaden, Wissensbasis mit Ihren Leistungen und Preisen, Übergaberegeln, "
        "Testbetrieb vor dem Livegang. Der Agent weist beim ersten Kontakt darauf hin, dass er ein KI-System ist.", 149000)
-_TEL = ("Agent am Telefon", "⟦Umfang des Telefon-Agenten eintragen: Rufnummer, Gesprächsleitfaden, Übergaberegeln, Testbetrieb⟧", 99000)
+_TEL = ("Agent am Telefon", "Einrichtung auf einer Rufnummer oder Weiterleitung Ihres Betriebs. Gesprächsleitfaden, Wissensbasis, Übergaberegeln, Kalenderanbindung für die Terminvergabe, Testbetrieb vor dem Livegang, Datenschutzdokumentation. Der Agent weist zu Beginn des Gesprächs darauf hin, dass er ein KI-System ist.", 99000)
 _GOOGLE = ("Google-Profil", "Einmalige Überarbeitung: Stammdaten, Öffnungszeiten, Leistungen, Beschreibung, Fotos, die Sie liefern.", 0)
 _BEW = ("Bewertungsanfragen", "Fester Ablauf: Nach Abschluss eines Auftrags erhält Ihr Kunde eine Bitte um Bewertung.", 0)
 _PORTAL = ("Kundenportal", "Zugang für zwei Personen, Einweisung von 30 Minuten.", 0)
@@ -49,18 +49,18 @@ def _basis(key: str) -> dict:
     titel = {s["name"] for s in stufen if s["empfohlen"]}.pop()
     web = _pos("Website", _WEB, 449000)
     if key == "auftritt":
-        pos = [web, _pos(*_PORTAL), _betreuung("Hosting in Deutschland, tägliche Sicherung, Updates, Kundenportal, ⟦weitere Leistungen der Betreuung für 89 € eintragen⟧.", 8900)]
-        nicht = "Terminbuchung · Agent für Telefon und Nachrichten · mehr als sieben Seiten · Fotos vor Ort · Übersetzungen · Werbeanzeigen und Werbebudget · Domain-Umzug bei fremdem Anbieter, falls Zugangsdaten fehlen."
+        pos = [web, _pos(*_PORTAL), _betreuung("Hosting in Deutschland, tägliche Sicherung, Updates, Kundenportal, bis zu zwei kleine Inhaltsänderungen im Monat, fester Ansprechpartner mit Antwort an Werktagen innerhalb von 24 Stunden.", 8900)]
+        nicht = "Terminbuchung · Agent für Telefon und Nachrichten · mehr als sieben Seiten · Fotos vor Ort · weitere Sprachen · Werbeanzeigen und Werbebudget · Domain-Umzug bei fremdem Anbieter, falls Zugangsdaten fehlen."
         ein = "Ihr Engpass ist der Auftritt im Netz. Dafür ist diese Stufe gebaut: ⟦Begründung mit Bezug auf das Gespräch⟧."
     elif key == "anfragen":
         pos = [web, _pos(*_TERMIN), _pos(*_WA), _pos(*_GOOGLE), _pos(*_BEW), _pos(*_PORTAL), _pos(_VORTEIL, "", -49000), _betreuung(_BETR_AGENT.replace("⟦Nachrichten⟧", "1.500"), 54900)]
-        nicht = ("Telefon-Agent · mehr als sieben Seiten · Fotos vor Ort · Übersetzungen · Werbeanzeigen und Werbebudget · Domain-Umzug bei fremdem Anbieter, falls Zugangsdaten fehlen. "
+        nicht = ("Telefon-Agent · mehr als sieben Seiten · Fotos vor Ort · weitere Sprachen · Werbeanzeigen und Werbebudget · Domain-Umzug bei fremdem Anbieter, falls Zugangsdaten fehlen. "
                  "Nachrichten über 1.500 im Monat werden nur nach Ihrer vorherigen Zustimmung berechnet.")
         ein = "Ihr Engpass sind die schriftlichen Anfragen nach Feierabend. Dafür ist diese Stufe gebaut. ⟦Hinweis zum Telefon: warum der Telefon-Agent heute nicht empfohlen wird⟧"
     else:
         pos = [web, _pos(*_TERMIN), _pos(*_WA), _pos(*_TEL), _pos(*_GOOGLE), _pos(*_BEW), _pos(*_PORTAL), _pos(_VORTEIL, "", -49000),
                _betreuung("Hosting in Deutschland, tägliche Sicherung, Updates, Kundenportal, Agent mit bis zu 600 Minuten und 3.000 Nachrichten im Monat, Bewertungsanfragen, kleine Inhaltsänderungen, fester Ansprechpartner mit Antwort an Werktagen innerhalb von 24 Stunden.", 89900)]
-        nicht = ("Mehr als sieben Seiten · Fotos vor Ort · Übersetzungen · Werbeanzeigen und Werbebudget · Domain-Umzug bei fremdem Anbieter, falls Zugangsdaten fehlen. "
+        nicht = ("Mehr als sieben Seiten · Fotos vor Ort · weitere Sprachen · Werbeanzeigen und Werbebudget · Domain-Umzug bei fremdem Anbieter, falls Zugangsdaten fehlen. "
                  "Minuten über 600 und Nachrichten über 3.000 im Monat werden nur nach Ihrer vorherigen Zustimmung berechnet.")
         ein = "Sie wollen auch am Telefon und schriftlich immer erreichbar sein. Dafür ist diese Stufe gebaut: ⟦Begründung mit Bezug auf das Gespräch⟧."
     seiten = {

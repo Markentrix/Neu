@@ -34,8 +34,8 @@ def kandidaten(cur, kid) -> list[dict]:
     cur.execute("SELECT count(*) AS n FROM kontakte WHERE kunden_id=%s", (kid,))
     kontakte = cur.fetchone()["n"]
     out = []
-    if telefon >= 5 and k["paket_code"] == "KI_ONE" and not habe & {"KI_BUSINESS", "KI_KOMPLETT", "KI_ENTERPRISE"}:
-        out.append({"code": "KI_BUSINESS", "titel": "Anrufe nicht verpassen",
+    if telefon >= 5 and k["paket_code"] in ("KI_ONE", "STUFE_ANFRAGEN") and not habe & {"KI_BUSINESS", "KI_KOMPLETT", "KI_ENTERPRISE", "STUFE_ERREICHBAR"}:
+        out.append({"code": "STUFE_ERREICHBAR" if k["paket_code"] == "STUFE_ANFRAGEN" else "KI_BUSINESS", "titel": "Anrufe nicht verpassen",
                     "text": f"In den letzten 30 Tagen kamen {telefon} Anfragen per Telefon. Mit einem Paket mit Telefon-Assistent kann ein Teil davon automatisch angenommen und festgehalten werden."})
     if erledigt >= 5 and "BEWERTUNGSANFRAGEN" not in habe:
         out.append({"code": "BEWERTUNGSANFRAGEN", "titel": "Mehr Google-Bewertungen",

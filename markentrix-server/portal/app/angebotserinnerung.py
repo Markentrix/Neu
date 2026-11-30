@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import belege, config, einstellungen, mailer, push, rechtstexte
+from . import belege, config, einstellungen, mailer, mailfreigabe, push, rechtstexte
 from .db import tx
 from .security import audit, rate_limit, require_admin
 
@@ -143,16 +143,18 @@ def ausfuehren(bid: str, benutzer: dict | None, text: str | None = None, betreff
                               art="erinnerung" if p["stufe"] > 0 else "angebot", automatisch=benutzer is None)
     if not ok and grund.startswith("Nicht gesendet: Obergrenze"):
         return {"gesendet": False, "grund": grund, "stufe": p["stufe"], "an": p["an"]}   # kein Mailfehler: bewusst zurückgehalten
-    mail_ergebnis(bid, ok, grund)
+    vorgemerkt = ok and grund == mailfreigabe.VORGEMERKT
+    if not vorgemerkt:
+        mail_ergebnis(bid, ok, grund)
     if ok:
         with tx("admin") as cur:
             cur.execute("UPDATE belege SET erinnerungen = erinnerungen + 1, erinnert_am = now(), geaendert_am = now() WHERE id=%s", (bid,))
             if b["lead_id"]:
                 cur.execute("UPDATE leads SET wiedervorlage_am = current_date + 3, letzter_kontakt_am = now() WHERE id=%s", (b["lead_id"],))
                 cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,%s,%s,%s)",
-                            (b["lead_id"], "mail_gesendet", f"Angebot {b['nummer']}: Erinnerung {p['stufe']} per E-Mail gesendet" + (" (automatisch)" if benutzer is None else ""), benutzer["email"] if benutzer else "automatisch"))
+                            (b["lead_id"], "mail_gesendet", f"Angebot {b['nummer']}: Erinnerung {p['stufe']} " + ("zur Freigabe vorgemerkt (Admin → Mail-Freigabe)" if vorgemerkt else "per E-Mail gesendet" + (" (automatisch)" if benutzer is None else "")), benutzer["email"] if benutzer else "automatisch"))
             audit(cur, benutzer, "angebot_erinnert", b["kunden_id"], {"nummer": b["nummer"], "stufe": p["stufe"], "lead": str(b["lead_id"]) if b["lead_id"] else None, "automatisch": benutzer is None})
-    return {"gesendet": ok, "grund": grund, "stufe": p["stufe"], "an": p["an"]}
+    return {"gesendet": ok and not vorgemerkt, "vorgemerkt": vorgemerkt, "grund": grund, "stufe": p["stufe"], "an": p["an"]}
 
 
 @router.post("/angebote-erinnerung/{bid}")

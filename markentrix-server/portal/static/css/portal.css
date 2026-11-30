@@ -477,6 +477,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #964F08;outline-offset
 .mehrblatt.kachel a.nav[href="#bewertungen"]::before{content:"💬" / ""}
 .mehrblatt.kachel a.nav[href="#nachrichten"]::before{content:"✉️" / ""}
 .mehrblatt.kachel a.nav[href="#freigaben"]::before{content:"✅" / ""}
+.mehrblatt.kachel a.nav[href="#mailfreigabe"]::before{content:"📤" / ""}
 .mehrblatt.kachel a.nav[href="#uebersicht"]::before{content:"📊" / ""}
 .mehrblatt.kachel a.nav[href="#briefing"]::before{content:"📰" / ""}
 .mehrblatt.kachel a.nav[href="#auswertung"]::before{content:"📈" / ""}
@@ -555,6 +556,7 @@ details.abschnitt>.abschnittinhalt{padding:0 16px 16px}
   .adminapp .side .navliste a.nav[href="#kalender"]::before{content:"🗓️" / ""}
   .adminapp .side .navliste a.nav[href="#postfach"]::before{content:"✉️" / ""}
   .adminapp .side .navliste a.nav[href="#freigaben"]::before{content:"✅" / ""}
+  .adminapp .side .navliste a.nav[href="#mailfreigabe"]::before{content:"📤" / ""}
   .adminapp .side .navliste a.nav[href="#aufgaben"]::before{content:"☑️" / ""}
   .adminapp .side .navliste a.nav[href="#kennzahlen"]::before{content:"📈" / ""}
   .adminapp .side .navliste a.nav[href="#kunden"]::before{content:"👥" / ""}

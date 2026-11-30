@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from . import abo, alarme, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, pdf, push, security
+from . import abo, alarme, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger, kunden_empfaenger
 
@@ -893,6 +893,7 @@ def _lauf(job, cfg) -> None:
     """Führt einen Job aus. Bei einem Absturz werden seine Tagesmarker freigegeben (der Job wird wiederholt),
     der Fehler wird gezählt und erst nach einem erfolgreichen Lauf wieder gelöscht."""
     _lauf_lokal.marker = []
+    quelle = mailfreigabe.QUELLE.set(job.__name__)    # Mails dieses Jobs an Kunden/Leads warten auf die Freigabe (Admin → Mail-Freigabe)
     try:
         job(cfg)
     except Exception:
@@ -913,6 +914,7 @@ def _lauf(job, cfg) -> None:
         if _fehlserie.pop(job.__name__, None) is not None and not _fehlserie:
             betrieb.notieren("jobs", {"fehler_job": None, "fehler_serie": 0})
     finally:
+        mailfreigabe.QUELLE.reset(quelle)
         _lauf_lokal.marker = None
 
 

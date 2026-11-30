@@ -364,7 +364,6 @@ function direktAngebotKarte(lid, l) {
   const k = h('div', { class: 'card' }), m = h('div');
   const TXT = { offen: ['Wartet auf Freigabe', 'warn'], genehmigt: ['Freigegeben', 'ok'], abgelehnt: ['Abgelehnt', 'bad'] };
   const preis = (o) => [['einrichtung_cent', 'Einrichtung'], ['monatlich_cent', 'monatlich'], ['projekt_cent', 'Projekt']].filter(([x]) => o && o[x]).map(([x, n]) => euro(o[x]) + ' ' + n).join(' + ') || '–';
-  const zuCent = (t) => { const z = parseFloat(String(t).trim().replace(/\./g, '').replace(',', '.')); return Number.isFinite(z) && z >= 0 ? Math.round(z * 100) : null; };
   const laden = async () => {
     const st = await api('/api/vertrieb/leads/' + lid + '/angebot-start');
     if (!st.erlaubt) { k.replaceChildren(); return; }

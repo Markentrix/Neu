@@ -119,7 +119,7 @@ export async function leadAngebotKarte(lid, lead, m) {
       h('div', { class: 'heuteknoepfe' }, h('a', { class: 'btn sec small', href: '/api/admin/leads/' + lid + '/angebote/' + a.id + '/pdf', target: '_blank', rel: 'noopener' }, 'PDF'),
         a.status === 'entwurf' ? knopf('Bearbeiten und senden', () => angebotDialog(lid, () => location.reload()), 'btn') : '',
         a.status === 'gestellt' || a.status === 'versendet' ? [erneut(a), erinnern(a), verlaengern(a), neuLink(a)] : '', grundKnopf(a),
-        knopf('Kopieren', async () => { try { const r = await api('/api/admin/belege/' + a.id + '/kopie', { method: 'POST', body: {} }); await angebotDialog(lid, () => location.reload()); } catch (x) { melde(m, x.message); } }, 'sec'),
+        knopf('Kopieren', async () => { try { await api('/api/admin/belege/' + a.id + '/kopie', { method: 'POST', body: {} }); await angebotDialog(lid, () => location.reload()); } catch (x) { melde(m, x.message); } }, 'sec'),
         (a.status === 'gestellt' || a.status === 'versendet') ? [knopf('Angenommen (telefonisch)', async () => { if (!confirm('Als angenommen markieren?')) return; try { await api('/api/admin/belege/' + a.id + '/angebot-status', { method: 'POST', body: { status: 'angenommen' } }); location.reload(); } catch (x) { melde(m, x.message); } }, 'sec'),
           knopf('Abgelehnt', async () => { try { await api('/api/admin/belege/' + a.id + '/angebot-status', { method: 'POST', body: { status: 'abgelehnt' } }); location.reload(); } catch (x) { melde(m, x.message); } }, 'sec')] : '',
         a.status === 'angenommen' && !lead.kunden_id ? h('span', { class: 'small' }, 'Nächster Schritt: oben „Zum Kunden machen“.') : '',
