@@ -10,7 +10,7 @@ export function sucheKarte(eingang) {
     const q = eingabe.value.trim();
     if (q.length < 2) return erg.replaceChildren();
     try {
-      const d = await api('/api/admin/suche?q=' + encodeURIComponent(q));
+      const d = await api('/api/admin/suche/alles?q=' + encodeURIComponent(q));
       erg.replaceChildren(d.treffer ? h('div', {},
         gruppe('Kunden', d.kunden, k => zeile((k.kundennummer || '') + ' ' + k.firma, k.ansprechpartner || k.email || '', '#kunde/' + k.id)),
         gruppe('Leads', d.leads, l => zeile(l.firma, [l.ort, l.telefon].filter(Boolean).join(', '), '#lead/' + l.id)),

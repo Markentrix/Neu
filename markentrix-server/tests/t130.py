@@ -104,12 +104,17 @@ a.put("/api/admin/einstellungen/buchung",json=E)
 r=o.get("/static/js/erstgespraech.js"); chk("Baustein-Skript wird ausgeliefert",r.status_code==200 and "data-mk-erstgespraech" in r.text and "attachShadow" in r.text and "mk-erstgespraech-gebucht" in r.text)
 sql("delete from kalender_eintraege")
 # Oberfläche
+WARTEN="Promise.all(document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>0)))"
 AXE=open("/var/tmp/axe/node_modules/axe-core/axe.min.js").read()
 heute=datetime.date.today()
 a.post("/api/admin/kalender/eintraege",json={"art":"sperre","titel":"Urlaub Test","start":(heute+datetime.timedelta(days=2)).isoformat()+"T00:00","ende":(heute+datetime.timedelta(days=4)).isoformat()+"T00:00","ganztag":True})
 a.post("/api/admin/kalender/eintraege",json={"art":"termin","titel":"Anruf Steuerberater mit langem Titel","start":heute.isoformat()+"T23:00","ende":heute.isoformat()+"T23:30"})
 sl=slots(); st2=sorted(k for k,v in sl.items() if v[1]=="16:00")[0]
 anon.post("/api/public/buchung",json={"start":st2,"name":"Oskar Oberfläche","email":f"ui{sfx}@interessent.de","einwilligung":True})
+async def suche_oskar(pg):
+    # Am Monatsende liegt der nächste freie Termin im Folgemonat: dann einen Monat weiterblättern
+    if await pg.locator(".kalchip:has-text('Oskar Oberfläche')").count()==0:
+        await pg.locator("button[aria-label='Weiter']").click(); await pg.wait_for_timeout(500)
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch()
@@ -119,21 +124,24 @@ async def main():
             await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",open("/var/tmp/pt/adminpw").read().strip()); await pg.click("#b"); await pg.wait_for_url("**/admin*")
             await pg.goto(B+"/admin#kalender"); await pg.wait_for_selector("h1:has-text('Kalender')",timeout=8000); await pg.wait_for_timeout(600)
             t=f"{w}px{' dunkel' if dunkel else ''}"
+            await pg.locator("button:text-is('Monat')").click(); await pg.wait_for_timeout(400)
+            await suche_oskar(pg)
             chk(t+": Monatsansicht mit Einträgen",await pg.locator(".kalchip").count()>=2)
             chk(t+": Gespräch sichtbar",await pg.locator(".kalchip:has-text('Oskar Oberfläche')").count()>=1)
             for ansicht in ("Monat","Woche"):
                 await pg.locator(f"button:text-is('{ansicht}')").click(); await pg.wait_for_timeout(500)
                 o=await pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
                 chk(f"{t} {ansicht}: kein seitliches Überlaufen",o<=0,o)
-                await pg.add_script_tag(content=AXE)
+                await pg.add_script_tag(content=AXE); await pg.evaluate(WARTEN)
                 v=await pg.evaluate("axe.run(document,{runOnly:['wcag2aa','wcag21aa']}).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target.join(' ')))")
                 chk(f"{t} {ansicht}: Barrierefreiheit/Kontrast",not v,v[:3])
             if w==1280:
+                await pg.locator("button:text-is('Monat')").click(); await pg.wait_for_timeout(400); await suche_oskar(pg)
                 await pg.locator(".kalchip:has-text('Oskar')").first.click(); await pg.wait_for_selector("[role=dialog]:has-text('Verschieben')")
                 await pg.add_script_tag(content=AXE)
                 v=await pg.evaluate("axe.run(document.querySelector('[role=dialog]'),{runOnly:['wcag2aa','wcag21aa']}).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target.join(' ')))"); chk("Gesprächs-Dialog: Barrierefreiheit",not v,v[:3])
                 await pg.keyboard.press("Escape")
-                await pg.locator("button:has-text('+ Eintrag')").click(); await pg.wait_for_selector("[role=dialog]:has-text('Neuer Eintrag')")
+                await pg.locator("button:has-text('+ Sperre')").click(); await pg.wait_for_selector("[role=dialog]:has-text('Neuer Eintrag')")
                 await pg.fill("[aria-label=Titel]","Neu per Oberfläche"); await pg.locator("[role=dialog] button:has-text('Speichern')").click(); await pg.wait_for_timeout(1200)
                 chk("Eintrag per Oberfläche angelegt",sql("select count(*) from kalender_eintraege where titel='Neu per Oberfläche'")=="1")
                 await pg.goto(B+"/admin#einstellungen"); await pg.wait_for_selector("input[name=seiten]",state="attached",timeout=25000); chk("Einstellungen: Seiten für den Baustein",await pg.input_value("input[name=seiten]")=="markentrix.de, www.markentrix.de")

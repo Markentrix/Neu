@@ -45,7 +45,7 @@ async def seiten_pruefen(pg,name,pfad,w):
     for hr in hrefs:
         await pg.goto(B+pfad+hr); await pg.wait_for_timeout(700)
         await pg.add_script_tag(content=AXE)
-        ax=await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target.join(' ')))")
+        await pg.evaluate("Promise.all(document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>0)))"); ax=await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target.join(' ')+' '+((v.nodes[0].any[0]||{message:''}).message)))")
         ov=await pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
         if ax: schlecht.append((hr,ax[:3]))
         if ov>0: ueber.append((hr,ov))

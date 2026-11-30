@@ -12,7 +12,7 @@ def _muster(q: str) -> str:
     return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
-@router.get("/suche")
+@router.get("/suche/alles")
 def suche(q: str = "", user: dict = Depends(require_admin)):
     q = q.strip()
     if len(q) < 2:

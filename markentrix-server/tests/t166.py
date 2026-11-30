@@ -33,8 +33,8 @@ async def main():
                 chk("@390: Tagesansicht ist Standard, barrierefrei, ohne Überlaufen",not ax and ov<=0,(ax,ov))
                 await pg.locator(".kalstag").nth(6).click(); await pg.wait_for_timeout(400)
                 chk("@390: Tag wählbar",await pg.locator(".kalstag.on").count()==1)
-                vor=await pg.inner_text(".kaltagliste h3"); await pg.click("button[aria-label='Weiter']"); await pg.wait_for_timeout(500)
-                chk("@390: Weiter springt einen Tag",await pg.inner_text(".kaltagliste h3")!=vor)
+                vor=await pg.inner_text(".kaltagliste h2"); await pg.click("button[aria-label='Weiter']"); await pg.wait_for_timeout(500)
+                chk("@390: Weiter springt einen Tag",await pg.inner_text(".kaltagliste h2")!=vor)
                 chk("@390: doppelte Seitenüberschrift ausgeblendet",await pg.evaluate("(()=>{const r=document.querySelector('.top h1').getBoundingClientRect();return r.width<=1})()"))
             else:
                 chk("@1280: Monatsansicht ist Standard",await pg.locator(".kalmonat").count()==1)

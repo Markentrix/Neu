@@ -110,7 +110,7 @@ export function tagesAnsicht(p) {
   }));
   const liste = proTag(p.anker);
   const tag = h('section', { class: 'kaltagliste', 'aria-label': p.kurz(p.anker) },
-    h('h3', { style: 'margin:0 0 8px' }, p.kurz(p.anker), p.anker === p.heute ? ' · heute' : ''),
+    h('h2', { style: 'margin:0 0 8px;font-size:15px' }, p.kurz(p.anker), p.anker === p.heute ? ' · heute' : ''),
     liste.length ? h('div', { class: 'kalliste' }, ...liste.map(e => p.chip(e, true))) : h('div', { class: 'kalleer' }, h('span', { 'aria-hidden': 'true' }, '🗓️'), h('p', {}, 'Nichts eingetragen.'), h('p', { class: 'small muted' }, 'Mit „+ Termin“ legen Sie etwas an.')));
   const wurzel = h('div', { class: 'kaltag' }, streifen, tag);
   let x0 = 0, y0 = 0;                                                         // Wischen: nach links = nächster Tag, nach rechts = vorheriger

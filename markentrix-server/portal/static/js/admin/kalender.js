@@ -125,7 +125,7 @@ V.kalender = async () => {
       inhalt = h('div', { class: 'kalwoche' }, ...Array.from({ length: 7 }, (_, i) => {
         const t = addTage(v, i), l = proTag(t);
         return h('section', { class: 'card kaltag' + (t === heute ? ' heute' : ''), 'aria-label': kurz(t) },
-          h('h3', { style: 'margin:0 0 6px' }, kurz(t)), l.length ? h('div', { class: 'kalliste' }, ...l.map(e => chip(e, true))) : h('p', { class: 'small muted' }, 'Nichts eingetragen.'));
+          h('h2', { class: 'h3', style: 'margin:0 0 6px;font-size:1.05em' }, kurz(t)), l.length ? h('div', { class: 'kalliste' }, ...l.map(e => chip(e, true))) : h('p', { class: 'small muted' }, 'Nichts eingetragen.'));
       }));
     } else {
       const monat = anker.slice(0, 7);
