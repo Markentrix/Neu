@@ -507,24 +507,6 @@
     on(w, 'pageshow', function () { d.body.classList.remove('is-leaving'); });
   }
 
-  /* Preise: Paket wählen */
-  function initPick() {
-    var root = $('[data-pick]'); if (!root) return;
-    var P = { landing: { name: 'LANDING', price: 'Im Erstgespräch', care: 'Monatlich, im Angebot festgelegt', bedarf: 'landingpage', text: 'Conversion-Onepager mit Texten, Bildern und Terminbuchung. Struktur, Texte und Bildauswahl entstehen bei uns.', hint: 'Texte und Bilder selbst liefern? LANDING START arbeitet auf Vorlagenbasis.' },
-      business: { name: 'BUSINESS WEB', price: 'Im Erstgespräch', care: 'Monatlich, im Angebot festgelegt', bedarf: 'website', text: 'Bis sieben Inhaltsseiten mit Struktur, Texten und Bildern, zum Beispiel eine Leistungsseite je Gewerk oder Ort.', hint: 'Kombivorteil: Nachlass bei Website und KI-Kommunikation zusammen, ab Paket BUSINESS.' },
-      funnel: { name: 'WEB + FUNNEL', price: 'Im Erstgespräch', care: 'Monatlich, im Angebot festgelegt', bedarf: 'funnel', text: 'Bis zwölf Seiten mit Anfrage- oder Verkaufsstrecke, die Besucher Schritt für Schritt zur Anfrage führt.', hint: 'Abweichender Umfang wird vorab schriftlich vereinbart.' } };
-    var outs = {}; $$('[data-pick-out]', root).forEach(function (el) { outs[el.getAttribute('data-pick-out')] = el; });
-    function choose(k) {
-      var p = P[k] || P.landing;
-      $$('[data-pick-btn]', root).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pick-btn') === k ? 'true' : 'false'); });
-      if (outs.name) outs.name.textContent = p.name; if (outs.price) outs.price.textContent = p.price; if (outs.care) outs.care.textContent = p.care;
-      if (outs.text) outs.text.textContent = p.text; if (outs.hint) outs.hint.textContent = p.hint;
-      if (outs.cta) { outs.cta.textContent = p.name + ' anfragen'; outs.cta.setAttribute('data-bedarf', p.bedarf); }
-      $$('.price-card[data-pkg]').forEach(function (c) { c.classList.toggle('is-chosen', c.getAttribute('data-pkg') === k); });
-    }
-    on(root, 'click', function (e) { var b = e.target.closest('[data-pick-btn]'); if (b) choose(b.getAttribute('data-pick-btn')); });
-    choose('landing');
-  }
   /* ── 2 · Suche und KI-Antwort bauen sich auf ────────────────────────── */
   function initSeoProof() {
     $$('.proof-seo').forEach(function (root) {
@@ -814,6 +796,6 @@
     io.observe(f);
   }
 
-  function init() { initKarte(); initDanke(); initDeal(); initAktion(); initNav(); initChecklist(); initMini(); initMiniToggle(); initMiniTabs(); initGlow(); initTransitions(); initPick(); initMore(); initSwipe(); initReveal(); initCampaign(); initForms(); initCheck(); initPartner(); initCalendar(); initModal(); initQuickCheck(); initRoi(); initBlogFilter(); initA11y(); initTabbar(); initYear(); initCountUp(); initSysmaps(); initSequence(); initDeviceToggle(); initSeoProof(); initAccordion(); initScroll(); initReviews(); initBooking(); initReal(); }
+  function init() { initKarte(); initDanke(); initDeal(); initAktion(); initNav(); initChecklist(); initMini(); initMiniToggle(); initMiniTabs(); initGlow(); initTransitions(); initMore(); initSwipe(); initReveal(); initCampaign(); initForms(); initCheck(); initPartner(); initCalendar(); initModal(); initQuickCheck(); initRoi(); initBlogFilter(); initA11y(); initTabbar(); initYear(); initCountUp(); initSysmaps(); initSequence(); initDeviceToggle(); initSeoProof(); initAccordion(); initScroll(); initReviews(); initBooking(); initReal(); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();
