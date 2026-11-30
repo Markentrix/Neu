@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg import errors
 from pydantic import BaseModel, Field
 
+from . import angebotsseiten
 from .db import tx
 from .routes_leadangebot import BLOCKIERT
 from .security import audit, require_admin
@@ -69,9 +70,11 @@ def kopieren(bid: str, data: KopieIn, user: dict = Depends(require_admin)):
                 raise HTTPException(404, "Kunde nicht gefunden.")
             lead_id, kunden_id, neu_firma = None, k["id"], k["firma"]
         ersetzen = (lambda t: (t or "").replace(b["firma"], neu_firma)) if b["firma"] and neu_firma and b["firma"] != neu_firma else (lambda t: t or "")
-        cur.execute("""INSERT INTO belege (art, kunden_id, lead_id, betreff, einleitung, schluss, positionen, leistungen, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer)
-                       VALUES ('angebot', %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s, %s, %s, %s, %s) RETURNING id""",
-                    (kunden_id, lead_id, ersetzen(b["betreff"]), ersetzen(b["einleitung"]), ersetzen(b["schluss"]), json.dumps(b["positionen"]), json.dumps(b["leistungen"]),
+        seiten = angebotsseiten.fuer_kopie(b.get("angebot_inhalt"))
+        einleitung = angebotsseiten.MARKE + "Einleitung für den neuen Kunden schreiben⟧" if seiten else ersetzen(b["einleitung"])
+        cur.execute("""INSERT INTO belege (art, kunden_id, lead_id, betreff, einleitung, schluss, positionen, leistungen, angebot_inhalt, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer)
+                       VALUES ('angebot', %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s, %s, %s, %s) RETURNING id""",
+                    (kunden_id, lead_id, ersetzen(b["betreff"]), einleitung, ersetzen(b["schluss"]), json.dumps(b["positionen"]), json.dumps(b["leistungen"]), json.dumps(seiten) if seiten else None,
                      b["netto_cent"], b["ust_satz"], b["ust_cent"], b["brutto_cent"], b["kleinunternehmer"]))
         neu = cur.fetchone()["id"]
         audit(cur, user, "angebot_kopiert", kunden_id, {"von": str(bid), "neu": str(neu)})

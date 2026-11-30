@@ -1,3 +1,4 @@
+import subprocess
 """Login-Protokoll, Rückläufer und Erinnerungs-Obergrenze im Mail-Verlauf, Kunden-Gesundheit, DATEV-Export."""
 import httpx, time, re, email, subprocess, os, sys
 B="http://localhost:8000"; H={"X-MK":"1"}
@@ -22,7 +23,7 @@ def token(adr):
 ADMPW=open("/var/tmp/pt/adminpw").read().strip()
 a=httpx.Client(base_url=B,headers=H); a.post("/api/login",json={"email":"chef@test.de","password":ADMPW})
 a.put("/api/admin/einstellungen/smtp",json={"host":"127.0.0.1","port":8025,"sicherung":"keine","absender":"info@markentrix.de"})
-a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","iban":"DE89370400440532013000","bic":"COBADEFFXXX","bank":"Testbank","kleinunternehmer":False,"mwst_satz":19})
+a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","steuernummer":"12/345/67890","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","iban":"DE89370400440532013000","bic":"COBADEFFXXX","bank":"Testbank","kleinunternehmer":False,"mwst_satz":19})
 sfx=str(int(time.time()))
 # ---------------------------------------------------------------- Login-Protokoll
 k=a.post("/api/admin/kunden",json={"firma":f"Loginkunde {sfx}","ansprechpartner":"Lena Login","email":f"ll{sfx}@k.de","telefon":"0511 123456","strasse":"Weg 1","plz":"29221","ort":"Celle","branche":"Kfz","paket_code":"KI_ONE","einladen":True}).json()
@@ -96,7 +97,7 @@ chk("Einstellungen speichern",a.put("/api/admin/datev-einstellungen",json={"skr"
 e=a.get("/api/admin/datev-einstellungen").json(); chk("Einstellungen lesen",e["berater"]=="12345" and e["mandant"]=="7" and "03" in e["standard"],e)
 def rechnung(kunde,preis):
     a.post(f"/api/admin/kunden/{kunde}/belege",json={"art":"rechnung","betreff":"DATEV","positionen":[{"text":"Leistung","menge":1,"einheit":"","preis_cent":preis}]})
-    rid=a.get(f"/api/admin/kunden/{kunde}/belege").json()[0]["id"]; a.post(f"/api/admin/belege/{rid}/ausstellen"); return rid
+    rid=a.get(f"/api/admin/kunden/{kunde}/belege").json()[0]["id"]; subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update kunden set strasse=coalesce(nullif(strasse,''),'Teststr. 1'), plz=coalesce(nullif(plz,''),'29221'), ort=coalesce(nullif(ort,''),'Celle')\""],capture_output=True); a.post(f"/api/admin/belege/{rid}/ausstellen"); return rid
 jahr=int(sql("select extract(year from current_date)::int"))
 r1=rechnung(kid,10000); r2=rechnung(kid,20000); a.post(f"/api/admin/belege/{r2}/bezahlt",json={})
 x=a.get("/api/admin/datev-export.csv",params={"jahr":jahr}); chk("Export liefert Datei",x.status_code==200 and "EXTF_Buchungsstapel" in x.headers.get("content-disposition",""),x.text[:200])
@@ -120,7 +121,7 @@ chk("Storno steht als Haben-Buchung",any(l.startswith('119,00;"H"') for l in t.s
 chk("Umlaute korrekt (Windows-1252)","BU-Schlüssel" in t)
 a.put("/api/admin/datev-einstellungen",json={"skr":"04","berater":"12345","mandant":"7"})
 y=a.get("/api/admin/datev-export.csv",params={"jahr":jahr}); chk("SKR 04: 19 % mit Standardkonto 4400",y.status_code==200 and ";4400;" in y.content.decode("cp1252"),y.text[:200])
-a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","iban":"DE89370400440532013000","bic":"COBADEFFXXX","bank":"Testbank","kleinunternehmer":True,"mwst_satz":19})
+a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","steuernummer":"12/345/67890","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","iban":"DE89370400440532013000","bic":"COBADEFFXXX","bank":"Testbank","kleinunternehmer":True,"mwst_satz":19})
 r3=rechnung(kid,5000)
 y=a.get("/api/admin/datev-export.csv",params={"jahr":jahr}); chk("Rechnung ohne USt bei SKR 04 ohne Konto: 400 mit Hinweis",y.status_code==400 and "ohne Umsatzsteuer" in y.text,y.text[:200])
 a.put("/api/admin/datev-einstellungen",json={"skr":"03","berater":"12345","mandant":"7"})
@@ -129,4 +130,4 @@ chk("Export wird protokolliert",int(sql("select count(*) from audit_log where ak
 chk("Export nur für Admin",c.get("/api/admin/datev-export.csv",params={"jahr":jahr}).status_code in (401,403))
 # Einheiten
 chk("Debitor-Bereich",datev.debitor("MK-1001")=="11001" and datev.debitor("MK-99999999")=="10000" and datev.debitor(None)=="10000")
-a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","iban":"DE89370400440532013000","bic":"COBADEFFXXX","bank":"Testbank","kleinunternehmer":False,"mwst_satz":19})
+a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","steuernummer":"12/345/67890","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","iban":"DE89370400440532013000","bic":"COBADEFFXXX","bank":"Testbank","kleinunternehmer":False,"mwst_satz":19})

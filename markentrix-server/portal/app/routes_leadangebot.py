@@ -11,7 +11,7 @@ from fastapi.responses import Response
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import agb, angebotsfluss, angebotsgrund, routes_angebottermin, belege, config, einstellungen, mailer, push, rechtstexte
+from . import agb, angebotsfluss, angebotsgrund, angebotsseiten, routes_angebottermin, belege, config, einstellungen, mailer, push, rechtstexte
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, client_ip, rate_limit, require_admin
@@ -71,10 +71,10 @@ def vorlage(lid: str, user: dict = Depends(require_admin)):
         cur.execute("SELECT paket_code FROM angebotsanfragen WHERE lead_id=%s ORDER BY erstellt_am DESC LIMIT 1", (lid,))
         a = cur.fetchone()
         f = rechtstexte.firma(cur)
-        cur.execute("SELECT id, nummer, status, betreff, einleitung, schluss, positionen, leistungen, terminvorschlaege FROM belege WHERE lead_id=%s AND art='angebot' AND status='entwurf' ORDER BY erstellt_am DESC LIMIT 1", (lid,))
+        cur.execute("SELECT id, nummer, status, betreff, einleitung, schluss, positionen, leistungen, terminvorschlaege, angebot_inhalt FROM belege WHERE lead_id=%s AND art='angebot' AND status='entwurf' ORDER BY erstellt_am DESC LIMIT 1", (lid,))
         entwurf = cur.fetchone()
     return {"lead": {"id": l["id"], "firma": l["firma"], "ansprechpartner": l["ansprechpartner"], "email": l["email"], "status": l["status"], "kunden_id": l["kunden_id"]},
-            "pakete": pakete, "vorschlag_paket": a and a["paket_code"], "entwurf_id": entwurf and entwurf["id"], "entwurf": entwurf and {k: entwurf[k] for k in ("betreff", "einleitung", "schluss", "positionen", "leistungen", "terminvorschlaege")},
+            "pakete": pakete, "vorschlag_paket": a and a["paket_code"], "entwurf_id": entwurf and entwurf["id"], "entwurf": entwurf and {k: entwurf[k] for k in ("betreff", "einleitung", "schluss", "positionen", "leistungen", "angebot_inhalt", "terminvorschlaege")},
             "gruss": _vorname_gruss(l), "mwst_satz": float(f["mwst_satz"]), "kleinunternehmer": bool(f["kleinunternehmer"]),
             "firma_ok": bool(f["name"] and f["strasse"]), "mail_eingerichtet": mailer.konfiguriert()}
 
@@ -87,6 +87,7 @@ class AngebotIn(BaseModel):
     schluss: str = Field(default="", max_length=3000)
     positionen: list[dict] = []
     leistungen: list[str] = Field(default=[], max_length=60)   # „Das bekommen Sie“; Zeilen mit „## “ sind Zwischenüberschriften
+    seiten: dict | None = None                                 # Angebot nach Muster (angebotsseiten.pruefen)
 
 
 @router.post("/api/admin/leads/{lid}/angebote")
@@ -95,6 +96,8 @@ def entwurf(lid: str, data: AngebotIn, user: dict = Depends(require_admin)):
     if not pos:
         raise HTTPException(400, "Bitte mindestens eine Position eintragen.")
     leist = json.dumps([x.strip()[:300] for x in data.leistungen if x.strip()])
+    seiten = angebotsseiten.pruefen(data.seiten)
+    seiten_json = json.dumps(seiten) if seiten else None
     with tx("admin") as cur:
         l = _lead(cur, lid)
         if l["status"] in BLOCKIERT:
@@ -105,14 +108,14 @@ def entwurf(lid: str, data: AngebotIn, user: dict = Depends(require_admin)):
             b = _beleg(cur, lid, data.beleg_id)
             if b["status"] != "entwurf":
                 raise HTTPException(400, "Dieses Angebot ist schon ausgestellt.")
-            cur.execute("""UPDATE belege SET betreff=%s, einleitung=%s, schluss=%s, positionen=%s::jsonb, leistungen=%s::jsonb, netto_cent=%s, ust_satz=%s, ust_cent=%s, brutto_cent=%s, kleinunternehmer=%s,
+            cur.execute("""UPDATE belege SET betreff=%s, einleitung=%s, schluss=%s, positionen=%s::jsonb, leistungen=%s::jsonb, angebot_inhalt=%s::jsonb, netto_cent=%s, ust_satz=%s, ust_cent=%s, brutto_cent=%s, kleinunternehmer=%s,
                                   geaendert_am=now() WHERE id=%s""",
-                        (data.betreff, data.einleitung, data.schluss, json.dumps(pos), leist, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], b["id"]))
+                        (data.betreff, data.einleitung, data.schluss, json.dumps(pos), leist, seiten_json, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], b["id"]))
             bid = b["id"]
         else:
-            cur.execute("""INSERT INTO belege (art, kunden_id, lead_id, betreff, einleitung, schluss, positionen, leistungen, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer)
-                           VALUES ('angebot', %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s, %s, %s, %s, %s) RETURNING id""",
-                        (l["kunden_id"], lid, data.betreff, data.einleitung, data.schluss, json.dumps(pos), leist, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"]))
+            cur.execute("""INSERT INTO belege (art, kunden_id, lead_id, betreff, einleitung, schluss, positionen, leistungen, angebot_inhalt, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer)
+                           VALUES ('angebot', %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s, %s, %s, %s) RETURNING id""",
+                        (l["kunden_id"], lid, data.betreff, data.einleitung, data.schluss, json.dumps(pos), leist, seiten_json, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"]))
             bid = cur.fetchone()["id"]
         audit(cur, user, "lead_angebot_entwurf", l["kunden_id"], {"lead": lid})
     return {"id": bid, "netto_cent": s["netto_cent"], "brutto_cent": s["brutto_cent"]}
@@ -175,6 +178,7 @@ def senden(lid: str, bid: str, data: SendenIn, user: dict = Depends(require_admi
         f = rechtstexte.firma(cur)
         if not (f["name"] and f["strasse"]):
             raise HTTPException(400, "Bitte zuerst unter Einstellungen → Firmendaten Name und Anschrift eintragen.")
+        agb_aktiv = angebotsseiten.versand_pruefen(cur, b)
         nummer = b["nummer"]
         if b["status"] == "entwurf":
             s = belege.summen(b["positionen"], f["mwst_satz"], f["kleinunternehmer"])
@@ -190,6 +194,7 @@ def senden(lid: str, bid: str, data: SendenIn, user: dict = Depends(require_admi
                 nonlocal_token = alt
         token = nonlocal_token or token
         cur.execute("UPDATE belege SET annahme_hash=%s, annahme_token_enc=%s, geaendert_am=now() WHERE id=%s", (_hash(token), einstellungen.verschluesseln(token), bid))
+        angebotsseiten.agb_vermerken(cur, bid, agb_aktiv)
         daten, name = belege.beleg_pdf(cur, bid, f)
         cur.execute("SELECT faellig_am FROM belege WHERE id=%s", (bid,))
         gueltig = cur.fetchone()["faellig_am"]

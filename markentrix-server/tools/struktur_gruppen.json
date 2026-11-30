@@ -124,9 +124,13 @@
    "grundlage": false,
    "module": [
     "abo",
+    "angebotpdf",
     "angebotserinnerung",
     "angebotsfluss",
     "angebotsgrund",
+    "rechnungspruefung",
+    "angebotsseiten",
+    "angebotsvorlagen",
     "belege",
     "zugferd",
     "preisaenderung",

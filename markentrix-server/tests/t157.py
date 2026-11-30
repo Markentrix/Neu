@@ -1,3 +1,4 @@
+import subprocess
 """Zeiterfassung und Rentabilität je Kunde."""
 import httpx, time, base64, subprocess
 from datetime import date, timedelta
@@ -18,7 +19,7 @@ chk("Unbekannter Kunde: 404",a.post("/api/admin/kunden/00000000-0000-0000-0000-0
 z=a.get(f"/api/admin/kunden/{kid}/zeit").json(); chk("Liste und Summe: 120 Minuten",z["gesamt_minuten"]==120 and len(z["eintraege"])==2 and z["arten"][0]["art"]=="beratung",z)
 # Einnahmen 1000 netto, Ausgabe 100 netto, KI-Kosten
 a.post(f"/api/admin/kunden/{kid}/belege",json={"art":"rechnung","betreff":"Z","positionen":[{"text":"L","menge":1,"einheit":"","preis_cent":100000}]})
-rid=a.get(f"/api/admin/kunden/{kid}/belege").json()[0]["id"]; a.post(f"/api/admin/belege/{rid}/ausstellen")
+rid=a.get(f"/api/admin/kunden/{kid}/belege").json()[0]["id"]; a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","steuernummer":"12/345/67890","zahlungsziel_tage":14,"mwst_satz":19,"kleinunternehmer":False}); subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update kunden set strasse=coalesce(nullif(strasse,''),'Teststr. 1'), plz=coalesce(nullif(plz,''),'29221'), ort=coalesce(nullif(ort,''),'Celle')\""],capture_output=True); a.post(f"/api/admin/belege/{rid}/ausstellen")
 pdf=base64.b64encode(b"%PDF-1.4\n"+b"0"*300).decode()
 a.post("/api/admin/ausgaben",json={"datum":heute,"lieferant":f"Werbung {sfx}","kategorie":"werbung","brutto_cent":11900,"ust_satz":19,"kunden_id":kid,"belegnummer":sfx})
 sql(f"insert into kosten_log (kunden_id, dienst, einheit, menge, kosten_cent) values ('{kid}','anthropic','tokens',1000,500)")

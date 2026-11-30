@@ -1,6 +1,7 @@
 import { h, api, datum, zeit, euro, melde, dialog } from '../common.js';
 import { knopf } from './kern.js';
 import { terminFelder } from './terminfelder.js';
+import { angebotSeitenKarte, positionsZusatz } from './angebotseiten.js';
 import { angebotErinnerungDialog, angebotGrundDialog, angebotVerlaengernDialog, mailFehlerHinweis } from './belege.js';
 
 const zuCent = (t) => { const z = parseFloat(String(t).trim().replace(/\./g, '').replace(',', '.')); return Number.isFinite(z) ? Math.round(z * 100) : null; };
@@ -27,8 +28,8 @@ export async function angebotDialog(lid, danach) {
     const t = h('input', { value: z.text, maxlength: 500, 'aria-label': 'Leistung', placeholder: 'Leistung', oninput: () => { z.text = t.value; } });
     const mg = h('input', { value: String(z.menge).replace('.', ','), 'aria-label': 'Menge', inputmode: 'decimal', style: 'width:70px', oninput: () => { z.menge = parseFloat(mg.value.replace(',', '.')) || 0; rechnen(); } });
     const pr = h('input', { value: alsEuroText(z.cent || 0), 'aria-label': 'Einzelpreis in Euro', inputmode: 'decimal', style: 'width:110px', oninput: () => { z.cent = zuCent(pr.value) ?? 0; rechnen(); } });
-    return h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0' }, h('div', { class: 'grow', style: 'min-width:180px' }, t), mg, h('span', { class: 'small muted' }, z.einheit || ''), pr, h('span', { class: 'small muted' }, '€'),
-      h('button', { class: 'btn sec small', type: 'button', 'aria-label': 'Position entfernen', onclick: () => { zeilen = zeilen.filter(x => x !== z); zeichnen(); } }, '✕'));
+    return h('div', {}, h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0' }, h('div', { class: 'grow', style: 'min-width:180px' }, t), mg, h('span', { class: 'small muted' }, z.einheit || ''), pr, h('span', { class: 'small muted' }, '€'),
+      h('button', { class: 'btn sec small', type: 'button', 'aria-label': 'Position entfernen', onclick: () => { zeilen = zeilen.filter(x => x !== z); zeichnen(); } }, '✕')), positionsZusatz(z, true));
   };
   const rechnen = () => {
     const netto = zeilen.reduce((a, z) => a + Math.round((z.menge || 0) * (z.cent || 0)), 0), ust = v.kleinunternehmer ? 0 : Math.round(netto * v.mwst_satz / 100);
@@ -52,9 +53,12 @@ export async function angebotDialog(lid, danach) {
   const an = h('input', { type: 'email', value: v.lead.email || '', placeholder: 'E-Mail des Empfängers', 'aria-label': 'E-Mail des Empfängers' });
   const ergebnis = h('div');
   const termine = terminFelder({ vorhanden: (v.entwurf && v.entwurf.terminvorschlaege) || [] });
+  const alsZeile = (p) => ({ text: p.text, menge: p.menge, einheit: p.einheit || '', cent: p.preis_cent, beschreibung: p.beschreibung || '', monatlich: !!p.monatlich });
+  const seitenKarte = angebotSeitenKarte({ seiten: v.entwurf && v.entwurf.angebot_inhalt, frei: true, extraTexte: () => [betreff.value, einl.value, schluss.value, ...zeilen.map(z => z.text + ' ' + (z.beschreibung || ''))],
+    onVorlage: (x) => { zeilen = x.positionen.map(alsZeile); betreff.value = x.betreff || ''; einl.value = x.einleitung || ''; schluss.value = x.schluss || ''; zeichnen(); } });
   const speichern = async () => {
-    const pos = zeilen.filter(z => z.text.trim()).map(z => ({ text: z.text.trim(), menge: z.menge || 1, einheit: z.einheit || '', preis_cent: z.cent || 0 }));
-    const r = await api('/api/admin/leads/' + lid + '/angebote', { method: 'POST', body: { beleg_id: beleg, betreff: betreff.value, einleitung: einl.value, schluss: schluss.value, positionen: pos, leistungen: leist.value.split('\n').map(x => x.trim()).filter(Boolean) } });
+    const pos = zeilen.filter(z => z.text.trim()).map(z => ({ text: z.text.trim(), menge: z.menge || 1, einheit: z.einheit || '', preis_cent: z.cent || 0, beschreibung: z.beschreibung || '', monatlich: !!z.monatlich }));
+    const r = await api('/api/admin/leads/' + lid + '/angebote', { method: 'POST', body: { beleg_id: beleg, seiten: seitenKarte.werte(), betreff: betreff.value, einleitung: einl.value, schluss: schluss.value, positionen: pos, leistungen: leist.value.split('\n').map(x => x.trim()).filter(Boolean) } });
     beleg = r.id; await termine.speichern(beleg); return r;
   };
   const vorschau = knopf('PDF-Vorschau', async () => { try { melde(m, ''); await speichern(); window.open('/api/admin/leads/' + lid + '/angebote/' + beleg + '/pdf', '_blank', 'noopener'); } catch (x) { melde(m, x.message); } }, 'sec');
@@ -77,6 +81,7 @@ export async function angebotDialog(lid, danach) {
     h('button', { class: 'btn sec small', type: 'button', onclick: () => { zeilen.push({ text: '', menge: 1, einheit: '', cent: 0 }); zeichnen(); } }, '+ Eigene Position')), summe,
     h('label', {}, 'Das bekommt der Kunde (steht im Angebot)'), leist, h('p', { class: 'small muted' }, 'Kommt aus dem Paket und lässt sich frei ändern. Eine Zeile pro Punkt.'),
     h('details', { style: 'margin:10px 0' }, h('summary', {}, 'Texte anpassen'), h('label', {}, 'Betreff'), betreff, h('label', {}, 'Einleitung'), einl, h('label', {}, 'Schluss'), schluss),
+    h('details', { style: 'margin:10px 0', open: !!(v.entwurf && v.entwurf.angebot_inhalt) }, h('summary', {}, 'Angebot nach Muster (drei Seiten)'), seitenKarte.el),
     termine.el,
     h('div', { class: 'row', style: 'gap:10px;flex-wrap:wrap' }, h('div', { class: 'grow', style: 'min-width:220px' }, h('label', {}, 'An (E-Mail)'), an), h('div', {}, h('label', {}, 'Gültig'), gueltig)),
     m, h('div', { class: 'heuteknoepfe' }, vorschau, v.mail_eingerichtet ? h('button', { class: 'btn', onclick: () => senden(false) }, 'Angebot jetzt senden') : h('button', { class: 'btn', onclick: () => senden(true) }, 'Angebot erstellen und Link kopieren'),
@@ -86,7 +91,7 @@ export async function angebotDialog(lid, danach) {
   const vorschlag = v.pakete.find(p => p.code === v.vorschlag_paket);
   if (v.entwurf) {   // gespeicherten Entwurf weiterbearbeiten statt neu anzufangen
     const e = v.entwurf;
-    zeilen = (e.positionen || []).map(p => ({ text: p.text, menge: p.menge, einheit: p.einheit || '', cent: p.preis_cent }));
+    zeilen = (e.positionen || []).map(alsZeile);
     betreff.value = e.betreff || betreff.value; einl.value = e.einleitung || einl.value; schluss.value = e.schluss || schluss.value; leist.value = (e.leistungen || []).join('\n');
   } else if (vorschlag) { zeilen.push(...paketPositionen(vorschlag)); leistungAnhaengen(vorschlag, false); }
   zeichnen();

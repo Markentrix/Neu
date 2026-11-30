@@ -2,6 +2,7 @@ import { h, api, csvLaden, datum, dialog, euro, melde } from '../common.js';
 import { lastschriftKarte } from './einstellungen.js';
 import { neukundenAngebot } from './leadangebot.js';
 import { terminFelder } from './terminfelder.js';
+import { angebotSeitenKarte, positionsZusatz } from './angebotseiten.js';
 import { angebotsAuswertungKarte } from './angebotsplus.js';
 import { rechnungenJahrKarte } from './rechnungsjahr.js';
 import { ausgabenKarte } from './ausgaben.js';
@@ -232,18 +233,20 @@ export async function belegEditor(id, kid, art) {
   } }, h('option', { value: '' }, '+ Paket aus der Preisliste als Position einfügen …'), katalog.map(p => h('option', { value: p.code }, p.name + ' (' + [p.einrichtung_cent && 'Einr. ' + euro(p.einrichtung_cent), p.monatlich_cent && euro(p.monatlich_cent) + '/Monat', p.projekt_cent && euro(p.projekt_cent)].filter(Boolean).join(', ') + ')')));
   const paketWahl = h('select', { 'aria-label': 'Leistungen eines Pakets einfügen', style: 'margin-bottom:8px', onchange: () => { const p = pakete.find(x => x.code === paketWahl.value); paketWahl.value = ''; if (p && (p.leistungen || []).length) leist.value = (leist.value.trim() ? leist.value.trim() + '\n' : '') + (leist.value.trim() ? '## ' + p.name + '\n' : '') + p.leistungen.join('\n'); } }, h('option', { value: '' }, '+ Leistungen eines Pakets einfügen …'), pakete.map(p => h('option', { value: p.code }, p.name)));
   const einl = h('textarea', { rows: 3, disabled: !frei }, b.einleitung || ''), schluss = h('textarea', { rows: 3, disabled: !frei }, b.schluss || '');
+  const seitenKarte = istAngebot ? angebotSeitenKarte({ seiten: b.angebot_inhalt, frei, extraTexte: () => [betreff.value, einl.value, schluss.value, ...zeilen.map(z => z.text + ' ' + (z.beschreibung || ''))], onVorlage: (v) => {
+    zeilen.splice(0, zeilen.length, ...v.positionen); betreff.value = v.betreff || ''; einl.value = v.einleitung || ''; schluss.value = v.schluss || ''; zeichne(); } }) : null;
   const termine = istAngebot ? terminFelder({ vorhanden: b.terminvorschlaege || [], gebucht: gebuchtTermin, belegId: id, eigenerKnopf: !frei }) : null;
   const rechne = () => { const n = zeilen.reduce((a, z) => a + Math.round(Number(z.menge || 0) * (z.preis_cent || 0)), 0); sum.textContent = 'Zwischensumme netto: ' + euro(n) + (frei ? ' (Umsatzsteuer wird beim Ausstellen nach den Firmendaten berechnet)' : ''); };
   const zeichne = () => {
-    box.replaceChildren(...zeilen.map((z, i) => h('div', { class: 'row', style: 'margin-bottom:6px;align-items:center' },
+    box.replaceChildren(...zeilen.map((z, i) => h('div', {}, h('div', { class: 'row', style: 'margin-bottom:6px;align-items:center' },
       h('div', { class: 'grow' }, h('input', { value: z.text, placeholder: 'Beschreibung', disabled: !frei, oninput: (e) => { z.text = e.target.value; } })),
       h('div', { style: 'width:80px' }, h('input', { value: String(z.menge).replace('.', ','), disabled: !frei, oninput: (e) => { z.menge = parseFloat(e.target.value.replace(',', '.')) || 0; rechne(); } })),
       h('div', { style: 'width:80px' }, h('input', { value: z.einheit || '', placeholder: 'Einheit', disabled: !frei, oninput: (e) => { z.einheit = e.target.value; } })),
       h('div', { style: 'width:110px' }, h('input', { value: eurOut(z.preis_cent), disabled: !frei, oninput: (e) => { z.preis_cent = eurIn(e.target.value); rechne(); } })),
-      frei ? knopf('✕', () => { zeilen.splice(i, 1); zeichne(); }, 'sec') : ''))); rechne();
+      frei ? knopf('✕', () => { zeilen.splice(i, 1); zeichne(); }, 'sec') : ''), istAngebot ? positionsZusatz(z, frei) : ''))); rechne();
   };
   zeichne();
-  const daten = () => ({ betreff: betreff.value, einleitung: einl.value, schluss: schluss.value, leistungszeitraum: zeitraum.value, kaeufer_referenz: referenz.value, zahlungsziel_tage: frist.value === '' ? null : Number(frist.value), leistungen: istAngebot ? leist.value.split('\n').map(x => x.trim()).filter(Boolean) : [], positionen: zeilen.map(z => ({ text: z.text, menge: z.menge, einheit: z.einheit || '', preis_cent: z.preis_cent })) });
+  const daten = () => ({ seiten: seitenKarte ? seitenKarte.werte() : undefined, betreff: betreff.value, einleitung: einl.value, schluss: schluss.value, leistungszeitraum: zeitraum.value, kaeufer_referenz: referenz.value, zahlungsziel_tage: frist.value === '' ? null : Number(frist.value), leistungen: istAngebot ? leist.value.split('\n').map(x => x.trim()).filter(Boolean) : [], positionen: zeilen.map(z => ({ text: z.text, menge: z.menge, einheit: z.einheit || '', preis_cent: z.preis_cent, beschreibung: z.beschreibung || '', monatlich: !!z.monatlich })) });
   const aktion = (text, pfad, body, ok, art = 'sec', bestaetigen) => knopf(text, async () => {
     if (bestaetigen && !confirm(bestaetigen)) return;
     try { const r = await api(pfad, { method: 'POST', body }); if (ok) ok(r); } catch (x) { fehler(m, x); } }, art);
@@ -287,12 +290,12 @@ export async function belegEditor(id, kid, art) {
       h('label', {}, 'Einleitung (optional)'), einl, h('h3', { style: 'margin-top:16px' }, 'Positionen'), h('div', { class: 'small muted' }, 'Beschreibung · Menge · Einheit · Einzelpreis netto in €'), box,
       frei ? knopf('+ Position', () => { zeilen.push({ text: '', menge: 1, einheit: '', preis_cent: 0 }); zeichne(); }) : '', frei && katalog.length ? [' ', preisWahl] : '', sum,
       !frei ? h('div', { style: 'text-align:right;margin-top:8px' }, h('div', {}, 'Netto ' + fmtEuro(b.netto_cent)), b.kleinunternehmer ? h('div', { class: 'small muted' }, 'Kleinunternehmer – keine Umsatzsteuer') : h('div', {}, 'USt ' + Number(b.ust_satz) + ' % ' + fmtEuro(b.ust_cent)), h('div', {}, h('b', {}, 'Gesamt ' + fmtEuro(b.brutto_cent)))) : '',
-      istAngebot ? [h('label', {}, 'Das bekommt der Kunde (steht im Angebot)'), frei ? paketWahl : '', leist] : '',
+      istAngebot ? [h('label', {}, 'Das bekommt der Kunde (steht im Angebot, nur beim einfachen Angebot)'), frei ? paketWahl : '', leist] : '',
       eInfo ? h('p', { class: 'small ' + (eInfo.fehlt.length ? 'muted' : ''), style: 'margin-top:10px' }, eInfo.fehlt.length ? 'Keine E-Rechnung (ZUGFeRD) im PDF, es fehlt: ' + eInfo.fehlt.join('; ') + '.' : ['E-Rechnung (ZUGFeRD) ist im PDF enthalten. ', h('a', { href: '/api/admin/belege/' + id + '/xml' }, 'Rechnungsdaten als XML herunterladen')]) : '',
       h('label', {}, 'Schlusstext (optional)'), schluss,
       termine ? termine.el : '',
       !frei ? h('p', { class: 'small muted', style: 'margin-top:10px' }, 'Datum ' + datum(b.datum) + ' · ' + (b.art === 'rechnung' ? 'zahlbar bis ' : 'gültig bis ') + datum(b.faellig_am) + (b.versendet_am ? ' · gesendet am ' + datum(b.versendet_am) : '') + (b.bezahlt_am ? ' · bezahlt am ' + datum(b.bezahlt_am) : '') + (b.mahnstufe ? ' · Mahnstufe ' + b.mahnstufe : '')) : ''),
-    h('div', { class: 'row' }, knoepfe));
+    seitenKarte ? seitenKarte.el : '', h('div', { class: 'row' }, knoepfe));
 }
 
 export async function belegeKarte(kid, referenz) {

@@ -32,12 +32,17 @@ def positionen_pruefen(pos) -> list:
             raise HTTPException(400, "Jede Position braucht eine Beschreibung.")
         if menge <= 0 or menge > 100000 or abs(preis) > 100_000_000:
             raise HTTPException(400, "Menge oder Preis einer Position ist ungültig.")
-        out.append({"text": text, "menge": float(menge), "einheit": str(p.get("einheit", ""))[:20], "preis_cent": preis})
+        pos = {"text": text, "menge": float(menge), "einheit": str(p.get("einheit", ""))[:20], "preis_cent": preis}
+        if str(p.get("beschreibung", "")).strip():
+            pos["beschreibung"] = str(p["beschreibung"]).strip()[:900]
+        if p.get("monatlich"):
+            pos["monatlich"] = True      # wiederkehrend: zählt nicht zur Einmalsumme
+        out.append(pos)
     return out
 
 
 def summen(positionen: list, ust_satz, kleinunternehmer: bool) -> dict:
-    netto = sum(runden(Decimal(str(p["menge"])) * p["preis_cent"]) for p in positionen)
+    netto = sum(runden(Decimal(str(p["menge"])) * p["preis_cent"]) for p in positionen if not p.get("monatlich"))
     satz = Decimal(0) if kleinunternehmer else Decimal(str(ust_satz))
     ust = runden(Decimal(netto) * satz / 100)
     return {"netto_cent": netto, "ust_satz": satz, "ust_cent": ust, "brutto_cent": netto + ust}
@@ -157,6 +162,13 @@ def beleg_pdf(cur, bid, f: dict | None = None, empfaenger: dict | None = None, e
         info.append(["Zahlbar", "sofort, ohne Abzug"] if sofort else ["Zahlbar bis", pdf.datum(b["faellig_am"])])
     if not ist_re and b["faellig_am"]:
         info.append(["Gültig bis", pdf.datum(b["faellig_am"])])
+    seiten_inhalt = None if ist_re else b.get("angebot_inhalt")
+    if seiten_inhalt:
+        if seiten_inhalt.get("starttermin"):
+            info.append(["Starttermin reserviert", seiten_inhalt["starttermin"]])
+        ap = " · ".join(x for x in [f.get("inhaber"), f.get("telefon")] if x)
+        if ap:
+            info.append(["Ihr Ansprechpartner", ap])
     if ist_re and b.get("kaeufer_referenz"):
         info.append(["Ihre Referenz / Leitweg-ID", b["kaeufer_referenz"]])
     if f.get("steuernummer"):
@@ -172,6 +184,13 @@ def beleg_pdf(cur, bid, f: dict | None = None, empfaenger: dict | None = None, e
                                 ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
     kopf = Table([[[pdf.Paragraph(("RECHNUNGSEMPFÄNGER" if ist_re else "ANGEBOTSEMPFÄNGER"), label), pdf.Spacer(1, 3), pdf.p(adr)], rechts]], colWidths=[92 * pdf.mm, 78 * pdf.mm])
     kopf.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
+    if seiten_inhalt:    # Angebot nach Muster: drei Seiten, Inhalte je Angebot
+        from . import agb as agb_modul, angebotpdf
+        aktiv = agb_modul.aktiv(cur)
+        inhalt += [kopf, pdf.Spacer(1, 8)] + angebotpdf.seiten(b, f, emp or {}, seiten_inhalt, nr, b["faellig_am"], b.get("agb_version") or (aktiv and aktiv["version"]))
+        steuer = f"Steuernummer: {f['steuernummer']}" if f.get("steuernummer") else ""
+        ust = f"USt-IdNr.: {f['ustid']}" if f.get("ustid") else ""
+        return pdf.dokument(f"{titel} {nr}", f"{titel} {nr}", inhalt, f, " · ".join(x for x in [steuer, ust] if x)), f"{titel}-{nr}.pdf".replace(" ", "_")
     inhalt += [kopf, pdf.Spacer(1, 8), pdf.p(b["betreff"] or ("Abrechnung der vereinbarten Leistungen" if ist_re else "Unser Angebot"), pdf.H2)]
     if b["einleitung"]:
         inhalt += [pdf.p(b["einleitung"]), pdf.Spacer(1, 8)]

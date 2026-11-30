@@ -6,14 +6,14 @@ from fastapi.responses import Response
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import angebotsfluss, angebotsgrund, routes_angebottermin, belege, mailer, rechtstexte, zahlungsabgleich
+from . import angebotsfluss, angebotsgrund, angebotsseiten, angebotsvorlagen, routes_angebottermin, belege, mailer, rechnungspruefung, rechtstexte, zahlungsabgleich
 from .db import tx
 from .security import audit, require_admin, require_inhaber
 
 router = APIRouter(prefix="/api/admin")
 kunde_router = APIRouter(prefix="/api/kunde")
 
-FELDER = "id, art, nummer, kunden_id, lead_id, status, betreff, einleitung, schluss, positionen, leistungen, leistungszeitraum, kaeufer_referenz, zahlungsziel_tage, datum, faellig_am, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer, angebot_id, storno_von, versendet_am, angesehen_am, erinnerungen, erinnert_am, grund_code, grund_text, terminvorschlaege, bezahlt_am, bezahlt_cent, mahnstufe, mahn_am, notiz, erstellt_am"
+FELDER = "id, art, nummer, kunden_id, lead_id, status, betreff, einleitung, schluss, positionen, leistungen, leistungszeitraum, kaeufer_referenz, zahlungsziel_tage, datum, faellig_am, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer, angebot_id, storno_von, versendet_am, angesehen_am, erinnerungen, erinnert_am, grund_code, grund_text, terminvorschlaege, bezahlt_am, bezahlt_cent, mahnstufe, mahn_am, notiz, erstellt_am, angebot_inhalt, agb_version, agb_sha256"
 UEBERFAELLIG = "(art='rechnung' AND status IN ('gestellt','versendet') AND faellig_am < current_date)"
 
 
@@ -120,6 +120,7 @@ class BelegIn(BaseModel):
     positionen: list[dict] = []
     leistungen: list[str] = Field(default=[], max_length=60)
     angebot_id: str | None = None
+    seiten: dict | None = None      # Angebot nach Muster (angebotsseiten.pruefen)
 
 
 class BelegPut(BaseModel):
@@ -132,6 +133,13 @@ class BelegPut(BaseModel):
     positionen: list[dict] = []
     leistungen: list[str] = Field(default=[], max_length=60)
     notiz: str | None = Field(default=None, max_length=2000)
+    seiten: dict | None = None
+
+
+def _seiten_json(art, seiten):
+    """Seiteninhalte des Angebots nach Muster als JSON (nur bei Angeboten), sonst NULL."""
+    s = angebotsseiten.pruefen(seiten) if art == "angebot" else None
+    return json.dumps(s) if s else None
 
 
 @router.post("/kunden/{kid}/belege")
@@ -147,12 +155,23 @@ def anlegen(kid: str, data: BelegIn, user: dict = Depends(require_admin)):
             raise HTTPException(404, "Kunde nicht gefunden.")
         f = rechtstexte.firma(cur)
         s = belege.summen(pos, f["mwst_satz"], f["kleinunternehmer"])
-        cur.execute("""INSERT INTO belege (art, kunden_id, betreff, einleitung, schluss, positionen, leistungen, leistungszeitraum, kaeufer_referenz, zahlungsziel_tage, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer, angebot_id)
-                       VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-                    (data.art, kid, data.betreff, data.einleitung, data.schluss, json.dumps(pos), json.dumps([x.strip()[:300] for x in data.leistungen if x.strip()]), data.leistungszeitraum, data.kaeufer_referenz.strip(), data.zahlungsziel_tage if data.art == "rechnung" else None, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], data.angebot_id))
+        cur.execute("""INSERT INTO belege (art, kunden_id, betreff, einleitung, schluss, positionen, leistungen, leistungszeitraum, kaeufer_referenz, zahlungsziel_tage, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer, angebot_id, angebot_inhalt)
+                       VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb) RETURNING id""",
+                    (data.art, kid, data.betreff, data.einleitung, data.schluss, json.dumps(pos), json.dumps([x.strip()[:300] for x in data.leistungen if x.strip()]), data.leistungszeitraum, data.kaeufer_referenz.strip(), data.zahlungsziel_tage if data.art == "rechnung" else None, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], data.angebot_id, _seiten_json(data.art, data.seiten)))
         bid = cur.fetchone()["id"]
         audit(cur, user, "beleg_angelegt", kid, {"art": data.art})
     return {"id": bid}
+
+
+@router.get("/belege/vorlagen/angebot")
+def angebot_vorlagen(key: str | None = None, user: dict = Depends(require_admin)):
+    """Die drei Stufen als Vorlage (ohne key: nur die Liste). Je Kunde zu ersetzende Stellen stehen als ⟦Platzhalter⟧ drin."""
+    if not key:
+        return {"stufen": angebotsvorlagen.liste()}
+    v = angebotsvorlagen.vorlage(key)
+    if not v:
+        raise HTTPException(404, "Vorlage nicht gefunden.")
+    return v
 
 
 @router.get("/belege/{bid}")
@@ -188,9 +207,9 @@ def aendern(bid: str, data: BelegPut, user: dict = Depends(require_admin)):
             raise HTTPException(400, "Ausgestellte Belege werden nicht mehr geändert. Bitte stornieren und neu erstellen.")
         f = rechtstexte.firma(cur)
         s = belege.summen(pos, f["mwst_satz"], f["kleinunternehmer"])
-        cur.execute("""UPDATE belege SET betreff=%s, einleitung=%s, schluss=%s, leistungszeitraum=%s, kaeufer_referenz=%s, zahlungsziel_tage=%s, positionen=%s::jsonb, leistungen=%s::jsonb, notiz=coalesce(%s,notiz),
+        cur.execute("""UPDATE belege SET betreff=%s, einleitung=%s, schluss=%s, leistungszeitraum=%s, kaeufer_referenz=%s, zahlungsziel_tage=%s, positionen=%s::jsonb, leistungen=%s::jsonb, notiz=coalesce(%s,notiz), angebot_inhalt=%s::jsonb,
                               netto_cent=%s, ust_satz=%s, ust_cent=%s, brutto_cent=%s, kleinunternehmer=%s, geaendert_am=now() WHERE id=%s""",
-                    (data.betreff, data.einleitung, data.schluss, data.leistungszeitraum, data.kaeufer_referenz.strip(), data.zahlungsziel_tage if b["art"] == "rechnung" else None, json.dumps(pos), json.dumps([x.strip()[:300] for x in data.leistungen if x.strip()]), data.notiz, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], bid))
+                    (data.betreff, data.einleitung, data.schluss, data.leistungszeitraum, data.kaeufer_referenz.strip(), data.zahlungsziel_tage if b["art"] == "rechnung" else None, json.dumps(pos), json.dumps([x.strip()[:300] for x in data.leistungen if x.strip()]), data.notiz, _seiten_json(b["art"], data.seiten), s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], bid))
         audit(cur, user, "beleg_geaendert", b["kunden_id"], {"beleg": bid})
     return {"ok": True}
 
@@ -228,6 +247,7 @@ def loeschen(bid: str, user: dict = Depends(require_admin)):
 # ---------------------------------------------------------------- Ausstellen, Senden, Zahlung, Mahnung, Storno
 class AusstellenIn(BaseModel):
     gueltig_tage: int = Field(default=30, ge=1, le=365)
+    ohne_steuernummer: bool = False
 
 
 @router.post("/belege/{bid}/ausstellen")
@@ -244,18 +264,23 @@ def ausstellen(bid: str, data: AusstellenIn | None = None, user: dict = Depends(
         f = rechtstexte.firma(cur)
         if b["art"] == "rechnung":
             belege.firmendaten_pruefen(f)
+            rechnungspruefung.pruefen(f, b, belege.empfaenger_von(cur, b["kunden_id"]), data.ohne_steuernummer)
             if b["brutto_cent"] <= 0:
                 raise HTTPException(400, "Eine Rechnung braucht einen Betrag größer 0.")
         elif not (f["name"] and f["strasse"]):
             raise HTTPException(400, "Bitte zuerst unter Einstellungen → Firmendaten Name und Anschrift eintragen.")
+        agb_aktiv = angebotsseiten.versand_pruefen(cur, b) if b["art"] == "angebot" else None
         s = belege.summen(b["positionen"], f["mwst_satz"], f["kleinunternehmer"])
         prefix = f["rechnungsprefix"] if b["art"] == "rechnung" else f["angebotsprefix"]
         nummer = belege.naechste_nummer(cur, b["art"], prefix or ("RE" if b["art"] == "rechnung" else "AN"))
         heute = date.today()
         ziel = heute + timedelta(days=(f["zahlungsziel_tage"] if b["zahlungsziel_tage"] is None else b["zahlungsziel_tage"]) if b["art"] == "rechnung" else data.gueltig_tage)
         cur.execute("""UPDATE belege SET nummer=%s, status='gestellt', datum=%s, faellig_am=%s, netto_cent=%s, ust_satz=%s, ust_cent=%s, brutto_cent=%s, kleinunternehmer=%s,
-                              empfaenger=%s::jsonb, geaendert_am=now() WHERE id=%s""",
-                    (nummer, heute, ziel, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], json.dumps(belege.empfaenger_von(cur, b["kunden_id"])), bid))
+                              empfaenger=%s::jsonb, leistungszeitraum=COALESCE(NULLIF(leistungszeitraum, ''), %s), geaendert_am=now() WHERE id=%s""",
+                    (nummer, heute, ziel, s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], json.dumps(belege.empfaenger_von(cur, b["kunden_id"])),
+                     rechnungspruefung.LEISTUNG_STANDARD if b["art"] == "rechnung" else "", bid))
+        if agb_aktiv:
+            angebotsseiten.agb_vermerken(cur, bid, agb_aktiv)
         audit(cur, user, "beleg_ausgestellt", b["kunden_id"], {"nummer": nummer})
     hinweis = belege.firmendaten_hinweis(f) if b["art"] == "rechnung" else None
     return {"nummer": nummer, **({"hinweis": hinweis} if hinweis else {})}
@@ -269,6 +294,8 @@ def senden(bid: str, user: dict = Depends(require_admin)):
             raise HTTPException(400, "Dieses Angebot gehört zu einem Lead. Bitte im Lead auf „Angebot senden“ gehen.")
         if b["status"] not in ("gestellt", "versendet") or not b["nummer"]:
             raise HTTPException(400, "Bitte den Beleg zuerst ausstellen.")
+        if b["art"] == "angebot":
+            angebotsseiten.agb_vermerken(cur, bid, angebotsseiten.versand_pruefen(cur, b))
         cur.execute("SELECT email, ansprechpartner FROM kunden WHERE id=%s", (b["kunden_id"],))
         k = cur.fetchone()
         daten, name = belege.beleg_pdf(cur, bid)
@@ -437,14 +464,17 @@ def aus_angebot(bid: str, user: dict = Depends(require_admin)):
         if not b["kunden_id"]:
             raise HTTPException(400, "Das Angebot gehört noch zu einem Lead. Bitte erst den Lead in einen Kunden umwandeln.")
         f = rechtstexte.firma(cur)
-        s = belege.summen(b["positionen"], f["mwst_satz"], f["kleinunternehmer"])
+        einmalig = [x for x in b["positionen"] if not x.get("monatlich")]      # laufende Betreuung wird monatlich eigens abgerechnet
+        if not einmalig:
+            raise HTTPException(400, "Das Angebot enthält nur monatliche Positionen. Bitte die Rechnung von Hand erstellen.")
+        s = belege.summen(einmalig, f["mwst_satz"], f["kleinunternehmer"])
         cur.execute("SELECT firma, ansprechpartner FROM kunden WHERE id=%s", (b["kunden_id"],))
         kk = cur.fetchone() or {}
         an = (kk.get("ansprechpartner") or "").strip()
         einl = (f"Guten Tag {an}," if an else "Guten Tag,") + f"\n\nvielen Dank für Ihren Auftrag. Für unsere Leistungen für {kk.get('firma') or 'Ihr Unternehmen'} stellen wir Ihnen Folgendes in Rechnung."
         cur.execute("""INSERT INTO belege (art, kunden_id, betreff, einleitung, schluss, positionen, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer, angebot_id)
                        VALUES ('rechnung',%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s) RETURNING id""",
-                    (b["kunden_id"], b["betreff"], einl, "Bitte überweisen Sie den Betrag innerhalb der angegebenen Frist unter Angabe der Rechnungsnummer. Bei Fragen melden Sie sich gern. Vielen Dank für Ihr Vertrauen.", json.dumps(b["positionen"]), s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], bid))
+                    (b["kunden_id"], b["betreff"], einl, "Bitte überweisen Sie den Betrag innerhalb der angegebenen Frist unter Angabe der Rechnungsnummer. Bei Fragen melden Sie sich gern. Vielen Dank für Ihr Vertrauen.", json.dumps(einmalig), s["netto_cent"], s["ust_satz"], s["ust_cent"], s["brutto_cent"], f["kleinunternehmer"], bid))
         rid = cur.fetchone()["id"]
         audit(cur, user, "rechnung_aus_angebot", b["kunden_id"], {"angebot": b["nummer"]})
     return {"id": rid}

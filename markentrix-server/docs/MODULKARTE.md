@@ -10,7 +10,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `__init__` | 1 | 0 | – |
-| `agb` | 1 | 35 | `mailer`, `routes_agb`, `routes_auth`, `routes_leadangebot` |
+| `agb` | 1 | 35 | `angebotsseiten`, `belege`, `mailer`, `routes_agb` und 2 weitere |
 | `alarme` | 1 | 24 | `cli`, `fehlerhilfe`, `jobs` |
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 31 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 53 weitere |
@@ -22,7 +22,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `loginlog` | 1 | 54 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
 | `mailer` | 1 | 516 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 40 weitere |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
-| `pdf` | 1 | 271 | `anleitung_pdf`, `avv`, `belege`, `berichte` und 6 weitere |
+| `pdf` | 1 | 271 | `angebotpdf`, `anleitung_pdf`, `avv`, `belege` und 7 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 29 weitere |
 | `security` | 1 | 247 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 99 weitere |
@@ -128,25 +128,29 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `abo` | 2 | 136 | `jobs`, `routes_betriebplus`, `t146.py`, `t57.py` |
+| `angebotpdf` | 2 | 175 | `belege` |
 | `angebotserinnerung` | 2 | 251 | `jobs`, `main`, `routes_belege`, `routes_leadangebot` |
 | `angebotsfluss` | 2 | 38 | `routes_belege`, `routes_leadangebot` |
 | `angebotsgrund` | 2 | 51 | `main`, `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
-| `belege` | 2 | 244 | `abo`, `angebotserinnerung`, `offboarding`, `routes_belege` und 4 weitere |
+| `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
+| `angebotsvorlagen` | 2 | 98 | `routes_belege` |
+| `belege` | 2 | 263 | `abo`, `angebotpdf`, `angebotserinnerung`, `offboarding` und 5 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
 | `preisaenderung` | 2 | 258 | `jobs`, `main` |
 | `quittung` | 2 | 26 | `routes_sitedienste` |
+| `rechnungspruefung` | 2 | 30 | `routes_belege` |
 | `staffel` | 2 | 53 | `abo`, `preisaenderung`, `routes_pakete`, `routes_paketverwaltung` und 1 weitere |
 | `vertriebangebot` | 2 | 282 | `main` |
 | `zahlungsabgleich` | 2 | 98 | `routes_belege` |
 | `zugferd` | 2 | 256 | `belege` |
 | `routes_agb` | 3 | 126 | `main` |
-| `routes_angebotsplus` | 3 | 122 | `main` |
+| `routes_angebotsplus` | 3 | 125 | `main` |
 | `routes_angebottermin` | 3 | 129 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
 | `routes_ausgaben` | 3 | 181 | `main` |
-| `routes_belege` | 3 | 502 | `main`, `routes_werkzeuge` |
+| `routes_belege` | 3 | 532 | `main`, `routes_werkzeuge` |
 | `routes_belegexport` | 3 | 182 | `main` |
 | `routes_kontakte` | 3 | 78 | `main` |
-| `routes_leadangebot` | 3 | 354 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 2 weitere |
+| `routes_leadangebot` | 3 | 359 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 2 weitere |
 | `routes_pakete` | 3 | 214 | `main`, `tipps` |
 | `routes_paketverwaltung` | 3 | 189 | `main` |
 | `routes_postfach` | 3 | 177 | `jobs`, `main` |

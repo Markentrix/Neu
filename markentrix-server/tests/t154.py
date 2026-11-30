@@ -1,3 +1,4 @@
+import subprocess
 """Zeitleiste bei Kunde und Lead (Admin, Vertrieb)."""
 import httpx, time, re, email, subprocess
 B="http://localhost:8000"; H={"X-MK":"1"}
@@ -22,7 +23,7 @@ k=a.post("/api/admin/kunden",json={"firma":f"Zeitkunde {sfx}","ansprechpartner":
 httpx.post(B+"/api/einladung",headers=H,json={"token":token(f"zz{sfx}@k.de"),"password":"InhaberPasswort1"})
 c=httpx.Client(base_url=B,headers=H); c.post("/api/login",json={"email":f"zz{sfx}@k.de","password":"InhaberPasswort1"})
 a.post(f"/api/admin/kunden/{kid}/belege",json={"art":"rechnung","betreff":"Z","positionen":[{"text":"L","menge":1,"einheit":"","preis_cent":10000}]})
-rid=a.get(f"/api/admin/kunden/{kid}/belege").json()[0]["id"]; a.post(f"/api/admin/belege/{rid}/ausstellen"); a.post(f"/api/admin/belege/{rid}/senden")
+rid=a.get(f"/api/admin/kunden/{kid}/belege").json()[0]["id"]; a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","steuernummer":"12/345/67890","zahlungsziel_tage":14,"mwst_satz":19,"kleinunternehmer":False}); subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update kunden set strasse=coalesce(nullif(strasse,''),'Teststr. 1'), plz=coalesce(nullif(plz,''),'29221'), ort=coalesce(nullif(ort,''),'Celle')\""],capture_output=True); a.post(f"/api/admin/belege/{rid}/ausstellen"); a.post(f"/api/admin/belege/{rid}/senden")
 z=a.get(f"/api/admin/kunden/{kid}/zeitleiste"); chk("Zeitleiste lädt",z.status_code==200,z.text[:200]); d=z.json()
 arten={e["art"] for e in d["eintraege"]}; chk("Mail, Anmeldung und Aktion enthalten",{"mail","anmeldung","aktion"}<=arten,arten)
 chk("Neueste zuerst",all(d["eintraege"][i]["zeit"]>=d["eintraege"][i+1]["zeit"] for i in range(len(d["eintraege"])-1)))

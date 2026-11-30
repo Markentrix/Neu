@@ -40,7 +40,7 @@ chk("ausgestellt nicht änderbar",a.put(f"/api/admin/belege/{ang}",json={"betref
 chk("ausgestellt nicht löschbar",a.delete(f"/api/admin/belege/{ang}").status_code==400)
 open("/var/tmp/pt/mails.txt","w").close()
 r=a.post(f"/api/admin/belege/{ang}/senden"); chk("angebot senden",r.json()["gesendet"] is True,r.text)
-m=mails()[-1]; chk("mail angebot nur mit Link, ohne PDF-Anhang",m["to"]=="rita@rt.de" and not m["anh"] and "/angebot" in m["body"] and "Claude" not in m["body"],m["subject"])
+m=mails()[-1]; chk("mail angebot nur mit Link, ohne PDF-Anhang",m["to"]=="rita@rt.de" and all(n.lower().startswith("agb") for n,_ in m["anh"]) and "/angebot" in m["body"] and "Claude" not in m["body"],m["subject"])
 import subprocess as _sp
 open("/var/tmp/pt/angebot.pdf","wb").write(a.get(f"/api/admin/belege/{ang}/pdf").content)
 from pypdf import PdfReader as _PRA
@@ -57,11 +57,12 @@ tok=re.search(r"token=([A-Za-z0-9_-]+)",[x for x in mails()] and "")  # placehol
 r=a.post(f"/api/admin/belege/{ang}/rechnung"); chk("rechnung aus angebot",r.status_code==200,r.text); re_id=r.json()["id"]
 # Firmendaten fehlen Steuernummer → blockiert
 a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","zahlungsziel_tage":14,"mwst_satz":19,"kleinunternehmer":False})
-o_id=a.post(f"/api/admin/kunden/{kid}/belege",json={"art":"rechnung","positionen":[{"text":"Ohne Steuernummer","menge":1,"preis_cent":5000}]}).json()["id"]
-r=a.post(f"/api/admin/belege/{o_id}/ausstellen"); chk("ohne Steuernummer nicht blockiert, aber mit Warnhinweis",r.status_code==200 and "Steuernummer" in (r.json().get("hinweis") or ""),r.text)
+subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update kunden set strasse=coalesce(nullif(strasse,''),'Teststr. 1'), plz=coalesce(nullif(plz,''),'29221'), ort=coalesce(nullif(ort,''),'Celle')\""],capture_output=True); o_id=a.post(f"/api/admin/kunden/{kid}/belege",json={"art":"rechnung","positionen":[{"text":"Ohne Steuernummer","menge":1,"preis_cent":5000}]}).json()["id"]
+r=a.post(f"/api/admin/belege/{o_id}/ausstellen"); chk("ohne Steuernummer blockiert (§ 14 UStG)",r.status_code==400 and "Steuernummer" in r.text,r.text)
+r=a.post(f"/api/admin/belege/{o_id}/ausstellen",json={"ohne_steuernummer":True}); chk("ohne Steuernummer nur mit ausdrücklicher Freigabe, mit Warnhinweis",r.status_code==200 and "Steuernummer" in (r.json().get("hinweis") or ""),r.text)
 chk("ohne Steuernummer: PDF trotzdem erzeugbar",a.get(f"/api/admin/belege/{o_id}/pdf").content[:4]==b"%PDF")
 a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","steuernummer":"12/345/67890","iban":"DE89370400440532013000","bic":"COBADEFFXXX","bank":"Testbank","zahlungsziel_tage":14,"mwst_satz":19,"kleinunternehmer":False})
-r=a.post(f"/api/admin/belege/{re_id}/ausstellen"); jahr=time.strftime("%Y"); chk("rechnung nummer",r.status_code==200 and re.match(rf"RE-{jahr}-\d{{4}}$",r.json()["nummer"]),r.text); renr=r.json()["nummer"]
+subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update kunden set strasse=coalesce(nullif(strasse,''),'Teststr. 1'), plz=coalesce(nullif(plz,''),'29221'), ort=coalesce(nullif(ort,''),'Celle')\""],capture_output=True); r=a.post(f"/api/admin/belege/{re_id}/ausstellen"); jahr=time.strftime("%Y"); chk("rechnung nummer",r.status_code==200 and re.match(rf"RE-{jahr}-\d{{4}}$",r.json()["nummer"]),r.text); renr=r.json()["nummer"]
 d=a.get(f"/api/admin/belege/{re_id}").json()["beleg"]
 # Summe: Einrichtung+monatlich+2.5*90
 netto=sum(round(p["menge"]*p["preis_cent"]) for p in d["positionen"]); chk("summen",d["netto_cent"]==netto and d["ust_cent"]==round(netto*0.19) and d["brutto_cent"]==netto+d["ust_cent"],d)
@@ -127,7 +128,7 @@ if mv is not None: chk("E-Rechnung Storno: Mustang-Prüfung",mv)
 rk=a.post("/api/admin/kunden",json={"firma":"Ref Kunde","referenzkunde":True}).json()["id"]
 _rr=a.post(f"/api/admin/kunden/{rk}/belege",json={"art":"rechnung","positionen":[{"text":"Zusatzleistung Logo","menge":1,"preis_cent":15000}]})
 chk("referenz: Rechnung für Zusatzleistung möglich",_rr.status_code==200,_rr.text)
-_ra=a.post(f"/api/admin/belege/{_rr.json()['id']}/ausstellen"); chk("referenz: Rechnung ausstellen",_ra.status_code==200 and _ra.json()["nummer"].startswith("RE-"),_ra.text)
+subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update kunden set strasse=coalesce(nullif(strasse,''),'Teststr. 1'), plz=coalesce(nullif(plz,''),'29221'), ort=coalesce(nullif(ort,''),'Celle')\""],capture_output=True); _ra=a.post(f"/api/admin/belege/{_rr.json()['id']}/ausstellen"); chk("referenz: Rechnung ausstellen",_ra.status_code==200 and _ra.json()["nummer"].startswith("RE-"),_ra.text)
 chk("referenz: vorlage leer",a.get(f"/api/admin/kunden/{rk}/belege-vorlage").json()["positionen"]==[])
 chk("referenz: angebot ok",a.post(f"/api/admin/kunden/{rk}/belege",json={"art":"angebot","positionen":[{"text":"Website kostenlos","menge":1,"preis_cent":0}]}).status_code==200)
 # Kleinunternehmer
