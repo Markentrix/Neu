@@ -559,3 +559,7 @@ In der Stufenvergleichstabelle auf `/preise` heißen die Zeilen jetzt „Kosten 
 ## Nachtrag 30.11.2026: Umfang aller drei Stufen erweitert (Vorgabe des Inhabers)
 
 In allen Stufen jetzt enthalten: Google-Profil einmalig überarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung, Website auch auf Englisch. Angepasst: Karten auf Startseite und `/preise`, Vergleichstabelle (neue Zeilen „Sprachen“, „Google“, „Nicht enthalten“), Anfragen-System-Seite, Nikolaus-Special, strukturierte Daten, `llms.txt`, `docs/PAKETDEFINITION-DREI-STUFEN.md`. Preise unverändert. **Offen:** Umfang „Englisch“ (alle Seiten? spätere Änderungen?) und Zahl der Erinnerungsmails. Die englische Website selbst ist damit **nicht** erstellt; die Zusage steht auf der Seite, das Angebot muss sie abbilden. Geprüft: Gate, axe.
+
+## Nachtrag 30.11.2026: Englisch und Erinnerungen präzisiert
+
+Vom Inhaber geklärt: Die englische Website umfasst alle sieben Seiten; die Bewertungsanfrage wird nach 3 und nach 7 Tagen per E-Mail erinnert. Auf Startseite, `/preise`, Anfragen-System-Seite, Nikolaus-Special und `llms.txt` ergänzt („alle Seiten“, „Erinnerung nach 3 und 7 Tagen“). **Offen:** Wer die englischen Texte bei späteren Änderungen pflegt. Geprüft: Gate.
