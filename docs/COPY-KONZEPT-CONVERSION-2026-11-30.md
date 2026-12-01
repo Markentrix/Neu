@@ -196,3 +196,31 @@ Reihenfolge: ElbDetail (groß), Pony Club Lila, Anadolu Market. Darunter der Goo
 3. Nach Material: Testnummer, ElbDetail-Zitat und -Video, echte Fotos, Place-ID im Portal.
 
 **OFFEN:** Zielgruppe, Risikoumkehr B/C, Pilotangebot-Hinweis auf /preise, Agenda des Erstgesprächs, englische Texte (Pflege).
+
+
+---
+
+## Stand 01.12.2026: was umgesetzt ist und was sich seit dem Entwurf geändert hat
+**Entscheidungen des Inhabers (gelten statt der Entwurfstexte oben):**
+- Zielgruppe **Mittelstand** (H1 „Webdesign Celle für den Mittelstand: Kein Anruf geht mehr verloren.“).
+- Monatsraten **400 €** (Anfragen-System) und **750 €** (Immer erreichbar); Auftritt 89 €. Kein Preisvergleichs-Block, kein Kombi- oder CI-Nachlass.
+- Risikoumkehr: **keine** 30-Tage-Geld-zurück-Zusage, **kein** „kostenlos weiterarbeiten“. Auf der Seite stehen: Ziel live in 15 Werktagen, Monatsrate erst ab Livegang, zweite Hälfte des Einmalpreises erst bei Abnahme, zwei Korrekturrunden.
+- Kein Pilotangebot mehr (AGB § 10 bleibt).
+- WhatsApp-Gebühren im Kontingent inklusive; zusätzliche Nachrichten 0,10 € netto (Vorschlag, bitte bestätigen); AGB § 4 Abs. 4.
+
+**Auf der Seite umgesetzt (Stand Paket 01.12.2026):**
+- Startseite: Hero mit Belegzeile, Problem mit Verlustbild, 21:47 → 21:48, Projekte und Bewertungen, Stufen mit „Unsere Empfehlung“ und „Telefon inklusive“, Verlust-Block, Risiko-Block, „Für wen“, „Was passiert im Erstgespräch?“ mit Telefon als zweitem Weg, Website-Check als kleine Zusage.
+- `/preise`: Entscheidungshilfe „Welche Stufe passt?“, Stufenkarten mit „Zusätzlich zum Auftritt“ und Monatsrate-Inhalt, Verlust-Block, **neun** Einwand-Antworten (neu: zu teuer, habe schon eine Website, Seite gefällt nicht), Erstgespräch-Block.
+- `/leistungen/webdesign`, `/leistungen/ki-automatisierung`: einheitliche Knöpfe („Erstgespräch buchen“ statt „Projekt besprechen“/„Anfragen“), Erstgespräch-Block, bei Webdesign zusätzlich der Risiko-Block.
+- `/leistungen/anfragen-system`: Ergebnis-Satz „21:47 → 21:48“ in der Einleitung.
+
+**Einheitliche CTA-Sprache (Regel):**
+- Primär überall: „Erstgespräch buchen“ (30 Minuten, kostenlos).
+- Kleine Zusage vorher: „Website kostenlos prüfen lassen“ oder „Mit meinen Zahlen rechnen“.
+- Zweiter Weg: Telefonnummer 0176 20370429 (Nummer, kein „Anrufen“).
+- Nicht verwenden: „Anfragen“, „Projekt besprechen“, „Jetzt starten“.
+
+**Video-Testimonials (Einsatz):** siehe Abschnitt 5.3. Bedingung vor dem Einbau: schriftliche Freigabe, selbst gehostet, Textfassung darunter. Ohne Material nichts andeuten.
+
+**Bewusst nicht umgesetzt:** Decoy-Effekt (siehe Prüfbericht 01.12.2026: ehrlicher Vergleich nur mit Einzelpreisen möglich, vom Inhaber nicht gewünscht), Behauptungen ohne Beleg („nie wieder“, „X Plätze“, Prozentzahlen).
+**OFFEN:** Testnummer, Kundenzitat und -video von ElbDetail/Pony Club Lila, echte Fotos, Place-ID im Portal, rechtliche Prüfung von Garantie, „statt 4.490 €“, AGB-Änderung.

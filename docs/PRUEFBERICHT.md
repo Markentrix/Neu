@@ -671,3 +671,8 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Geändert:** `/preise` (Fußnote Tabelle, Liste „Nachrichten-Mehrverbrauch“, FAQ samt strukturierten Daten: 0,10 € je zusätzliche Nachricht, nur nach Zustimmung, WhatsApp-Gebühren im Paketumfang enthalten), `llms.txt`, **AGB** (`/agb`: neuer § 4 Abs. 4, Stand 1. Dezember 2026). Neu: `docs/ANGEBOTSBAUSTEINE-2026-12-01.md`; Ergänzungen in Wirtschaftlichkeit und Paketdefinition.
 **Geprüft:** `tools/qa.py` (siehe Gate).
 **Nicht geprüft / OFFEN:** 0,10 € ist ein Vorschlag aus Drittquellen (Meta-Preise bitte offiziell prüfen); AGB-Text und Angebotsbausteine sind Entwürfe ohne juristische Prüfung; der AGB-PDF vom 27.11.2026 weicht jetzt von der Seite ab; Bestandskunden brauchen Zustimmung zur Änderung; Preisanpassungsklausel bei Meta-Erhöhung.
+
+## Nachtrag 01.12.2026: Conversion-Feinschliff Unterseiten
+**Geändert:** `/preise` (Entscheidungshilfe, neun Einwand-Antworten inkl. strukturierter Daten), Leistungsseiten Webdesign und KI-Automatisierung (Knopftexte vereinheitlicht, Erstgespräch-Block, bei Webdesign Risiko-Block), Anfragen-System (Ergebnis-Satz), Erstgespräch-Block mit Telefon, Konzept-Dokument auf den aktuellen Stand gebracht.
+**Geprüft:** `tools/qa.py` 0 Fehler; FAQ-Daten und sichtbare FAQ stimmen überein (9); Sichtprüfung Entscheidungshilfe; axe siehe Lauf.
+**Nicht geprüft:** Wirkung auf Anfragen; Texte der Leistungsseiten wurden nicht neu geschrieben (nur Knöpfe, Blöcke und Einleitung), weil die Überschriften an die Keyword-Karte gebunden sind. Zitate, Videos, Fotos fehlen (Material).
