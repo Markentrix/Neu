@@ -590,14 +590,14 @@
       var calls = +f.calls.value, share = +f.share.value / 100, value = +f.value.value, margin = +f.margin.value / 100;
       var lost = calls * 4.33 * share * value * margin;      // entgangener Rohertrag je Monat (Obergrenze)
       tween(o.lost, lost, fmtEUR);
-      if (lost >= 899) {
+      if (lost >= 750) {
         o.tier.textContent = 'Immer erreichbar';
-        o.note.textContent = 'Der Agent am Telefon kostet 899 € im Monat (einmalig 6.480 €). Bei Ihren Eingaben gehen rechnerisch bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat verloren.';
+        o.note.textContent = 'Der Agent am Telefon kostet 750 € im Monat (einmalig 6.480 €). Bei Ihren Eingaben gehen rechnerisch bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat verloren.';
       } else {
         o.tier.textContent = 'Auftritt';
-        o.note.textContent = 'Bei Ihren Eingaben trägt sich der Agent am Telefon rechnerisch nicht (899 € im Monat gegenüber bis zu ' + fmtEUR(lost) + ' Rohertrag). Die Stufe Auftritt kostet 89 € im Monat (einmalig 4.490 €).';
+        o.note.textContent = 'Bei Ihren Eingaben trägt sich der Agent am Telefon rechnerisch nicht (750 € im Monat gegenüber bis zu ' + fmtEUR(lost) + ' Rohertrag). Die Stufe Auftritt kostet 89 € im Monat (einmalig 4.490 €).';
       }
-      if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (lost >= 899 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
+      if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (lost >= 750 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
     }
     Object.keys(f).forEach(function (k) { if (f[k]) { on(f[k], 'input', calc); on(f[k], 'change', calc); } });
     calc();

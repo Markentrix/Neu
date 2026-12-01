@@ -6,9 +6,9 @@ Quelle: `Markentrix-Paketdefinition-Drei-Stufen.pdf` (vom Inhaber am 30.11.2026 
 | | Auftritt | Anfragen-System (Standardempfehlung) | Immer erreichbar |
 |---|---|---|---|
 | Einmalig | 4.490 € | 5.490 € | 6.480 € |
-| Monatlich | 89 € | 549 € | 899 € |
-| Erstes Jahr | 5.558 € | 12.078 € | 17.268 € |
-| Folgejahr | 1.068 € | 6.588 € | 10.788 € |
+| Monatlich | 89 € | 400 € | 750 € |
+| Erstes Jahr | 5.558 € | 10.290 € | 15.480 € |
+| Folgejahr | 1.068 € | 4.800 € | 9.000 € |
 | Zahlungsplan | 2.245 € bei Auftrag, 2.245 € bei Abnahme | 2.745 € / 2.745 € | 3.240 € / 3.240 € |
 | Agent | nicht enthalten | WhatsApp oder E-Mail, 1.500 Nachrichten | Telefon und WhatsApp, 3.000 Nachrichten, 600 Minuten |
 
@@ -49,3 +49,14 @@ Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewer
 ## Änderung des Inhabers vom 30.11.2026 (zweite)
 - BUSINESS WEB und WEB + FUNNEL stehen nicht mehr in der Einzeltabelle auf `/preise` (Website einzeln: nur noch LANDING).
 - **Social Posts: 349 € im Monat** (vier Beiträge im Monat) ersetzt „Social Media“ für 749 € in der Tabelle, im Portal und in `llms.txt`. **Zu klären:** Kanäle, Redaktionsplan und Reporting sind für Social Posts nicht festgelegt; auf der Seite steht nur „Vier Beiträge im Monat“. Die Seite `/leistungen/marketing/social-media-lokal` beschreibt noch das frühere Paket SOCIAL MEDIA.
+
+## Änderung 01.12.2026: Preislogik der Monatsraten
+**Anlass:** Seit Bewertungsanfragen in allen Stufen enthalten sind, fehlte in der Herleitung der Monatsraten die Position 149 €. Wer Auftritt plus Agent einzeln buchte, zahlte im Monat weniger als bei Stufe 2 oder 3.
+**Neu (vom Inhaber beauftragt, berechnet):** Stufe = Summe der Teile minus 38 € Bündelvorteil im Monat (wie in der ursprünglichen Herleitung, 587 → 549).
+- Anfragen-System: 89 + 349 − 38 = **400 €** im Monat (vorher 549 €). Einmalig 5.490 € (Teile: 4.490 + 1.490 = 5.980 €).
+- Immer erreichbar: 89 + 699 − 38 = **750 €** im Monat (vorher 899 €). Einmalig 6.480 € (Teile: 4.490 + 2.490 = 6.980 €).
+- Jahressummen: Anfragen-System 10.290 € im ersten Jahr, 4.800 € danach; Immer erreichbar 15.480 € bzw. 9.000 €.
+- Probe: Auftritt plus Agent ONE einzeln: 5.980 € und 438 € im Monat, erstes Jahr 11.236 € (Stufe: 10.290 €). Auftritt plus Agent BUSINESS einzeln: 6.980 € und 788 € im Monat, erstes Jahr 16.436 € (Stufe: 15.480 €). Die Stufen sind in beiden Fällen günstiger, einmalig und monatlich.
+- Der Kombi-Nachlass „ab Paket BUSINESS“ wird nicht mehr angeboten und ist von der Seite entfernt. Der Nachlass bei Corporate Identity und Website gleichzeitig bleibt stehen (bitte bestätigen).
+- Die Preise ändern auch Portal-Angebot, Rechner (Schwelle für Stufe 3 jetzt 750 €), `llms.txt` und strukturierte Daten.
+**OFFEN:** Wirtschaftlichkeit (Monatsrate je Kunde sinkt um 149 € bzw. 149 € gegenüber vorher); Telefonminuten und Nachrichten als Kosten pro Kunde gegenrechnen. Wenn Einzelpreise des Agenten (349 €, 699 €) steigen, ändert sich die Probe.
