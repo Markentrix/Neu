@@ -19,3 +19,6 @@ Die Seite sagt jetzt (Abschnitt „Das Risiko liegt bei mir“): (1) Live in 15 
 - „Wir arbeiten kostenlos weiter, bis es live ist“: Frist nur, wenn der Kunde seine Mitwirkung (Logo, Fotos, Antworten, Freigaben) rechtzeitig erbringt.
 - AGB § 10 (Pilotkonditionen) nennt das Pilotangebot, das auf der Seite entfernt ist; mit dem Prüfer abstimmen, ob die AGB angepasst werden.
 Das ist ein Entwurf und keine Rechtsberatung. Die Zusage ist eine bindende Wettbewerbsaussage (UWG), Prüfung vor Veröffentlichung empfohlen.
+
+## Änderung 01.12.2026: keine 30-Tage-Geld-zurück-Zusage
+Der Inhaber möchte keine Geld-zurück-Garantie geben. Die Zusage (3) „30 Tage nach Livegang Einmalzahlung zurück, Website bleibt“ steht nicht mehr auf der Seite; die Punkte zur Erstattung oben sind damit hinfällig. Auf der Seite bleiben: (1) live in 15 Werktagen oder kostenlos weiterarbeiten, bis es live ist; (2) Monatsrate erst ab Livegang, zweite Hälfte des Einmalpreises erst bei Abnahme, zwei Korrekturrunden. Zu klären bleibt, ob „kostenlos weiterarbeiten“ im Angebot und in den AGB (§ 7, § 8) so festgehalten wird (Mitwirkung des Kunden als Bedingung).

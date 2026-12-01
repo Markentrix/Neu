@@ -645,3 +645,7 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 ## Nachtrag 01.12.2026: Vergleichszeile und CI-Nachlass entfernt
 **Entfernt (Vorgabe des Inhabers):** Zeile „Einzeln gebucht kostet mehr“ auf `/preise`; Nachlass bei Corporate Identity und Website gleichzeitig (Blog Landingpage-Artikel samt FAQ und strukturierten Daten, Blog Corporate Identity, FAQ der Logo-Seite). Die Monatsraten 400 € und 750 € bleiben.
 **Geprüft:** siehe unten (Gate). **Nicht geprüft:** Ob weitere Seiten außerhalb von `src` und `static` (z. B. Angebote, PDFs) den Nachlass nennen.
+
+## Nachtrag 01.12.2026: 30-Tage-Geld-zurück-Zusage entfernt
+**Geändert:** Im Garantie-Block (Startseite, /preise, /leistungen/anfragen-system) entfällt die Zusage „30 Tage nach Livegang Einmalzahlung zurück“. Überschrift wieder „Ihre Monatsrate beginnt erst, wenn Ihre Seite online ist.“, drei Punkte auf zwei: Live in 15 Werktagen oder kostenlos weiterarbeiten; zweite Hälfte des Einmalpreises erst bei Abnahme, zwei Korrekturrunden. Der Satz „Die genauen Bedingungen halten wir im Angebot schriftlich fest“ bleibt.
+**Nicht geprüft:** Ob „kostenlos weiterarbeiten“ im Angebot und in den AGB steht (offen, siehe `docs/ANGEBOT-KLAUSEL-LIVEGANG.md`).
