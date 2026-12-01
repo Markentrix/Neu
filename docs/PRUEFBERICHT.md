@@ -654,3 +654,7 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Geändert:** Garantie-Block: „Ziel: live in 15 Werktagen“ statt „oder wir arbeiten kostenlos weiter“. AGB § 10 unverändert (Vorgabe des Inhabers).
 **Neu:** `docs/WIRTSCHAFTLICHKEIT-MONATSRATEN-2026-12-01.md`: Schätzung der Fremdkosten aus öffentlichen Preisseiten. Ergebnis: Selbst bei voll genutztem Kontingent bleibt ein Rest (Stufe 2 rund 300 €, Stufe 3 rund 470 € vor Arbeitszeit).
 **Nicht geprüft:** Sprachmodellkosten und WhatsApp-Abrechnung sind Annahmen; Arbeitszeit und feste Plattformgebühren nicht gerechnet.
+
+## Nachtrag 01.12.2026: WhatsApp-Gebühren trägt Markentrix
+**Geändert:** Vergleichstabelle `/preise` (Zeile Agent, Stufe 2 und 3: „WhatsApp-Gebühren inklusive“) und `llms.txt`; `docs/PAKETDEFINITION-DREI-STUFEN.md` (Punkt 9 geklärt).
+**Nicht geprüft / OFFEN:** Preis für Nachrichten über dem Kontingent; Aufnahme der Zusage samt Grenze in Angebot und AGB; echte Meta-Abrechnung (siehe Wirtschaftlichkeit).

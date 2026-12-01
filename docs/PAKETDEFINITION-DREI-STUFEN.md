@@ -29,7 +29,7 @@ Die Zusammensetzung der Stufenpreise laut PDF: Stufe 2 = BUSINESS WEB 4.490 + ON
 6. Frist für den Agenten (Testbetrieb) neben den 15 Werktagen der Website.
 7. Domain: auf wessen Namen, Kosten in der Monatsrate?
 8. Kanal in Stufe 2: späterer Wechsel, Kosten eines zweiten Kanals.
-9. Kosten der WhatsApp-Anbindung (eigene Gebühren des Anbieters?).
+9. ~~Kosten der WhatsApp-Anbindung~~ Geklärt 01.12.2026: Markentrix trägt die WhatsApp-Gebühren im Kontingent (steht in der Vergleichstabelle auf `/preise` und in `llms.txt`). Offen bleibt: Preis für Nachrichten über dem Kontingent.
 
 Regelungen zu Laufzeit, Kündigung und Rechten bitte mit den AGB (27.11.2026) abgleichen lassen. Das ist keine Rechtsberatung.
 
@@ -64,3 +64,6 @@ Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewer
 ## Ergänzung 01.12.2026
 - Der Nachlass bei Corporate Identity und Website gleichzeitig wird ebenfalls nicht mehr angeboten und ist von der Seite entfernt (Blog, FAQ, Logo-Seite).
 - Die Zeile „Einzeln gebucht kostet mehr“ auf `/preise` ist entfernt. Die Rechnung der Probe gilt weiter als interne Prüfung der Preislogik; die Stufen werden als Pakete verkauft, nicht als Kombination aus Einzelpreisen.
+
+## Ergänzung 01.12.2026 (WhatsApp)
+Markentrix zahlt die WhatsApp-Gebühren (Meta) für Nachrichten im Kontingent der Stufen 2 und 3. Die Fremdkosten sind in der Schätzung `docs/WIRTSCHAFTLICHKEIT-MONATSRATEN-2026-12-01.md` bereits als Obergrenze enthalten (Stufe 2 rund 68 €, Stufe 3 rund 137 € bei voller Ausschöpfung und Abrechnung jeder Nachricht). Angebot und AGB müssen die Zusage und die Grenze (Kontingent) festhalten.
