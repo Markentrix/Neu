@@ -17,7 +17,7 @@ MAP = [
   ('whatsapp assistent celle', '/leistungen/ki-automatisierung/whatsapp-assistent-celle', ['whatsapp', 'celle'], ['whatsapp', 'celle']),
   ('ki telefonassistent', '/leistungen/ki-automatisierung/ki-telefonassistent', ['telefonassistent'], ['telefon']),
   ('google unternehmensprofil optimieren', '/leistungen/google-unternehmensprofil', ['unternehmensprofil'], ['google', 'profil']),
-  ('website relaunch ohne rankingverlust', '/leistungen/website-relaunch/relaunch-ohne-rankingverlust', ['relaunch', 'rankingverlust'], ['relaunch']),
+  ('relaunch rankings erhalten', '/leistungen/website-relaunch/relaunch-ohne-rankingverlust', ['relaunch', 'rankings'], ['relaunch']),
   ('website für handwerker celle', '/website-handwerker', ['handwerk'], ['handwerk']),
   ('website autowerkstatt', '/website-autowerkstatt', ['werkstatt'], ['werkstatt']),
   ('preise website agent', '/preise', ['preise'], ['festpreis', 'preis']),

@@ -41,11 +41,11 @@ Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer 
 - Blog: Impressum, Datenschutz, Cookies: Was auf Ihre Website gehört: https://markentrix.de/blog/impressum-datenschutz-cookies-pflichtangaben-website
 - Blog: Anzeigen und Landingpage: Warum Werbung ohne passende Seite verpufft: https://markentrix.de/blog/anzeigen-und-landingpage-warum-werbung-verpufft
 - Blog: Website-Pflege: Was Hosting, Updates und Sicherung wirklich leisten: https://markentrix.de/blog/website-pflege-hosting-updates-sicherung
-- Blog: Landingpage oder Unternehmenswebsite: Welches Paket passt zu welchem Betrieb?: https://markentrix.de/blog/landingpage-oder-unternehmenswebsite-welches-paket
+- Blog: Landingpage oder Unternehmenswebsite: Was passt zu Ihrem Betrieb?: https://markentrix.de/blog/landingpage-oder-unternehmenswebsite-welches-paket
 - Blog: Website-Relaunch: Wann sich eine Überarbeitung lohnt und was dabei bleibt: https://markentrix.de/blog/website-relaunch-wann-sich-eine-ueberarbeitung-lohnt
 - Blog: Google-Unternehmensprofil: Die Felder, die lokale Betriebe pflegen sollten: https://markentrix.de/blog/google-unternehmensprofil-richtig-pflegen
 - Blog: Bewertungen sammeln ohne Druck: Ein fester Ablauf für Betriebe vor Ort: https://markentrix.de/blog/bewertungen-sammeln-fester-ablauf
-- Blog: Corporate Identity für kleine Betriebe: Was Logo, Farbe und Schrift wirklich bewirken: https://markentrix.de/blog/corporate-identity-fuer-kleine-betriebe
+- Blog: Corporate Identity für Betriebe: Was Logo, Farbe und Schrift wirklich bewirken: https://markentrix.de/blog/corporate-identity-fuer-kleine-betriebe
 - Blog: KI-Telefonassistent: Was er kann, was er nicht kann, und wofür er gedacht ist: https://markentrix.de/blog/ki-telefonassistent-was-er-kann-und-was-nicht
 - Blog: WhatsApp-Anfragen im Betrieb: Vom Chaos zum Ablauf: https://markentrix.de/blog/whatsapp-anfragen-im-betrieb-vom-chaos-zum-ablauf
 - Blog: Das System: Wie Website, Sichtbarkeit und KI-Assistent zusammenarbeiten: https://markentrix.de/blog/das-system-website-sichtbarkeit-ki-assistent
@@ -106,7 +106,7 @@ Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer 
 - GEO Marketing für lokale Unternehmen (Sechs Grundlagen, damit KI-Assistenten einen Betrieb korrekt nennen können, ohne Garantie.): https://markentrix.de/leistungen/seo-geo/geo-marketing
 - SEO Celle (SEO und GEO für Betriebe in Celle und im Landkreis, Erstgespräch vor Ort oder online.): https://markentrix.de/seo-celle
 - SEO Braunschweig (SEO und GEO für Betriebe in Braunschweig und der Region, Sitz in Celle.): https://markentrix.de/seo-braunschweig
-- SEO-Checkliste für kleine Websites (15 Punkte zum Selbstprüfen, ohne Fachwissen.): https://markentrix.de/seo-checkliste
+- SEO-Checkliste für Websites (15 Punkte zum Selbstprüfen, ohne Fachwissen.): https://markentrix.de/seo-checkliste
 - Kundenportal (Zu jeder Website und Landingpage gehört das Portal: Anfragen, Termine, Besucherzahlen, Dokumente und Rechnungen an einem Ort.): https://markentrix.de/portal
 - Seitenübersicht (Alle Seiten der Website nach Themen geordnet.): https://markentrix.de/seitenuebersicht
 - Google-Profil einrichten und verifizieren (Schritt für Schritt zum vollständigen, bestätigten Google-Unternehmensprofil.): https://markentrix.de/leistungen/google-unternehmensprofil/profil-einrichten

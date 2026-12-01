@@ -14,7 +14,7 @@ Je Suchbegriff genau eine Zielseite. Der Begriff steht dort in Title, H1 und im 
 | whatsapp assistent celle | `/leistungen/ki-automatisierung/whatsapp-assistent-celle` | |
 | ki telefonassistent | `/leistungen/ki-automatisierung/ki-telefonassistent` | Hauptseite `/leistungen/ki-automatisierung` trägt „KI-Telefonassistent“ im Title |
 | google unternehmensprofil optimieren | `/leistungen/google-unternehmensprofil` | |
-| website relaunch ohne rankingverlust | `/leistungen/website-relaunch/relaunch-ohne-rankingverlust` | |
+| relaunch rankings erhalten | `/leistungen/website-relaunch/relaunch-ohne-rankingverlust` | Titel/H1 ohne „ohne Rankingverlust“ (nicht zusagbar); Relaunch läuft über die Stufe Auftritt |
 | website für handwerker celle | `/website-handwerker` | |
 | website autowerkstatt | `/website-autowerkstatt` | |
 | preise website agent | `/preise` | FAQ-Daten (FAQPage) und Angebotsdaten (OfferCatalog) |
