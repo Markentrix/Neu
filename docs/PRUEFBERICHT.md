@@ -681,3 +681,9 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Geprüft:** Der Portal-Abruf (Site-ID `mk_6xb7iXYlvoTa`, Herkunft markentrix.de) liefert jetzt 4,9 Sterne, 11 Bewertungen, fünf Texte, Quelle „google“, Link mit korrekter Place-ID (ChIJ…). Darstellung mit den echten Daten (Startseite Desktop, Referenzen Mobil) per Sichtprüfung: Sterne, Karten, Links, kein Skriptfehler, kein horizontales Scrollen.
 **Geändert:** Das Portal kürzt lange Texte hart bei 400 Zeichen mitten im Wort („… mit der Zus“). Die Seite kürzt jetzt sauber am Wortende und setzt „…“; Hinweistext unter den Karten angepasst (nicht mehr „unverändert“).
 **OFFEN:** Rechtliche Prüfung, ob die Anzeige der Bewerber-Namen aus Google genügt (öffentliche Bewertungen, Datenschutzerklärung nennt den Abruf); alter API-Schlüssel erneuern und einschränken; Neuer ZIP-Stand nötig, damit die Kürzung online ist.
+
+## Nachtrag 01.12.2026: Abgeschnittene Bewertung (Befund und Korrektur)
+**Befund:** Auf der veröffentlichten Seite (markentrix.de) lag noch der Stand ohne Kürzung am Wortende; dort endet die erste Bewertung hart mit „… mit der Zus“. Die Ursache liegt im Portal: Es liefert Bewertungstexte nur bis 400 Zeichen. Der volle Text kommt vom Portal nicht, die Seite kann ihn nicht herstellen.
+**Geändert:** Ist ein Text so lang, kürzt die Seite am Wortende, setzt „…“ und zeigt „Weiterlesen bei Google“ mit Link auf das Google-Profil.
+**Geprüft:** Mit den echten Portal-Daten gerendert: erste Bewertung endet mit „… Ich bin mit der …“ plus Link, die anderen vier vollständig; kein Skriptfehler; `tools/qa.py` 0 Fehler.
+**OFFEN:** Im Portal die Kürzung bei 400 Zeichen anheben (Portal-Einstellung oder -Code). Neues ZIP muss auf den Server, damit die Korrektur online ist.
