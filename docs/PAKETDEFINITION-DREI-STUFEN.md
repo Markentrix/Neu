@@ -67,3 +67,6 @@ Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewer
 
 ## Ergänzung 01.12.2026 (WhatsApp, Entscheidung)
 Die WhatsApp-Gebühren sind in der Monatsrate der Stufen 2 und 3 enthalten, soweit die Nachrichten im Kontingent liegen. Die Fremdkosten stehen als Obergrenze in `docs/WIRTSCHAFTLICHKEIT-MONATSRATEN-2026-12-01.md` (Stufe 2 rund 68 €, Stufe 3 rund 137 € bei voller Ausschöpfung). Angebot und AGB müssen die Zusage samt Grenze (Kontingent) festhalten.
+
+## Ergänzung 01.12.2026 (Mehrverbrauch Nachrichten)
+Zusätzliche Nachrichten über dem Kontingent: 0,10 € netto je Nachricht, nur nach Zustimmung (Vorschlag aus Recherche, vom Inhaber beauftragt; bitte bestätigen). Werbe- und Marketingnachrichten sind nicht im Kontingent. AGB § 4 Abs. 4 und `docs/ANGEBOTSBAUSTEINE-2026-12-01.md` angepasst. Punkt 1 der offenen Liste (Preis zusätzlicher Nachrichten) ist damit vorgeschlagen, nicht endgültig entschieden.

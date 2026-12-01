@@ -666,3 +666,8 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 ## Nachtrag 01.12.2026: WhatsApp-Gebühren in der Monatsrate enthalten
 **Geändert:** Vergleichstabelle `/preise` (Zeile Agent, Stufe 2 und 3: „WhatsApp-Gebühren inklusive“) und `llms.txt` wieder eingesetzt, jetzt nach Entscheidung des Inhabers (Variante „in der Monatsrate enthalten“).
 **Nicht geprüft / OFFEN:** Preis für Nachrichten über dem Kontingent; Zusage samt Grenze in Angebot und AGB; echte Meta-Abrechnung.
+
+## Nachtrag 01.12.2026: Mehrverbrauch Nachrichten, AGB § 4 Abs. 4, Angebotsbausteine
+**Geändert:** `/preise` (Fußnote Tabelle, Liste „Nachrichten-Mehrverbrauch“, FAQ samt strukturierten Daten: 0,10 € je zusätzliche Nachricht, nur nach Zustimmung, WhatsApp-Gebühren im Paketumfang enthalten), `llms.txt`, **AGB** (`/agb`: neuer § 4 Abs. 4, Stand 1. Dezember 2026). Neu: `docs/ANGEBOTSBAUSTEINE-2026-12-01.md`; Ergänzungen in Wirtschaftlichkeit und Paketdefinition.
+**Geprüft:** `tools/qa.py` (siehe Gate).
+**Nicht geprüft / OFFEN:** 0,10 € ist ein Vorschlag aus Drittquellen (Meta-Preise bitte offiziell prüfen); AGB-Text und Angebotsbausteine sind Entwürfe ohne juristische Prüfung; der AGB-PDF vom 27.11.2026 weicht jetzt von der Seite ab; Bestandskunden brauchen Zustimmung zur Änderung; Preisanpassungsklausel bei Meta-Erhöhung.

@@ -26,3 +26,7 @@ Ihre Arbeitszeit für Einrichtung, Pflege, kleine Änderungen und Betreuung; Age
 - Echte Kosten je Agent aus den ersten Kundenmonaten messen (Minuten, Nachrichten, Sprachmodell) und die Annahmen ersetzen.
 - Meta-Preise für Deutschland prüfen; Änderungen jeweils zum Quartal beachten.
 - Entscheidung, wer die WhatsApp-Gebühren trägt (offen in der Paketdefinition).
+
+## Nachtrag: Preis je zusätzliche Nachricht (Vorschlag 0,10 € netto)
+Selbstkosten je Nachricht: 0,0456 € Meta (Utility/Authentication, Drittquellen ab 1.10.2026) plus rund 0,02 € Sprachmodell (Annahme) = rund 0,066 €. Preis 0,10 €: Rest rund 0,034 € je Nachricht. Marketing-Nachrichten (0,1131 €) lägen darüber und sind deshalb nicht im Kontingent. Mehrverbrauch Telefon: 0,55 € je Minute bei Kosten von rund 0,14 € je Minute.
+Quellen: Meta-Preisseite (developers.facebook.com/docs/whatsapp/pricing), chatarmin.com, meetergo.com (alle Drittangaben, Stand 12/2026, bitte gegen die offizielle Rate-Card prüfen).
