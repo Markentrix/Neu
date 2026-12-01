@@ -702,3 +702,20 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Umgesetzt (Teil 1):** `/preise`: „Den Agenten einzeln buchen“ nur noch mit ONE, BUSINESS, KOMPLETT (LANDING, Lokale Sichtbarkeit, Social Posts, Logo und Erscheinungsbild entfernt; kein Preis mehr für Google-Profil-Pflege; keine Zusatzoptionen-Zeile). `/portal`: Abschnitt mit Postings, Newsletter, Local Visibility, Social Posts und Online-Shop entfernt, FAQ und Beschreibung angepasst. Seite `/weitere-leistungen` samt Menüpunkt gelöscht (Personal Branding, Lead-Agent, Google-Ads-Agent). `llms.txt` auf Stufen und Agenten reduziert.
 **Geprüft:** `tools/qa.py` 0 Fehler (kein toter Link).
 **OFFEN (Teil 2, wartet auf Entscheidung):** Unterseiten, die Produkte außerhalb der Stufen beschreiben oder mit Preisen verkaufen: Landingpage (3 Seiten), Corporate Identity (3 Seiten, Blog), Marketing (Social Media, Google Ads), Google-Unternehmensprofil als bezahlte Leistung (LOCAL VISIBILITY), Relaunch, Website-Pflege, FAQ-Antworten, Kartenraster mit LANDING/Stufe Auftritt auf rund 15 Seiten. Welche Agenten gelten als „ein paar“ (hier angenommen: ONE, BUSINESS, KOMPLETT)?
+
+## Nachtrag 01.12.2026: Angebot auf drei Stufen und Agenten verengt (Teil 2: Unterseiten)
+**Entscheidungen des Inhabers:** Seiten zu nicht mehr verkauften Produkten bleiben für Google, werden aber umgeschrieben (ohne Produkt, ohne Preis, mit Weg zu den Stufen). „Ein paar Agenten“ = ONE, BUSINESS, KOMPLETT.
+**Geändert (rund 60 Dateien):**
+- Landingpage (3 Seiten, 3 Blogartikel), Corporate Identity (3 Seiten, 1 Blogartikel), Marketing (4 Seiten), Google-Unternehmensprofil (4 Seiten), SEO und GEO (5 Seiten plus Celle und Braunschweig), Website, Relaunch, Pflege (11 Seiten, 4 Blogartikel), FAQ, Prozess, Branchen, Beispiel, KI-Checkliste, Branchenseiten: Preisraster durch die drei Stufen ersetzt, Produktnamen und Preise entfernt, strukturierte Daten und sichtbare FAQ synchron. Logo, Social Media, Anzeigen, Blog-Betreuung, laufende Profilpflege, Relaunch- und Pflege-Pakete stehen nirgends mehr als Leistung.
+- Fußzeile: Spalten „Angebot“ (Stufen, Preise, Portal, Check, Rechner) und „Ratgeber“. Kontaktformular: Auswahl nur noch Stufen, Agent einzeln, „Noch unklar“. Portal-Bildbeschreibung ohne Newsletter und Shop.
+- Server-Datei `static/api/ki-potenzial.php` (Website-Check-Empfehlungen): Vorschläge zu Social Media, Newsletter, Shop und Gutscheinen entfernt, Paketbezeichnungen auf Stufen und Agenten abgebildet; `ki-branchen.php`: ein Paketlabel angepasst. **Beide Dateien mit hochladen.** Die 24 Branchen-Einträge mit Newsletter/Shop-Zusatz werden durch einen Filter ausgeblendet, stehen aber noch im Quelltext.
+- „5 bis 15 Werktage“ überall zu „Ziel: 15 Werktage“.
+**Geänderte Titel/H1 (Keyword-Karte angepasst):** seo-celle, seo-braunschweig, seo-geo, geo-marketing, landingpage (3), logo-erstellen-lassen, corporate-identity, marketing (4), beispiel, ki-checkliste, website-wartung, website-erstellen-lassen (Title ohne „Ablauf“), Blog „Landingpage oder Website“.
+**Geprüft:** `tools/qa.py` 0 Fehler (auch Keyword-Check); axe 95 Seiten ohne Auffälligkeit; Browser-Tests Formulare, Tracking, Einwilligung laufen; PHP-Syntax beider Server-Dateien; Strukturierte Daten aller Seiten parsen.
+**Nicht geprüft / OFFEN:**
+- Layout der Stufenkarten (`stufen-kurz`) auf den umgeschriebenen Seiten nur stichprobenartig; Website-Check-Ergebnisse mit den neuen Empfehlungen nicht mit echten Adressen getestet.
+- „Eine Seite je Leistung und Ort“ auf einzelnen SEO-Seiten passt nicht zu höchstens sieben Seiten der Stufe Auftritt.
+- Aussagen, die der Inhaber bestätigen soll: Kontrast-Hinweis und „Haben Sie eine Anleitung, richten wir uns danach“ (Corporate-Identity-Seiten); „technische Betreuung und fester Ansprechpartner“ in der Monatsrate; Logo-Dateiformat-Rat; Kunde ohne Logo (OFFEN, was Markentrix dann tut); „Website bleibt Ihr Eigentum“ wurde gestrichen (nicht in den AGB belegt).
+- „Erstgespräch vor Ort“ auf SEO-Seiten steht nicht in den Eckdaten.
+- Links zu Google-Hilfeseiten „zuletzt geprüft“ nicht neu geprüft.
+- `llms.txt` führt noch einzelne Seitenbeschreibungen mit alten Titeln.

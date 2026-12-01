@@ -7,7 +7,7 @@
  * Es gibt keinen Aufruf einer KI und keinen weiteren Abruf. Alles ist regelbasiert und nachvollziehbar:
  * Jede Empfehlung nennt den Anlass („Das sehen wir bei Ihnen“). Es werden keine Einsparungen in Stunden oder Euro versprochen.
  * Die genannten Bausteine entsprechen den Leistungen auf markentrix.de (KI-Kundenkommunikation, Terminbuchung, Fragen und Antworten,
- * Bewertungsanfragen, Social Media, Newsletter, Online-Shop und Gutscheine).
+ * Bewertungsanfragen).
  */
 declare(strict_types=1);
 
@@ -141,12 +141,6 @@ function ki_potenzial(array $d): array {
   if ($multi) $c[] = [50 + ($in('G') ? 10 : 0), 'Mehrsprachige Inhalte aktuell halten',
     'Neue Aktionen, Preise und Öffnungszeiten werden über einen Übersetzungsablauf in alle Sprachen übernommen. Fachliche Freigabe bleibt bei Ihnen.',
     'Ihre Seite gibt es in mehreren Sprachen. Jede Änderung muss dort mehrfach gepflegt werden.', 'Weniger doppelte Pflege, einheitliche Angaben in allen Sprachen.', 'im Angebot festgelegt', $gl0];
-  if (!$social && !in_array('nosocial', $skip, true)) $c[] = [45 + ($in('G') ? 14 : 4), 'Beiträge zu ' . $content,
-    'Ein Redaktionsplan, vorbereitete Beiträge und eine feste Freigabe durch Sie halten Google-Profil und Social Media aktuell, ohne dass es am Feierabend hängen bleibt.',
-    'Auf der Startseite sind keine Social-Media-Profile verlinkt.', 'Regelmäßige Sichtbarkeit bei Google und in sozialen Netzwerken, planbarer Aufwand.', 'Zusatz, einzeln buchbar', $gl0];
-  if (!$newsletter && !in_array('nonews', $skip, true)) $c[] = [35 + ($in('G') ? 10 : 0), 'Newsletter: ' . $content,
-    'Eine Anmeldung auf der Website, Vorlagen und ein fester Rhythmus. Versand und Auswertung laufen mit.',
-    'Auf der Startseite ist keine Newsletter-Anmeldung zu finden.', 'Stammkunden erfahren Neues, ohne dass Sie jedes Mal selbst schreiben.', 'Zusatz, einzeln buchbar', $gl0];
   // Chancen, die nur für diese Branche gelten
   $need = [
     'noform' => !$form, 'nobooking' => !$booking, 'nowa' => !$wa && !$chat, 'nofaq' => !$faq, 'noreviews' => !$reviews, 'noshop' => !$shop, 'nosocial' => !$social, 'nonews' => !$newsletter, 'hastel' => $tel, 'always' => true];
@@ -157,6 +151,7 @@ function ki_potenzial(array $d): array {
     'always' => 'Für ' . ($label ?? 'Ihren Betrieb') . ' ein üblicher Hebel. Ob und wie Sie das heute schon nutzen, sehen wir von außen nicht und klären es im Gespräch.'];
   foreach ($extra as [$xt, $xx, $xw, $xp, $xg, $xn]) {
     if (!($need[$xn] ?? false)) continue;
+    if ($xn === 'noshop' || preg_match('/Newsletter|Social|Shop/i', $xp . ' ' . $xt)) continue; // Shop, Newsletter, Social Media: nicht im Angebot
     $c[] = [$xg, $xt, $xx, $reason[$xn], $xw, $xp, $xn === 'always' ? 'Warum das zu Ihnen passt' : $gl0];
   }
   if (count($c) < 3) $c[] = [20, 'Tägliches Briefing statt Postfach durchsuchen',
@@ -165,7 +160,12 @@ function ki_potenzial(array $d): array {
 
   usort($c, fn($a, $b) => $b[0] <=> $a[0]);
   $out = [];
-  foreach (array_slice($c, 0, 4) as $x) $out[] = ['titel' => $x[1], 'text' => $x[2], 'grund' => $x[3], 'wirkung' => $x[4], 'paket' => $x[5], 'gl' => $x[6]];
+  $paketMap = [
+    'ab Paket LANDING START' => 'in der Stufe Auftritt', 'ab Paket LANDING' => 'ab der Stufe Anfragen-System', 'ab der Stufe Auftritt' => 'in der Stufe Auftritt',
+    'ab Paket ONE' => 'Agent ONE oder ab der Stufe Anfragen-System', 'ab Paket BUSINESS' => 'Agent BUSINESS oder Stufe Immer erreichbar',
+    'Zusatz, einzeln buchbar' => 'in jeder Stufe enthalten', 'Teil der KI-Pakete' => 'Teil der Stufen mit Agent', 'in jeder Website möglich' => 'in jeder Stufe möglich',
+  ];
+  foreach (array_slice($c, 0, 4) as $x) $out[] = ['titel' => $x[1], 'text' => $x[2], 'grund' => $x[3], 'wirkung' => $x[4], 'paket' => $paketMap[$x[5]] ?? $x[5], 'gl' => $x[6]];
 
   $rt = $reife >= 75 ? 'Viele Voraussetzungen sind schon sichtbar. Automatisierung setzt hier an Feinheiten an.'
       : ($reife >= 45 ? 'Ein Teil der Voraussetzungen ist da. Mit wenigen Bausteinen lassen sich Anfragen spürbar leichter verwalten.'

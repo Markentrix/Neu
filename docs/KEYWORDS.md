@@ -6,8 +6,8 @@ Je Suchbegriff genau eine Zielseite. Der Begriff steht dort in Title, H1 und im 
 |---|---|---|
 | webdesign celle | `/` | Title „Webdesign Celle: Kein Anruf geht verloren“, kleine Zeile in der H1 „Webdesign Celle für den Mittelstand:“ |
 | website erstellen lassen celle | `/leistungen/webdesign/website-erstellen-lassen` | |
-| landingpage erstellen lassen | `/leistungen/landingpage/landingpage-erstellen-lassen` | |
-| seo agentur celle | `/seo-celle` | |
+| landingpage erstellen lassen | `/leistungen/landingpage/landingpage-erstellen-lassen` | Seite erklärt Aufbau und Ablauf; Landingpage ist kein eigenes Paket mehr (Stufe Auftritt) |
+| seo agentur celle | `/seo-celle` | Title/H1 „SEO und GEO in Celle: Grundlagen inklusive“; keine laufende SEO-Betreuung im Angebot |
 | webagentur celle | `/leistungen/webdesign/webdesign-celle` | |
 | ki agentur celle | `/leistungen/ki-automatisierung/ki-agentur-celle` | |
 | ki telefonassistent celle | `/leistungen/ki-automatisierung/ki-telefonassistent-celle` | |
