@@ -60,3 +60,7 @@ Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewer
 - Der Kombi-Nachlass „ab Paket BUSINESS“ wird nicht mehr angeboten und ist von der Seite entfernt. Der Nachlass bei Corporate Identity und Website gleichzeitig bleibt stehen (bitte bestätigen).
 - Die Preise ändern auch Portal-Angebot, Rechner (Schwelle für Stufe 3 jetzt 750 €), `llms.txt` und strukturierte Daten.
 **OFFEN:** Wirtschaftlichkeit (Monatsrate je Kunde sinkt um 149 € bzw. 149 € gegenüber vorher); Telefonminuten und Nachrichten als Kosten pro Kunde gegenrechnen. Wenn Einzelpreise des Agenten (349 €, 699 €) steigen, ändert sich die Probe.
+
+## Ergänzung 01.12.2026
+- Der Nachlass bei Corporate Identity und Website gleichzeitig wird ebenfalls nicht mehr angeboten und ist von der Seite entfernt (Blog, FAQ, Logo-Seite).
+- Die Zeile „Einzeln gebucht kostet mehr“ auf `/preise` ist entfernt. Die Rechnung der Probe gilt weiter als interne Prüfung der Preislogik; die Stufen werden als Pakete verkauft, nicht als Kombination aus Einzelpreisen.
