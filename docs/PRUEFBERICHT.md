@@ -687,3 +687,12 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Geändert:** Ist ein Text so lang, kürzt die Seite am Wortende, setzt „…“ und zeigt „Weiterlesen bei Google“ mit Link auf das Google-Profil.
 **Geprüft:** Mit den echten Portal-Daten gerendert: erste Bewertung endet mit „… Ich bin mit der …“ plus Link, die anderen vier vollständig; kein Skriptfehler; `tools/qa.py` 0 Fehler.
 **OFFEN:** Im Portal die Kürzung bei 400 Zeichen anheben (Portal-Einstellung oder -Code). Neues ZIP muss auf den Server, damit die Korrektur online ist.
+
+## Nachtrag 01.12.2026: Preise und Paketnamen auf allen Seiten vereinheitlicht
+**Anlass:** Prüfung durch den Inhaber: Auf Unterseiten standen noch alte Pakete und Preise (FAQ: „LANDING 1.490 €, BUSINESS WEB 4.490 €, WEB + FUNNEL 6.990 €“, dazu SOCIAL MEDIA, Karten „Im Erstgespräch“ ohne Preis).
+**Geändert (29 Seiten und `static/api/ki-branchen.php`):**
+- Website-Paketkarten auf allen Leistungsseiten (Webdesign, SEO/GEO, Relaunch, Pflege u. a.): nur noch **LANDING 1.490 € + 59 €/Monat** und **Stufe Auftritt 4.490 € + 89 €/Monat**; „Größere Websites auf Anfrage“. BUSINESS WEB und WEB + FUNNEL sowie das Etikett „Beliebt“ entfernt, auch in strukturierten Daten, Blog und FAQ. Pflegeseiten: 59 € bzw. 89 € im Monat.
+- Agent-Karten (KI-Seiten): „KI ONE/BUSINESS/KOMPLETT“ heißen jetzt **Agent ONE/BUSINESS/KOMPLETT** mit Preis (1.490 € + 349 €, 2.490 € + 699 €, 3.490 € + 1.190 €).
+- Marketing: „SOCIAL MEDIA“ jetzt **Social Posts, 349 € im Monat netto, vier Beiträge im Monat**; Aussagen zu zwei Kanälen, Redaktionsplan, Produktion, Reporting entfernt (Umfang offen); LOCAL VISIBILITY 449 € im Monat, GOOGLE ADS AGENT 1.490 € + 599 € im Monat.
+**Geprüft:** Alle Euro-Beträge im Quelltext gegen die gültige Liste abgeglichen (außer Budgetauswahl im Kontaktformular keine Abweichung); `tools/qa.py` 0 Fehler; strukturierte Daten aller Seiten parsen.
+**Nicht geprüft / OFFEN:** Ob es BUSINESS WEB und WEB + FUNNEL noch als Angebot geben soll (hier als „auf Anfrage“); Umfang von Social Posts; Preise in Angeboten und PDFs außerhalb des Repos; `ki-branchen.php` muss mit hochgeladen werden.

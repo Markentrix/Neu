@@ -83,7 +83,7 @@ function ki_profile(): array {
       'rueckruf' => 'Name, gewünschte Leistung und Wunschzeit', 'termin' => ['Online-Terminbuchung nach Leistung', 'Kundinnen und Kunden wählen Leistung, Mitarbeiter und Zeit. Dauer wird automatisch eingeplant, Erinnerungen senken Terminausfälle.'],
       'bew' => 'nach dem Termin', 'content' => 'Neuheiten, Aktionen und Vorher-nachher',
       'extra' => [['Wiederbuchungs-Erinnerung', 'Nach der üblichen Zeit zwischen zwei Terminen geht eine freundliche Erinnerung mit Direktlink zur Buchung raus.', 'Stammkundschaft bleibt im Kalender, ohne dass Sie nachfragen müssen.', 'Zusatz: Newsletter-System', 68, 'always'],
-                 ['Gutscheine online', 'Gutscheine lassen sich online kaufen und im Portal einlösen.', 'Zusätzlicher Verkaufsweg, besonders vor Feiertagen.', 'ab Paket BUSINESS WEB', 55, 'noshop']]],
+                 ['Gutscheine online', 'Gutscheine lassen sich online kaufen und im Portal einlösen.', 'Zusätzlicher Verkaufsweg, besonders vor Feiertagen.', 'ab der Stufe Auftritt', 55, 'noshop']]],
 
     'praxis' => ['label' => 'Praxis, Therapie und Gesundheit',
       'strong' => '(?<!tier)arztpraxis|zahnarzt|zahnärzt|zahnmedizin|physiotherap|ergotherap|heilpraktik|logopäd|osteopath|orthopäd|hausarzt|kieferorthop|augenarzt|hautarzt|kinderarzt|frauenarzt|psycholog|psychotherap|krankengymnastik|podologie|hörgeräte|optiker|optik!|augenoptik|apotheke|sanitätshaus|massage|wellness|therapie|gesundheitszentrum|ernährungsberat|hebamme|geburtshaus|doula|kinderwunsch|heilpädagog|schlaflabor|pflegeberatung',
@@ -116,7 +116,7 @@ function ki_profile(): array {
       'rueckruf' => 'Name, Datum, Uhrzeit, Personenzahl', 'termin' => ['Tischreservierung online', 'Gäste reservieren Datum, Uhrzeit und Personenzahl und erhalten eine Bestätigung und eine Erinnerung. Weniger Ausfälle, volle Tische.'],
       'bew' => 'nach dem Besuch', 'content' => 'Tagesgerichte, Aktionen und Veranstaltungen',
       'extra' => [['Anfragen für Feiern und Gruppen', 'Ein Formular fragt Anlass, Personenzahl, Datum und Wünsche ab. Gruppenanfragen kommen vollständig bei Ihnen an.', 'Mehr planbare Großaufträge, weniger Rückfragen.', 'ab Paket LANDING START', 80, 'noform'],
-                 ['Gutscheine online', 'Gäste kaufen Gutscheine online, Sie lösen sie im Portal ein.', 'Zusätzlicher Verkaufsweg, vor allem vor Weihnachten und Muttertag.', 'ab Paket BUSINESS WEB', 55, 'noshop']]],
+                 ['Gutscheine online', 'Gäste kaufen Gutscheine online, Sie lösen sie im Portal ein.', 'Zusätzlicher Verkaufsweg, vor allem vor Weihnachten und Muttertag.', 'ab der Stufe Auftritt', 55, 'noshop']]],
 
     'bar' => ['label' => 'Bar, Club und Veranstaltungsort',
       'strong' => 'bar!|cocktailbar|cocktails|kneipe|pub!|lounge|nachtclub|disco|diskothek|club!|clubbing|partynächte|tanzlokal|tanzbar|shisha|weinbar|musikbar|livemusik|live-musik|dj!|karaoke|eventlocation|saalvermietung|partylocation|veranstaltungsraum|bierstube',
@@ -126,7 +126,7 @@ function ki_profile(): array {
       'bew' => 'am Tag nach dem Besuch', 'content' => 'Programm, Mottoabende und Änderungen der Öffnungszeiten',
       'extra' => [['Anfragen für private Feiern und Firmen-Events', 'Ein Formular oder der WhatsApp-Assistent fragt Anlass (Geburtstag, Firmenfeier, Motto-Party), Datum, Personenzahl und Budget ab. Sie sehen vollständige Anfragen und sagen mit einem Klick zu oder ab.', 'Mehr gebuchte Abende ohne langes Hin und Her, bessere Planung von Wochentagen.', 'ab Paket LANDING START', 88, 'noform'],
                  ['Programm und Öffnungszeiten immer aktuell', 'Änderungen bei Events werden einmal gepflegt und erscheinen auf Website, Google-Profil und in den Antworten des Assistenten. Ein Beitrag für Social Media wird vorbereitet.', 'Gäste stehen nicht vor geschlossener Tür, weniger Nachfragen „Habt ihr heute auf?“.', 'ab Paket ONE, Social Media als Zusatz', 78, 'always'],
-                 ['Event-Newsletter und Gutscheine', 'Stammgäste erhalten das Programm per Newsletter. Gutscheine lassen sich online kaufen und an der Bar einlösen.', 'Stammpublikum wird erinnert, zusätzlicher Verkaufsweg für Geschenke.', 'Zusatz: Newsletter, ab BUSINESS WEB: Shop', 60, 'nonews']]],
+                 ['Event-Newsletter und Gutscheine', 'Stammgäste erhalten das Programm per Newsletter. Gutscheine lassen sich online kaufen und an der Bar einlösen.', 'Stammpublikum wird erinnert, zusätzlicher Verkaufsweg für Geschenke.', 'Zusatz: Newsletter, ab der Stufe Auftritt: Shop', 60, 'nonews']]],
 
     'event' => ['label' => 'Events, Catering und Feiern',
       'strong' => 'catering|partyservice|hochzeit|eventagentur|eventservice|veranstaltungstechnik|eventplanung|hochzeitsplan|dj-service|alleinunterhalter|fotobox|candybar|fingerfood|buffet|eventcatering|bühne',
@@ -183,7 +183,7 @@ function ki_profile(): array {
       'rueckruf' => 'Name, gewünschter Artikel und Rückrufzeit', 'termin' => ['Vorbestellung und Abholung', 'Kunden bestellen vor und holen zum Wunschzeitpunkt ab. Bestellungen kommen geordnet bei Ihnen an.'],
       'bew' => 'nach dem Einkauf oder der Abholung', 'content' => 'Angebote der Woche, Neuheiten und Saisonartikel',
       'extra' => [['Angebote der Woche automatisch verbreiten', 'Eine Aktion wird einmal gepflegt und erscheint auf Website, Google-Profil, Newsletter und in Social-Media-Beiträgen.', 'Kunden erfahren von Angeboten, ohne dass Sie überall einzeln schreiben.', 'Zusatz: Social Media, Newsletter', 70, 'always'],
-                 ['Click and Collect', 'Kunden reservieren oder bestellen online und holen im Laden ab. Zahlung vor Ort oder online.', 'Mehr Umsatz außerhalb der Öffnungszeiten, weniger Anrufe zur Verfügbarkeit.', 'ab Paket BUSINESS WEB', 62, 'noshop']]],
+                 ['Click and Collect', 'Kunden reservieren oder bestellen online und holen im Laden ab. Zahlung vor Ort oder online.', 'Mehr Umsatz außerhalb der Öffnungszeiten, weniger Anrufe zur Verfügbarkeit.', 'ab der Stufe Auftritt', 62, 'noshop']]],
 
     'industrie' => ['label' => 'Fertigung, Großhandel und B2B',
       'strong' => 'maschinenbau|metallverarbeitung|cnc|zerspanung|blechbearbeitung|schweißtechnik|kunststofftechnik|verpackung|großhandel|zulieferer|werkzeugbau|anlagenbau|fertigung|lohnfertigung|industrieservice|betriebsausstattung|bürobedarf|arbeitsschutz|laser',
@@ -258,7 +258,7 @@ function ki_profile(): array {
       'rueckruf' => 'Name, Wunschstück und Rückrufzeit', 'termin' => ['Workshops und Beratungstermine buchen', 'Interessenten buchen Workshops, Besuchs- und Beratungstermine online. Teilnehmerzahlen laufen automatisch mit.'],
       'bew' => 'nach Lieferung oder Workshop', 'content' => 'neue Stücke, Entstehungsgeschichten und Markttermine',
       'extra' => [['Anfrage für Auftragsarbeiten', 'Ein Formular fragt Wunsch, Maße, Material, Budget und Zeitraum ab und nimmt Bilder entgegen. Sie sehen, ob die Arbeit passt.', 'Weniger Rückfragen, bessere Planung der Werkstatt.', 'ab Paket LANDING START', 85, 'noform'],
-                 ['Online-Shop und Gutscheine', 'Fertige Stücke und Gutscheine lassen sich online verkaufen. Bestellungen kommen im Portal an.', 'Zusätzlicher Verkaufsweg, auch außerhalb von Marktterminen.', 'ab Paket BUSINESS WEB', 70, 'noshop']]],
+                 ['Online-Shop und Gutscheine', 'Fertige Stücke und Gutscheine lassen sich online verkaufen. Bestellungen kommen im Portal an.', 'Zusätzlicher Verkaufsweg, auch außerhalb von Marktterminen.', 'ab der Stufe Auftritt', 70, 'noshop']]],
 
     'verleih' => ['label' => 'Verleih und Vermietung',
       'strong' => 'verleih|vermietung|mietservice|maschinenverleih|baugeräte|wohnmobil|mietstation|fahrradverleih|bootsverleih|kanuverleih|anhängerverleih|geräteverleih|mietpark|hüpfburg|festzelt|zeltverleih|mietmöbel|geschirrverleih|baumaschinen|mietmaschinen|werkzeugverleih|kostümverleih|autovermietung|transporterverleih',
