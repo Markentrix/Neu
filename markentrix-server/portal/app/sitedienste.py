@@ -821,13 +821,13 @@ def ics(uid: str, start: datetime, ende: datetime, titel: str, ort: str, abgesag
 
 # ---------------------------------------------------------------- Google-Bewertungen
 _BEW_FEHLER: dict = {}
-PLACE_ID = re.compile(r"^[A-Za-z0-9_-]{10,200}$")
+PLACE_ID = re.compile(r"^(?!AIza)[A-Za-z0-9_-]{10,200}$")   # „AIza…“ ist ein Google-API-Schlüssel, keine Place-ID
 
 
 def places_holen(api_key: str, place_id: str) -> dict:
     """Holt Sterne, Anzahl und die neuesten Bewertungen von Google. Wirft ValueError mit verständlichem Text."""
     if not PLACE_ID.match(place_id):
-        raise ValueError("Die Place-ID sieht ungültig aus. Sie beginnt meist mit „ChIJ“.")
+        raise ValueError("Das ist keine Place-ID. Eine Place-ID beginnt meist mit „ChIJ“. Ein Text, der mit „AIza“ beginnt, ist ein API-Schlüssel und gehört nicht hierher.")
     req = urllib.request.Request(
         config.PLACES_BASE_URL + "/v1/places/" + urllib.parse.quote(place_id) + "?languageCode=de",
         headers={"X-Goog-Api-Key": api_key, "X-Goog-FieldMask": "rating,userRatingCount,googleMapsUri,reviews"})
@@ -866,6 +866,8 @@ def bew_speichern(kid, cache: dict):
 
 def bewertungen_fuer(z: dict) -> dict:
     """Was die Website anzeigen darf: Google-Daten (zwischengespeichert, höchstens 12 Stunden alt) oder die manuell eingetragenen Zahlen."""
+    if z.get("bew_place_id") and not PLACE_ID.match(z["bew_place_id"]):
+        z = {**z, "bew_place_id": None}        # nie einen API-Schlüssel oder anderen Unsinn in öffentliche Links setzen
     schreib = "https://search.google.com/local/writereview?placeid=" + z["bew_place_id"] if z.get("bew_place_id") else (z.get("bew_link") or "")
     cache = z.get("bew_cache")
     if z.get("bew_place_id"):

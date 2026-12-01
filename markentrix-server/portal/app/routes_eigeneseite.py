@@ -47,7 +47,7 @@ def speichern(data: EigeneSeiteIn, user: dict = Depends(require_admin)):
     if dom and not DOMAIN_RE.match(dom):
         raise HTTPException(400, "Die Domain ist ungültig (zum Beispiel markentrix.de).")
     if pid and not sd.PLACE_ID.match(pid):
-        raise HTTPException(400, "Die Place-ID sieht ungültig aus. Sie beginnt meist mit „ChIJ“.")
+        raise HTTPException(400, "Das ist keine Place-ID. Eine Place-ID beginnt meist mit „ChIJ“. Ein Text, der mit „AIza“ beginnt, ist ein API-Schlüssel und gehört nicht hierher.")
     if data.aktiv and not pid:
         raise HTTPException(400, "Für die Live-Bewertungen wird die Place-ID gebraucht.")
     with tx("admin") as cur:

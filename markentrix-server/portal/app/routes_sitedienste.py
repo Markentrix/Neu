@@ -994,7 +994,7 @@ class BewertungIn(BaseModel):
 def k_bewertungen(data: BewertungIn, user: dict = Depends(require_inhaber)):
     pid, link = data.place_id.strip(), data.link.strip()
     if pid and not sd.PLACE_ID.match(pid):
-        raise HTTPException(400, "Die Place-ID sieht ungültig aus. Sie beginnt meist mit „ChIJ“.")
+        raise HTTPException(400, "Das ist keine Place-ID. Eine Place-ID beginnt meist mit „ChIJ“. Ein Text, der mit „AIza“ beginnt, ist ein API-Schlüssel und gehört nicht hierher.")
     if link and not re.match(r"^https://[^\s]{4,380}$", link):
         raise HTTPException(400, "Der Bewertungs-Link muss mit https:// beginnen.")
     if data.aktiv and not (pid or data.sterne):
