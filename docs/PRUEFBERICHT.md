@@ -649,3 +649,8 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 ## Nachtrag 01.12.2026: 30-Tage-Geld-zurück-Zusage entfernt
 **Geändert:** Im Garantie-Block (Startseite, /preise, /leistungen/anfragen-system) entfällt die Zusage „30 Tage nach Livegang Einmalzahlung zurück“. Überschrift wieder „Ihre Monatsrate beginnt erst, wenn Ihre Seite online ist.“, drei Punkte auf zwei: Live in 15 Werktagen oder kostenlos weiterarbeiten; zweite Hälfte des Einmalpreises erst bei Abnahme, zwei Korrekturrunden. Der Satz „Die genauen Bedingungen halten wir im Angebot schriftlich fest“ bleibt.
 **Nicht geprüft:** Ob „kostenlos weiterarbeiten“ im Angebot und in den AGB steht (offen, siehe `docs/ANGEBOT-KLAUSEL-LIVEGANG.md`).
+
+## Nachtrag 01.12.2026: „Kostenlos weiterarbeiten“ entfernt, Wirtschaftlichkeit geschätzt
+**Geändert:** Garantie-Block: „Ziel: live in 15 Werktagen“ statt „oder wir arbeiten kostenlos weiter“. AGB § 10 unverändert (Vorgabe des Inhabers).
+**Neu:** `docs/WIRTSCHAFTLICHKEIT-MONATSRATEN-2026-12-01.md`: Schätzung der Fremdkosten aus öffentlichen Preisseiten. Ergebnis: Selbst bei voll genutztem Kontingent bleibt ein Rest (Stufe 2 rund 300 €, Stufe 3 rund 470 € vor Arbeitszeit).
+**Nicht geprüft:** Sprachmodellkosten und WhatsApp-Abrechnung sind Annahmen; Arbeitszeit und feste Plattformgebühren nicht gerechnet.
