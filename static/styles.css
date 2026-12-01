@@ -1842,3 +1842,8 @@ html.lb-open { overflow: hidden; }
   .plan-row-badge { text-transform: none; letter-spacing: 0; font-size: 0.76rem; hyphens: manual; border-radius: 8px; padding: 3px 9px; }
 }
 .safety-box:not(.is-compact) ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+
+/* Warum ElbDetail (Desktop): rechte Spalte läuft beim Scrollen mit, bis sie mit der Faktenliste links abschließt */
+@media (min-width: 960px) {
+  .why-grid > .why-list { position: sticky; top: calc(var(--header-h) + 24px); }
+}
