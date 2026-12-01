@@ -630,3 +630,9 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - Ursache: Die Monatsraten 549 und 899 entstanden aus 89 + Agent + 149 € Bewertungsanfragen (587 bzw. 937 €). Seit Bewertungsanfragen in allen Stufen enthalten sind, fehlt diese Position in der Rechnung.
 - Folge: Ein „Einzeln gebucht kostet …“-Vergleich (Decoy/Anker) wäre derzeit unwahr oder würde Stufe 2 und 3 teurer zeigen. Nicht auf die Seite gesetzt.
 **Nicht geprüft:** ob Terminbuchung und Portal in Stufe 2 und 3 den Aufpreis rechtfertigen (Wert nicht beziffert).
+
+## Nachtrag 01.12.2026: Stufenkarten zeigen den Mehrwert (Variante 2, kein Vergleichspreis)
+**Entscheidung des Inhabers:** Preise bleiben, kein Decoy- oder „Einzeln kostet mehr“-Vergleich.
+**Geändert (Startseite, /preise):** Stufenkarten nennen, was zusätzlich zum Auftritt dazukommt („Zusätzlich zum Auftritt: Agent und Online-Terminbuchung“ bzw. „Agent für Telefon und WhatsApp und Online-Terminbuchung“) und wofür die Monatsrate steht (Hosting, Portal, Pflege, bei Stufe 2 und 3 plus Agent). Nur vorhandene Leistungen, keine neuen Zusagen.
+**Geprüft:** `tools/qa.py` 0 Fehler; Sichtprüfung /preise.
+**Nicht geprüft / OFFEN:** Neue Leistungen (monatlicher Bericht, Optimierung) sind nicht auf der Seite, weil sie nicht definiert sind. Der Satz „Kombivorteil: … Nachlass (ab Paket BUSINESS)“ auf /leistungen/webdesign steht noch; er stimmt für den Einmalpreis (500 €), nicht für die Monatsrate (siehe Befund 30.11.2026). Preislogik der Monatsraten 549 € und 899 € bleibt offen: Wer Auftritt plus Agent einzeln bucht, zahlt im Monat weniger.

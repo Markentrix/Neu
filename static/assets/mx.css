@@ -2466,3 +2466,5 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 .guarantee-list{margin:14px 0 14px}
 .guarantee-list li b{color:var(--tiefsee)}
 .guarantee-main h2{max-width:24ch}
+
+.tier-plus{margin:6px 0 0;font-size:.9375rem;font-weight:600;color:var(--pfau)}
