@@ -662,3 +662,7 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 ## Nachtrag 01.12.2026: WhatsApp-Gebühren (Korrektur)
 **Korrigiert:** Der Zusatz „WhatsApp-Gebühren inklusive“ (Vergleichstabelle `/preise`, `llms.txt`) war ein Missverständnis und ist wieder entfernt. Richtig laut Inhaber: Markentrix zahlt die Gebühren an Meta, der Kunde zahlt sie an Markentrix. Auf der Seite steht dazu nichts.
 **OFFEN:** Monatsrate enthält sie oder gesonderte Berechnung (zum Selbstkostenpreis); danach Wortlaut für Seite, Angebot und AGB.
+
+## Nachtrag 01.12.2026: WhatsApp-Gebühren in der Monatsrate enthalten
+**Geändert:** Vergleichstabelle `/preise` (Zeile Agent, Stufe 2 und 3: „WhatsApp-Gebühren inklusive“) und `llms.txt` wieder eingesetzt, jetzt nach Entscheidung des Inhabers (Variante „in der Monatsrate enthalten“).
+**Nicht geprüft / OFFEN:** Preis für Nachrichten über dem Kontingent; Zusage samt Grenze in Angebot und AGB; echte Meta-Abrechnung.

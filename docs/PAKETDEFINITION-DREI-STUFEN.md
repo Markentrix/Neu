@@ -29,7 +29,7 @@ Die Zusammensetzung der Stufenpreise laut PDF: Stufe 2 = BUSINESS WEB 4.490 + ON
 6. Frist für den Agenten (Testbetrieb) neben den 15 Werktagen der Website.
 7. Domain: auf wessen Namen, Kosten in der Monatsrate?
 8. Kanal in Stufe 2: späterer Wechsel, Kosten eines zweiten Kanals.
-9. Kosten der WhatsApp-Anbindung: Markentrix zahlt die Gebühren an Meta, der Kunde zahlt sie an Markentrix (Angabe des Inhabers 01.12.2026). **OFFEN:** Ob in der Monatsrate enthalten oder zum Selbstkostenpreis gesondert berechnet; solange das offen ist, steht dazu nichts auf der Seite.
+9. Kosten der WhatsApp-Anbindung: Markentrix zahlt die Gebühren an Meta, der Kunde zahlt sie über die Monatsrate (Entscheidung des Inhabers 01.12.2026). Auf der Seite: „WhatsApp-Gebühren inklusive“ in Stufe 2 und 3. **OFFEN:** Preis für Nachrichten über dem Kontingent.
 
 Regelungen zu Laufzeit, Kündigung und Rechten bitte mit den AGB (27.11.2026) abgleichen lassen. Das ist keine Rechtsberatung.
 
@@ -65,5 +65,5 @@ Damit entfallen im PDF unter Stufe 1 „Nicht enthalten: Google-Profil und Bewer
 - Der Nachlass bei Corporate Identity und Website gleichzeitig wird ebenfalls nicht mehr angeboten und ist von der Seite entfernt (Blog, FAQ, Logo-Seite).
 - Die Zeile „Einzeln gebucht kostet mehr“ auf `/preise` ist entfernt. Die Rechnung der Probe gilt weiter als interne Prüfung der Preislogik; die Stufen werden als Pakete verkauft, nicht als Kombination aus Einzelpreisen.
 
-## Ergänzung 01.12.2026 (WhatsApp, korrigiert)
-Markentrix zahlt die WhatsApp-Gebühren an Meta, der Kunde zahlt sie an Markentrix. Eine frühere Fassung dieser Ergänzung („inklusive“) war ein Missverständnis und ist von der Seite entfernt. Ob die Gebühren in der Monatsrate stecken oder gesondert berechnet werden, entscheidet der Inhaber; Angebot und AGB müssen es festhalten. Die Schätzung `docs/WIRTSCHAFTLICHKEIT-MONATSRATEN-2026-12-01.md` rechnet die Gebühren als Obergrenze der Kosten; bei Weiterberechnung entfallen sie dort.
+## Ergänzung 01.12.2026 (WhatsApp, Entscheidung)
+Die WhatsApp-Gebühren sind in der Monatsrate der Stufen 2 und 3 enthalten, soweit die Nachrichten im Kontingent liegen. Die Fremdkosten stehen als Obergrenze in `docs/WIRTSCHAFTLICHKEIT-MONATSRATEN-2026-12-01.md` (Stufe 2 rund 68 €, Stufe 3 rund 137 € bei voller Ausschöpfung). Angebot und AGB müssen die Zusage samt Grenze (Kontingent) festhalten.
