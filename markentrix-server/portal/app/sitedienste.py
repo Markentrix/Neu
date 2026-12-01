@@ -852,7 +852,7 @@ def places_holen(api_key: str, place_id: str) -> dict:
     for x in (d.get("reviews") or [])[:5]:
         t = ((x.get("text") or x.get("originalText") or {}).get("text") or "").strip()
         rev.append({"autor": ((x.get("authorAttribution") or {}).get("displayName") or "Google-Nutzer")[:60], "sterne": int(x.get("rating") or 0),
-                    "text": t[:400], "wann": (x.get("relativePublishTimeDescription") or "")[:40]})
+                    "text": t[:4000], "wann": (x.get("relativePublishTimeDescription") or "")[:40]})
     return {"sterne": round(float(d.get("rating") or 0), 1), "anzahl": int(d.get("userRatingCount") or 0), "link": d.get("googleMapsUri") or "", "bewertungen": rev}
 
 
