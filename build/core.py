@@ -266,7 +266,7 @@ def header(site, prefix="", home=False, current=None):
         <a href="{site.s["social"]["tiktok"]}" target="_blank" rel="noopener" aria-label="ElbDetail auf TikTok">{I["tiktok"]}</a>
       </div>
       <a class="btn btn-icon btn-wa-ghost" href="{site.wa()}" target="_blank" rel="noopener" aria-label="WhatsApp schreiben">{I["wa"]}</a>
-      <a class="btn btn-primary btn-sm header-book" href="{prefix}termin.html">{I["cal"]}<span class="btn-label">Termin anfragen</span></a>
+      <a class="btn btn-primary btn-sm header-book" href="{prefix}termin.html">{I["cal"]}<span class="btn-label">Festpreis anfragen</span></a>
       <!--lang-switch-->
       <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Menü öffnen">{I["menu"]}</button>
     </div>
@@ -365,8 +365,8 @@ def footer(site, prefix="", home=False):
 
 <div class="mobile-actionbar" aria-label="Schnellkontakt">
   <a href="tel:{s["phone"]}">{I["phone"]}<span>Anrufen</span></a>
+  <a class="is-main" href="{prefix}termin.html">{I["cal"]}<span>Festpreis</span></a>
   <a href="{site.wa()}" target="_blank" rel="noopener">{I["wa"]}<span>WhatsApp</span></a>
-  <a href="{prefix}termin.html">{I["cal"]}<span>Termin</span></a>
 </div>
 
 <script src="{site.asset(prefix, "config.js")}"></script>
@@ -493,8 +493,8 @@ def bg_picture(site, name, prefix, cls):
     return (f'<picture class="{cls}" aria-hidden="true">{srcs}<img src="{prefix}{m["src"]}" alt="" width="{m["w"]}" height="{m["h"]}" loading="lazy" decoding="async"></picture>')
 
 
-def cta_band(site, prefix="", title="Bereit für ein Auto, das sich wieder neu anfühlt?",
-             text="Schreiben Sie uns kurz, welches Fahrzeug es ist und was gemacht werden soll. Sie erhalten ein verbindliches Angebot, bevor irgendetwas passiert."):
+def cta_band(site, prefix="", title="Ihr Festpreis ist 2 Minuten entfernt.",
+             text="Schreiben Sie uns kurz, welches Fahrzeug es ist und was gemacht werden soll, gern mit ein paar Fotos. Sie bekommen einen verbindlichen Festpreis, bevor irgendetwas passiert."):
     bg = bg_picture(site, (site.s.get("pageHeroImages") or {}).get("cta"), prefix, "cta-bg")
     return f'''  <section class="tight" aria-label="Termin anfragen">
     <div class="container">
@@ -503,8 +503,8 @@ def cta_band(site, prefix="", title="Bereit für ein Auto, das sich wieder neu a
         <h2 class="display">{ESC(title)}</h2>
         <p>{ESC(text)}</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="{prefix}termin.html">{I["cal"]}Termin online anfragen</a>
-          <a class="btn btn-wa btn-lg" href="{site.wa("Hallo ElbDetail, ich möchte einen Termin zur Fahrzeugaufbereitung anfragen. Fahrzeug: … Wunsch: …")}" target="_blank" rel="noopener">{I["wa"]}WhatsApp</a>
+          <a class="btn btn-primary btn-lg" href="{prefix}termin.html">{I["cal"]}Festpreis anfragen</a>
+          <a class="btn btn-wa btn-lg" href="{site.wa("Hallo ElbDetail, ich schicke Ihnen Fotos von meinem Auto. Fahrzeug: … Wunsch: …")}" target="_blank" rel="noopener">{I["wa"]}Fotos per WhatsApp</a>
           <a class="btn btn-line" href="tel:{site.s["phone"]}">{I["phone"]}{ESC(site.s["phoneDisplay"])}</a>
         </div>
       </div>

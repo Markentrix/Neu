@@ -162,7 +162,7 @@ Kurzformen für Buttons, Formulare und Leistungsseiten. Alle sind durch AGB, Pre
 | Felgen, Scheiben | Felgenversiegelung Celle, Scheibenversiegelung Celle | bleiben | bleiben |
 | Preise | Preise Fahrzeugaufbereitung Celle | bleibt | bleibt |
 
-Die wichtigste Korrektur betrifft die Innenseite. Ihre Adresse heißt `innenaufbereitung-celle`, Titel und H1 sagen aber „Innenreinigung". Google sieht zwei Begriffe und keinen klaren Schwerpunkt. Deshalb kommt „Innenaufbereitung" in Titel und H1, „Innenreinigung" und „Polsterreinigung" in den Text.
+**Umsetzung 01.12.2026:** Die Innenseite bleibt bei „Innenreinigung Auto Celle" in Titel und H1. Das ist der am 21.11. festgelegte Suchbegriff aus dem Prüf-Profil (siehe `docs/livegang-checkliste.md`). Ein Wechsel würde die Prüfung verschlechtern. Ebenso behält die Startseite „Fahrzeugaufbereitung & Autoaufbereitung" in Titel und H1, weil das Prüf-Profil beide Schreibweisen verlangt. Nur der zweite Teil der H1 ist neu: „Wie neu. Zum Festpreis."
 
 ### Gleicher Aufbau für jede Leistungsseite
 
@@ -322,8 +322,8 @@ Pro Bildschirm gilt genau eine Hauptaktion.
 
 ### Auf der Website
 
-1. **Innenseite vereinheitlichen.** Titel und H1 auf „Innenaufbereitung Celle" ändern, siehe Abschnitt 4. Das ist der größte Einzelhebel unter den Leistungsseiten.
-2. **Startseiten-Titel** auf „Fahrzeugaufbereitung Celle: Festpreis vorab | ElbDetail" ändern. Der Festpreis im Suchergebnis hebt die Seite von Mitbewerbern ab. „Autoaufbereitung" bleibt in der Beschreibung und in den Texten.
+1. **Innenseite und Startseiten-Titel bleiben** bei den festgelegten Suchbegriffen, siehe Hinweis in Abschnitt 4.
+2. **Festpreis ins Suchergebnis:** Die Meta-Beschreibung der Startseite mit „Festpreis vorab" beginnen, der Titel bleibt.
 3. **Ortsnamen echt einbauen.** Auf jeder Leistungsseite steht ein Satz wie: „Unsere Kunden kommen aus Celle, Westercelle, Altencelle, Wietze, Hambühren, Bergen und dem ganzen Landkreis." Das Einzugsgebiet ist bereits hinterlegt. Keine eigenen Seiten je Ort, die wären fast gleich und würden schaden.
 4. **Fragen mit Ortsbezug** auf jeder Leistungsseite, siehe Abschnitt 4, Punkt 8.
 5. **Neue Seite nur mit echtem Inhalt.** Kandidaten sind „Wohnmobil-Aufbereitung Celle" (wird angeboten, Preis auf Anfrage) und „Geruchsentfernung Auto Celle" (Zusatzleistung plus Ratgeber-Artikel). Beide nur mit eigenen Fotos und Ablauf, sonst lieber nicht. **[prüfen: Fotos vorhanden?]**

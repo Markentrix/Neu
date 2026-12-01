@@ -1816,3 +1816,29 @@ html.lb-open { overflow: hidden; }
   .review-grid.is-live .review-card { break-inside: avoid; margin-bottom: 18px; }
 }
 .review-card figcaption .nowrap { white-space: nowrap; }
+
+/* Belege unter den Hero-Knöpfen: drei echte Zusagen, ruhig in einer Zeile */
+.hero-proof { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--on-anthracite); font-size: 0.9rem; }
+.hero-proof li { display: inline-flex; align-items: center; gap: 7px; }
+.hero-proof svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--blue-bright); }
+
+/* Risikoumkehr unter den Preisen */
+.safety-box { margin-top: 28px; padding: 24px 26px; border-radius: var(--radius-m); background: var(--paper, #fff); border: 1px solid var(--line); }
+.safety-title { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; color: var(--ink); }
+.safety-title svg { width: 22px; height: 22px; color: var(--blue); flex-shrink: 0; }
+.safety-box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.safety-box li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.94rem; line-height: 1.5; color: var(--ink); min-width: 0; }
+.safety-box li svg { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; color: var(--blue); }
+.safety-box li strong { font-weight: 600; }
+.safety-box.is-compact ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 18px; }
+.plan-pitch { margin: -4px 0 4px; font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
+
+/* Was Warten kostet (Preisseite) */
+.wait-costs { margin-top: 28px; }
+.wait-costs h2 { font-size: 1.2rem; margin: 0 0 10px; }
+.wait-costs ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; max-width: 70ch; }
+.wait-costs li { line-height: 1.55; }
+@media (max-width: 719.98px) {
+  .plan-row-badge { text-transform: none; letter-spacing: 0; font-size: 0.76rem; hyphens: manual; border-radius: 8px; padding: 3px 9px; }
+}
+.safety-box:not(.is-compact) ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }

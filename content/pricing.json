@@ -85,7 +85,8 @@
           "text": "Glanzpolitur oder Lackkorrektur",
           "included": false
         }
-      ]
+      ],
+      "pitch": "Handwäsche, Felgen, Innenraum saugen, Scheiben innen und außen. Polster, Teppiche und Kofferraum bleiben dabei, wie sie sind."
     },
     {
       "key": "essential",
@@ -126,7 +127,8 @@
           "text": "Glanzpolitur oder Lackkorrektur",
           "included": false
         }
-      ]
+      ],
+      "pitch": "Innen und außen gründlich: Polster, Teppiche, Kofferraum, Einstiege, Türverkleidungen. Alles, was sich im Alltag festsetzt. Leder wird mit Colourlock gereinigt und gepflegt."
     },
     {
       "key": "signature",
@@ -167,7 +169,8 @@
           "text": "C²Coating Keramikversiegelung (separat)",
           "optional": true
         }
-      ]
+      ],
+      "pitch": "Alles aus Essential, dazu Lackvorbereitung und einstufige Glanzpolitur. Leichte Gebrauchsspuren werden sichtbar weniger."
     },
     {
       "key": "excellence",
@@ -208,7 +211,8 @@
           "text": "C²Coating Keramikversiegelung (separat)",
           "optional": true
         }
-      ]
+      ],
+      "pitch": "Alles aus Essential, dazu mehrstufige Lackkorrektur: Waschspuren, Hologramme und korrigierbare Kratzer werden Schritt für Schritt herauspoliert. Danach ist der Lack bereit für eine Versiegelung."
     }
   ],
   "extras": [
@@ -486,5 +490,52 @@
     "sportFrom": 599,
     "sportNote": "nach Besichtigung",
     "camperNote": "Individuelles Angebot nach Größe, Aufbau und Zustand"
+  },
+  "featuredLabel": "Für die meisten Autos richtig",
+  "safety": {
+    "title": "So zahlen Sie nie mehr als vereinbart",
+    "items": [
+      [
+        "Festpreis vor Arbeitsbeginn.",
+        "Sie bekommen ein verbindliches Angebot für Ihr Auto, bevor wir anfangen."
+      ],
+      [
+        "Nichts extra ohne Ihr Ja.",
+        "Zeigt sich bei der Arbeit mehr, etwa ein Fleck, der Spezialbehandlung braucht, fragen wir vorher. Ohne Ihre Zustimmung wird nichts zusätzlich berechnet."
+      ],
+      [
+        "Ehrlich, was geht.",
+        "Tiefe Kratzer bis in die Grundierung lassen sich nicht wegpolieren. Das sagen wir Ihnen vorher und nicht erst bei der Abholung."
+      ],
+      [
+        "Abnahme bei Tageslicht.",
+        "Sie sehen sich das Ergebnis gemeinsam mit uns an, bevor Sie Ihr Auto mitnehmen."
+      ],
+      [
+        "Termin kostenlos verschieben.",
+        "Passt der Tag nicht mehr, verschieben Sie ohne Kosten."
+      ]
+    ]
+  },
+  "waitCosts": {
+    "title": "Was es kostet, zu warten",
+    "items": [
+      [
+        "Leasingrückgabe:",
+        "Flecken, Tierhaare und Gerüche stehen im Rückgabeprotokoll. Was dort steht, zahlen Sie."
+      ],
+      [
+        "Verkauf:",
+        "Käufer entscheiden in den ersten Sekunden. Ein gepflegtes Auto wird schneller und besser verkauft."
+      ],
+      [
+        "Streusalz:",
+        "Salz bleibt in Ritzen und an den Felgen und arbeitet den ganzen Winter weiter."
+      ],
+      [
+        "Waschstraße:",
+        "Jede Wäsche mit Bürsten kann neue Kratzer hinterlassen. Je früher korrigiert und versiegelt wird, desto weniger muss später herunterpoliert werden."
+      ]
+    ]
   }
 }

@@ -250,9 +250,9 @@ def plan_card(site, p, prefix=""):
     featured = p.get("featured")
     return f'''
         <article class="plan{" is-featured" if featured else ""} reveal" data-plan="{p["key"]}">
-          {'<span class="plan-badge">Unsere Empfehlung</span>' if featured else ""}
+          {f'<span class="plan-badge">{ESC(site.pricing.get("featuredLabel") or "Unsere Empfehlung")}</span>' if featured else ""}
           <h3>{ESC(p["name"])}</h3>
-          <p class="plan-for">{ESC(p["for"])}</p>
+          <p class="plan-for">{ESC(p["for"])}</p>{f'<p class="plan-pitch">{ESC(p["pitch"])}</p>' if p.get("pitch") else ""}
           <div class="plan-price"><span class="from">ab</span><span class="amount">{p["prices"][cls0]} €</span></div>
           <div class="plan-meta"><span title="reine Arbeitszeit">{I["clock"]}{ESC(p["duration"])}</span><span>{I["hand"]}Handarbeit</span></div>
           <ul>{lis}</ul>
@@ -261,12 +261,29 @@ def plan_card(site, p, prefix=""):
         </article>'''
 
 
+def safety_box(site, compact=False):
+    """Risikoumkehr: was der Kunde sicher weiß, bevor er bucht. Alle Punkte sind durch Preishinweis, AGB und Buchungsbedingungen gedeckt."""
+    sf = site.pricing.get("safety")
+    if not sf:
+        return ""
+    lis = "".join(f'<li>{I["check"]}<span><strong>{ESC(a)}</strong>{"" if compact else " " + ESC(b)}</span></li>' for a, b in sf["items"])
+    return f'<div class="safety-box{" is-compact" if compact else ""} reveal"><p class="safety-title">{I["shield"]}{ESC(sf["title"])}</p><ul>{lis}</ul></div>'
+
+
+def wait_costs(site):
+    wc = site.pricing.get("waitCosts")
+    if not wc:
+        return ""
+    lis = "".join(f"<li><strong>{ESC(a)}</strong> {ESC(b)}</li>" for a, b in wc["items"])
+    return f'<div class="wait-costs reveal"><h2>{ESC(wc["title"])}</h2><ul>{lis}</ul></div>'
+
+
 def plan_row(site, p, prefix=""):
     featured = p.get("featured")
     return f'''
         <div class="plan-row{" is-featured" if featured else ""} reveal">
-          <span class="plan-row-name"><strong><a class="stretched" href="{prefix}termin.html?paket={p["key"]}">{ESC(p["name"])}</a></strong>{'<span class="plan-row-badge">Empfehlung</span>' if featured else ""}<small>{ESC(p["for"])}</small></span>
-          <span class="plan-row-price"><small>ab</small>{site.min_price(p["key"])}&nbsp;€<small>{ESC(p["duration"])}</small></span>
+          <span class="plan-row-name"><strong><a class="stretched" href="{prefix}termin.html?paket={p["key"]}">{ESC(p["name"])}</a></strong>{f'<span class="plan-row-badge">{ESC(site.pricing.get("featuredLabel") or "Empfehlung")}</span>' if featured else ""}<small>{ESC(p["for"])}</small></span>
+          <span class="plan-row-price"><small>ab</small>{site.min_price(p["key"])}&nbsp;€<small>{ESC(p["duration"])}<span class="hide-xs"> Handarbeit</span></small></span>
           <span class="service-arrow">{I["arrow"]}</span>
         </div>'''
 
@@ -463,6 +480,8 @@ def price_section(site, prefix=""):
       </div>
       <div class="plans stagger">{plans}
       </div>
+      {safety_box(site)}
+      {wait_costs(site)}
       {price_matrix(site)}
       <p class="price-note">{ESC(pr["note"])}</p>
       {f'<p class="price-stand">{I["clock"]}<span>{ESC(pr["standNote"])}</span></p>' if pr.get("standNote") else ""}
@@ -498,11 +517,11 @@ def contact_compact(site, prefix=""):
     <div class="container">
       <div class="cta-band reveal{" has-bg" if bg else ""}">{bg}
         <p class="eyebrow">Kontakt und Termin in Celle</p>
-        <h2 id="kontakt-h" class="display">Bereit für ein Auto, das sich <em>wieder neu anfühlt?</em></h2>
-        <p>Nennen Sie uns Fahrzeug, Wunschpaket und Zeitraum. Sie erhalten ein verbindliches Angebot, bevor irgendetwas passiert.</p>
+        <h2 id="kontakt-h" class="display">Ihr Festpreis ist <em>2 Minuten entfernt.</em></h2>
+        <p>Schicken Sie uns Fahrzeug und Wunschleistung, gern mit ein paar Fotos. Sie bekommen einen verbindlichen Festpreis, bevor irgendetwas passiert.</p>
         <div class="contact-actions">
-          <a class="contact-action is-primary" href="{prefix}termin.html">{I["cal"]}<span><strong>Termin online anfragen</strong><small>In 2 Minuten, mit Richtpreis</small></span></a>
-          <a class="contact-action" href="{site.wa("Hallo ElbDetail, ich möchte einen Termin zur Fahrzeugaufbereitung anfragen. Fahrzeug: … Wunsch: …")}" target="_blank" rel="noopener">{I["wa"]}<span><strong>WhatsApp</strong><small>{ESC(s["phoneIntl"])}</small></span></a>
+          <a class="contact-action is-primary" href="{prefix}termin.html">{I["cal"]}<span><strong>Festpreis anfragen</strong><small>Online in 2 Minuten, mit Richtpreis</small></span></a>
+          <a class="contact-action" href="{site.wa("Hallo ElbDetail, ich möchte einen Termin zur Fahrzeugaufbereitung anfragen. Fahrzeug: … Wunsch: …")}" target="_blank" rel="noopener">{I["wa"]}<span><strong>Fotos per WhatsApp</strong><small>{ESC(s["phoneIntl"])}</small></span></a>
           <a class="contact-action" href="tel:{s["phone"]}">{I["phone"]}<span><strong>Anrufen</strong><small>{ESC(s["phoneDisplay"])}</small></span></a>
         </div>
         <a class="next-free next-free--band" href="{prefix}termin.html" data-next-free hidden><span class="nf-dot" aria-hidden="true"></span>Nächster freier Tag: <strong data-nf-date></strong></a>
@@ -640,12 +659,17 @@ def build_home(site, write):
           <a class="hero-badge" href="#bewertungen">{STARS5} <span>{core.bew(site, "sterne")} · {core.bew(site, "anzahl")} <span class="hide-xs">Google-</span>Bewertungen</span></a>
           <span class="hero-badge hero-badge-addr">{I["pin"]} {ESC(s["address"]["city"])} · {ESC(s["address"]["street"])}</span>
         </div>
-        <h1 id="hero-h" class="hero-headline">Fahrzeugaufbereitung &amp; Autoaufbereitung in Celle. <em>Mit Liebe zum Detail.</em></h1>
-        <p class="hero-sub">Lackaufbereitung, <strong>Keramikversiegelung</strong> und Innenaufbereitung in Handarbeit. Für den Neuwagen, das Liebhaberstück und den Familienwagen, der wieder glänzen soll. Mit Festpreis, bevor wir anfangen.</p>
+        <h1 id="hero-h" class="hero-headline">Fahrzeugaufbereitung &amp; Autoaufbereitung in Celle. <em>Wie neu. Zum Festpreis.</em></h1>
+        <p class="hero-sub">Waschstraßen-Kratzer, Tierhaare, Streusalz, muffiger Geruch: Das meiste davon bekommen wir in Handarbeit wieder weg. Sie erfahren vorher, was möglich ist und was es kostet. <strong>Erst wenn der Preis steht, fangen wir an.</strong></p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="termin.html">{I["cal"]}Termin anfragen</a>
-          <a class="btn btn-wa btn-lg" href="{site.wa("Hallo ElbDetail, ich möchte einen Termin anfragen. Fahrzeug: … Wunsch: …")}" target="_blank" rel="noopener">{I["wa"]}WhatsApp</a>
+          <a class="btn btn-primary btn-lg" href="termin.html">{I["cal"]}Festpreis anfragen</a>
+          <a class="btn btn-wa btn-lg" href="{site.wa("Hallo ElbDetail, ich schicke Ihnen Fotos von meinem Auto. Fahrzeug: … Wunsch: …")}" target="_blank" rel="noopener">{I["wa"]}Fotos per WhatsApp</a>
         </div>
+        <ul class="hero-proof">
+          <li>{I["check"]}Festpreis vor Arbeitsbeginn</li>
+          <li>{I["check"]}C²Coating Excellence Partner</li>
+          <li>{I["check"]}Abnahme bei Tageslicht</li>
+        </ul>
         <a class="next-free" href="termin.html" data-next-free hidden><span class="nf-dot" aria-hidden="true"></span>Nächster freier Tag: <strong data-nf-date></strong></a>
         <figure class="hero-quote">
           <blockquote>„{ESC(hero_q["text"])}“</blockquote>
@@ -654,7 +678,7 @@ def build_home(site, write):
       </div>
 
       <form class="quote-card" id="quoteForm" aria-labelledby="quote-h">
-        <div class="quote-head"><h2 id="quote-h">Richtpreis in 10 Sekunden</h2><span>Unverbindlich</span></div>
+        <div class="quote-head"><h2 id="quote-h">Ihr Richtpreis in 10 Sekunden</h2><span>Ohne Anmeldung</span></div>
         <fieldset class="quote-field"><legend><span>Fahrzeugklasse</span></legend><div class="seg{" c4" if len(pr["classes"]) == 4 else ""}{" c6" if len(pr["classes"]) == 6 else ""}">{cls_radios}</div></fieldset>
         <fieldset class="quote-field"><legend><span>Paket</span></legend><div class="seg pk">{pkg_radios}</div></fieldset>
         <div class="quote-result" aria-live="polite">
@@ -711,7 +735,7 @@ def build_home(site, write):
     <div class="container">
       <div class="section-head section-head--tight reveal">
         <p class="eyebrow">Bewertungen aus Celle</p>
-        <h2 id="bewertungen-h" class="display">Was Kund:innen aus Celle <em>sagen.</em></h2>
+        <h2 id="bewertungen-h" class="display">Was Kund:innen nach der <em>Abholung schreiben.</em></h2>
       </div>
       <div class="review-block reveal">
         <div class="review-score-wrap">
@@ -737,10 +761,11 @@ def build_home(site, write):
       <div class="section-head reveal">
         <p class="eyebrow">Preise für die Fahrzeugaufbereitung</p>
         <h2 id="preise-h" class="display">Klare Preise. <em>Bevor wir anfangen.</em></h2>
-        <p>Ab-Preise für einen Kleinwagen. Den verbindlichen Preis für Ihr Fahrzeug erhalten Sie vor dem Termin, kostenlos und unverbindlich.</p>
+        <p>Ab-Preise für einen Kleinwagen. Für Ihr Auto bekommen Sie vor dem Termin einen Festpreis, kostenlos und unverbindlich. Was nicht abgesprochen ist, kostet nichts extra.</p>
       </div>
       <div class="plan-rows stagger">{plan_rows}
       </div>
+      {safety_box(site, compact=True)}
       <p class="section-more"><a class="btn btn-line-light" href="preise.html">Alle Preise &amp; Leistungen</a></p>
     </div>
   </section>
@@ -752,7 +777,7 @@ def build_home(site, write):
         <div class="section-head section-head--tight">
           <p class="eyebrow">Warum ElbDetail</p>
           <h2 id="warum-h" class="display">Sorgfalt, die man sieht. <em>Ein Preis, der vorher steht.</em></h2>
-          <p>Inhabergeführter Fachbetrieb in Celle. Kein Franchise, keine Waschstraße: Jedes Fahrzeug wird persönlich und von Hand aufbereitet.</p>
+          <p>Inhabergeführter Fachbetrieb in Celle. Kein Franchise, keine Waschstraße: Jedes Fahrzeug wird persönlich und von Hand aufbereitet. Für alle, die ihr Auto nicht durch die Waschstraße schicken, sondern pflegen wollen.</p>
         </div>
         <details class="facts-wrap" open data-close-narrow>
         <summary>ElbDetail auf einen Blick</summary>
@@ -771,9 +796,10 @@ def build_home(site, write):
         </details>
       </div>
       <div class="why-list stagger">{owner_card}
-        <div class="why-item reveal">{I["hand"]}<div><p class="why-title">Lackschonende Arbeit</p><p>Handwäsche mit der Zwei-Eimer-Methode, weiche Mikrofaser und schonende Trocknung. So behandeln wir Ihren Lack so sanft wie möglich.</p></div></div>
+        <div class="why-item reveal">{I["hand"]}<div><p class="why-title">Lackschonend bis ins Detail</p><p>Handwäsche mit der Zwei-Eimer-Methode, weiche Mikrofaser, schonende Trocknung. Vor der Lackkorrektur messen wir die Lackschichtdicke. So wird nur so viel abgetragen, wie Ihr Lack verträgt.</p></div></div>
         <div class="why-item reveal">{I["shield"]}<div><p class="why-title">Profi-Systeme statt Baumarkt</p><p>Offizieller C²Coating Excellence Partner für Keramikversiegelungen, Fachschulungen bei Koch-Chemie, Colourlock für Leder. Jedes Material bekommt das passende Mittel.</p></div></div>
-        <div class="why-item reveal">{I["euro"]}<div><p class="why-title">Preis vor dem Termin</p><p>Sie erhalten ein verbindliches Angebot, bevor wir anfangen. Zusätzliche Arbeiten gibt es nur nach Rücksprache.</p></div></div>
+        <div class="why-item reveal">{I["euro"]}<div><p class="why-title">Festpreis, bevor wir anfangen</p><p>Verbindliches Angebot vorab. Was nicht abgesprochen ist, kostet nichts extra.</p></div></div>
+        <div class="why-item reveal">{I["spark"]}<div><p class="why-title">Abnahme bei Tageslicht</p><p>Wir gehen gemeinsam um Ihr Auto, bevor Sie es mitnehmen. Sie sehen das Ergebnis, nicht nur eine Rechnung.</p></div></div>
         <div class="why-item reveal">{I["clock"]}<div><p class="why-title">Termin, wann es Ihnen passt</p><p>Online buchen oder per WhatsApp anfragen, Montag bis Samstag. Auch kurzfristig vor Verkauf oder Rückgabe.</p></div></div>
       </div>
     </div>
@@ -783,12 +809,14 @@ def build_home(site, write):
     <div class="container">
       <div class="section-head reveal">
         <p class="eyebrow">Ablauf der Fahrzeugaufbereitung</p>
-        <h2 id="ablauf-h" class="display">In drei Schritten zum <em>Auto wie neu.</em></h2>
+        <h2 id="ablauf-h" class="display">Vom Foto zum <em>Auto wie neu.</em></h2>
       </div>
       <div class="process-rail stagger" data-draw>
-        <div class="process-cell reveal"><span class="process-index">SCHRITT 01</span><p class="process-title">Anfrage in 2 Minuten</p><p>Online-Terminanfrage oder WhatsApp mit Fahrzeug, Wunschpaket und Wunschtermin. Gern mit Fotos vom Zustand.</p></div>
-        <div class="process-cell reveal"><span class="process-index">SCHRITT 02</span><p class="process-title">Angebot &amp; Termin</p><p>Sie erhalten ein verbindliches Angebot und eine Terminbestätigung. Erst wenn beides passt, geht es los.</p></div>
-        <div class="process-cell reveal"><span class="process-index">SCHRITT 03</span><p class="process-title">Aufbereitung &amp; Abnahme</p><p>Handarbeit an unserem Standort in Celle. Optimal ist ein Tag Standzeit bei uns, bei Versiegelung und Keramik sind es 3 Tage, damit alles in Ruhe aushärtet. Danach gemeinsame Abnahme bei Tageslicht. Bezahlung bar, mit Karte oder per PayPal.</p></div>
+        <div class="process-cell reveal"><span class="process-index">SCHRITT 01</span><p class="process-title">Richtpreis in 10 Sekunden</p><p>Fahrzeug und Paket wählen, Richtpreis sehen. Ohne Anmeldung.</p></div>
+        <div class="process-cell reveal"><span class="process-index">SCHRITT 02</span><p class="process-title">Fotos oder Anfrage schicken</p><p>Per WhatsApp oder Online-Formular, mit Fahrzeug und Wunschtermin. Dauert 2 Minuten.</p></div>
+        <div class="process-cell reveal"><span class="process-index">SCHRITT 03</span><p class="process-title">Festpreis &amp; Termin</p><p>Sie bekommen ein verbindliches Angebot und eine Terminbestätigung. Erst wenn beides passt, geht es los.</p></div>
+        <div class="process-cell reveal"><span class="process-index">SCHRITT 04</span><p class="process-title">Handarbeit in Celle</p><p>Ihr Auto bleibt optimal einen Tag bei uns, bei Versiegelung und Keramik 3 Tage zum Aushärten. Abhol- und Bringservice nach Vereinbarung.</p></div>
+        <div class="process-cell reveal"><span class="process-index">SCHRITT 05</span><p class="process-title">Abnahme bei Tageslicht</p><p>Wir gehen gemeinsam um Ihr Auto, bevor Sie es mitnehmen. Bezahlt wird bar, mit Karte oder per PayPal.</p></div>
       </div>
     </div>
   </section>
