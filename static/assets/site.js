@@ -755,7 +755,7 @@
       j.bewertungen.slice(0, 6).forEach(function (r) {
         var fig = el('figure', 'card rev-card'), n = Math.max(1, Math.min(5, r.sterne | 0));
         var st = el('span', 'rev-stars'); st.setAttribute('role', 'img'); st.setAttribute('aria-label', n + ' von 5 Sternen'); st.textContent = '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); fig.appendChild(st);
-        if (r.text) { var bq = el('blockquote'); bq.appendChild(el('p', null, r.text)); fig.appendChild(bq); }
+        if (r.text) { var tx = String(r.text); if (!manual && tx.length >= 400) { tx = tx.slice(0, 400).replace(/\s+\S*$/, '') + ' …'; } var bq = el('blockquote'); bq.appendChild(el('p', null, tx)); fig.appendChild(bq); }
         var cap = el('figcaption'); cap.appendChild(el('b', null, r.name || 'Google-Nutzer')); if (r.zeit) cap.appendChild(d.createTextNode(' · ' + r.zeit)); fig.appendChild(cap);
         list.appendChild(fig);
       });

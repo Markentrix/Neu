@@ -676,3 +676,8 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 **Geändert:** `/preise` (Entscheidungshilfe, neun Einwand-Antworten inkl. strukturierter Daten), Leistungsseiten Webdesign und KI-Automatisierung (Knopftexte vereinheitlicht, Erstgespräch-Block, bei Webdesign Risiko-Block), Anfragen-System (Ergebnis-Satz), Erstgespräch-Block mit Telefon, Konzept-Dokument auf den aktuellen Stand gebracht.
 **Geprüft:** `tools/qa.py` 0 Fehler; FAQ-Daten und sichtbare FAQ stimmen überein (9); Sichtprüfung Entscheidungshilfe; axe siehe Lauf.
 **Nicht geprüft:** Wirkung auf Anfragen; Texte der Leistungsseiten wurden nicht neu geschrieben (nur Knöpfe, Blöcke und Einleitung), weil die Überschriften an die Keyword-Karte gebunden sind. Zitate, Videos, Fotos fehlen (Material).
+
+## Nachtrag 01.12.2026: Google-Bewertungen laufen über das Portal
+**Geprüft:** Der Portal-Abruf (Site-ID `mk_6xb7iXYlvoTa`, Herkunft markentrix.de) liefert jetzt 4,9 Sterne, 11 Bewertungen, fünf Texte, Quelle „google“, Link mit korrekter Place-ID (ChIJ…). Darstellung mit den echten Daten (Startseite Desktop, Referenzen Mobil) per Sichtprüfung: Sterne, Karten, Links, kein Skriptfehler, kein horizontales Scrollen.
+**Geändert:** Das Portal kürzt lange Texte hart bei 400 Zeichen mitten im Wort („… mit der Zus“). Die Seite kürzt jetzt sauber am Wortende und setzt „…“; Hinweistext unter den Karten angepasst (nicht mehr „unverändert“).
+**OFFEN:** Rechtliche Prüfung, ob die Anzeige der Bewerber-Namen aus Google genügt (öffentliche Bewertungen, Datenschutzerklärung nennt den Abruf); alter API-Schlüssel erneuern und einschränken; Neuer ZIP-Stand nötig, damit die Kürzung online ist.
