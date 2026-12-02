@@ -70,3 +70,11 @@ Die WhatsApp-Gebühren sind in der Monatsrate der Stufen 2 und 3 enthalten, sowe
 
 ## Ergänzung 01.12.2026 (Mehrverbrauch Nachrichten)
 Zusätzliche Nachrichten über dem Kontingent: 0,10 € netto je Nachricht, nur nach Zustimmung (Vorschlag aus Recherche, vom Inhaber beauftragt; bitte bestätigen). Werbe- und Marketingnachrichten sind nicht im Kontingent. AGB § 4 Abs. 4 und `docs/ANGEBOTSBAUSTEINE-2026-12-01.md` angepasst. Punkt 1 der offenen Liste (Preis zusätzlicher Nachrichten) ist damit vorgeschlagen, nicht endgültig entschieden.
+
+## Festlegungen des Inhabers vom 02.12.2026
+- **Portal-Login:** Jede Stufe enthält einen Login für das Kundenportal, **bis zu 5 Zugänge**, weitere auf Anfrage, Zugriff nach Rollen und Rechten. (Schließt offenen Punkt 3.)
+- **Kleine Inhaltsänderungen:** in der Monatsrate **bis zu 2 Stunden pro Monat**; größere Wünsche werden vorab schriftlich angeboten. (Schließt offenen Punkt 2.)
+- **Domain:** gehört dem Kunden; Markentrix richtet sie ein oder zieht sie um; Registrierungskosten des Domain-Anbieters gehen an den Kunden durch. (Schließt offenen Punkt 7.)
+- **Frist:** Einrichtung und Test des Agenten laufen **gleichzeitig mit der Website, innerhalb der 15 Werktage** (Ziel); Fristbeginn: Logo, Fotos und Antworten aus dem Erstgespräch liegen vor. (Schließt offenen Punkt 6.)
+- **Zielgruppe:** mittelständische Unternehmen. Alle Seiten sind darauf umgeschrieben; `/mittelstand`, `/sicherheit` und `/leistungsumfang` fassen die Festlegungen zusammen.
+**Noch offen:** Preis für mehrere Standorte; Vertretung bei Abwesenheit; Anbindung CRM/Telefonanlage (aktuell „nicht Teil der Stufen“); Nachrichten über Kontingent (0,10 €, Vorschlag) bestätigen; Rechtsprüfung der Frist-Zusage „Ziel“ gegenüber Angebot und AGB.

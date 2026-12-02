@@ -27,6 +27,7 @@ Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer 
 - Leistung Webdesign: https://markentrix.de/leistungen/webdesign
 - Preise (drei Stufen): https://markentrix.de/preise
 - Für den Mittelstand (mehrere Teams und Standorte): https://markentrix.de/mittelstand
+- Leistungsumfang (alle Festlegungen: Zugänge, Änderungen, Domain, Frist, Mehrverbrauch): https://markentrix.de/leistungsumfang
 - Datenschutz und Sicherheit (Hosting, Portal, Agent, Vertrag): https://markentrix.de/sicherheit
 - Anfragen-System: https://markentrix.de/leistungen/anfragen-system
 - Entwuerfe nach Branche: https://markentrix.de/beispiel

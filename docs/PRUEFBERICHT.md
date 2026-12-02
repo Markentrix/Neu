@@ -746,3 +746,10 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - Zugänge zum Portal (Anzahl) offen (Paketdefinition Punkt 3); „mehrere Standorte auf Anfrage“ ohne Preis.
 - Erreichbarkeit „Mo bis Do 9 bis 17 Uhr, Fr 9 bis 15 Uhr“ und „Rückmeldung innerhalb von 24 Stunden“ aus bestehenden Angaben; Vertretung bei Abwesenheit steht nirgends (Entscheidung offen).
 - Die Beispielszenarien sind erfunden und müssen so gekennzeichnet bleiben.
+
+## Nachtrag 02.12.2026: Mittelstand-Umschrift der gesamten Seite, Festlegungen, Leistungsumfang
+**Geändert:** Vier Gruppen haben rund 90 Seiten und Bausteine auf mittelständische Unternehmen umgeschrieben (Ansprache „Ihr Unternehmen, Ihr Team, Ihre Standorte“; Stufen gleichförmig mit „Das ist enthalten / nicht enthalten / Das brauchen wir von Ihnen“; Portal-Login als Teil jeder Stufe: Startseite, Preise, Portal, Leistungsseiten, Agent-Seiten, Über uns, Referenzen, Kontakt, FAQ, Prozess, Branchen- und Regionenseiten, Ratgeber).
+**Festlegungen (Inhaber, 02.12.2026) auf allen Seiten umgesetzt:** Portal-Login bis zu 5 Zugänge, weitere auf Anfrage; Inhaltsänderungen bis zu 2 Stunden im Monat; Domain gehört dem Kunden, Registrierungskosten gehen an ihn durch; Ziel 15 Werktage gilt für Website und Agent einschließlich Test.
+**Neu:** `/leistungsumfang` (alle Festlegungen in einer Tabelle, Wer macht was, was nicht Teil des Angebots ist, vier FAQ).
+**Geprüft:** `tools/qa.py` 0 Fehler; axe 98 Seiten ohne Auffälligkeit; Formular-, Tracking-, Einwilligungs- und Bewerbungstests laufen; alle 109 Seiten mobil und Desktop ohne Überlauf, Bildfehler oder Skriptfehler; Inhaltsaudit (Beträge, Produktnamen, strukturierte Daten, FAQ-Parität, `llms.txt`, Sitemap) ohne Befund.
+**Nicht geprüft / OFFEN:** Die Texte der vier Umschrift-Gruppen wurden per Skript, aber nicht noch einmal von einer Zweitlesung geprüft; Preis für mehrere Standorte; Vertretung bei Abwesenheit; CRM/Telefonanlage „nicht Teil der Stufen“ bestätigen; Frist-Zusage rechtlich; AGB (§ 1, § 4 Abs. 4, § 10) und AGB-PDF angleichen; Referenzen ohne mittelständische Großkunden und ohne Zitate; Beispielszenarien sind erfunden und gekennzeichnet.
