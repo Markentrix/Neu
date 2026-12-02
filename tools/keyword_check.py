@@ -8,6 +8,7 @@ DIST = os.path.join(ROOT, 'dist')
 MAP = [
   ('webdesign celle', '/', ['webdesign', 'celle'], ['celle']),
   ('webdesign mittelstand celle', '/', ['webdesign', 'celle'], ['mittelständ'], ['mittelstand']),
+  ('webdesign mittelstand', '/mittelstand', ['mittelstand'], ['mittelstand']),
   ('website erstellen lassen celle', '/leistungen/webdesign/website-erstellen-lassen', ['website erstellen lassen', 'celle'], ['website', 'celle']),
   ('landingpage erstellen lassen', '/leistungen/landingpage/landingpage-erstellen-lassen', ['landingpage erstellen lassen'], ['landingpage']),
   ('seo agentur celle', '/seo-celle', ['seo', 'celle'], ['seo', 'celle']),

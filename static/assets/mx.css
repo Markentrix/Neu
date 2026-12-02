@@ -2476,3 +2476,6 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 @media (max-width:900px){.pick-help{grid-template-columns:minmax(0,1fr)}.pick-help li{flex-direction:row;justify-content:space-between;align-items:center;gap:12px}}
 
 .rev-more{display:inline-block;margin-top:8px;font-weight:600;color:var(--pfau);text-decoration:underline}
+
+.hero-for{margin:14px 0 0;color:var(--tiefsee)}
+.hero-for a{white-space:nowrap}

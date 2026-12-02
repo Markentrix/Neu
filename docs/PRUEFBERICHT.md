@@ -734,3 +734,15 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 8. Server-Dateien `anfrage.php`, `ki-potenzial.php`, `ki-branchen.php` müssen mit hochgeladen werden; `ki-branchen.php` enthält noch Branchen-Einträge mit Newsletter/Shop (durch Filter ausgeblendet).
 9. Zehn Blogartikel binden den Hinweis `ki-hinweis` ein („nicht geprüft … keine Haftung“), Wirkung nach außen prüfen.
 10. Wirkung auf Anfragen und Rankings: nicht messbar vor dem Livegang.
+
+## Nachtrag 02.12.2026: Mittelstand-Ausrichtung (Vorschläge 1, 2, 5, 6)
+**Neu:**
+- `/mittelstand` („Webdesign für den Mittelstand: Anfragen im ganzen Team im Griff.“): Problem in größeren Unternehmen, „Das steht fest / Das klären wir im Erstgespräch“ (Standorte auf Anfrage, Weiterleitungsregeln, Portal-Zugänge, Volumen, CRM/Telefonanlage nicht Teil der Stufen), drei erfundene Beispielszenarien (Zulieferer, Dienstleister, Autohaus oder Werkstattverbund, gekennzeichnet, ohne Kennzahlen), Stufenwahl, Stufenkarten, fünf FAQ (mit strukturierten Daten), Erstgespräch-Block.
+- `/sicherheit` („Datenschutz und Sicherheit: Wer was sieht, wer wofür zuständig ist.“): Standort der Daten, Rollen und Rechte im Portal, was der Agent tut und nicht tut, Vertrag zur Auftragsverarbeitung, Ansprechpartner, Daten bei Kündigung, fünf FAQ. Nur Aussagen aus Datenschutzerklärung, Portal- und Preisseite.
+- Startseite: Zielgruppen-Satz unter dem Hero („Für Unternehmen mit mehreren Mitarbeitern, Abteilungen oder Standorten“), Problem-Abschnitt für Unternehmen statt Betrieb, Link zur Mittelstandsseite. Beispiel-Hinweise (frei erfunden) auf den Leistungsseiten Anfragen-System, KI-Automatisierung und Webdesign. Links in Fußzeile, Preise, Portal und `llms.txt`; Stichwort „webdesign mittelstand“ in der Keyword-Prüfung.
+**Geprüft:** `tools/qa.py` 0 Fehler; axe 97 Seiten ohne Auffälligkeit; alle 108 Seiten mobil und Desktop ohne Überlauf, kaputte Bilder oder Skriptfehler; Sichtprüfung `/mittelstand`.
+**Nicht geprüft / OFFEN:**
+- „Anbindungen wie CRM oder Telefonanlage sind nicht Teil der drei Stufen“ ist eine Folge der Angebotsverengung; bitte bestätigen.
+- Zugänge zum Portal (Anzahl) offen (Paketdefinition Punkt 3); „mehrere Standorte auf Anfrage“ ohne Preis.
+- Erreichbarkeit „Mo bis Do 9 bis 17 Uhr, Fr 9 bis 15 Uhr“ und „Rückmeldung innerhalb von 24 Stunden“ aus bestehenden Angaben; Vertretung bei Abwesenheit steht nirgends (Entscheidung offen).
+- Die Beispielszenarien sind erfunden und müssen so gekennzeichnet bleiben.
