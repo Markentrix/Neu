@@ -760,3 +760,16 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
 /* Face-ID-Angebot (nur installierte App am Handy), oben unter der Statusleiste */
 .passkeyangebot{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:85;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);animation:einblenden .22s ease-out both}
 .passkeyangebot p{margin:4px 0 8px}.passkeyangebot .row{display:flex;gap:8px;flex-wrap:wrap}.passkeyangebot .btn{min-height:44px}
+
+/* Zeitleiste: kompakt, Uhrzeit unter dem Titel, lange Texte gekürzt */
+.zl{list-style:none;padding:0;margin:8px 0 0}
+.zl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.zlsym{text-align:center;line-height:1.5}.zltext{min-width:0;overflow-wrap:anywhere}.zltitel{font-weight:600}
+.zldetail{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.zldetail.auf{display:block;overflow:visible}
+.zlmehr{margin:12px 0 0}.zlmehr .btn{width:100%;min-height:48px}
+/* Hinweisfenster: auf dem Handy über der Tab-Leiste, lässt Tippen auf den Inhalt dahinter durch, Knopf gut treffbar */
+.toast{display:flex;align-items:center;gap:12px}.toast .toasttext{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:900px){
+  .toast{left:12px;right:12px;transform:none;max-width:none;bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;font-size:15px;line-height:1.35;pointer-events:none}
+  .toast .toastaktion{margin-left:auto;flex:none;min-height:44px;padding:8px 14px;pointer-events:auto}
+}

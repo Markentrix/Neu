@@ -809,11 +809,11 @@ export function vibriere(muster = 15) {
  */
 export function toast(text, art = 'bad', aktion) {
   vibriere(art === 'ok' ? 15 : [30, 50, 30]);
-  const t = h('div', { class: 'toast ' + art, role: 'status', 'aria-live': 'polite' }, text);
-  if (aktion) t.append(' ', aktion.href
+  const t = h('div', { class: 'toast ' + art, role: 'status', 'aria-live': 'polite' }, h('span', { class: 'toasttext' }, text));
+  if (aktion) t.append(aktion.href
     ? h('a', { class: 'toastaktion', href: aktion.href, onclick: () => t.remove() }, aktion.text)
     : h('button', { type: 'button', class: 'toastaktion', onclick: () => { t.remove(); if (aktion.fn) aktion.fn(); } }, aktion.text));
-  document.body.append(t); setTimeout(() => t.remove(), aktion ? 10000 : 6000);
+  document.body.append(t); setTimeout(() => t.remove(), aktion ? 8000 : 5000);
 }
 
 // ---------------------------------------------------------------- Zurück zur Liste (Filter, Suche, Seite und Scrollstand bleiben erhalten)
