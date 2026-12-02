@@ -217,7 +217,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_vorlagen` | 3 | 54 | `main` |
 | `routes_wert` | 3 | 56 | `main` |
 | `routes_wissen` | 3 | 329 | `main` |
-| `routes_zeitleiste` | 3 | 107 | `main` |
+| `routes_zeitleiste` | 3 | 152 | `main`, `t176.py` |
 | `routes_zusammenarbeit` | 3 | 711 | `angebotsfluss`, `jobs`, `main`, `routes_ablaeufe` und 23 weitere |
 
 ## Admin und Betrieb (`admin`)

@@ -9,6 +9,11 @@ kid=a.post("/api/admin/kunden",json={"firma":f"Zeit {sfx} GmbH","ansprechpartner
 for i in range(14): a.post("/api/admin/aufgaben",json={"kunden_id":kid,"titel":f"Aufgabe Nummer {i} mit einem etwas längeren Titel für das Handy"})
 n=len(a.get(f"/api/admin/kunden/{kid}/zeitleiste").json()["eintraege"])
 chk("Testdaten: mehr als 8 Einträge",n>8,n)
+tit=[e["titel"] for e in a.get(f"/api/admin/kunden/{kid}/zeitleiste").json()["eintraege"]]
+chk("Aktionen haben lesbare deutsche Titel",any(t=="Aufgabe erstellt" for t in tit) and not any("_" in t or t=="Aufgabe erstellt " for t in tit),tit[:4])
+import sys; sys.path.insert(0,"/home/claude/markentrix-server/portal")
+from app.routes_zeitleiste import _lesbar, AUDIT_TEXT
+chk("Rückfall wandelt Codes lesbar um",_lesbar("kunde_inhalte_geloescht")=="Kunde inhalte gelöscht" and AUDIT_TEXT["agb_bestaetigt"]=="AGB bestätigt",_lesbar("kunde_inhalte_geloescht"))
 async def ui():
     from playwright.async_api import async_playwright
     async with async_playwright() as pw:
