@@ -479,7 +479,7 @@
         $$('button', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         $$('.mini-frame', mini).forEach(function (fr) {
           var f = $('iframe', fr); if (!f) return;
-          var src = (f.getAttribute('data-src') || '').replace(/[a-z]+-muster/, slug), mobile = fr.classList.contains('mini-frame--m');
+          var src = (f.getAttribute('data-src') || f.getAttribute('src') || '').replace(/[a-z]+-muster/, slug), mobile = fr.classList.contains('mini-frame--m');
           f.setAttribute('data-src', src); f.setAttribute('title', 'Beispiel-Landingpage ' + name + ', ' + (mobile ? 'Smartphone' : 'Desktop') + '-Ansicht');
           if (f.getAttribute('src')) { fr.classList.remove('is-live'); f.onload = function () { fr.classList.add('is-live'); miniFull(fr, f); }; f.setAttribute('src', src); }
         });
@@ -805,7 +805,7 @@
   }
 
   function initKarte() {
-    var f = d.querySelector('iframe[data-src]'); if (!f) return;
+    var f = d.querySelector('iframe[data-src]:not([data-mini] iframe)'); if (!f) return;
     var load = function () { if (f.getAttribute('data-src')) { f.src = f.getAttribute('data-src'); f.removeAttribute('data-src'); } };
     if (!('IntersectionObserver' in w)) { load(); return; }
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { load(); io.disconnect(); } }, { rootMargin: '300px 0px' });
