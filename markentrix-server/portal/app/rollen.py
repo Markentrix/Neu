@@ -1,0 +1,39 @@
+"""Vertriebs-Unterrollen (Setter, Closer, beides, Leiter) und die Provisionsaufteilung dazu.
+Alles ab Werk aus: ohne Einstellung im Admin ändert sich keine Provision."""
+from . import einstellungen
+
+ROLLEN = ("setter", "closer", "beides", "leiter")
+ROLLEN_TEXT = {"setter": "Setter", "closer": "Closer", "beides": "Setter und Closer", "leiter": "Vertriebsleiter (Setter und Closer)"}
+
+
+def einstellung(cur) -> dict:
+    e = einstellungen.lesen(cur, "vertrieb_rollen") or {}
+    return {"aufteilung_aktiv": bool(e.get("aufteilung_aktiv")), "setter_anteil": min(100.0, max(0.0, float(e.get("setter_anteil", 25)))),
+            "leiter_aktiv": bool(e.get("leiter_aktiv")), "leiter_prozent": min(100.0, max(0.0, float(e.get("leiter_prozent", 5))))}
+
+
+def speichern(cur, aufteilung_aktiv: bool, setter_anteil: float, leiter_aktiv: bool, leiter_prozent: float):
+    einstellungen.schreiben(cur, "vertrieb_rollen", {"aufteilung_aktiv": aufteilung_aktiv, "setter_anteil": setter_anteil, "leiter_aktiv": leiter_aktiv, "leiter_prozent": leiter_prozent})
+
+
+def aufteilen(zeilen: list[dict], e: dict) -> list[dict]:
+    """Erweitert die Basiszeilen (Provision für den Setter = Vertriebler am Kunden) um den Closer-Anteil und die Leiter-Provision.
+    Setter und Closer teilen sich die Provision der Regel (Setter-Anteil in Prozent der Provision). Der Leiter bekommt zusätzlich
+    einen Aufschlag auf die Basis, bezahlt von Markentrix, nicht aus dem Anteil des Vertrieblers."""
+    aus = []
+    for z in zeilen:
+        z = {**z, "art": "laufend", "rolle": ""}
+        closer = z.get("closer_id")
+        if e["aufteilung_aktiv"] and closer and str(closer) != str(z["pid"]):
+            s_betrag = round(z["betrag_cent"] * e["setter_anteil"] / 100)
+            s_proz = round(float(z["prozent"]) * e["setter_anteil"] / 100, 2)
+            aus.append({**z, "betrag_cent": s_betrag, "prozent": s_proz, "rolle": "Setter"})
+            aus.append({**z, "pid": closer, "partner": z.get("closer_name") or "Closer", "betrag_cent": z["betrag_cent"] - s_betrag, "prozent": round(float(z["prozent"]) - s_proz, 2), "rolle": "Closer"})
+        else:
+            aus.append(z)
+        if e["leiter_aktiv"]:
+            leiter = z.get("leiter_closer_id") if (e["aufteilung_aktiv"] and closer) else z.get("leiter_setter_id")
+            if leiter:
+                aus.append({**z, "pid": leiter, "partner": z.get("leiter_closer_name") if (e["aufteilung_aktiv"] and closer) else z.get("leiter_setter_name"),
+                            "art": "leiter", "rolle": "Leiter", "prozent": e["leiter_prozent"], "betrag_cent": round(z["basis_cent"] * e["leiter_prozent"] / 100)})
+    return [x for x in aus if x["betrag_cent"] > 0]

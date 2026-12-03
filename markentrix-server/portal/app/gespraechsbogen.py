@@ -17,6 +17,12 @@ FRAGEN = [
     {"id": "entscheidung", "titel": "Entscheidung", "frage": "Wer entscheidet außer Ihnen mit, und was müsste passieren, damit Sie in den nächsten zwei Wochen entscheiden können?",
      "nachfrage": "Was hat Sie bisher davon abgehalten?", "zahlen": []},
 ]
+UEBERGABE = [
+    {"id": "u_gesehen", "label": "Das habe ich gesehen", "hinweis": "Der eine konkrete Satz aus dem Zwei-Minuten-Check"},
+    {"id": "u_zitate", "label": "Das hat er gesagt", "hinweis": "Zwei bis drei Zitate in seinen Worten, z. B. „Abends geht keiner ran“"},
+    {"id": "u_einwaende", "label": "Einwände", "hinweis": "Welche kamen, wie wurden sie beantwortet"},
+    {"id": "u_hinweise", "label": "Hinweise", "hinweis": "Wer entscheidet, Vorlieben, Stolpersteine"},
+]
 MAX_TEXT = 2000
 _ZAHLEN = {z["id"]: z for f in FRAGEN for z in f["zahlen"]}
 _KANAL = next(f["auswahl"] for f in FRAGEN if f.get("auswahl"))["optionen"]
@@ -53,12 +59,23 @@ def pruefen(roh: dict) -> dict:
             if not (0 <= z <= 1_000_000_000) or (k == "r" and z > 100):
                 raise HTTPException(422, f"{_ZAHLEN[k]['label']}: Bitte eine Zahl zwischen 0 und {'100' if k == 'r' else '1.000.000.000'} eingeben.")
             sauber[k] = int(z) if z == int(z) else round(z, 2)
+    for u in UEBERGABE:
+        v = roh.get(u["id"])
+        if v is None or v == "":
+            continue
+        if not isinstance(v, str):
+            raise HTTPException(422, "Die Antwort muss Text sein.")
+        v = v.replace("\x00", "").strip()
+        if len(v) > MAX_TEXT:
+            raise HTTPException(422, f"„{u['label']}“ ist zu lang (höchstens {MAX_TEXT} Zeichen).")
+        if v:
+            sauber[u["id"]] = v
     kanal = roh.get("kanal")
     if kanal:
         if kanal not in _KANAL:
             raise HTTPException(422, "Unbekannter Kanal.")
         sauber["kanal"] = kanal
-    unbekannt = [k for k in roh if k not in sauber and k not in {f["id"] for f in FRAGEN} | {f["id"] + "_nach" for f in FRAGEN} | set(_ZAHLEN) | {"kanal"}]
+    unbekannt = [k for k in roh if k not in sauber and k not in {f["id"] for f in FRAGEN} | {f["id"] + "_nach" for f in FRAGEN} | set(_ZAHLEN) | {"kanal"} | {u["id"] for u in UEBERGABE}]
     if unbekannt:
         raise HTTPException(422, "Unbekanntes Feld: " + unbekannt[0])
     return sauber
@@ -77,7 +94,7 @@ def lesen(cur, lid: str) -> dict:
     cur.execute("SELECT antworten, geaendert_am, geaendert_von FROM lead_gespraechsbogen WHERE lead_id=%s", (lid,))
     r = cur.fetchone()
     a = (r["antworten"] if r else {}) or {}
-    return {"fragen": FRAGEN, "antworten": a, "beantwortet": beantwortet(a), "geaendert_am": r["geaendert_am"].isoformat() if r else None, "geaendert_von": r["geaendert_von"] if r else None}
+    return {"fragen": FRAGEN, "uebergabe": UEBERGABE, "antworten": a, "beantwortet": beantwortet(a), "geaendert_am": r["geaendert_am"].isoformat() if r else None, "geaendert_von": r["geaendert_von"] if r else None}
 
 
 def speichern(cur, lid: str, roh: dict, von: str) -> dict:

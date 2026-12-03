@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg import errors, sql
 from pydantic import BaseModel, Field
 
-from . import anrufzeiten, config, leadkontakt, leadpruefung, onboarding, push, staffel, zugang
+from . import anrufzeiten, config, rollen, uebergabe, leadkontakt, leadpruefung, onboarding, push, staffel, zugang
 from .db import tx
 from .security import EMAIL_RE, audit, require_admin
 
@@ -60,12 +60,14 @@ class PartnerPatch(BaseModel):
     notiz: str | None = Field(default=None, max_length=2000)
     iban_hinterlegt: bool | None = None
     vereinbarung_am: date | None = None
+    unterrolle: str | None = None
+    angeworben_von: str | None = None   # leer = niemand
 
 
 @router.get("/vertrieb/partner")
 def partner_liste(user: dict = Depends(require_admin)):
     with tx("admin") as cur:
-        cur.execute("""SELECT v.id, v.name, v.firma, v.email, v.telefon, v.status, v.iban_hinterlegt, v.vereinbarung_am,
+        cur.execute("""SELECT v.id, v.name, v.firma, v.email, v.telefon, v.status, v.unterrolle, (SELECT a.name FROM vertriebspartner a WHERE a.id=v.angeworben_von) AS angeworben_von_name, v.iban_hinterlegt, v.vereinbarung_am,
                        (SELECT CASE WHEN bool_or(b.passwort_hash IS NOT NULL AND b.aktiv) THEN 'aktiv' WHEN bool_or(b.einladung_token_hash IS NOT NULL AND b.einladung_ablauf > now()) THEN 'eingeladen'
                                WHEN count(*) > 0 THEN 'abgelaufen' ELSE 'keiner' END FROM benutzer b WHERE b.vertriebspartner_id=v.id) AS zugang,
                        (SELECT count(*) FROM kunden k WHERE k.vertriebspartner_id=v.id) AS kunden,
@@ -128,9 +130,26 @@ def partner_aendern(pid: str, data: PartnerPatch, user: dict = Depends(require_a
         raise HTTPException(400, "Unbekannter Status.")
     if "email" in felder and not EMAIL_RE.match(felder["email"].strip()):
         raise HTTPException(400, "Die E-Mail-Adresse ist ungültig.")
+    if "unterrolle" in felder and felder["unterrolle"] not in rollen.ROLLEN:
+        raise HTTPException(400, "Unbekannte Rolle.")
+    if felder.get("angeworben_von") == "":
+        felder["angeworben_von"] = None
+    elif felder.get("angeworben_von") == pid:
+        raise HTTPException(400, "Ein Vertriebler kann nicht von sich selbst angeworben sein.")
     try:
         with tx("admin") as cur:
-            felder_setzen(cur, "vertriebspartner", pid, felder)
+            if "angeworben_von" in felder and felder["angeworben_von"]:
+                cur.execute("SELECT unterrolle, angeworben_von FROM vertriebspartner WHERE id=%s", (felder["angeworben_von"],))
+                a = cur.fetchone()
+                if not a:
+                    raise HTTPException(400, "Der Vertriebsleiter wurde nicht gefunden.")
+                if a["unterrolle"] != "leiter":
+                    raise HTTPException(400, "Angeworben werden kann nur von einem Vertriebsleiter. Bitte dort zuerst die Rolle „Vertriebsleiter“ setzen.")
+            if "angeworben_von" in felder and felder["angeworben_von"] is None:
+                cur.execute("UPDATE vertriebspartner SET angeworben_von=NULL WHERE id=%s", (pid,))
+                felder.pop("angeworben_von")
+            if felder:
+                felder_setzen(cur, "vertriebspartner", pid, felder)
             if felder.get("status") == "beendet":
                 cur.execute("UPDATE vertriebspartner SET beendet_am=coalesce(beendet_am, current_date) WHERE id=%s", (pid,))
             elif felder.get("status"):
@@ -511,10 +530,11 @@ def lead_zu_kunde(lid: str, data: ZuKundeIn | None = None, user: dict = Depends(
             cur.execute("SELECT 1 FROM produkte WHERE code=%s AND aktiv", (data.paket_code,))
             if not cur.fetchone():
                 raise HTTPException(400, "Unbekanntes Paket.")
-        cur.execute("""INSERT INTO kunden (firma, ansprechpartner, email, telefon, branche, plz, ort, domain, vertriebspartner_id, status, paket_code)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,NULL,%s,'onboarding',%s) RETURNING id, kundennummer""",
-                    (l["firma"], l["ansprechpartner"], l["email"], l["telefon"], l["branche"], l["plz"], l["ort"], l["vertriebspartner_id"], data.paket_code or None))
+        cur.execute("""INSERT INTO kunden (firma, ansprechpartner, email, telefon, branche, plz, ort, domain, vertriebspartner_id, closer_id, status, paket_code)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,NULL,%s,%s,'onboarding',%s) RETURNING id, kundennummer""",
+                    (l["firma"], l["ansprechpartner"], l["email"], l["telefon"], l["branche"], l["plz"], l["ort"], l["vertriebspartner_id"], l.get("closer_id"), data.paket_code or None))
         k = cur.fetchone()
+        uebergabe.in_kundenakte(cur, l, k["id"])
         cur.execute("UPDATE leads SET kunden_id=%s, status='gewonnen', wiedervorlage_am=NULL WHERE id=%s", (k["id"], lid))
         cur.execute("UPDATE belege SET kunden_id=%s WHERE lead_id=%s AND kunden_id IS NULL", (k["id"], lid))   # Angebote an den Lead wandern zum Kunden
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'statuswechsel',%s,%s)", (lid, "Zum Kunden gemacht: " + k["kundennummer"], user["email"]))
@@ -747,10 +767,11 @@ class BerechnenIn(BaseModel):
 BERECHNUNG = """
 WITH m AS (SELECT %(m)s::date AS tag),
 basis AS (
-  SELECT v.id AS pid, v.name AS partner, k.id AS kunden_id, k.kundennummer, k.firma, b.id AS buchung_id,
+  SELECT v.id AS pid, v.name AS partner, k.closer_id, c.name AS closer_name, v.angeworben_von AS leiter_setter_id, ls.name AS leiter_setter_name, c.angeworben_von AS leiter_closer_id, lc.name AS leiter_closer_name, k.id AS kunden_id, k.kundennummer, k.firma, b.id AS buchung_id,
          ((extract(year FROM m.tag) - extract(year FROM b.beginn)) * 12 + extract(month FROM m.tag) - extract(month FROM b.beginn))::int + 1 AS vm,
          (mk_monatspreis(b.staffel, b.monatlich_cent, ((extract(year FROM m.tag) - extract(year FROM b.beginn)) * 12 + extract(month FROM m.tag) - extract(month FROM b.beginn))::int + 1) - b.rabatt_cent) AS basis_cent
   FROM m, buchungen b JOIN kunden k ON k.id = b.kunden_id JOIN vertriebspartner v ON v.id = k.vertriebspartner_id
+  LEFT JOIN vertriebspartner c ON c.id = k.closer_id LEFT JOIN vertriebspartner ls ON ls.id = v.angeworben_von LEFT JOIN vertriebspartner lc ON lc.id = c.angeworben_von
   WHERE (v.status = 'aktiv' OR (v.status = 'beendet' AND v.beendet_am IS NOT NULL AND m.tag <= v.beendet_am + make_interval(months => %(nachlauf)s))) AND NOT k.referenzkunde AND b.status = 'aktiv' AND b.beginn IS NOT NULL AND b.monatlich_cent > 0
     AND b.beginn < (m.tag + interval '1 month') AND (b.ende IS NULL OR b.ende >= m.tag)
 )
@@ -776,15 +797,15 @@ def provisionen_berechnen(data: BerechnenIn, user: dict = Depends(require_admin)
         except ValueError:
             nachlauf = 6
         cur.execute(BERECHNUNG, {"m": monat, "nachlauf": nachlauf})
-        zeilen = cur.fetchall()
+        zeilen = rollen.aufteilen(cur.fetchall(), rollen.einstellung(cur))
         if data.vorschau:
             cur.execute("""SELECT count(*) AS n FROM provisionen WHERE monat=%s""", (monat,))
             return {"vorschau": True, "zeilen": zeilen, "schon_vorhanden": cur.fetchone()["n"]}
         neu = 0
         for z in zeilen:
-            cur.execute("""INSERT INTO provisionen (vertriebspartner_id, kunden_id, buchung_id, regel_id, monat, vertragsmonat, basis_cent, prozent, betrag_cent)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (vertriebspartner_id, buchung_id, monat, art) DO NOTHING""",
-                        (z["pid"], z["kunden_id"], z["buchung_id"], z["regel_id"], monat, z["vm"], z["basis_cent"], z["prozent"], z["betrag_cent"]))
+            cur.execute("""INSERT INTO provisionen (vertriebspartner_id, kunden_id, buchung_id, regel_id, monat, vertragsmonat, basis_cent, prozent, betrag_cent, art, notiz)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (vertriebspartner_id, buchung_id, monat, art) DO NOTHING""",
+                        (z["pid"], z["kunden_id"], z["buchung_id"], z["regel_id"], monat, z["vm"], z["basis_cent"], z["prozent"], z["betrag_cent"], z["art"], z["rolle"] or None))
             neu += cur.rowcount
         audit(cur, user, "provisionen_berechnet", None, {"monat": data.monat, "neu": neu})
     return {"vorschau": False, "angelegt": neu, "uebersprungen": len(zeilen) - neu}

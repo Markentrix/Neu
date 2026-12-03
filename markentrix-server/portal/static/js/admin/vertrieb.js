@@ -11,7 +11,7 @@ import { dublettenDialog, terminDialog } from './leadmerge.js';
 import { schrittKarte } from '../leadschritt.js';
 import { mailKarte } from '../mailverlauf.js';
 import { zeitleisteKarte } from '../zeitleiste.js';
-import { bogenKarte, zusammenfassungKarte } from '../gespraechsbogen.js';
+import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from '../gespraechsbogen.js';
 import { visitenkarteKnopf } from '../visitenkarte.js';
 import { steuerungKarte, zuKundeDialog } from './leadsteuerung.js';
 import { qrKarte } from '../anleitung.js';
@@ -46,7 +46,7 @@ V.vertrieb = async () => {
   const berechnen = h('div', { class: 'card' }, h('h2', {}, 'Provisionen berechnen'), h('p', { class: 'small muted' }, 'Rechnet für alle aktiven Vertriebler die laufende Provision des gewählten Monats nach den freigegebenen Regeln. Erst Vorschau ansehen, dann anlegen. Die Vertriebler sehen ihre Beträge sofort im Partnerportal.'), mb,
     h('div', { class: 'row' }, mon, knopf('Vorschau', () => rechne(true)), knopf('Anlegen', () => confirm('Provisionen für ' + mon.value + ' jetzt anlegen?') && rechne(false), 'btn')), erg);
   return h('div', { class: 'stack' }, kopf('Vertriebler', h('span', { class: 'pill ok' }, aktiv + ' aktiv')),
-    h('div', { class: 'card' }, tabelle([['Name', z => h('a', { href: '#partner/' + z.id }, z.name)], ['Firma', z => z.firma], ['Status', z => pill(z.status)], ['Portal-Zugang', zugangZelle], ['Kunden', z => z.kunden], ['Offene Leads', z => z.offene_leads], ['Provision offen', z => fmtEuro(z.offen_cent)], ['IBAN', z => z.iban_hinterlegt ? 'ja' : 'nein']], d, 'Noch keine Vertriebler.')),
+    h('div', { class: 'card' }, tabelle([['Name', z => h('a', { href: '#partner/' + z.id }, z.name)], ['Firma', z => z.firma], ['Status', z => pill(z.status)], ['Rolle', z => ({ setter: 'Setter', closer: 'Closer', beides: 'Setter und Closer', leiter: 'Leiter' })[z.unterrolle] || z.unterrolle], ['Portal-Zugang', zugangZelle], ['Kunden', z => z.kunden], ['Offene Leads', z => z.offene_leads], ['Provision offen', z => fmtEuro(z.offen_cent)], ['IBAN', z => z.iban_hinterlegt ? 'ja' : 'nein']], d, 'Noch keine Vertriebler.')),
     berechnen, h('div', { class: 'card' }, h('h2', {}, 'Neuer Vertriebler'), m, f));
 };
 
@@ -89,7 +89,9 @@ export async function partnerDetail(pid) {
   const stamm = h('form', { onsubmit: async (e) => { e.preventDefault(); const o = formular(e.target); o.iban_hinterlegt = e.target.iban.checked; if (!o.vereinbarung_am) delete o.vereinbarung_am; delete o.iban;
     bestaetigt(m, () => api('/api/admin/vertrieb/partner/' + pid, { method: 'PATCH', body: o })); } },
     h('div', { class: 'form2' }, feld('Name', 'name', p.name), feld('Firma', 'firma', p.firma), feld('E-Mail', 'email', p.email), feld('Telefon', 'telefon', p.telefon),
-      h('div', {}, h('label', {}, 'Status'), select('status', PARTNER, p.status)), feld('Vereinbarung am', 'vereinbarung_am', p.vereinbarung_am ? String(p.vereinbarung_am).slice(0, 10) : '', { type: 'date' })),
+      h('div', {}, h('label', {}, 'Status'), select('status', PARTNER, p.status)),
+      h('div', {}, h('label', {}, 'Rolle'), select('unterrolle', [['beides', 'Setter und Closer'], ['setter', 'Setter'], ['closer', 'Closer'], ['leiter', 'Vertriebsleiter']], p.unterrolle || 'beides')),
+      h('div', {}, h('label', {}, 'Angeworben von'), select('angeworben_von', [['', '– niemand –'], ...(await api('/api/admin/vertrieb/partner')).filter(x => x.unterrolle === 'leiter' && x.id !== pid).map(x => [x.id, x.name + ' (Leiter)'])], p.angeworben_von || '')), feld('Vereinbarung am', 'vereinbarung_am', p.vereinbarung_am ? String(p.vereinbarung_am).slice(0, 10) : '', { type: 'date' })),
     h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, h('input', { type: 'checkbox', name: 'iban', checked: p.iban_hinterlegt, style: 'width:auto' }), 'Bankverbindung für Auszahlung hinterlegt'),
     h('label', {}, 'Notiz'), h('textarea', { name: 'notiz', rows: 2 }, p.notiz || ''), h('p', {}, h('button', { class: 'btn' }, 'Speichern')));
   const naechster = { berechnet: ['freigegeben', 'Freigeben'], freigegeben: ['ausgezahlt', 'Als ausgezahlt'] };
@@ -279,6 +281,8 @@ export async function leadDetail(lid) {
         kontaktKarte(d.kontakt_optionen, '/api/admin/leads/' + lid + '/kontakt', l.wiedervorlage_am, { verlustgruende: d.verlustgruende, naechster: modus.aktiv() ? () => modus.naechster(lid) : undefined, kurzwahl: modus.aktiv() }))],
       ['gespraech', 'Gespräch', h('div', { class: 'stack' },
         skriptKarte(l.skript, l.skript_am, '/api/admin/leads/' + lid + '/skript'),
+        await closerKarte(lid, l),
+        await uebergabeKarte('/api/admin/leads/' + lid),
         await bogenKarte('/api/admin/leads/' + lid),
         await zusammenfassungKarte('/api/admin/leads/' + lid),
         gesperrt ? '' : await terminvorschlagKarte({ lead_id: lid }, l.email),
@@ -304,4 +308,13 @@ function leadDatenDialog(lid, l) {
     e.target.disabled = true;
     try { await api('/api/admin/leads/' + lid, { method: 'PATCH', body: d }); dlg.zu(); location.reload(); } catch (x) { e.target.disabled = false; melde(m, x.message); }
   } }, 'Speichern')));
+}
+
+/** Admin: Lead einem Closer zuteilen (der Closer sieht und bearbeitet den Lead danach, der Setter behält ihn). */
+async function closerKarte(lid, l) {
+  const partner = (await api('/api/admin/vertrieb/partner')).filter(p => p.status === 'aktiv' && p.unterrolle !== 'setter');
+  const m = h('div');
+  const sel = select('closer', [['', '– noch kein Closer –'], ...partner.map(p => [p.id, p.name + (p.unterrolle === 'leiter' ? ' (Leiter)' : '')])], l.closer_id || '', { onchange: async (e) => {
+    try { await api('/api/admin/leads/' + lid + '/closer', { method: 'PUT', body: { closer_id: e.target.value || null } }); melde(m, e.target.value ? 'Closer zugeteilt.' : 'Zuteilung aufgehoben.', 'ok'); } catch (x) { melde(m, x.message); } } });
+  return h('div', { class: 'card' }, h('h2', {}, 'Closer'), h('p', { class: 'small muted' }, 'Der Setter hat den Termin gesetzt. Hier teilen Sie den Closer zu. Er sieht den Lead dann bei „Meine Leads“ und kann ihn bearbeiten.'), m, sel);
 }

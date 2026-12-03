@@ -30,6 +30,9 @@ export async function bogenKarte(basis) {
   return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Gesprächsbogen'), stand),
     h('p', { class: 'small muted' }, 'Sechs feste Fragen für das Gespräch. Die Antworten werden automatisch gespeichert und sind die Grundlage für die Zusammenfassung.'),
     meldung, d.fragen.map(frage),
+    h('div', { class: 'stack', style: 'padding:12px 0;border-top:1px solid var(--line)' }, h('h3', { style: 'margin:0' }, 'Übergabe an den Closer'),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Diese vier Felder sieht der Closer vor dem Gespräch. Er fragt nicht noch einmal dasselbe, sondern knüpft daran an.'),
+      d.uebergabe.map(u => text(u.id, u.label + ' (' + u.hinweis + ')', 3))),
     h('p', {}, h('button', { class: 'btn sec', onclick: () => { clearTimeout(timer); speichern(); } }, 'Jetzt speichern')));
 }
 
@@ -93,4 +96,24 @@ export async function zusammenfassungKarte(basis) {
   await laden();
   return h('div', { class: 'card' }, h('h2', {}, 'Zusammenfassung Erstgespräch'),
     h('p', { class: 'small muted' }, 'PDF und Mail an den Lead, nur auf Ihren Klick. Bitte alles vor dem Senden prüfen und nichts versprechen, was nicht abgesprochen ist. Dieser Text wurde mit KI-Unterstützung vorbereitet.'), meldung, box);
+}
+
+/** Übergabe-Übersicht für den Closer: alles Wichtige auf einen Blick, wie vom Setter erfasst. */
+export async function uebergabeKarte(basis) { return uebergabeAnsicht(await api(basis + '/uebergabe'), 'Übergabe vom Setter'); }
+
+/** Kundenakte (nur Admin): die Übergabe, wie sie beim Kundenwerden festgehalten wurde. Ohne Eintrag erscheint nichts. */
+export async function kundenUebergabeKarte(kid) {
+  const r = await api('/api/admin/kunden/' + kid + '/uebergabe');
+  return r.uebergabe ? uebergabeAnsicht(r.uebergabe, 'Übergabe aus dem Vertrieb (Stand ' + zeit(r.erstellt_am) + ')') : '';
+}
+
+function uebergabeAnsicht(u, titel) {
+  const zeile = (k, v) => v ? h('tr', {}, h('th', { scope: 'row', style: 'text-align:left;vertical-align:top;padding:6px 10px 6px 0;white-space:nowrap;font-weight:600' }, k), h('td', { style: 'padding:6px 0;white-space:pre-wrap' }, v)) : '';
+  const kontakt = [u.ansprechpartner, u.telefon, u.email].filter(Boolean).join(' · ');
+  const zeilen = [['Betrieb und Ansprechpartner', [u.betrieb, kontakt].filter(Boolean).join(' · ')], ['Termin', u.termin], ['Quelle', u.quelle],
+    ['Das habe ich gesehen', u.gesehen], ['Das hat er gesagt', u.zitate], ['Verlust', [u.verlust, u.kanal ? 'Kanal: ' + u.kanal : ''].filter(Boolean).join('\n')],
+    ['Einwände', u.einwaende], ['Zahlen', u.zahlen], ['Ziel', [u.ziel, u.ziel_nach].filter(Boolean).join('\n')], ['Entscheidung', [u.entscheidung, u.entscheidung_nach].filter(Boolean).join('\n')], ['Hinweise', u.hinweise]];
+  return h('div', { class: 'card' }, h('h2', {}, titel),
+    h('table', { style: 'width:100%;border-collapse:collapse' }, h('tbody', {}, zeilen.map(([k, v]) => zeile(k, v)))),
+    u.setter ? h('p', { class: 'small', style: 'margin-bottom:0' }, 'Einstieg: „Sie hatten ' + u.setter + ' erzählt, dass …“ Bitte nicht dasselbe noch einmal abfragen.') : '');
 }

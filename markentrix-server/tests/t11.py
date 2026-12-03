@@ -28,7 +28,7 @@ chk("abrechnung falsche id",a.get("/api/admin/vertrieb/nix/abrechnung/2026-10").
 a.patch(f"/api/admin/vertrieb/partner/{pid}",json={"status":"beendet"})
 chk("beendet_am gesetzt",sql(f"select beendet_am is not null from vertriebspartner where id='{pid}'")=="t")
 r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2026-11","vorschau":True}).json(); chk("nachlauf rechnet weiter",any(z["pid"]==pid for z in r["zeilen"]),r)
-r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2027-06","vorschau":True}).json(); chk("nach Nachlauf keine Provision",all(z["pid"]!=pid for z in r["zeilen"]),r)
+r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2027-10","vorschau":True}).json(); chk("nach Nachlauf keine Provision",all(z["pid"]!=pid for z in r["zeilen"]),r)
 a.patch(f"/api/admin/vertrieb/partner/{pid}",json={"status":"aktiv"}); chk("reaktiviert löscht beendet_am",sql(f"select beendet_am is null from vertriebspartner where id='{pid}'")=="t")
 # KI-Kosten
 a.put("/api/admin/einstellungen/ki",json={"api_key":"sk-test","modell":"claude-sonnet-5-5","tageslimit":50,"preis_ein_eur":3,"preis_aus_eur":15})

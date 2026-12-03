@@ -18,6 +18,7 @@ import { stammdatenKarte } from './stammdatencheck.js';
 import { bildZone } from './bildzone.js';
 import { referenzKarte } from './vertraege.js';
 import { qrKarte } from '../anleitung.js';
+import { kundenUebergabeKarte } from '../gespraechsbogen.js';
 import { leistungsKarte, wissenKarte } from './wissen.js';
 
 export const modulZelle = (z) => {
@@ -546,6 +547,7 @@ export async function kundeDetail(kid) {
     kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden')),
     await websiteProblemKarte(kid),
     await zeitachseKarte(kid),
+    await sicher(() => kundenUebergabeKarte(kid)),
     await sicher(() => zeitleisteKarte('/api/admin/kunden/' + kid + '/zeitleiste')),
     await sicher(() => ablaeufeKarte(kid)),
     await sicher(() => kontakteKarte(kid)),

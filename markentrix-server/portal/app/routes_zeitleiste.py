@@ -13,6 +13,7 @@ AUDIT_TEXT = {"beleg_gesendet": "Beleg per Mail gesendet", "rechnung_bezahlt": "
               "rechnungen_export": "Rechnungen exportiert", "datev_export": "DATEV-Export erstellt"}
 AUDIT_TEXT.update({
     "lead_zusammenfassung_gesendet": "Zusammenfassung Erstgespräch gesendet", "lead_zusammenfassung_entwurf": "Zusammenfassung Erstgespräch vorbereitet",
+    "lead_closer": "Closer zugeteilt", "vertrieb_rollen_einstellung": "Rollen und Provisionsaufteilung geändert",
     "lead_gespraechsbogen": "Gesprächsbogen gespeichert",
     "aktuelles_neu": "Aktuelles: Meldung angelegt", "aktuelles_geaendert": "Aktuelles: Meldung geändert", "aktuelles_geloescht": "Aktuelles: Meldung gelöscht",
     "agb_bestaetigt": "AGB bestätigt", "agb_geaendert": "AGB geändert", "agb_hochgeladen": "AGB hochgeladen",

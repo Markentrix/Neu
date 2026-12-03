@@ -11,7 +11,7 @@ import { visitenkarteKarte, visitenkarteKnopf } from './visitenkarte.js';
 import { appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast, stapelTabellen, listenKnopf, leadReiter, leadReiterSetzen, mehrMenue, leadDatenAnsicht } from './common.js';
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
-import { bogenKarte, zusammenfassungKarte } from './gespraechsbogen.js';
+import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbogen.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { hilfeSuche } from './hilfe.js';
@@ -267,15 +267,19 @@ V.kunden = async () => h('div', { class: 'card' }, h('h2', {}, 'Meine Kunden'),
 V.provisionen = async () => {
   const [d, regeln, frei] = await Promise.all([api('/api/vertrieb/provisionen'), api('/api/vertrieb/provisionsregeln').catch(() => []), api('/api/vertrieb/abrechnungen').catch(() => [])]);
   const freiMonate = new Set(frei.map(f => String(f.monat).slice(0, 7)));
+  const team = await api('/api/vertrieb/team', { leise: true }).catch(() => null);
+  const teamKarte = team ? h('div', { class: 'card' }, h('h2', {}, 'Mein Team'),
+    h('p', { class: 'small muted' }, 'Von dir angeworbene Vertriebler. ' + (team.leiter_aktiv ? 'Dein Aufschlag: ' + String(team.leiter_prozent).replace('.', ',') + ' % auf deren Abschlüsse, von Markentrix gezahlt. Bisher berechnet: ' + euro(team.leiter_provision_cent) + '.' : 'Der Leiter-Aufschlag ist noch nicht eingeschaltet.')),
+    tabelle([['Name', z => z.name], ['Rolle', z => ({ setter: 'Setter', closer: 'Closer', beides: 'Setter und Closer', leiter: 'Leiter' })[z.unterrolle] || z.unterrolle], ['Offene Leads', z => z.offene_leads], ['Kunden', z => z.kunden]], team.mitglieder, 'Noch niemand angeworben.')) : '';
   const nachMonat = {};
   d.filter(z => z.status !== 'storniert').forEach(z => { const k = String(z.monat).slice(0, 7); nachMonat[k] = (nachMonat[k] || 0) + z.betrag_cent; });
   const ARTEN = { laufend: 'Laufend', verlaengerung: 'Verlängerung', volumen: 'Volumen', nachlauf: 'Nachlauf', abloese: 'Ablöse' };
   const regelKarte = regeln.length ? h('div', { class: 'card' }, h('h2', {}, 'So wird deine Provision berechnet'),
     h('p', { class: 'small muted' }, 'Nur zur Information. Die Sätze legt Markentrix fest; maßgeblich ist dein Vertrag.'),
     tabelle([['Regel', r => r.name], ['Art', r => ARTEN[r.art] || r.art], ['Vertragsmonat', r => r.bis_monat ? r.von_monat + ' bis ' + r.bis_monat : 'ab ' + r.von_monat], ['Satz', r => String(Number(r.prozent)).replace('.', ',') + ' %']], regeln, '')) : '';
-  return h('div', { class: 'stack' }, regelKarte,
+  return h('div', { class: 'stack' }, teamKarte, regelKarte,
     h('div', { class: 'card' }, h('h2', {}, 'Pro Monat'), tabelle([['Monat', z => z[0]], ['Summe', z => euro(z[1])], ['Abrechnung', z => freiMonate.has(z[0]) ? h('a', { href: '/api/vertrieb/abrechnung/' + z[0], target: '_blank', rel: 'noopener' }, 'PDF') : h('span', { class: 'small muted' }, 'in Prüfung')]], Object.entries(nachMonat), 'Noch keine Provisionen.')),
-    h('div', { class: 'card' }, h('h2', {}, 'Einzelposten'), tabelle([['Monat', z => String(z.monat).slice(0, 7)], ['Kunde', z => z.kundennummer + ' ' + z.firma], ['Art', z => ({ laufend: 'Laufend', verlaengerung: 'Verlängerung', rueckbuchung: 'Rückbuchung' })[z.art] || z.art], ['Vertragsmonat', z => z.vertragsmonat || '–'], ['Basis', z => euro(z.basis_cent)], ['%', z => z.prozent], ['Betrag', z => euro(z.betrag_cent)], ['Status', z => pill(z.status)]], d, 'Noch keine Provisionen.')));
+    h('div', { class: 'card' }, h('h2', {}, 'Einzelposten'), tabelle([['Monat', z => String(z.monat).slice(0, 7)], ['Kunde', z => z.kundennummer + ' ' + z.firma], ['Art', z => ({ laufend: 'Laufend', verlaengerung: 'Verlängerung', rueckbuchung: 'Rückbuchung', leiter: 'Leiter-Aufschlag' })[z.art] || z.art], ['Vertragsmonat', z => z.vertragsmonat || '–'], ['Basis', z => euro(z.basis_cent)], ['%', z => z.prozent], ['Betrag', z => euro(z.betrag_cent)], ['Status', z => pill(z.status)]], d, 'Noch keine Provisionen.')));
 };
 
 const LEAD_STATUS = ['neu', 'kontaktiert', 'antwort', 'termin', 'angebot', 'gewonnen', 'verloren', 'tot'];
@@ -508,7 +512,7 @@ async function leadDetail(lid) {
     leadReiter(lid, [
       ['anrufen', 'Anrufen', h('div', { class: 'stack' }, schrittKarte(d.schritt, { anrufen: l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : undefined, terminvorschlag: gesperrt ? undefined : async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }), gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine vorschlagen')), await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'), datenKarte(lid, l, d, m),
         kontaktKarte(d.kontakt_optionen, '/api/vertrieb/leads/' + lid + '/kontakt', l.wiedervorlage_am, { naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv() }))],
-      ['gespraech', 'Gespräch', h('div', { class: 'stack' }, skriptKarte(l.skript, l.skript_am, '/api/vertrieb/leads/' + lid + '/skript'), await bogenKarte('/api/vertrieb/leads/' + lid), await zusammenfassungKarte('/api/vertrieb/leads/' + lid), branchenKarte(lid), nachgespraechKarte(lid))],
+      ['gespraech', 'Gespräch', h('div', { class: 'stack' }, await uebergabeKarte('/api/vertrieb/leads/' + lid), skriptKarte(l.skript, l.skript_am, '/api/vertrieb/leads/' + lid + '/skript'), await bogenKarte('/api/vertrieb/leads/' + lid), await zusammenfassungKarte('/api/vertrieb/leads/' + lid), branchenKarte(lid), nachgespraechKarte(lid))],
       ['angebot', 'Angebot & Termin', h('div', { class: 'stack' }, terminKarte(lid), h('div', { id: 'angebotbereich', class: 'stack' }, direktAngebotKarte(lid, l), angebotKarte(lid, l)))],
       ['verlauf', 'Verlauf', h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.'))]
     ]));

@@ -4,12 +4,20 @@ import { knopf, tabelle } from './kern.js';
 
 /** Einstellungen für Eingänge und die Sperrliste (Kontakte, die nicht angesprochen werden dürfen). */
 export async function steuerungKarte() {
-  const [s, sp] = await Promise.all([api('/api/admin/vertrieb/steuerung'), api('/api/admin/vertrieb/sperrliste')]);
+  const [s, sp, ro] = await Promise.all([api('/api/admin/vertrieb/steuerung'), api('/api/admin/vertrieb/sperrliste'), api('/api/admin/vertrieb/rollen-einstellung')]);
   const m = h('div'), liste = h('div');
   const auto = h('input', { type: 'checkbox', checked: !!s.auto_zuweisung, id: 'st_auto', style: 'width:auto' });
   const preise = h('input', { type: 'checkbox', checked: !!s.preise_sichtbar, id: 'st_preise', style: 'width:auto' });
   const vang = h('input', { type: 'checkbox', checked: !!s.vertrieb_angebote, id: 'st_vang', style: 'width:auto' });
   const std = h('input', { type: 'number', min: 1, max: 168, value: s.reaktionsstunden || 24, style: 'width:90px', 'aria-label': 'Reaktionszeit in Stunden' });
+  const rAuf = h('input', { type: 'checkbox', checked: !!ro.aufteilung_aktiv, id: 'ro_auf', style: 'width:auto' });
+  const rAnt = h('input', { type: 'number', min: 0, max: 100, step: 1, value: ro.setter_anteil, style: 'width:90px', 'aria-label': 'Anteil des Setters in Prozent der Provision' });
+  const rLei = h('input', { type: 'checkbox', checked: !!ro.leiter_aktiv, id: 'ro_lei', style: 'width:auto' });
+  const rPro = h('input', { type: 'number', min: 0, max: 100, step: 0.5, value: ro.leiter_prozent, style: 'width:90px', 'aria-label': 'Leiter-Provision in Prozent' });
+  const beispiel = h('span', { class: 'small muted' });
+  const bsp = () => { const a = Number(rAnt.value) || 0; beispiel.textContent = 'Beispiel bei 20 % Provision: Setter ' + (20 * a / 100).toLocaleString('de-DE') + ' %, Closer ' + (20 - 20 * a / 100).toLocaleString('de-DE') + ' %.'; };
+  rAnt.oninput = bsp; bsp();
+  const rollenSpeichern = async () => { try { await api('/api/admin/vertrieb/rollen-einstellung', { method: 'PUT', body: { aufteilung_aktiv: rAuf.checked, setter_anteil: Number(rAnt.value), leiter_aktiv: rLei.checked, leiter_prozent: Number(rPro.value) } }); melde(m, 'Gespeichert. Gilt für die nächste Provisionsberechnung.', 'ok'); } catch (x) { melde(m, x.message); } };
   const speichern = async () => {
     try { await api('/api/admin/vertrieb/steuerung', { method: 'PUT', body: { auto_zuweisung: auto.checked, preise_sichtbar: preise.checked, vertrieb_angebote: vang.checked, reaktionsstunden: Number(std.value) } }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { melde(m, x.message); }
   };
@@ -28,6 +36,13 @@ export async function steuerungKarte() {
     h('label', { style: 'display:flex;align-items:center;gap:8px' }, vang, ' Vertriebler dürfen Angebote zu den Katalogpreisen selbst senden (Preisänderungen nur mit deiner Freigabe)'),
     h('div', { class: 'row' }, h('span', {}, 'Heiße Anfragen eskalieren nach'), std, h('span', {}, 'Stunden ohne Kontakt')),
     h('p', {}, h('button', { class: 'btn', onclick: speichern }, 'Speichern')),
+    h('h3', {}, 'Setter, Closer und Vertriebsleiter (Provision)'),
+    h('p', { class: 'small muted' }, 'Ab Werk aus. Wirkt nur auf die nächste Provisionsberechnung, nie rückwirkend. Zuerst die Vorschau prüfen.'),
+    h('label', { style: 'display:flex;align-items:center;gap:8px' }, rAuf, ' Provision zwischen Setter und Closer aufteilen, wenn ein Closer zugeteilt ist'),
+    h('div', { class: 'row' }, h('span', {}, 'Setter bekommt'), rAnt, h('span', {}, '% der Provision, der Closer den Rest'), beispiel),
+    h('label', { style: 'display:flex;align-items:center;gap:8px' }, rLei, ' Vertriebsleiter bekommt einen Aufschlag auf Abschlüsse der von ihm angeworbenen Vertriebler (zahlt Markentrix, nicht der Vertriebler)'),
+    h('div', { class: 'row' }, h('span', {}, 'Leiter-Provision'), rPro, h('span', {}, '% der Provisionsbasis')),
+    h('p', {}, h('button', { class: 'btn', onclick: rollenSpeichern }, 'Rollen speichern')),
     h('h3', {}, 'Sperrliste'), h('p', { class: 'small muted' }, 'Wer hier steht, wird beim Import und beim Anlegen abgewiesen. Eingehende Anfragen werden trotzdem angenommen.'), neu, liste);
 }
 

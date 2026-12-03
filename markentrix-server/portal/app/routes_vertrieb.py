@@ -25,7 +25,7 @@ def start(user: dict = Depends(require_vertrieb)):
         cur.execute("SELECT name, firma, status FROM vertriebspartner WHERE id=%s", (pid,))
         partner = cur.fetchone()
         cur.execute("""SELECT k.kundennummer, k.firma, k.status, p.name AS paket, k.erstellt_am
-                       FROM kunden k LEFT JOIN produkte p ON p.code=k.paket_code WHERE k.vertriebspartner_id=%s ORDER BY k.kundennummer DESC""", (pid,))
+                       FROM kunden k LEFT JOIN produkte p ON p.code=k.paket_code WHERE k.vertriebspartner_id=%s OR k.closer_id=%s ORDER BY k.kundennummer DESC""", (pid, pid))
         kunden = cur.fetchall()
         cur.execute("""SELECT
               coalesce(sum(betrag_cent) FILTER (WHERE status IN ('berechnet','freigegeben')),0) AS offen_cent,
@@ -33,7 +33,7 @@ def start(user: dict = Depends(require_vertrieb)):
               coalesce(sum(betrag_cent) FILTER (WHERE monat = date_trunc('month', current_date) AND status<>'storniert'),0) AS dieser_monat_cent
               FROM provisionen WHERE vertriebspartner_id=%s""", (pid,))
         summen = cur.fetchone()
-        cur.execute("SELECT status, count(*) AS n FROM leads WHERE vertriebspartner_id=%s GROUP BY status", (pid,))
+        cur.execute("SELECT status, count(*) AS n FROM leads WHERE vertriebspartner_id=%s OR closer_id=%s GROUP BY status", (pid, pid))
         leads = {r["status"]: r["n"] for r in cur.fetchall()}
     return {"partner": partner, "kunden": kunden, "summen": summen, "leads": leads}
 
@@ -60,7 +60,7 @@ def provisionsregeln(user: dict = Depends(require_vertrieb)):
 def leads(user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
         cur.execute("""SELECT id, firma, ansprechpartner, ort, branche, status, wiedervorlage_am, letzter_kontakt_am, temperatur, erstellt_am FROM leads
-                       WHERE vertriebspartner_id=%s ORDER BY erstellt_am DESC LIMIT 300""", (user["vertriebspartner_id"],))
+                       WHERE vertriebspartner_id=%s OR closer_id=%s ORDER BY erstellt_am DESC LIMIT 300""", (user["vertriebspartner_id"], user["vertriebspartner_id"]))
         return cur.fetchall()
 
 
@@ -99,7 +99,7 @@ def lead_neu(data: LeadIn, user: dict = Depends(require_vertrieb)):
 
 def eigener_lead(cur, lid, pid):
     try:
-        cur.execute("SELECT * FROM leads WHERE id=%s AND vertriebspartner_id=%s", (lid, pid))
+        cur.execute("SELECT * FROM leads WHERE id=%s AND (vertriebspartner_id=%s OR closer_id=%s)", (lid, pid, pid))
     except errors.InvalidTextRepresentation:
         raise HTTPException(404, "Lead nicht gefunden.")
     l = cur.fetchone()
@@ -155,7 +155,7 @@ def lead_aendern(lid: str, data: LeadPatchIn, user: dict = Depends(require_vertr
             if x and x["art"] == "kunde":
                 raise HTTPException(409, leadpruefung.DUBLETTE_VERTRIEB)
         sets = ", ".join(f"{k}=%({k})s" for k in felder)
-        cur.execute(f"UPDATE leads SET {sets} WHERE id=%(id)s AND vertriebspartner_id=%(pid)s", {**felder, "id": lid, "pid": user["vertriebspartner_id"]})
+        cur.execute(f"UPDATE leads SET {sets} WHERE id=%(id)s AND (vertriebspartner_id=%(pid)s OR closer_id=%(pid)s)", {**felder, "id": lid, "pid": user["vertriebspartner_id"]})
         geaendert = ", ".join(k for k in felder if k not in ("ansprache_hinweis",))
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Angaben ergänzt: {geaendert}", user["email"]))
     return {"ok": True}

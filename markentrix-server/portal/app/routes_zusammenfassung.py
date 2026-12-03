@@ -6,7 +6,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from . import mailer, rechtstexte, zusammenfassung as zf
+from . import mailer, rechtstexte, uebergabe, zusammenfassung as zf
 from .db import tx
 from .routes_leadangebot import BLOCKIERT
 from .routes_vertrieb import eigener_lead
@@ -31,17 +31,6 @@ def _lead_admin(cur, lid):
     return l
 
 
-def _termin(cur, lid) -> str:
-    """Nächster gebuchter Termin des Leads als Text („Freitag, 04.12.2026, 10:00 Uhr“)."""
-    cur.execute("""SELECT start AT TIME ZONE 'Europe/Berlin' AS lokal FROM gespraechstermine WHERE lead_id=%s AND status='gebucht' AND start > now() ORDER BY start LIMIT 1""", (lid,))
-    r = cur.fetchone()
-    if not r:
-        return ""
-    tage = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
-    t = r["lokal"]
-    return f"{tage[t.weekday()]}, {t:%d.%m.%Y}, {t:%H:%M} Uhr"
-
-
 def _lesen(cur, l) -> dict:
     lid = str(l["id"])
     cur.execute("SELECT inhalt, geaendert_am FROM lead_zusammenfassungen WHERE lead_id=%s AND status='entwurf'", (lid,))
@@ -56,7 +45,7 @@ def _lesen(cur, l) -> dict:
 def _neu_aus_bogen(cur, l, user) -> dict:
     cur.execute("SELECT antworten FROM lead_gespraechsbogen WHERE lead_id=%s", (str(l["id"]),))
     r = cur.fetchone()
-    inh = zf.entwurf(l, (r["antworten"] if r else {}) or {}, _termin(cur, str(l["id"])))
+    inh = zf.entwurf(l, (r["antworten"] if r else {}) or {}, uebergabe.termin_text(cur, str(l["id"])))
     cur.execute("""INSERT INTO lead_zusammenfassungen (lead_id, inhalt) VALUES (%s,%s::jsonb)
                    ON CONFLICT (lead_id) WHERE status='entwurf' DO UPDATE SET inhalt=EXCLUDED.inhalt, geaendert_am=now()""", (str(l["id"]), json.dumps(inh)))
     audit(cur, user, "lead_zusammenfassung_entwurf", None, {"id": str(l["id"])})
