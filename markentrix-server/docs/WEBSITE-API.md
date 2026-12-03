@@ -98,3 +98,11 @@ Freistellen von Bildern; automatisch erzeugte Artikelseiten `produkt/<id>.html` 
 Überall auf der Seite lassen sich Zahlen aus den Google-Bewertungen einsetzen, ohne dass ein ganzer Bewertungsblock nötig ist:
 `<span data-mk-bew="anzahl">22</span>` (Anzahl), `data-mk-bew="sterne"` (z. B. 4,7), `data-mk-bew="symbole"` (★★★★★) und `data-mk-bew="stand"` (wird ausgeblendet, sobald Live-Zahlen da sind, zum Beispiel „Stand Oktober 2026“).
 Der feste Text im Element bleibt als Rückfall stehen, falls Google oder das Portal nicht antwortet. Das Skript `site.js` muss eingebunden sein, und im Kundenportal müssen Google-Bewertungen aktiv sein (Place-ID gespeichert). Strukturierte Daten (JSON-LD `aggregateRating`) im Seitenkopf werden dadurch nicht aktualisiert und müssen von Hand gepflegt werden. Test: t47.
+
+## Baustein „Aktuelles“ (Modul `aktuelles`)
+Kunden pflegen Meldungen im Kundenportal unter **Aktuelles** (Titel ≤ 60, Text ≤ 220 Zeichen, Thema, Sichtbar ab/bis, „Dauerhaft anzeigen“, Datum der Veranstaltung, Link + Linktext). Pro Kunde im Admin das Modul „Aktuelles“ einschalten.
+- Website liest: `GET /api/aktuelles` (gleich: `/api/aktuelles.json`), immer ohne Zwischenspeicher. Ohne gebuchtes Modul: 404.
+- Antwort: `{"meldungen":[{"titel","text","thema","datum?","ab?","bis?","link?","linktext?"}]}`. Leere Felder fehlen, Daten als `JJJJ-MM-TT`, `thema` ist mindestens „Aktuell“. Reihenfolge: Meldungen mit Enddatum zuerst, dann dauerhafte, jeweils die neueste zuerst.
+- Das Portal liefert nur Meldungen, die heute (Berlin) sichtbar sind; die Seite darf zusätzlich selbst nach `ab`/`bis` filtern.
+- In der Seite: `data-feed="/api/aktuelles"` statt der Datei `aktuelles.json`. Texte per `textContent` ausgeben.
+- Links sind nur https-Adressen oder interne Seiten (`kontakt.html`, `/kontakt`, `#anker`). Bilder an Meldungen gibt es nicht.

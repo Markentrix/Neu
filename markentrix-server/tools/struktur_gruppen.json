@@ -60,6 +60,7 @@
     "routes_domains",
     "routes_eigeneseite",
     "routes_referenzseite",
+    "routes_aktuelles",
     "routes_shop",
     "routes_siteapi",
     "routes_sitedienste",

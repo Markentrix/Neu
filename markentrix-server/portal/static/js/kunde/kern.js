@@ -36,6 +36,7 @@ const SEITEN = [
   ['einrichten', 'Website einrichten', 'website'],
   ['dienste', 'Formulare & Buchung', 'website'],
   ['shop', 'Online-Shop', 'shop'],
+  ['aktuelles', 'Aktuelles', 'aktuelles'],
   ['wochenangebote', 'Wochenangebote', 'wochenangebote'],
   ['werbung', 'Werbung & Berichte', 'werbung_berichte'],
   ['automationen', 'Automatische Abläufe', 'automationen'],
@@ -51,7 +52,7 @@ const SEITEN = [
 const GRUPPEN = [
   ['Täglich', ['heute', 'anfragen', 'termine', 'kalender', 'stamm', 'bewertungen', 'nachrichten', 'freigaben', 'anrufe'], true],
   ['Zahlen & Berichte', ['uebersicht', 'briefing', 'auswertung', 'berichte'], true],
-  ['Mein Betrieb', ['assistent', 'wissen', 'website', 'einrichten', 'status', 'dienste', 'shop', 'wochenangebote', 'werbung', 'automationen', 'kontakte', 'dokumente', 'unterlagen'], false],
+  ['Mein Betrieb', ['assistent', 'wissen', 'website', 'einrichten', 'status', 'dienste', 'shop', 'aktuelles', 'wochenangebote', 'werbung', 'automationen', 'kontakte', 'dokumente', 'unterlagen'], false],
   ['Verwaltung', ['willkommen', 'belege', 'ablage', 'beratung', 'avv', 'vertraege', 'team', 'pakete', 'hilfe', 'einstellungen'], false],
 ];
 /** Ein Satz „Wozu ist das hier?“ unter der Kopfzeile jeder Seite. */
@@ -78,6 +79,7 @@ const HINWEISE = {
   einrichten: 'Schritt für Schritt: Anfragen-Adresse, Logo, Signatur und Testmail für Ihre Website.',
   dienste: 'Kontaktformular, Terminbuchung und Statistik auf Ihrer Website: hier stellen Sie sie ein.',
   shop: 'Bestellungen, Artikel und Einstellungen Ihres Online-Shops.',
+  aktuelles: 'Neuigkeiten für Ihre Website, mit Start- und Enddatum.',
   avv: 'Der Vertrag zum Datenschutz zwischen Ihnen und Markentrix. Bitte einmal prüfen und bestätigen.',
   team: 'Wer in Ihrem Betrieb das Portal nutzen darf, und was jeder sehen kann.',
   pakete: 'Ihr aktuelles Paket und was Sie dazubuchen können.',
