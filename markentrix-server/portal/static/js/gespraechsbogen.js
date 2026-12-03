@@ -115,5 +115,6 @@ function uebergabeAnsicht(u, titel) {
     ['Einwände', u.einwaende], ['Zahlen', u.zahlen], ['Ziel', [u.ziel, u.ziel_nach].filter(Boolean).join('\n')], ['Entscheidung', [u.entscheidung, u.entscheidung_nach].filter(Boolean).join('\n')], ['Hinweise', u.hinweise]];
   return h('div', { class: 'card' }, h('h2', {}, titel),
     h('table', { style: 'width:100%;border-collapse:collapse' }, h('tbody', {}, zeilen.map(([k, v]) => zeile(k, v)))),
+    u.zugriff && u.zugriff.length ? h('p', { class: 'small muted' }, 'Zugriff auf diese Daten und Fragen: ' + u.zugriff.join(' · ')) : '',
     u.setter ? h('p', { class: 'small', style: 'margin-bottom:0' }, 'Einstieg: „Sie hatten ' + u.setter + ' erzählt, dass …“ Bitte nicht dasselbe noch einmal abfragen.') : '');
 }

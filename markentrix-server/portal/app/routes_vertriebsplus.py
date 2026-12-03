@@ -43,7 +43,7 @@ def vertrieb_heute(user: dict = Depends(require_vertrieb)):
                        WHERE l.vertriebspartner_id=%s AND a.art='anruf' AND a.zeit::date = current_date""", (pid,))
         heute_anrufe = cur.fetchone()["n"]
         cur.execute("""SELECT g.start, g.name, g.telefon, g.lead_id FROM gespraechstermine g JOIN leads l ON l.id=g.lead_id
-                       WHERE l.vertriebspartner_id=%s AND g.status='gebucht' AND g.start >= now() AND g.start < now() + interval '3 days' ORDER BY g.start LIMIT 10""", (pid,))
+                       WHERE (l.vertriebspartner_id=%s OR l.closer_id=%s) AND g.status='gebucht' AND g.start >= now() AND g.start < now() + interval '3 days' ORDER BY g.start LIMIT 10""", (pid, pid))
         termine = cur.fetchall()
     return {"wiedervorlagen": wiedervorlagen, "heiss": heiss, "neu": neu, "anrufe_heute": heute_anrufe, "termine": termine, "kontakt_optionen": leadkontakt.optionen_fuer_oberflaeche(),
             "gesamt": len(wiedervorlagen) + len(heiss) + len(neu)}

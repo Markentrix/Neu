@@ -83,10 +83,10 @@ def abo(token: str, request: Request):
         if not p:
             raise HTTPException(404, "Nicht gefunden.")
         cur.execute("""SELECT id, firma, ansprechpartner, telefon, wiedervorlage_am FROM leads
-                       WHERE vertriebspartner_id=%s AND wiedervorlage_am IS NOT NULL AND status NOT IN ('gewonnen','verloren','gesperrt','tot')
-                       ORDER BY wiedervorlage_am LIMIT 400""", (p["id"],))
+                       WHERE (vertriebspartner_id=%s OR closer_id=%s) AND wiedervorlage_am IS NOT NULL AND status NOT IN ('gewonnen','verloren','gesperrt','tot')
+                       ORDER BY wiedervorlage_am LIMIT 400""", (p["id"], p["id"]))
         wv = cur.fetchall()
         cur.execute("""SELECT g.id, g.start, g.ende, g.name, g.email, g.telefon, l.firma FROM gespraechstermine g JOIN leads l ON l.id = g.lead_id
-                       WHERE l.vertriebspartner_id=%s AND g.status='gebucht' AND g.start > now() - interval '7 days' ORDER BY g.start LIMIT 200""", (p["id"],))
+                       WHERE (l.vertriebspartner_id=%s OR l.closer_id=%s) AND g.status='gebucht' AND g.start > now() - interval '7 days' ORDER BY g.start LIMIT 200""", (p["id"], p["id"]))
         gt = cur.fetchall()
     return Response(kalender_text(p["name"], wv, gt), media_type="text/calendar; charset=utf-8", headers={"Content-Disposition": 'inline; filename="wiedervorlagen.ics"'})

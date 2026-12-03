@@ -342,10 +342,10 @@ def anruf_pushes(cfg):
     jetzt = datetime.now(timezone.utc)
     mit_pruefung = "l.status NOT IN ('verloren','gewonnen','gesperrt','tot','consent_ausstehend')"
     with tx("system") as cur:
-        cur.execute(f"""SELECT 'lead' AS art, l.id AS id, l.id AS lead_id, l.firma, l.telefon, l.rueckruf_am AS start, (l.rueckruf_push & 1) > 0 AS fertig60, (l.rueckruf_push & 2) > 0 AS fertig5, l.vertriebspartner_id
+        cur.execute(f"""SELECT 'lead' AS art, l.id AS id, l.id AS lead_id, l.firma, l.telefon, l.rueckruf_am AS start, (l.rueckruf_push & 1) > 0 AS fertig60, (l.rueckruf_push & 2) > 0 AS fertig5, l.vertriebspartner_id, l.closer_id
                         FROM leads l WHERE l.rueckruf_am IS NOT NULL AND l.rueckruf_push < 3 AND l.rueckruf_am > now() - interval '2 minutes' AND l.rueckruf_am <= now() + interval '61 minutes' AND {mit_pruefung}
                         UNION ALL
-                        SELECT 'termin', g.id, g.lead_id, coalesce(l.firma, g.name), coalesce(l.telefon, g.telefon), g.start, g.push_60, g.push_5, l.vertriebspartner_id
+                        SELECT 'termin', g.id, g.lead_id, coalesce(l.firma, g.name), coalesce(l.telefon, g.telefon), g.start, g.push_60, g.push_5, l.vertriebspartner_id, l.closer_id
                         FROM gespraechstermine g LEFT JOIN leads l ON l.id = g.lead_id
                         WHERE g.status='gebucht' AND NOT (g.push_60 AND g.push_5) AND g.start > now() - interval '2 minutes' AND g.start <= now() + interval '61 minutes' LIMIT 60""")
         faellig = cur.fetchall()
@@ -363,6 +363,8 @@ def anruf_pushes(cfg):
             else:
                 cur.execute("UPDATE gespraechstermine SET push_60 = true, push_5 = (push_5 OR %s = 5) WHERE id=%s", (stufe, z["id"]))
             ids = push.partner(cur, z["vertriebspartner_id"]) if z["vertriebspartner_id"] else push.admins(cur)
+            if z["closer_id"]:   # der zugeteilte Closer bekommt dieselbe Erinnerung
+                ids = ids + [i for i in push.partner(cur, z["closer_id"]) if i not in ids]
             senden.append((z, stufe, minuten, ids, bool(z["vertriebspartner_id"])))
     for z, stufe, minuten, ids, partner in senden:
         wann = "in 5 Minuten" if stufe == 5 else ("in 1 Stunde" if minuten >= 50 else f"in {max(6, round(minuten))} Minuten")

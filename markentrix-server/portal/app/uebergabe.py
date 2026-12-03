@@ -44,6 +44,7 @@ def uebersicht(cur, lid) -> dict:
         "zahlen": _zahlen(a), "kanal": kanal or "", "verlust": a.get("verlust", ""), "auffindbarkeit": a.get("auffindbarkeit", ""), "ablauf": a.get("ablauf", ""),
         "ziel": a.get("ziel", ""), "ziel_nach": a.get("ziel_nach", ""), "entscheidung": a.get("entscheidung", ""), "entscheidung_nach": a.get("entscheidung_nach", ""),
         "setter": l["setter_name"] or "", "closer": l["closer_name"] or "",
+        "zugriff": [x for x in (("Setter: " + l["setter_name"]) if l["setter_name"] else "", ("Closer: " + l["closer_name"]) if l["closer_name"] else "", "Markentrix-Administration") if x],
     }
 
 

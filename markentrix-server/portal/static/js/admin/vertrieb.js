@@ -11,6 +11,7 @@ import { dublettenDialog, terminDialog } from './leadmerge.js';
 import { schrittKarte } from '../leadschritt.js';
 import { mailKarte } from '../mailverlauf.js';
 import { zeitleisteKarte } from '../zeitleiste.js';
+import { leitfadenKarte } from '../leitfaeden.js';
 import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from '../gespraechsbogen.js';
 import { visitenkarteKnopf } from '../visitenkarte.js';
 import { steuerungKarte, zuKundeDialog } from './leadsteuerung.js';
@@ -283,6 +284,7 @@ export async function leadDetail(lid) {
         skriptKarte(l.skript, l.skript_am, '/api/admin/leads/' + lid + '/skript'),
         await closerKarte(lid, l),
         await uebergabeKarte('/api/admin/leads/' + lid),
+        await leitfadenKarte('/api/admin/leads/' + lid),
         await bogenKarte('/api/admin/leads/' + lid),
         await zusammenfassungKarte('/api/admin/leads/' + lid),
         gesperrt ? '' : await terminvorschlagKarte({ lead_id: lid }, l.email),

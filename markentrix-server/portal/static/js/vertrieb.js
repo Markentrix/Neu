@@ -11,6 +11,7 @@ import { visitenkarteKarte, visitenkarteKnopf } from './visitenkarte.js';
 import { appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast, stapelTabellen, listenKnopf, leadReiter, leadReiterSetzen, mehrMenue, leadDatenAnsicht } from './common.js';
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
+import { leitfadenKarte } from './leitfaeden.js';
 import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbogen.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
@@ -262,7 +263,8 @@ V.angebote = async () => {
 };
 
 V.kunden = async () => h('div', { class: 'card' }, h('h2', {}, 'Meine Kunden'),
-  tabelle([['Nr.', z => z.kundennummer], ['Firma', z => z.firma], ['Paket', z => z.paket || '–'], ['Status', z => pill(z.status)], ['Seit', z => datum(z.erstellt_am)]], start.kunden, 'Noch keine Kunden zugeordnet.'));
+  h('p', { class: 'small muted' }, 'Verdient: was bisher für dich berechnet wurde. „Voraussichtlich“ ist eine Schätzung je Monat im ersten Vertragsjahr aus der freigegebenen Provisionsregel; maßgeblich ist die Abrechnung.'),
+  tabelle([['Nr.', z => z.kundennummer], ['Firma', z => z.firma], ['Paket', z => z.paket || '–'], ['Meine Rolle', z => z.rolle], ['Status', z => pill(z.status)], ['Bisher verdient', z => euro(z.verdient_cent)], ['Voraussichtlich pro Monat', z => z.erwartet_monat_cent === null || z.erwartet_monat_cent === undefined ? '–' : euro(z.erwartet_monat_cent)], ['Seit', z => datum(z.erstellt_am)]], start.kunden, 'Noch keine Kunden zugeordnet.'));
 
 V.provisionen = async () => {
   const [d, regeln, frei] = await Promise.all([api('/api/vertrieb/provisionen'), api('/api/vertrieb/provisionsregeln').catch(() => []), api('/api/vertrieb/abrechnungen').catch(() => [])]);
@@ -512,7 +514,7 @@ async function leadDetail(lid) {
     leadReiter(lid, [
       ['anrufen', 'Anrufen', h('div', { class: 'stack' }, schrittKarte(d.schritt, { anrufen: l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : undefined, terminvorschlag: gesperrt ? undefined : async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }), gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine vorschlagen')), await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'), datenKarte(lid, l, d, m),
         kontaktKarte(d.kontakt_optionen, '/api/vertrieb/leads/' + lid + '/kontakt', l.wiedervorlage_am, { naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv() }))],
-      ['gespraech', 'Gespräch', h('div', { class: 'stack' }, await uebergabeKarte('/api/vertrieb/leads/' + lid), skriptKarte(l.skript, l.skript_am, '/api/vertrieb/leads/' + lid + '/skript'), await bogenKarte('/api/vertrieb/leads/' + lid), await zusammenfassungKarte('/api/vertrieb/leads/' + lid), branchenKarte(lid), nachgespraechKarte(lid))],
+      ['gespraech', 'Gespräch', h('div', { class: 'stack' }, await uebergabeKarte('/api/vertrieb/leads/' + lid), await leitfadenKarte('/api/vertrieb/leads/' + lid), skriptKarte(l.skript, l.skript_am, '/api/vertrieb/leads/' + lid + '/skript'), await bogenKarte('/api/vertrieb/leads/' + lid), await zusammenfassungKarte('/api/vertrieb/leads/' + lid), branchenKarte(lid), nachgespraechKarte(lid))],
       ['angebot', 'Angebot & Termin', h('div', { class: 'stack' }, terminKarte(lid), h('div', { id: 'angebotbereich', class: 'stack' }, direktAngebotKarte(lid, l), angebotKarte(lid, l)))],
       ['verlauf', 'Verlauf', h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.'))]
     ]));

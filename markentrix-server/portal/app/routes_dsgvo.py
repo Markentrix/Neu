@@ -164,6 +164,8 @@ def auskunft(aid: str, user: dict = Depends(require_admin)):
             l["gespraechsbogen"] = cur.fetchone()
             cur.execute("SELECT status, inhalt, gesendet_am, gesendet_an FROM lead_zusammenfassungen WHERE lead_id=%s", (lid,))
             l["zusammenfassungen"] = cur.fetchall()
+            cur.execute("SELECT art, inhalt, erstellt_am FROM lead_leitfaeden WHERE lead_id=%s", (lid,))
+            l["leitfaeden"] = cur.fetchall()
             daten["leads"].append(l)
         audit(cur, user, "dsgvo_auskunft", None, {"id": aid, "leads": len(ids)})
     return Response(json.dumps(daten, ensure_ascii=False, indent=2, default=str), media_type="application/json",

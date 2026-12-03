@@ -37,3 +37,27 @@ def aufteilen(zeilen: list[dict], e: dict) -> list[dict]:
                 aus.append({**z, "pid": leiter, "partner": z.get("leiter_closer_name") if (e["aufteilung_aktiv"] and closer) else z.get("leiter_setter_name"),
                             "art": "leiter", "rolle": "Leiter", "prozent": e["leiter_prozent"], "betrag_cent": round(z["basis_cent"] * e["leiter_prozent"] / 100)})
     return [x for x in aus if x["betrag_cent"] > 0]
+
+
+def meine_anteile(cur, pid, kunden: list[dict]) -> None:
+    """Ergänzt die Kundenliste eines Vertrieblers um seine Rolle am Kunden, das bisher Berechnete und eine Schätzung je Monat (1. Vertragsjahr).
+    Die Schätzung nutzt die freigegebene Provisionsregel und die aktuellen Rollen-Einstellungen; verbindlich ist allein die Abrechnung."""
+    e = einstellung(cur)
+    cur.execute("SELECT prozent FROM provisionsregeln WHERE art='laufend' AND status='freigegeben' AND von_monat<=1 AND (bis_monat IS NULL OR bis_monat>=1) ORDER BY von_monat DESC LIMIT 1")
+    regel = cur.fetchone()
+    for k in kunden:
+        setter = str(k["vertriebspartner_id"] or "") == str(pid)
+        closer = str(k["closer_id"] or "") == str(pid)
+        k["rolle"] = "Setter und Closer" if (setter and closer) or (setter and not k["closer_id"]) else ("Setter" if setter else "Closer")
+        cur.execute("SELECT coalesce(sum(betrag_cent),0)::bigint AS s FROM provisionen WHERE vertriebspartner_id=%s AND kunden_id=%s AND status<>'storniert'", (str(pid), k["id"]))
+        k["verdient_cent"] = cur.fetchone()["s"]
+        k["erwartet_monat_cent"] = None
+        if regel and not k.get("referenzkunde"):
+            cur.execute("SELECT coalesce(sum(monatlich_cent - rabatt_cent),0)::bigint AS b FROM buchungen WHERE kunden_id=%s AND status IN ('beauftragt','in_einrichtung','aktiv') AND monatlich_cent > 0", (k["id"],))
+            basis = cur.fetchone()["b"]
+            voll = basis * float(regel["prozent"]) / 100
+            anteil = 1.0
+            if e["aufteilung_aktiv"] and k["closer_id"] and str(k["closer_id"]) != str(k["vertriebspartner_id"]):
+                anteil = e["setter_anteil"] / 100 if setter else 1 - e["setter_anteil"] / 100
+            if basis > 0:
+                k["erwartet_monat_cent"] = round(voll * anteil)

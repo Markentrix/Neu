@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from datetime import date
 
-from . import anrufzeiten, leadkontakt, leadpruefung, leadschritt
+from . import anrufzeiten, leadkontakt, leadpruefung, leadschritt, rollen
 from .db import tx
 from .security import audit, check_password_rules, hash_password, require_vertrieb, verify_password
 
@@ -24,9 +24,13 @@ def start(user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
         cur.execute("SELECT name, firma, status FROM vertriebspartner WHERE id=%s", (pid,))
         partner = cur.fetchone()
-        cur.execute("""SELECT k.kundennummer, k.firma, k.status, p.name AS paket, k.erstellt_am
+        cur.execute("""SELECT k.id, k.kundennummer, k.firma, k.status, p.name AS paket, k.erstellt_am, k.vertriebspartner_id, k.closer_id, k.referenzkunde
                        FROM kunden k LEFT JOIN produkte p ON p.code=k.paket_code WHERE k.vertriebspartner_id=%s OR k.closer_id=%s ORDER BY k.kundennummer DESC""", (pid, pid))
         kunden = cur.fetchall()
+        rollen.meine_anteile(cur, pid, kunden)
+        for k in kunden:
+            for f in ("id", "vertriebspartner_id", "closer_id", "referenzkunde"):
+                k.pop(f, None)
         cur.execute("""SELECT
               coalesce(sum(betrag_cent) FILTER (WHERE status IN ('berechnet','freigegeben')),0) AS offen_cent,
               coalesce(sum(betrag_cent) FILTER (WHERE status='ausgezahlt' AND monat >= date_trunc('year', current_date)),0) AS ausgezahlt_jahr_cent,
