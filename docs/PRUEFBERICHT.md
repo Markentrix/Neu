@@ -765,3 +765,9 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Änderung:** `initKarte()` ignoriert iFrames innerhalb von `[data-mini]`. `initMiniTabs()` fällt zusätzlich auf das aktuelle `src` zurück, falls `data-src` fehlt.
 - **Geprüft:** Playwright, alle 8 Beispiele je Seite (`/leistungen/webdesign`, `/prozess`), Viewport 1280 und 390 px: `src` passt zum Tab, Inhalt der Beispielseite ist gefüllt, 0 Fehler. `/beispiel` stichprobenhaft (Gasthaus). axe über alle Seiten: 0 Auffälligkeiten, 0 JS-Fehler. Gate: 0 Fehler.
 - **Nicht geprüft:** Safari, Firefox, echte Mobilgeräte, die Live-Seite. Der Screenshot des Inhabers zeigt noch den älteren Stand der Seite (Handwerk-Hero, „5 bis 15 Werktagen“); der Fix wirkt erst nach dem Hochladen des neuen Pakets.
+
+## Nachtrag 03.12.2026: Vertriebler und Fotograf wieder sichtbar
+
+- **Änderung:** Auf der Startseite neuer Abschnitt „Vertriebler und Fotograf gesucht“ (`#mitarbeit`, vor dem Erstgespräch) mit Link auf `/partner-werden`. Fußlink umbenannt in „Mitarbeit: Vertrieb und Fotografie“. Der Abschnitt war am 30.11. (Paket A) von der Startseite entfernt worden; Rückbau auf Wunsch des Inhabers. Texte nennen nur, was `/partner-werden` bereits sagt (Provision, Projektbasis).
+- **Geprüft:** Build, Gate 0 Fehler, axe über alle Seiten.
+- **Nicht geprüft:** Bewerbungsformular auf `/partner-werden` in dieser Runde nicht erneut getestet; Rechtsprüfung der Selbstständigen-/Provisionsformulierungen offen (Scheinselbstständigkeit, Provisionsvertrag).
