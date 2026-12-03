@@ -12,6 +12,8 @@ AUDIT_TEXT = {"beleg_gesendet": "Beleg per Mail gesendet", "rechnung_bezahlt": "
               "terminvorschlag_nachgefasst": "Terminvorschlag nachgefasst", "mail_zurueck": "Mail als Rückläufer markiert", "mail_zurueck_aufgehoben": "Rückläufer-Markierung aufgehoben",
               "rechnungen_export": "Rechnungen exportiert", "datev_export": "DATEV-Export erstellt"}
 AUDIT_TEXT.update({
+    "lead_zusammenfassung_gesendet": "Zusammenfassung Erstgespräch gesendet", "lead_zusammenfassung_entwurf": "Zusammenfassung Erstgespräch vorbereitet",
+    "lead_gespraechsbogen": "Gesprächsbogen gespeichert",
     "aktuelles_neu": "Aktuelles: Meldung angelegt", "aktuelles_geaendert": "Aktuelles: Meldung geändert", "aktuelles_geloescht": "Aktuelles: Meldung gelöscht",
     "agb_bestaetigt": "AGB bestätigt", "agb_geaendert": "AGB geändert", "agb_hochgeladen": "AGB hochgeladen",
     "modul_geschaltet": "Modul geschaltet", "modul_angefragt": "Modul angefragt", "website_hochgeladen": "Website hochgeladen",

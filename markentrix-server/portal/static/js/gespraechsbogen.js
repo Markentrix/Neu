@@ -1,0 +1,96 @@
+// Gesprächsbogen (6 feste Fragen je Lead) und Zusammenfassung Erstgespräch (Entwurf, PDF, Mail an den Lead).
+// Gemeinsam für Admin und Vertrieb; `basis` ist z. B. '/api/admin/leads/<id>' oder '/api/vertrieb/leads/<id>'.
+import { h, api, melde, zeit } from './common.js';
+
+const ZEILEN = 'min-height:84px';
+
+/** Sechs Fragen mit Nachfragen, Zahlenfeldern und Kanal. Speichert automatisch kurz nach der letzten Eingabe. */
+export async function bogenKarte(basis) {
+  const d = await api(basis + '/gespraechsbogen');
+  const a = { ...d.antworten };
+  const meldung = h('div'), stand = h('span', { class: 'small muted', 'aria-live': 'polite' }, d.geaendert_am ? 'Gespeichert ' + zeit(d.geaendert_am) : '');
+  let timer = null, laufend = false;
+  const speichern = async () => {
+    if (laufend) { timer = setTimeout(speichern, 500); return; }
+    laufend = true; stand.textContent = 'Speichert …';
+    try { await api(basis + '/gespraechsbogen', { method: 'PUT', body: a }); stand.textContent = 'Gespeichert ' + zeit(new Date().toISOString()); meldung.replaceChildren(); }
+    catch (x) { stand.textContent = 'Nicht gespeichert'; melde(meldung, x.message); }
+    laufend = false;
+  };
+  const geaendert = (k, v) => { if (v === '' || v === null) delete a[k]; else a[k] = v; clearTimeout(timer); stand.textContent = 'Ungespeicherte Änderung …'; timer = setTimeout(speichern, 1200); };
+  const text = (k, label, zeilen) => h('label', { class: 'small' }, label, h('textarea', { rows: zeilen || 3, style: ZEILEN, maxlength: 2000, value: a[k] || '', oninput: (e) => geaendert(k, e.target.value) }));
+  const zahl = (z) => h('label', { class: 'small' }, z.label + ' (' + z.einheit + ')', h('input', { type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: a[z.id] ?? '', placeholder: z.hinweis, onchange: (e) => geaendert(z.id, e.target.value === '' ? '' : Number(e.target.value)) }));
+  const frage = (f, i) => h('div', { class: 'stack', style: 'padding:12px 0;border-top:1px solid var(--line)' },
+    h('h3', { style: 'margin:0' }, (i + 1) + '. ' + f.titel), h('p', { style: 'margin:0' }, f.frage),
+    text(f.id, 'Antwort', 3),
+    f.nachfrage ? text(f.id + '_nach', 'Nachfrage: ' + f.nachfrage, 2) : '',
+    f.zahlen.length ? h('div', { class: 'stack' }, f.zahlen.map(zahl)) : '',
+    f.auswahl ? h('label', { class: 'small' }, f.auswahl.label, h('select', { onchange: (e) => geaendert(f.auswahl.id, e.target.value) },
+      h('option', { value: '' }, '– bitte wählen –'), f.auswahl.optionen.map(o => h('option', { value: o, selected: a[f.auswahl.id] === o }, o)))) : '');
+  return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Gesprächsbogen'), stand),
+    h('p', { class: 'small muted' }, 'Sechs feste Fragen für das Gespräch. Die Antworten werden automatisch gespeichert und sind die Grundlage für die Zusammenfassung.'),
+    meldung, d.fragen.map(frage),
+    h('p', {}, h('button', { class: 'btn sec', onclick: () => { clearTimeout(timer); speichern(); } }, 'Jetzt speichern')));
+}
+
+const leerListe = (l) => Array.isArray(l) ? l : [];
+
+/** Zusammenfassung Erstgespräch: Entwurf aus dem Bogen, bearbeiten, PDF ansehen, per Mail senden. */
+export async function zusammenfassungKarte(basis) {
+  const box = h('div');
+  const meldung = h('div');
+  const laden = async () => { try { zeichne(await api(basis + '/zusammenfassung')); } catch (x) { melde(meldung, x.message); } };
+
+  const zeichne = (s) => {
+    const e = s.entwurf;
+    const verlauf = s.gesendet.length ? h('div', { class: 'stack' }, h('h3', {}, 'Bereits gesendet'),
+      s.gesendet.map(g => h('p', { class: 'small', style: 'margin:0' }, zeit(g.gesendet_am) + ' an ' + g.an + ' · ', h('a', { href: basis + '/zusammenfassung/' + g.id + '/pdf', target: '_blank', rel: 'noopener' }, 'PDF ansehen')))) : '';
+    if (!e) {
+      box.replaceChildren(h('p', { class: 'small muted' }, 'Aus den Antworten im Gesprächsbogen wird ein Entwurf erstellt. Er lässt sich danach bearbeiten, als PDF ansehen und per E-Mail senden.'),
+        h('p', {}, h('button', { class: 'btn', onclick: async (ev) => { ev.target.disabled = true; try { zeichne(await api(basis + '/zusammenfassung/entwurf', { method: 'POST' })); } catch (x) { melde(meldung, x.message); ev.target.disabled = false; } } }, 'Entwurf erstellen')), verlauf);
+      return;
+    }
+    const w = JSON.parse(JSON.stringify(e));
+    const feld = (k, label, zeilen) => h('label', { class: 'small' }, label, zeilen ? h('textarea', { rows: zeilen, style: ZEILEN, maxlength: 4000, value: w[k] || '', oninput: (ev) => { w[k] = ev.target.value; } })
+      : h('input', { type: 'text', maxlength: 300, value: w[k] || '', oninput: (ev) => { w[k] = ev.target.value; } }));
+    const paare = (k, label, a, b, la, lb) => { w[k] = leerListe(w[k]); const wrap = h('div', { class: 'stack' });
+      const neu = () => wrap.replaceChildren(...w[k].map((p, i) => h('div', { class: 'stack', style: 'padding:8px;border:1px solid var(--line);border-radius:12px' },
+        h('input', { type: 'text', 'aria-label': la + ' ' + (i + 1), placeholder: la, value: p[a] || '', oninput: (ev) => { p[a] = ev.target.value; } }),
+        h('textarea', { rows: 3, style: ZEILEN, 'aria-label': lb + ' ' + (i + 1), placeholder: lb, value: p[b] || '', oninput: (ev) => { p[b] = ev.target.value; } }),
+        h('button', { class: 'btn bad small', onclick: () => { w[k].splice(i, 1); neu(); } }, 'Entfernen'))),
+        h('button', { class: 'btn sec small', onclick: () => { w[k].push({ [a]: '', [b]: '' }); neu(); } }, '+ ' + label));
+      neu(); return h('div', { class: 'stack' }, h('h3', { style: 'margin:0' }, label), wrap); };
+    w.schritte = leerListe(w.schritte);
+    const schritte = h('textarea', { rows: 5, style: ZEILEN, 'aria-label': 'Nächste Schritte, ein Schritt pro Zeile', value: w.schritte.join('\n'), oninput: (ev) => { w.schritte = ev.target.value.split('\n').map(x => x.trim()).filter(Boolean); } });
+    const an = h('input', { type: 'email', inputmode: 'email', autocomplete: 'off', value: s.email || '', placeholder: 'E-Mail-Adresse des Leads' });
+    const speichern = async () => { const r = await api(basis + '/zusammenfassung', { method: 'PUT', body: w }); return r; };
+    const hinweis = s.offene_platzhalter.length ? h('div', { class: 'warnbox small', role: 'status' }, 'Noch auszufüllen (Stellen in ⟦…⟧): ' + s.offene_platzhalter.length + '. Senden ist erst danach möglich.') : '';
+    const senden = h('button', { class: 'btn', disabled: s.gesperrt, onclick: async (ev) => {
+      if (!confirm('Zusammenfassung jetzt per E-Mail an ' + an.value.trim() + ' senden?')) return;
+      ev.target.disabled = true;
+      try { await speichern(); const r = await api(basis + '/zusammenfassung/senden', { method: 'POST', body: { an: an.value.trim() } }); melde(meldung, 'Gesendet an ' + r.an + '.', 'ok'); await laden(); }
+      catch (x) { melde(meldung, x.message); ev.target.disabled = false; await laden().catch(() => {}); melde(meldung, x.message); }
+    } }, 'Per E-Mail senden');
+    box.replaceChildren(hinweis,
+      h('div', { class: 'stack' },
+        feld('gespraechspartner', 'Gesprächspartner'), feld('thema', 'Thema'), feld('naechster_schritt', 'Nächster Schritt'),
+        feld('zusammenfassung', 'Gesprächszusammenfassung', 6),
+        paare('probleme', 'Problempunkt', 'titel', 'text', 'Titel', 'Beschreibung'),
+        feld('auf_dem_spiel', 'Was auf dem Spiel steht', 4),
+        paare('loesung', 'Lösungsansatz', 'titel', 'text', 'Titel', 'Beschreibung'),
+        paare('rahmen', 'Rahmen', 'label', 'wert', 'Bezeichnung', 'Wert'),
+        h('label', { class: 'small' }, 'Nächste Schritte (eine Zeile pro Schritt)', schritte)),
+      h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;margin-top:12px' },
+        h('button', { class: 'btn sec', onclick: async (ev) => { ev.target.disabled = true; try { const r = await speichern(); melde(meldung, 'Gespeichert.' + (r.offene_platzhalter.length ? ' Noch ' + r.offene_platzhalter.length + ' Stelle(n) in ⟦…⟧ offen.' : ''), 'ok'); await laden(); melde(meldung, 'Gespeichert.', 'ok'); } catch (x) { melde(meldung, x.message); ev.target.disabled = false; } } }, 'Speichern'),
+        h('button', { class: 'btn sec', onclick: async () => { try { await speichern(); window.open(basis + '/zusammenfassung/pdf', '_blank', 'noopener'); } catch (x) { melde(meldung, x.message); } } }, 'PDF ansehen'),
+        h('button', { class: 'btn bad', onclick: async (ev) => { if (!confirm('Entwurf verwerfen?')) return; ev.target.disabled = true; try { await api(basis + '/zusammenfassung', { method: 'DELETE' }); await laden(); } catch (x) { melde(meldung, x.message); ev.target.disabled = false; } } }, 'Verwerfen'),
+        h('button', { class: 'btn sec', onclick: async (ev) => { if (!confirm('Entwurf neu aus dem Gesprächsbogen erstellen? Ihre Änderungen gehen verloren.')) return; ev.target.disabled = true; try { zeichne(await api(basis + '/zusammenfassung/entwurf', { method: 'POST' })); } catch (x) { melde(meldung, x.message); ev.target.disabled = false; } } }, 'Neu aus Bogen')),
+      h('div', { class: 'stack', style: 'margin-top:14px' }, h('h3', { style: 'margin:0' }, 'An den Lead senden'), an,
+        s.gesperrt ? h('p', { class: 'small muted' }, 'Dieser Lead ist gesperrt oder verloren. Es wird nichts gesendet.') : '',
+        !s.mail_eingerichtet ? h('p', { class: 'small muted' }, 'Mail-Versand ist noch nicht eingerichtet.') : '',
+        senden), verlauf);
+  };
+  await laden();
+  return h('div', { class: 'card' }, h('h2', {}, 'Zusammenfassung Erstgespräch'),
+    h('p', { class: 'small muted' }, 'PDF und Mail an den Lead, nur auf Ihren Klick. Bitte alles vor dem Senden prüfen und nichts versprechen, was nicht abgesprochen ist. Dieser Text wurde mit KI-Unterstützung vorbereitet.'), meldung, box);
+}

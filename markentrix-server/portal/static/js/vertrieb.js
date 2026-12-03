@@ -11,6 +11,7 @@ import { visitenkarteKarte, visitenkarteKnopf } from './visitenkarte.js';
 import { appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast, stapelTabellen, listenKnopf, leadReiter, leadReiterSetzen, mehrMenue, leadDatenAnsicht } from './common.js';
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
+import { bogenKarte, zusammenfassungKarte } from './gespraechsbogen.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { hilfeSuche } from './hilfe.js';
@@ -507,7 +508,7 @@ async function leadDetail(lid) {
     leadReiter(lid, [
       ['anrufen', 'Anrufen', h('div', { class: 'stack' }, schrittKarte(d.schritt, { anrufen: l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : undefined, terminvorschlag: gesperrt ? undefined : async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }), gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine vorschlagen')), await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'), datenKarte(lid, l, d, m),
         kontaktKarte(d.kontakt_optionen, '/api/vertrieb/leads/' + lid + '/kontakt', l.wiedervorlage_am, { naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv() }))],
-      ['gespraech', 'Gespräch', h('div', { class: 'stack' }, skriptKarte(l.skript, l.skript_am, '/api/vertrieb/leads/' + lid + '/skript'), branchenKarte(lid), nachgespraechKarte(lid))],
+      ['gespraech', 'Gespräch', h('div', { class: 'stack' }, skriptKarte(l.skript, l.skript_am, '/api/vertrieb/leads/' + lid + '/skript'), await bogenKarte('/api/vertrieb/leads/' + lid), await zusammenfassungKarte('/api/vertrieb/leads/' + lid), branchenKarte(lid), nachgespraechKarte(lid))],
       ['angebot', 'Angebot & Termin', h('div', { class: 'stack' }, terminKarte(lid), h('div', { id: 'angebotbereich', class: 'stack' }, direktAngebotKarte(lid, l), angebotKarte(lid, l)))],
       ['verlauf', 'Verlauf', h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.'))]
     ]));

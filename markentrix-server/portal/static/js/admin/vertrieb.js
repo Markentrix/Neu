@@ -11,6 +11,7 @@ import { dublettenDialog, terminDialog } from './leadmerge.js';
 import { schrittKarte } from '../leadschritt.js';
 import { mailKarte } from '../mailverlauf.js';
 import { zeitleisteKarte } from '../zeitleiste.js';
+import { bogenKarte, zusammenfassungKarte } from '../gespraechsbogen.js';
 import { visitenkarteKnopf } from '../visitenkarte.js';
 import { steuerungKarte, zuKundeDialog } from './leadsteuerung.js';
 import { qrKarte } from '../anleitung.js';
@@ -278,6 +279,8 @@ export async function leadDetail(lid) {
         kontaktKarte(d.kontakt_optionen, '/api/admin/leads/' + lid + '/kontakt', l.wiedervorlage_am, { verlustgruende: d.verlustgruende, naechster: modus.aktiv() ? () => modus.naechster(lid) : undefined, kurzwahl: modus.aktiv() }))],
       ['gespraech', 'Gespräch', h('div', { class: 'stack' },
         skriptKarte(l.skript, l.skript_am, '/api/admin/leads/' + lid + '/skript'),
+        await bogenKarte('/api/admin/leads/' + lid),
+        await zusammenfassungKarte('/api/admin/leads/' + lid),
         gesperrt ? '' : await terminvorschlagKarte({ lead_id: lid }, l.email),
         d.checks && d.checks.length ? h('div', { class: 'card' }, h('h2', {}, 'Website-Check'), d.checks.map(c => h('details', { style: 'margin:6px 0', open: c === d.checks[0] && !!(c.ergebnis && c.ergebnis.punkte) },
       h('summary', {}, zeit(c.erstellt_am) + ' · ' + (c.website || 'ohne Website') + ' · ' + (c.score === null || c.score === undefined ? (c.status === 'laeuft' ? 'läuft noch' : '–') : c.score + ' von 100') + (c.ampel ? ' · ' + AMPEL[c.ampel] : '')),
