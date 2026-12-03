@@ -4,7 +4,7 @@ const ARTEN = { mail: 'E-Mails', anmeldung: 'Anmeldungen', aktion: 'Aktionen im 
 const SYMBOL = { mail: '✉', anmeldung: '🔑', aktion: '⚙', auftrag: '🛠', anfrage: '💬', aufgabe: '☑', termin: '📅', notiz: '📝', zeit: '⏱', kontakt: '📞' };
 
 /** Zeitleiste: alles, was bei diesem Kunden/Lead passiert ist, neueste zuerst, mit Filter nach Art und „Als Nächstes“ oben. `url` liefert { eintraege, naechste }. */
-const ERSTE = 8, SCHRITT = 12;
+const ERSTE = 5, SCHRITT = 10;
 /** Kompakte Liste: zuerst nur die neuesten Einträge, Rest per „Weitere anzeigen“; lange Texte sind gekürzt und lassen sich antippen. */
 function liste(eintraege) {
   let sichtbar = ERSTE;
