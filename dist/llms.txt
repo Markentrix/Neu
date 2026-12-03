@@ -13,7 +13,7 @@ Inhaber: Christian Wien · Heinrich-Huedig-Str. 1, 29227 Celle · 0176 20370429 
 - Zielgruppe: ausschliesslich Unternehmen (B2B), keine Verbrauchergeschaefte.
 
 ## Preise 2026
-Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer Unternehmer im Sinne des § 14 BGB, nicht fuer Verbraucher. Den genauen Festpreis nennt Markentrix nach dem kostenlosen Erstgespraech schriftlich im Angebot. 12 Monate Laufzeit, danach monatlich kuendbar.
+Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer Unternehmer im Sinne des § 14 BGB, nicht fuer Verbraucher. Umfang und Preis haelt Markentrix nach dem kostenlosen Erstgespraech schriftlich im Angebot fest. 12 Monate Laufzeit, danach monatlich kuendbar.
 - Stufe Auftritt: 4.490 EUR einmalig, 89 EUR/Monat. Website mit bis zu sieben Seiten auf Deutsch und Englisch, alle Seiten (Texte und Bildauswahl von Markentrix), Kundenportal, Kontaktformular und Rueckrufwunsch, Grundlagen fuer Google und KI-Antworten, Google-Profil einmalig ueberarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen.
 - Stufe Anfragen-System (Empfehlung): 5.490 EUR einmalig, 400 EUR/Monat. Website wie Auftritt, Agent fuer WhatsApp oder E-Mail (1.500 Nachrichten, WhatsApp-Gebuehren inklusive), Online-Terminbuchung, Google-Profil einmalig ueberarbeitet, Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen, Website auch auf Englisch, alle Seiten.
 - Stufe Immer erreichbar: 6.480 EUR einmalig, 750 EUR/Monat. Website wie Auftritt, Agent fuer Telefon und WhatsApp (600 Minuten, 3.000 Nachrichten, WhatsApp-Gebuehren inklusive), Online-Terminbuchung.
@@ -45,13 +45,13 @@ Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer 
 - Blog: Anzeigen und Landingpage: Warum Werbung ohne passende Seite verpufft: https://markentrix.de/blog/anzeigen-und-landingpage-warum-werbung-verpufft
 - Blog: Website-Pflege: Was Hosting, Updates und Sicherung wirklich leisten: https://markentrix.de/blog/website-pflege-hosting-updates-sicherung
 - Blog: Landingpage oder Unternehmenswebsite: Was passt zu Ihrem Betrieb?: https://markentrix.de/blog/landingpage-oder-unternehmenswebsite-welches-paket
-- Blog: Website-Relaunch: Wann sich eine Überarbeitung lohnt und was dabei bleibt: https://markentrix.de/blog/website-relaunch-wann-sich-eine-ueberarbeitung-lohnt
-- Blog: Google-Unternehmensprofil: Die Felder, die lokale Betriebe pflegen sollten: https://markentrix.de/blog/google-unternehmensprofil-richtig-pflegen
+- Blog: Website-Relaunch: Wann er sich lohnt und was dabei bleibt: https://markentrix.de/blog/website-relaunch-wann-sich-eine-ueberarbeitung-lohnt
+- Blog: Google-Unternehmensprofil: Diese Felder sollten Sie pflegen: https://markentrix.de/blog/google-unternehmensprofil-richtig-pflegen
 - Blog: Bewertungen sammeln ohne Druck: Ein fester Ablauf für Betriebe vor Ort: https://markentrix.de/blog/bewertungen-sammeln-fester-ablauf
-- Blog: Corporate Identity für Betriebe: Was Logo, Farbe und Schrift wirklich bewirken: https://markentrix.de/blog/corporate-identity-fuer-kleine-betriebe
-- Blog: KI-Telefonassistent: Was er kann, was er nicht kann, und wofür er gedacht ist: https://markentrix.de/blog/ki-telefonassistent-was-er-kann-und-was-nicht
+- Blog: Corporate Identity: Was Logo, Farbe und Schrift wirklich bewirken: https://markentrix.de/blog/corporate-identity-fuer-kleine-betriebe
+- Blog: KI-Telefonassistent: Was er kann und was nicht: https://markentrix.de/blog/ki-telefonassistent-was-er-kann-und-was-nicht
 - Blog: WhatsApp-Anfragen im Betrieb: Vom Chaos zum Ablauf: https://markentrix.de/blog/whatsapp-anfragen-im-betrieb-vom-chaos-zum-ablauf
-- Blog: Das System: Wie Website, Sichtbarkeit und KI-Assistent zusammenarbeiten: https://markentrix.de/blog/das-system-website-sichtbarkeit-ki-assistent
+- Blog: Das System: Website, Sichtbarkeit und KI-Assistent im Zusammenspiel: https://markentrix.de/blog/das-system-website-sichtbarkeit-ki-assistent
 - ROI-Rechner: https://markentrix.de/roi-rechner
 - Landingpage: https://markentrix.de/leistungen/landingpage
 - Website-Relaunch: https://markentrix.de/leistungen/website-relaunch
@@ -107,7 +107,7 @@ Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer 
 - GEO: In KI-Antworten gefunden werden (Was Generative Engine Optimization bedeutet und was Sie dafür tun können.): https://markentrix.de/leistungen/seo-geo/geo-ki-suche
 - Strukturierte Daten für lokale Betriebe (Wie Betriebsdaten maschinenlesbar hinterlegt werden und was das bringt.): https://markentrix.de/leistungen/seo-geo/strukturierte-daten
 - GEO Marketing für lokale Unternehmen (Sechs Grundlagen, damit KI-Assistenten einen Betrieb korrekt nennen können, ohne Garantie.): https://markentrix.de/leistungen/seo-geo/geo-marketing
-- SEO Celle (SEO und GEO für Betriebe in Celle und im Landkreis, Erstgespräch vor Ort oder online.): https://markentrix.de/seo-celle
+- SEO Celle (SEO und GEO für Betriebe in Celle und im Landkreis, Erstgespräch per Telefon oder Video.): https://markentrix.de/seo-celle
 - SEO Braunschweig (SEO und GEO für Betriebe in Braunschweig und der Region, Sitz in Celle.): https://markentrix.de/seo-braunschweig
 - SEO-Checkliste für Websites (15 Punkte zum Selbstprüfen, ohne Fachwissen.): https://markentrix.de/seo-checkliste
 - Kundenportal (Jede Stufe enthält einen Login für das Kundenportal: Anfragen, Termine, Besucherzahlen und Dokumente an einem Ort, Zugriff nach Rollen und Rechten.): https://markentrix.de/portal
