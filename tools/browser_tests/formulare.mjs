@@ -12,10 +12,10 @@ const forms=[
  {name:'Rückruf (Preise)',url:'/preise.html',sel:'form[name=rueckruf]',fill:{'[name=name]':'Max Test','[name=tel]':'0511123456'}},
  {name:'Rückruf (Kontakt)',url:'/kontakt.html',sel:'form[name=rueckruf]',fill:{'[name=name]':'Max Test','[name=tel]':'0511123456'}},
  {name:'Bewerbung',url:'/partner-werden.html',sel:'form[name=bewerbung]',fill:{'[name=name]':'Max Test','[name=email]':'max@example.org'}},
- {name:'Website-Check',url:'/website-check.html',sel:'form[name=website-check-bericht]',fill:{'[name=name]':'Max Test','[name=email]':'max@example.org'},reveal:true},
+ {name:'Website-Check',url:'/website-check.html',sel:'form[data-check]',fill:{'[name=url]':'www.beispiel.de','[name=email]':'max@example.org'},check:true},
 ];
 for (const f of forms) {
-  const {ctx,p,posts}=await ctxPage(); await p.addInitScript(()=>{try{localStorage.setItem('mx-consent',JSON.stringify({v:2,analytics:false,ts:Date.now()}))}catch(e){}});
+  const {ctx,p,posts}=await ctxPage(); if(f.check) await p.route('**/api/check.php',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,host:'beispiel.de',score:62,grade:'mittel',checks:55,counts:{ok:30,warn:15,bad:10},cap:'',token:'a'.repeat(32),seconds:8,sample:[],categories:[{title:'SEO',score:70,open:3,open_high:1,good:[]}],ki:null})})); await p.addInitScript(()=>{try{localStorage.setItem('mx-consent',JSON.stringify({v:2,analytics:false,ts:Date.now()}))}catch(e){}});
   await p.goto(B+f.url,{waitUntil:'networkidle'}); await p.addStyleTag({content:'.reveal{opacity:1!important;transform:none!important}'});
   const form=p.locator(f.sel).first();
   if(f.reveal) await p.evaluate(s=>{const e=document.querySelector(s);let n=e;while(n&&n!==document.body){n.hidden=false;n=n.parentElement}},f.sel);

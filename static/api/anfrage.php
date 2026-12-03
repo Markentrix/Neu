@@ -81,7 +81,18 @@ if (isset($clean['verpasste_anrufe'])) { $clean['verpasste_anrufe'] = mb_substr(
 $name  = $clean['name']  ?? '';
 $email = $clean['email'] ?? '';
 $isCallback = (($clean['quelle'] ?? '') === 'Rückruf');
-if ($isCallback) {
+$isCheck = (($clean['quelle'] ?? '') === 'Website-Check');
+if ($isCheck) {
+  // Website-Check: E-Mail-Adresse oder Telefonnummer genügt, der Name ist freiwillig
+  $digits = preg_replace('/\D/', '', (string) ($clean['tel'] ?? ''));
+  $telOk  = strlen($digits) >= 6 && strlen($digits) <= 16;
+  $mailOk = $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL);
+  if (!$mailOk && !$telOk) {
+    respond(422, ['ok' => false, 'error' => 'fields']);
+  }
+  if (!$mailOk) { $email = ''; $clean['email'] = ''; }
+  if (!$telOk) { $clean['tel'] = ''; }
+} elseif ($isCallback) {
   // Rückrufwunsch: Name und Telefonnummer genügen, eine E-Mail-Adresse ist optional
   $digits = preg_replace('/\D/', '', (string) ($clean['tel'] ?? ''));
   if ($name === '' || strlen($digits) < 6 || strlen($digits) > 16) {
@@ -153,7 +164,7 @@ if ($report) {
 $lines[] = str_pad('einwilligung', 14) . ': ja (' . gmdate('c') . ' UTC, IP-Hash ' . substr(hash('sha256', $ip), 0, 12) . ')';
 if ($needsBusiness) $lines[] = str_pad('unternehmer', 14) . ': ja, Bestätigung nach § 14 BGB (' . gmdate('c') . ' UTC)';
 $body    = ($quelle === 'Bewerbung' ? "Neue Bewerbung über markentrix.de" : "Neue Anfrage über markentrix.de") . "\n\n" . implode("\n", $lines) . "\n";
-$subject = $CONFIG['subject_prefix'] . $quelle . ': ' . $name;
+$subject = $CONFIG['subject_prefix'] . $quelle . ': ' . ($name !== '' ? $name : ($email !== '' ? $email : (string) ($clean['tel'] ?? '')));
 
 $fromName = '=?UTF-8?B?' . base64_encode('Markentrix Website') . '?=';
 // SMTP-Versand und deliver() liegen in mx-mail.php (wird auch vom Wochenbericht genutzt), die HTML-Vorlage in mx-template.php
@@ -184,6 +195,7 @@ function mx_labels(): array {
 /** Interne Anfrage-Mail an Markentrix (HTML im Markentrix-Design). Alle Werte werden maskiert. */
 function owner_mail_html(array $c, ?array $report, string $quelle, string $consent): string {
   $name = (string) ($c['name'] ?? ''); $email = (string) ($c['email'] ?? ''); $tel = (string) ($c['tel'] ?? '');
+  if ($name === '') $name = $email !== '' ? $email : ($tel !== '' ? $tel : 'ohne Namen');
   $when = (new DateTime('now', new DateTimeZone('Europe/Berlin')))->format('d.m.Y, H:i') . ' Uhr';
   $isJob = $quelle === 'Bewerbung';
   $isCb = $quelle === 'Rückruf';
@@ -302,7 +314,7 @@ function report_mail(array $r, string $name): array {
   $h = fn(string $x): string => htmlspecialchars($x, ENT_QUOTES, 'UTF-8');
   $gradeTxt = ['stark' => 'Starke Grundlagen, wenige Lücken.', 'gut' => 'Solide, aber mit spürbaren Lücken.', 'mittel' => 'Mittelmaß: hier bleiben Anfragen liegen.', 'schwach' => 'Erheblicher Rückstand bei Auffindbarkeit und Vertrauen.'][$r['grade']] ?? '';
   $link = 'https://markentrix.de/kontakt?utm_source=website-check&utm_medium=email&utm_campaign=kurzbericht';
-  $hello = 'Guten Tag ' . preg_replace('/[\x00-\x1F\x7F]/', '', mb_substr($name, 0, 80)) . ',';
+  $hello = trim('Guten Tag ' . preg_replace('/[\x00-\x1F\x7F]/', '', mb_substr($name, 0, 80))) . ',';
   // Je Bereich: Zähler und was in Ordnung ist (keine Titel offener Punkte)
   $cats = [];
   foreach ($r['categories'] as $c) {
@@ -375,7 +387,7 @@ function report_mail(array $r, string $name): array {
 
 // Bericht des Website-Checks an den Absender (statt der allgemeinen Bestätigung)
 $reported = false;
-if ($sent && $report) {
+if ($sent && $report && $email !== '') {
   $rrate = sys_get_temp_dir() . '/mx-rep-' . hash('sha256', strtolower($email)) . '.json';
   $rhits = is_file($rrate) ? (json_decode((string) file_get_contents($rrate), true) ?: []) : [];
   $rhits = array_values(array_filter($rhits, fn($t) => $now - (int) $t < 86400));
@@ -420,7 +432,7 @@ if ($sent && $CONFIG['confirm'] && !$report && $email !== '' && $quelle !== 'Che
     if (!empty($clean['thema'])) $about[] = 'Thema: ' . mb_substr($clean['thema'], 0, 120);
     if (!empty($clean['wunschtermin'])) $about[] = 'Wunschtermin: ' . mb_substr($clean['wunschtermin'], 0, 120);
     if (!empty($clean['nachricht_text'])) $about[] = 'Ihre Nachricht: ' . mb_substr($clean['nachricht_text'], 0, 400);
-    $hello = 'Guten Tag ' . preg_replace('/[\x00-\x1F\x7F]/', '', mb_substr($name, 0, 80)) . ',';
+    $hello = trim('Guten Tag ' . preg_replace('/[\x00-\x1F\x7F]/', '', mb_substr($name, 0, 80))) . ',';
     $cbody = $hello . "\n\n"
       . "vielen Dank für Ihre Anfrage bei Markentrix. Sie ist bei uns eingegangen, wir melden uns werktags innerhalb von 24 Stunden persönlich bei Ihnen.\n\n"
       . ($about ? "Ihre Angaben im Überblick:\n" . implode("\n", $about) . "\n\n" : '')

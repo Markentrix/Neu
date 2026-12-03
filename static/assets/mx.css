@@ -1192,7 +1192,15 @@ main:focus{outline:none}
 .chk-row input{flex:1 1 280px;min-width:0;min-height:56px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:8px;background:#FFFFFF;color:var(--navy);font-size:1.05rem;transition:border-color var(--t),box-shadow var(--t)}
 .chk-row input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(4,82,104,.15)}
 .chk-row .btn{flex:0 0 auto}
-.chk-form .tiny{margin:10px 0 0}
+.chk-form .tiny{margin:10px 0 0}.chk-form .field{margin-bottom:14px}
+.chk-form .field input{min-height:52px}
+.chk-form .check{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-start;font-weight:400;margin:0 0 12px}
+.chk-form .check input{flex:0 0 auto}
+.chk-form .check>span{flex:1 1 0;min-width:0}
+.chk-form .btn{margin-top:6px}
+.chk-contact{border:0;padding:0;margin:20px 0 6px;min-width:0}
+.chk-contact legend{padding:0;font-weight:700;font-size:1.05rem;margin-bottom:4px}
+.chk-contact p{margin:0 0 12px}
 .chk-msg{margin-top:10px;font-size:0.95rem;color:var(--text);min-height:1.2em}
 .chk-msg.is-error{color:var(--danger);font-weight:600}
 .chk-result{margin-top:40px;outline:none}
