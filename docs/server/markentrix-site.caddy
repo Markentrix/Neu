@@ -34,6 +34,8 @@
         redir /Leistungen-Marketing.dc.html /leistungen/marketing 301
         redir /Leistungen-Webdesign.dc.html /leistungen/webdesign 301
         redir /Preise.dc.html /preise 301
+        # Seite entfällt (Angebot verengt, 01.12.2026)
+        redir /weitere-leistungen /leistungsumfang 301
         redir /Prozess.dc.html /prozess 301
         redir /Ueber-uns.dc.html /ueber-uns 301
         redir /Referenzen.dc.html /referenzen 301

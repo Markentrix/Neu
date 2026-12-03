@@ -36,6 +36,13 @@
   status = 301
   force = true
 
+# Seite „weitere-leistungen“ entfällt (Angebot verengt, 01.12.2026): dauerhaft auf den Leistungsumfang
+[[redirects]]
+  from = "/weitere-leistungen"
+  to = "/leistungsumfang"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/Prozess.dc.html"
   to = "/prozess"
