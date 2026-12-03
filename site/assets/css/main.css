@@ -841,6 +841,55 @@ h2.display { font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: 1; }
 .ncard .more { display: none; }
 .about__media { padding: 0; }
 
+/* ---------- Formular, aufklappbare Maschinen, ruhigere Unterseiten ---------- */
+.kform__hp { position: absolute; left: -9999px; }
+.kform__ok { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font-size: .88rem; color: rgba(255, 255, 255, .78); cursor: pointer; }
+.kform__ok input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--wheat); }
+.kform__ok input.is-invalid { outline: 2px solid #ff8a70; outline-offset: 2px; }
+.kform__ok a { text-decoration: underline; text-underline-offset: 3px; }
+.kform__note.is-ok { color: var(--leaf); font-weight: 500; }
+.kform__note.is-error { color: #ffb4a2; }
+.kform button:disabled { opacity: .6; pointer-events: none; }
+details.mcard { display: block; padding: 0; }
+details.mcard > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; padding: clamp(18px, 2vw, 26px) 0; cursor: pointer; list-style: none; }
+details.mcard > summary::-webkit-details-marker { display: none; }
+details.mcard .mcard__kicker { grid-column: 1; }
+details.mcard h3 { grid-column: 1; transition: color .3s; }
+details.mcard > summary:hover h3 { color: var(--leaf-d); }
+.mcard__ico { grid-column: 2; grid-row: 1 / span 2; position: relative; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; transition: background .3s, border-color .3s, transform .6s var(--ease); }
+.mcard__ico::before, .mcard__ico::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; background: currentColor; transform: translate(-50%, -50%); transition: transform .6s var(--ease); }
+.mcard__ico::after { transform: translate(-50%, -50%) rotate(90deg); }
+details.mcard[open] .mcard__ico { background: var(--wheat); border-color: var(--wheat); transform: rotate(180deg); }
+details.mcard[open] .mcard__ico::after { transform: translate(-50%, -50%) rotate(0); }
+details.mcard::details-content { block-size: 0; overflow: clip; transition: block-size .6s var(--ease), content-visibility .6s allow-discrete; }
+details.mcard[open]::details-content { block-size: auto; }
+.mcard__body { display: grid; gap: 14px; padding: 0 0 clamp(22px, 2.6vw, 36px); }
+.mcard__body > p { color: var(--muted); max-width: 70ch; }
+/* Unterseiten: Linien statt Kästen */
+.tiles { display: block; margin: 22px 0 36px; border-top: 1px solid var(--ink); }
+.tile, .tile:hover { display: block; padding: 18px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); }
+.tile strong { font-size: clamp(1.6rem, 3vw, 2.6rem); transition: color .3s; }
+.tile:hover strong { color: var(--leaf-d); }
+.certs__items { gap: 0; border-top: 1px solid var(--ink); }
+.cert { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 22px 0; }
+.people { gap: 0 clamp(24px, 4vw, 64px); border-top: 1px solid var(--ink); }
+.person { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 24px 0; }
+.ral { background: none; border: 0; border-radius: 0; padding: 20px 0 0; border-top: 1px solid var(--line); width: auto; }
+.cross { background: var(--paper); }
+.cross__grid { gap: 0 clamp(24px, 4vw, 64px); border-top: 1px solid var(--ink); margin-top: 22px; }
+.cross__item, .cross__item:hover { background: none; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 26px 56px 26px 0; }
+.cross__item:hover p { color: var(--muted); }
+.cross__item:hover strong { color: var(--leaf-d); }
+.cross__item strong { transition: color .3s; }
+.cross__item .ico-arrow { right: 0; }
+.cross__item:hover .ico-arrow { color: var(--ink); }
+.toc { border: 0; padding: 0; border-radius: 0; }
+.job { border-radius: var(--r); }
+/* einheitliche Bewegung */
+.js [data-reveal] { transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
+.js [data-reveal='clip'] { transform: none; transition: clip-path 1.1s var(--ease-io); }
+[data-split] .w > span { transition: transform .9s var(--ease); transition-delay: calc(var(--wi) * 40ms); }
+
 /* ---------- Mobile Feinschliff ---------- */
 .quad { display: none; }
 @media (max-width: 899px) {

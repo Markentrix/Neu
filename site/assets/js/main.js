@@ -109,7 +109,9 @@
     if (open) hdr.classList.remove('is-hidden');
     if (mbar && open) mbar.classList.remove('is-on');
   }
-  toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+  const loadDeferred = (root) => $$('img[data-src]', root).forEach((im) => { if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); });
+  toggle.addEventListener('click', () => { loadDeferred(menu); setMenu(!menu.classList.contains('is-open')); });
+  $$('.hdr__nav a, .hdr__burger').forEach((el) => el.addEventListener('pointerenter', () => loadDeferred(menu), { once: true }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false); toggle.focus(); } });
   $$('.menu__main a').forEach((a) => a.addEventListener('pointerenter', () => {
     $$('.menu__preview img').forEach((im) => im.classList.toggle('is-on', im.dataset.name === a.dataset.img));
@@ -121,8 +123,10 @@
     const slides = $$('.hero__slide', hero); const tabs = $$('.hero__tab', hero); const words = $$('.hero__swap b', hero);
     const DUR = 6500; let cur = 0; let timer;
     hero.style.setProperty('--dur', DUR + 'ms');
+    setTimeout(() => loadDeferred(hero), 2500);
     const go = (i) => {
       if (i === cur) return;
+      loadDeferred(hero);
       const prev = cur; cur = i;
       slides.forEach((s, n) => {
         const img = $('img', s);
@@ -295,29 +299,35 @@
       if (t) lab.textContent = t.dataset.cursor;
       if (!run) { run = true; requestAnimationFrame(loop); }
     }, { passive: true });
-    $$('.btn, .rbtn, .hdr__burger-ico').forEach((b) => {
-      b.addEventListener('pointermove', (e) => {
-        const r = b.getBoundingClientRect();
-        b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.28).toFixed(1)}px`;
-      });
-      b.addEventListener('pointerleave', () => { b.style.transition = 'translate .6s cubic-bezier(.19,1,.22,1), color .4s, background .3s'; b.style.translate = ''; setTimeout(() => { b.style.transition = ''; }, 600); });
-    });
   }
 
-  /* ---------- Kontaktformular (öffnet E-Mail-Programm) ---------- */
+  /* ---------- Kontaktformular: Versand über den Server, sonst E-Mail-Programm ---------- */
   const form = $('[data-mailto]');
   if (form) {
-    form.addEventListener('submit', (e) => {
+    const note = $('.kform__note', form); const btnEl = $('button[type=submit]', form);
+    const say = (t, cls) => { note.textContent = t; note.className = 'kform__note' + (cls ? ' ' + cls : ''); };
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       let ok = true;
-      $$('[required]', form).forEach((f) => { const bad = !f.value.trim(); f.classList.toggle('is-invalid', bad); if (bad && ok) { f.focus(); ok = false; } });
-      const note = $('.kform__note', form);
-      if (!ok) { note.textContent = 'Bitte füllen Sie die mit * markierten Felder aus.'; return; }
+      $$('[required]', form).forEach((f) => {
+        const bad = f.type === 'checkbox' ? !f.checked : f.type === 'email' ? !/^\S+@\S+\.\S+$/.test(f.value.trim()) : !f.value.trim();
+        f.classList.toggle('is-invalid', bad); if (bad && ok) { f.focus(); ok = false; }
+      });
+      if (!ok) { say('Bitte füllen Sie die mit * markierten Felder aus und bestätigen Sie die Einwilligung.', 'is-error'); return; }
       const d = new FormData(form);
+      if (d.get('website')) return;
+      btnEl.disabled = true; say('Anfrage wird gesendet …');
+      let sent = false;
+      try {
+        const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(d).toString() });
+        sent = r.ok;
+      } catch (err) { sent = false; }
+      btnEl.disabled = false;
+      if (sent) { form.reset(); say('Vielen Dank! Ihre Anfrage ist bei uns eingegangen. Wir melden uns bei Ihnen.', 'is-ok'); return; }
       const subject = `Anfrage ${d.get('bereich')} – ${d.get('name')}`;
-      const body = `${d.get('nachricht')}\n\n—\nName: ${d.get('name')}\nTelefon: ${d.get('telefon') || '–'}\nBereich: ${d.get('bereich')}`;
+      const body = `${d.get('nachricht')}\n\n—\nName: ${d.get('name')}\nE-Mail: ${d.get('email')}\nTelefon: ${d.get('telefon') || '–'}\nBereich: ${d.get('bereich')}`;
       location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      note.textContent = 'Ihr E-Mail-Programm wurde geöffnet. Bitte senden Sie die vorbereitete Nachricht dort ab.';
+      say('Der direkte Versand hat nicht geklappt. Wir haben stattdessen Ihr E-Mail-Programm mit der vorbereiteten Nachricht geöffnet – bitte senden Sie sie dort ab oder rufen Sie uns an.', 'is-error');
     });
   }
 })();

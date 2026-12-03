@@ -46,7 +46,7 @@
     </nav>
     <div class="menu__side">
       <div class="menu__preview" aria-hidden="true">
-        <img data-name="bagger-forst" src="../assets/img/bagger-forst-800.webp" alt="" loading="lazy" class="is-on"><img data-name="baeume-kneifen-1" src="../assets/img/baeume-kneifen-1-800.webp" alt="" loading="lazy"><img data-name="gruenland-1" src="../assets/img/gruenland-1-800.webp" alt="" loading="lazy"><img data-name="maehen" src="../assets/img/maehen-800.webp" alt="" loading="lazy"><img data-name="forstmulcher-2" src="../assets/img/forstmulcher-2-800.webp" alt="" loading="lazy"><img data-name="beratung" src="../assets/img/beratung-800.webp" alt="" loading="lazy">
+        <img data-name="bagger-forst" data-src="../assets/img/bagger-forst-800.webp" alt="" class="is-on"><img data-name="baeume-kneifen-1" data-src="../assets/img/baeume-kneifen-1-800.webp" alt=""><img data-name="gruenland-1" data-src="../assets/img/gruenland-1-800.webp" alt=""><img data-name="maehen" data-src="../assets/img/maehen-800.webp" alt=""><img data-name="forstmulcher-2" data-src="../assets/img/forstmulcher-2-800.webp" alt=""><img data-name="beratung" data-src="../assets/img/beratung-800.webp" alt="">
       </div>
       <div class="menu__cols">
         <div><a class="label" href="../leistungen/forstwirtschaft/">Forstwirtschaft</a><ul><li><a href="../leistungen/forstwirtschaft/flaechenvorbereitung/">Flächenvorbereitung</a></li><li><a href="../leistungen/forstwirtschaft/kulturpflege/">Kulturpflege</a></li><li><a href="../leistungen/forstwirtschaft/holz-ruecken/">Holz rücken</a></li><li><a href="../leistungen/forstwirtschaft/baeume-kneifen/">Bäume kneifen</a></li><li><a href="../leistungen/forstwirtschaft/holz-hacken/">Holz hacken</a></li><li><a href="../leistungen/forstwirtschaft/forstfraesen/">Forstfräsen</a></li><li><a href="../leistungen/forstwirtschaft/pflanzvorbereitungen/">Pflanzvorbereitungen</a></li></ul></div><div><a class="label" href="../leistungen/kommunal/">Kommunal</a><ul><li><a href="../leistungen/kommunal/wegebau/">Wegebau</a></li><li><a href="../leistungen/kommunal/seitenraender-schlegeln/">Seitenränder schlegeln</a></li><li><a href="../leistungen/kommunal/winterdienst/">Winterdienst</a></li><li><a href="../leistungen/kommunal/baufeldraeumung/">Baufeldräumung</a></li></ul></div><div><a class="label" href="../leistungen/landwirtschaft/">Landwirtschaft</a><ul><li><a href="../leistungen/landwirtschaft/duengung/">Düngung</a></li><li><a href="../leistungen/landwirtschaft/aussaat/">Aussaat</a></li><li><a href="../leistungen/landwirtschaft/pflanzenschutz/">Pflanzenschutz</a></li><li><a href="../leistungen/landwirtschaft/haeckseln/">Häckseln</a></li><li><a href="../leistungen/landwirtschaft/gruenland/">Grünland</a></li><li><a href="../leistungen/landwirtschaft/transport/">Transport</a></li></ul></div><div><a class="label" href="../leistungen/werkstatt/">Werkstatt</a></div>
@@ -81,14 +81,18 @@
         <li data-reveal><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg><div><span class="label">Standort</span><span>Lohnunternehmen Linneweh<br>Bleckenweg 92 · 29227 Celle</span><small>Vor Ort für Sie da: Mo–Fr von 07:00–19:00 Uhr</small><a class="ulink" href="https://www.google.com/maps/dir/?api=1&destination=Bleckenweg+92%2C+29227+Celle" target="_blank" rel="noopener">Route planen ↗</a></div></li>
       </ul>
     </div>
-    <form class="kform" data-mailto="info@lu-linneweh.de" data-reveal novalidate>
+    <form class="kform" name="anfrage" method="POST" action="../kontakt/" data-netlify="true" netlify-honeypot="website" data-mailto="info@lu-linneweh.de" data-reveal novalidate>
+      <input type="hidden" name="form-name" value="anfrage">
+      <p class="kform__hp" aria-hidden="true"><label>Bitte leer lassen <input name="website" tabindex="-1" autocomplete="off"></label></p>
       <p class="label">Projektanfrage</p>
       <div class="f f--half"><label for="f-name">Name *</label><input id="f-name" name="name" autocomplete="name" required></div>
       <div class="f f--half"><label for="f-tel">Telefon</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel"></div>
-      <div class="f"><label for="f-bereich">Bereich</label><select id="f-bereich" name="bereich"><option>Land­wirtschaft</option><option>Forst­wirtschaft</option><option>Kommunal</option><option>Werkstatt</option><option>Karriere</option><option>Sonstiges</option></select></div>
+      <div class="f f--half"><label for="f-mail">E-Mail *</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+      <div class="f f--half"><label for="f-bereich">Bereich</label><select id="f-bereich" name="bereich"><option>Forst­wirtschaft</option><option>Kommunal</option><option>Land­wirtschaft</option><option>Werkstatt</option><option>Karriere</option><option>Sonstiges</option></select></div>
       <div class="f"><label for="f-msg">Ihre Nachricht *</label><textarea id="f-msg" name="nachricht" rows="5" required></textarea></div>
-      <button class="btn btn--wheat" type="submit"><span>Anfrage per E-Mail senden</span><svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <p class="kform__note" role="status">Die Anfrage wird in Ihrem E-Mail-Programm geöffnet – es werden keine Daten auf dieser Website gespeichert.</p>
+      <label class="kform__ok" for="f-ok"><input id="f-ok" name="einwilligung" type="checkbox" value="ja" required><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden. Mehr dazu in der <a href="../datenschutz/">Daten­schutzerklärung</a>. *</span></label>
+      <button class="btn btn--wheat" type="submit"><span>Anfrage senden</span><svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="kform__note" role="status" aria-live="polite">Wir melden uns in der Regel innerhalb eines Werktags.</p>
     </form>
   </div>
 </section>

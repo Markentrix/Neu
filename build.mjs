@@ -49,14 +49,14 @@ const ICONS = {
   fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.500V7c0-1 .500-1.500 1.500-1.500H17V2.500h-2.500C11.500 2.500 10 4.300 10 7v1.500H7.500V12H10v9.500h4V12h2.600l.4-3.500z"/></svg>',
 };
 
-function pic(name, { alt, sizes = '100vw', cls = '', eager = false, attrs = '' } = {}) {
+function pic(name, { alt, sizes = '100vw', cls = '', eager = false, attrs = '', defer = false } = {}) {
   const m = images[name];
   if (!m) throw new Error('Bild fehlt: ' + name);
-  const big = m.sizes.length > 1;
   const src = (w) => `{root}assets/img/${name}-${w}.webp`;
-  const w1 = m.sizes[0];
-  const srcset = big ? `${src(800)} ${w1}w, ${src(1600)} ${m.sizes[1]}w` : `${src(800)} ${w1}w`;
-  return `<img${cls ? ` class="${cls}"` : ''} src="${src(800)}" srcset="${srcset}" sizes="${sizes}" width="${m.w}" height="${m.h}" alt="${esc(alt ?? altFor(name))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${attrs ? ' ' + attrs : ''}>`;
+  const set = [...(m.extra || []).map((w) => [w, w]), [800, m.sizes[0]], ...(m.sizes.length > 1 ? [[1600, m.sizes[1]]] : [])].sort((a, b) => a[1] - b[1]);
+  const srcset = set.map(([f, w]) => `${src(f)} ${w}w`).join(', ');
+  const d = defer ? 'data-' : '';
+  return `<img${cls ? ` class="${cls}"` : ''} ${d}src="${src(800)}" ${d}srcset="${srcset}" sizes="${sizes}" width="${m.w}" height="${m.h}" alt="${esc(alt ?? altFor(name))}" ${eager ? 'fetchpriority="high"' : defer ? '' : 'loading="lazy"'} decoding="async"${attrs ? ' ' + attrs : ''}>`;
 }
 const bigSrc = (name) => `{root}assets/img/${name}-${images[name].sizes.length > 1 ? 1600 : 800}.webp`;
 const btn = (href, text, variant = 'wheat', extra = '') => `<a class="btn btn--${variant}" href="${href}"${extra}><span>${text}</span>${ARROW}</a>`;
@@ -94,7 +94,7 @@ function header(path) {
     </nav>
     <div class="menu__side">
       <div class="menu__preview" aria-hidden="true">
-        ${['bagger-forst', 'baeume-kneifen-1', 'gruenland-1', 'maehen', 'forstmulcher-2', 'beratung'].map((n, i) => `<img data-name="${n}" src="{root}assets/img/${n}-800.webp" alt="" loading="lazy"${i === 0 ? ' class="is-on"' : ''}>`).join('')}
+        ${['bagger-forst', 'baeume-kneifen-1', 'gruenland-1', 'maehen', 'forstmulcher-2', 'beratung'].map((n, i) => `<img data-name="${n}" data-src="{root}assets/img/${n}-800.webp" alt=""${i === 0 ? ' class="is-on"' : ''}>`).join('')}
       </div>
       <div class="menu__cols">
         ${sectors.map((s) => `<div><a class="label" href="{root}leistungen/${s.id}/">${s.short}</a><ul>${svcOf(s.id).map((x) => `<li><a href="{root}${x.path}">${x.title}</a></li>`).join('')}</ul></div>`).join('')}<div><a class="label" href="{root}leistungen/werkstatt/">Werkstatt</a></div>
@@ -190,7 +190,7 @@ function layout({ path, title, desc, body, cls = '', img = 'grasernte', cta = tr
 ${loader ? `<div class="loader" aria-hidden="true"><div class="loader__in"><img src="{root}assets/img/logo-weiss.png" width="720" height="174" alt=""><div class="loader__bar"><i></i></div><div class="loader__meta"><span>Seit 1973</span><span class="loader__num">0</span></div></div></div>` : ''}
 ${header(path)}
 <main id="main">
-${(shy ? shyText(body + (cta ? contactBlock() : '')) : body).replace(/<p class="label[^"]*"><span class="label__dot"><\/span>[^<]*<\/p>\s*(?=<h2)/g, '')}
+${(shy ? shyText(body + (cta ? contactBlock() : '')) : body).replace(/<h2 class="display"(?! data-split)/g, '<h2 class="display" data-split').replace(/<p class="label[^"]*"><span class="label__dot"><\/span>[^<]*<\/p>\s*(?=<h2)/g, '')}
 </main>
 ${footer()}
 <div class="mbar" data-mbar><a class="mbar__call" href="${C.phoneHref}">${ICONS.phone}<span>Anrufen</span></a><a class="mbar__ask" href="${path === 'kontakt/' ? '#f-name' : '{root}kontakt/'}"><span>Anfrage stellen</span>${ARROW}</a></div>
@@ -237,7 +237,7 @@ const gallery = (names, title = 'Einblicke') => names.length ? `
 
 /* ------------------------------------------------------------------ Startseite */
 function home() {
-  const heroSlides = areas.map((s, i) => `<div class="hero__slide${i === 0 ? ' is-active' : ''}">${pic(s.heroImg, { alt: i === 0 ? altFor(s.heroImg) : '', eager: i === 0, sizes: '100vw' })}</div>`).join('');
+  const heroSlides = areas.map((s, i) => `<div class="hero__slide${i === 0 ? ' is-active' : ''}">${pic(s.heroImg, { alt: i === 0 ? altFor(s.heroImg) : '', eager: i === 0, defer: i > 0, sizes: '100vw' })}</div>`).join('');
   const marquee = ['Forstmulchen', 'Bäume kneifen', 'Holz rücken', 'Wegebau', 'Winterdienst', 'Baufeldräumung', 'Häckseln', 'Düngung', 'Grünland', 'Transport', 'Werkstatt'];
   const mq = marquee.map((t) => `<span>${t}</span><i aria-hidden="true">✳</i>`).join('');
   const panels = [
@@ -285,7 +285,7 @@ function home() {
       <p class="show__note" data-reveal>Aufnahmen aus unserem Arbeitsalltag auf dem Feld, im Forst und auf der Straße.</p>
     </div>
     <div class="show__grid">
-      ${showcase.map((x, i) => `<a class="show__item show__item--${'abcdef'[i]}" href="{root}${x.href}" data-reveal="clip" data-cursor="Öffnen">${pic(x.img, { sizes: '(max-width:800px) 100vw, 60vw' })}<span class="show__cap"><small>${x.sub}</small><strong class="display">${x.title}</strong></span></a>`).join('')}
+      ${showcase.map((x, i) => `<a class="show__item show__item--${'abcdef'[i]}" href="{root}${x.href}" data-reveal="clip" data-cursor="Öffnen">${pic(x.img, { sizes: i === 0 || i === 3 ? '(max-width:800px) 100vw, 55vw' : '(max-width:800px) 50vw, 40vw' })}<span class="show__cap"><small>${x.sub}</small><strong class="display">${x.title}</strong></span></a>`).join('')}
     </div>
   </div>
 </section>
@@ -452,19 +452,21 @@ function sectorPage(s) {
   layout({ path: `leistungen/${s.id}/`, title: `${s.title} in Niedersachsen`, desc: `${s.overview} Lohnunternehmen Linneweh, Celle.`, body, img: s.pageImg });
 }
 
+let mcardOpen = 0;
 function mcard(c) {
   const lists = c.lists.map((l) => {
     const spec = /Technische Daten|Spezifikationen/.test(l.label);
     return `<div class="mcard__list">${l.label ? `<h4 class="label">${l.label}</h4>` : ''}<ul class="${spec ? 'specs' : 'checks'}">${l.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
   }).join('');
-  return `<article class="mcard${c.lists.length > 1 ? ' mcard--wide' : ''}" data-reveal>
-    <div class="mcard__head">${c.kicker ? `<p class="mcard__kicker">${esc(c.kicker)}</p>` : ''}${c.title ? `<h3>${esc(c.title)}</h3>` : ''}${c.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-    ${lists ? `<div class="mcard__lists">${lists}</div>` : ''}
-  </article>`;
+  const head = `${c.kicker ? `<span class="mcard__kicker">${esc(c.kicker)}</span>` : ''}${c.title ? `<h3>${esc(c.title)}</h3>` : ''}`;
+  const text = c.paras.map((p) => `<p>${esc(p)}</p>`).join('');
+  if (!lists || !c.title) return `<article class="mcard mcard--text" data-reveal><div class="mcard__head">${head}${text}</div>${lists ? `<div class="mcard__lists">${lists}</div>` : ''}</article>`;
+  return `<details class="mcard" data-reveal${mcardOpen-- > 0 ? ' open' : ''}><summary class="mcard__head">${head}<span class="mcard__ico" aria-hidden="true"></span></summary><div class="mcard__body">${text}<div class="mcard__lists">${lists}</div></div></details>`;
 }
 const paras = (list, leadFirst) => list.map((p, i) => (p.startsWith('- ') ? `<p class="cite">Quelle: ${esc(p.slice(2))}</p>` : `<p${leadFirst && i === 0 ? ' class="lead"' : ''} data-reveal>${esc(p)}</p>`)).join('');
 
 function servicePage(x, i, list) {
+  mcardOpen = 1;
   const s = sectorOf(x.sector);
   const secs = x.sections.map((sec, n) => ({ ...sec, id: sec.title ? slugify(sec.title) : 'ueberblick', label: sec.title || 'Überblick', n }));
   const prev = list[(i - 1 + list.length) % list.length];
@@ -679,14 +681,18 @@ function kontakt() {
         <li data-reveal>${ICONS.pin}<div><span class="label">Standort</span><span>${C.name}<br>${C.street} · ${C.city}</span><small>Vor Ort für Sie da: ${C.hours}</small><a class="ulink" href="${C.maps}" target="_blank" rel="noopener">Route planen ↗</a></div></li>
       </ul>
     </div>
-    <form class="kform" data-mailto="${C.email}" data-reveal novalidate>
+    <form class="kform" name="anfrage" method="POST" action="{root}kontakt/" data-netlify="true" netlify-honeypot="website" data-mailto="${C.email}" data-reveal novalidate>
+      <input type="hidden" name="form-name" value="anfrage">
+      <p class="kform__hp" aria-hidden="true"><label>Bitte leer lassen <input name="website" tabindex="-1" autocomplete="off"></label></p>
       <p class="label">Projektanfrage</p>
       <div class="f f--half"><label for="f-name">Name *</label><input id="f-name" name="name" autocomplete="name" required></div>
       <div class="f f--half"><label for="f-tel">Telefon</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel"></div>
-      <div class="f"><label for="f-bereich">Bereich</label><select id="f-bereich" name="bereich"><option>Landwirtschaft</option><option>Forstwirtschaft</option><option>Kommunal</option><option>Werkstatt</option><option>Karriere</option><option>Sonstiges</option></select></div>
+      <div class="f f--half"><label for="f-mail">E-Mail *</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+      <div class="f f--half"><label for="f-bereich">Bereich</label><select id="f-bereich" name="bereich"><option>Forstwirtschaft</option><option>Kommunal</option><option>Landwirtschaft</option><option>Werkstatt</option><option>Karriere</option><option>Sonstiges</option></select></div>
       <div class="f"><label for="f-msg">Ihre Nachricht *</label><textarea id="f-msg" name="nachricht" rows="5" required></textarea></div>
-      <button class="btn btn--wheat" type="submit"><span>Anfrage per E-Mail senden</span>${ARROW}</button>
-      <p class="kform__note" role="status">Die Anfrage wird in Ihrem E-Mail-Programm geöffnet – es werden keine Daten auf dieser Website gespeichert.</p>
+      <label class="kform__ok" for="f-ok"><input id="f-ok" name="einwilligung" type="checkbox" value="ja" required><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden. Mehr dazu in der <a href="{root}datenschutz/">Datenschutzerklärung</a>. *</span></label>
+      <button class="btn btn--wheat" type="submit"><span>Anfrage senden</span>${ARROW}</button>
+      <p class="kform__note" role="status" aria-live="polite">Wir melden uns in der Regel innerhalb eines Werktags.</p>
     </form>
   </div>
 </section>
