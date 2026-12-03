@@ -1201,6 +1201,26 @@ main:focus{outline:none}
 .chk-contact{border:0;padding:0;margin:20px 0 6px;min-width:0}
 .chk-contact legend{padding:0;font-weight:700;font-size:1.05rem;margin-bottom:4px}
 .chk-contact p{margin:0 0 12px}
+.chk-dialog{border:0;padding:0;border-radius:var(--r-xl);width:min(720px,calc(100% - 32px));max-height:calc(100vh - 32px);overflow:auto;background:#FFFFFF;color:var(--text);box-shadow:var(--shadow-lg)}
+.chk-dialog::backdrop{background:rgba(12,33,40,.55);backdrop-filter:blur(4px)}
+.chk-dialog [hidden]{display:none!important}
+.chk-dlg-box{position:relative;padding:clamp(22px,3vw,32px)}
+.chk-dlg-box h2{font-size:1.5rem;padding-right:44px;margin:.2em 0 .25em;outline:none}
+.chk-choices{display:grid;gap:16px;margin-top:18px}
+@media (min-width:640px){.chk-choices{grid-template-columns:1fr 1fr}}
+.chk-choice{border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.chk-choice h3{margin:0;font-size:1.15rem}
+.chk-choice .muted{margin:0;flex:1}
+.chk-choice--rec{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.chk-lead .check{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-start;font-weight:400;margin:0 0 12px}
+.chk-lead .check input{flex:0 0 auto}
+.chk-lead .check>span{flex:1 1 0;min-width:0}
+.chk-lead .field label{display:block;font-weight:600;margin-bottom:8px}
+.chk-lead .row{margin-top:8px}
+.chk-lead-msg{margin:4px 0 10px}
+.chk-upgrade{margin-top:24px}
+.chk-upgrade h3{margin:0 0 6px}
+.chk-upgrade .muted{margin:0 0 12px}
 .chk-msg{margin-top:10px;font-size:0.95rem;color:var(--text);min-height:1.2em}
 .chk-msg.is-error{color:var(--danger);font-weight:600}
 .chk-result{margin-top:40px;outline:none}

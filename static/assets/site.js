@@ -155,7 +155,7 @@
   function initCheck() {
     var form = $('form[data-check]'); if (!form) return;
     var pre = (location.search.match(/[?&]url=([^&]+)/) || [])[1];
-    var input = $('input[name=url]', form), btn = $('[type=submit]', form), msg = $('.chk-msg', form), out = $('[data-check-result]'), gate = $('[data-check-gate]'), found = $('[data-check-findings]'), last = null, busy = false;
+    var input = $('input[name=url]', form), btn = $('[type=submit]', form), msg = $('.chk-msg', form), out = $('[data-check-result]'), gate = $('[data-check-gate]'), found = $('[data-check-findings]'), dlg = $('[data-check-dialog]'), lead = $('[data-check-lead]'), upg = $('[data-check-upgrade]'), last = null, busy = false, leadBusy = false;
     var LABEL = { ok: 'In Ordnung', warn: 'Auffällig', bad: 'Mangelhaft', info: 'Hinweis' };
     var MSG = { url: 'Bitte geben Sie eine gültige Adresse an, zum Beispiel www.ihre-seite.de.', rate: 'Sie haben in kurzer Zeit viele Prüfungen gestartet. Bitte versuchen Sie es in ein paar Minuten erneut.', busy: 'Gerade laufen viele Prüfungen. Bitte versuchen Sie es in einer Minute erneut.', server: 'Der Check ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.', origin: 'Der Check ist nur über markentrix.de nutzbar.' };
     function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -183,7 +183,6 @@
       found.appendChild(el('p', 'tiny mt-3', 'Geprüft wurden Startseite, robots.txt, Sitemap, llms.txt, eine nicht vorhandene Adresse und eine Stichprobe interner Seiten, einmalig, in ' + r.seconds + ' Sekunden.' + smp + ' Nicht geprüft werden Rankings, die tatsächliche Ladezeit auf dem Smartphone, Texte, Backlinks, Google-Bewertungen und die rechtliche Vollständigkeit von Impressum und Datenschutzerklärung. Die Wertung ist eine Einordnung nach unserem Prüfkatalog, kein Google-Ranking, keine Zertifizierung und keine Prognose von Anfragen oder Umsatz.'));
       found.hidden = false;
     }
-    on(d, 'mx:lead', function (e) { if (e.detail && e.detail.quelle === 'Website-Check' && last) { renderFindings(last); if (found.scrollIntoView) found.scrollIntoView({ behavior: d.documentElement.classList.contains('reduced') ? 'auto' : 'smooth', block: 'start' }); } });
     function renderKi(k) {
       var box = el('section', 'card card--lg ki-box'); box.setAttribute('aria-labelledby', 'ki-title');
       var head = el('div', 'ki-head'), left = el('div');
@@ -218,7 +217,7 @@
       var a2 = el('a', 'btn btn--secondary btn--lg', 'KI-Automatisierung ansehen'); a2.href = '/leistungen/ki-automatisierung'; row.appendChild(a2); box.appendChild(row);
       return box;
     }
-    function render(r) {
+    function render(r, mode) {
       out.textContent = '';
       var score = r.score, tone = score >= 80 ? 'good' : score >= 55 ? 'mid' : 'low';
       var head = el('div', 'chk-head chk-' + tone);
@@ -236,49 +235,84 @@
         row.appendChild(el('b', null, c.score + ' / 100')); bars.appendChild(row);
       });
       out.appendChild(bars);
-      if (r.ki) out.appendChild(renderKi(r.ki));
-      last = r; found.textContent = ''; found.hidden = true;
+      if (r.ki && mode === 'bericht') out.appendChild(renderKi(r.ki));
+      found.textContent = ''; found.hidden = true;
       if (gate) gate.hidden = true;
       out.hidden = false; out.focus({ preventScroll: true });
       if (out.scrollIntoView) out.scrollIntoView({ behavior: d.documentElement.classList.contains('reduced') ? 'auto' : 'smooth', block: 'start' });
     }
-    var started = false; on(form, 'input', function (e) { if (e.target && e.target.name !== 'url' && !started) { started = true; track('form_start', { location: 'Website-Check' }); } });
-    function sendLead(contact) {
+    var started = false; on(lead, 'input', function () { if (!started) { started = true; track('form_start', { location: 'Website-Check' }); } });
+    /* Ergebnis anzeigen: 'uebersicht' (nur Werte, keine Kontaktdaten) oder 'bericht' (mit KI-Potenzial, Befunden, Kurzfassung) */
+    function showResult(mode) {
+      render(last, mode); upg.hidden = mode === 'bericht';
+      if (mode === 'bericht') { renderFindings(last); }
+    }
+    function step(name) {
+      $$('[data-chk-step]', dlg).forEach(function (s) { s.hidden = s.getAttribute('data-chk-step') !== name; });
+      var h = name === 'wahl' ? $('#chk-dlg-title', dlg) : $('#chk-dlg-title2', dlg);
+      dlg.setAttribute('aria-labelledby', h.id); h.focus();
+    }
+    function openDlg(name) {
+      $('[data-chk-title]', dlg).textContent = 'Ihr Ergebnis für ' + last.host + ' ist fertig.';
+      if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+      step(name);
+    }
+    function closeDlg() { if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } }
+    on(d, 'click', function (e) {
+      var c = e.target.closest ? e.target.closest('[data-chk-choose]') : null;
+      if (c && last) {
+        var v = c.getAttribute('data-chk-choose'); track('website_check_wahl', { variante: v });
+        if (v === 'uebersicht') { closeDlg(); showResult('uebersicht'); } else { var m = $('.chk-lead-msg', lead); m.className = 'chk-lead-msg form-msg'; m.textContent = ''; openDlg('bericht'); }
+        return;
+      }
+      if (e.target.closest && e.target.closest('[data-chk-close]')) closeDlg();
+      if (e.target.closest && e.target.closest('[data-chk-back]')) step('wahl');
+      if (e.target === dlg) closeDlg();
+    });
+    /* Fenster ohne Auswahl geschlossen (Esc, Kreuz, Klick daneben): die einfache Übersicht zeigen */
+    on(dlg, 'close', function () { if (last && out.hidden) showResult('uebersicht'); });
+    on(lead, 'submit', function (e) {
+      e.preventDefault(); if (leadBusy || !last) return;
+      var lm = $('.chk-lead-msg', lead), sb = $('[type=submit]', lead);
+      lm.className = 'chk-lead-msg form-msg'; lm.textContent = '';
+      $$('input', lead).forEach(clearError);
+      var fMail = $('[name=email]', lead), fTel = $('[name=tel]', lead), fName = $('[name=name]', lead), fOk = $('[name=einwilligung]', lead), fBiz = $('[name=unternehmer]', lead), fHp = $('.hp input', lead);
+      var mail = fMail.value.trim(), tel = fTel.value.trim(), digits = tel.replace(/\D/g, ''), firstBad = null;
+      function bad(inp, text) { setError(inp, text); if (!firstBad) firstBad = inp; }
+      if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) bad(fMail, 'Bitte geben Sie eine gültige E-Mail-Adresse an.');
+      if (tel && (digits.length < 6 || digits.length > 16)) bad(fTel, 'Bitte geben Sie eine gültige Telefonnummer an.');
+      if (!mail && !tel) bad(fMail, 'Bitte geben Sie E-Mail-Adresse oder Telefonnummer an, damit wir Ihnen den Bericht schicken können.');
+      if (!fOk.checked) bad(fOk, 'Bitte bestätigen Sie die Einwilligung, damit wir Ihnen den Bericht schicken und uns dazu melden dürfen.');
+      if (!fBiz.checked) bad(fBiz, 'Bitte bestätigen Sie, dass Sie als Unternehmer handeln. Das Angebot richtet sich nicht an Verbraucher.');
+      if (firstBad) { lm.className = 'chk-lead-msg form-msg is-error'; lm.textContent = 'Bitte prüfen Sie Ihre Angaben.'; firstBad.focus(); return; }
+      var contact = { quelle: 'Website-Check', name: fName.value.trim(), email: mail, tel: tel, einwilligung: 'ja', unternehmer: 'ja', kontakt_gewuenscht: 'ja' };
+      if (!mail) delete contact.email; if (!tel) delete contact.tel; if (!contact.name) delete contact.name;
+      if (fHp && fHp.value) { closeDlg(); showResult('bericht'); return; } // Spam: still beenden
+      leadBusy = true; var orig = sb.textContent; sb.textContent = 'Wird gesendet …'; sb.disabled = true;
       track('form_submit', { location: 'Website-Check', lead_type: 'website_check_bericht' });
       postLead(JSON.parse(JSON.stringify(contact))).then(function (res) {
+        leadBusy = false; sb.textContent = orig; sb.disabled = false;
         if (res.ok) {
+          closeDlg(); showResult('bericht');
           var mailBox = $('[data-gate-mail]', gate), telBox = $('[data-gate-tel]', gate);
           if (mailBox) mailBox.hidden = !contact.email; if (telBox) telBox.hidden = !!contact.email;
           if (gate) gate.hidden = false;
-          var old = $('.chk-retry', out); if (old) old.remove();
           track('generate_lead', { location: 'Website-Check', lead_type: 'website_check_bericht', channel: 'direkt' });
           d.dispatchEvent(new CustomEvent('mx:lead', { detail: { quelle: 'Website-Check', email: contact.email || '' } }));
+          if (found.scrollIntoView) found.scrollIntoView({ behavior: d.documentElement.classList.contains('reduced') ? 'auto' : 'smooth', block: 'start' });
         } else {
-          var box = $('.chk-retry', out) || el('div', 'form-msg is-error chk-retry'); box.textContent = '';
-          box.appendChild(el('p', null, (res.timeout ? 'Die Verbindung hat zu lange gedauert.' : 'Ihre Angaben konnten nicht übermittelt werden.') + ' Die Wertung oben bleibt gültig. Bitte versuchen Sie es erneut oder schreiben Sie an info@markentrix.de.'));
-          var rb = el('button', 'btn btn--secondary', 'Angaben erneut senden'); rb.type = 'button'; on(rb, 'click', function () { rb.disabled = true; sendLead(contact); }); box.appendChild(rb);
-          out.appendChild(box);
+          lm.className = 'chk-lead-msg form-msg is-error';
+          lm.textContent = (res.timeout ? 'Die Verbindung hat zu lange gedauert.' : 'Ihre Angaben konnten nicht übermittelt werden.') + ' Bitte versuchen Sie es erneut oder wählen Sie die einfache Übersicht. Sie erreichen uns auch unter info@markentrix.de.';
         }
       });
-    }
+    });
     on(form, 'submit', function (e) {
       e.preventDefault(); if (busy) return;
       var v = input.value.trim(); msg.className = 'chk-msg'; msg.textContent = '';
-      $$('input', form).forEach(clearError);
-      var fMail = $('[name=email]', form), fTel = $('[name=tel]', form), fName = $('[name=name]', form), fOk = $('[name=einwilligung]', form), fBiz = $('[name=unternehmer]', form), fHp = $('.hp input', form);
-      var mail = fMail.value.trim(), tel = fTel.value.trim(), digits = tel.replace(/\D/g, ''), firstBad = null;
-      function bad(inp, text) { setError(inp, text); if (!firstBad) firstBad = inp; }
-      if (!v || v.indexOf('.') < 0 && !/^https?:\/\//i.test(v)) { setError(input, MSG.url); firstBad = input; }
-      if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) bad(fMail, 'Bitte geben Sie eine gültige E-Mail-Adresse an.');
-      if (tel && (digits.length < 6 || digits.length > 16)) bad(fTel, 'Bitte geben Sie eine gültige Telefonnummer an.');
-      if (!mail && !tel) bad(fMail, 'Bitte geben Sie E-Mail-Adresse oder Telefonnummer an, damit wir Ihnen das Ergebnis schicken können.');
-      if (!fOk.checked) bad(fOk, 'Bitte bestätigen Sie die Einwilligung, damit wir Ihnen das Ergebnis schicken und uns dazu melden dürfen.');
-      if (!fBiz.checked) bad(fBiz, 'Bitte bestätigen Sie, dass Sie als Unternehmer handeln. Das Angebot richtet sich nicht an Verbraucher.');
-      if (firstBad) { msg.className = 'chk-msg is-error'; msg.textContent = firstBad === input ? MSG.url : 'Bitte prüfen Sie Ihre Angaben.'; firstBad.focus(); return; }
-      var contact = { quelle: 'Website-Check', name: fName.value.trim(), email: mail, tel: tel, einwilligung: 'ja', unternehmer: 'ja', kontakt_gewuenscht: 'ja' };
-      if (!mail) delete contact.email; if (!tel) delete contact.tel; if (!contact.name) delete contact.name;
-      var spam = !!(fHp && fHp.value);
-      busy = true; track('website_check_start'); var orig = btn.textContent; btn.textContent = 'Prüfe …'; btn.disabled = true; form.setAttribute('aria-busy', 'true'); out.hidden = true;
+      clearError(input);
+      if (!v || v.indexOf('.') < 0 && !/^https?:\/\//i.test(v)) { setError(input, MSG.url); input.focus(); msg.className = 'chk-msg is-error'; msg.textContent = MSG.url; return; }
+      busy = true; track('website_check_start'); var orig = btn.textContent; btn.textContent = 'Prüfe …'; btn.disabled = true; form.setAttribute('aria-busy', 'true');
+      out.hidden = true; upg.hidden = true; if (gate) gate.hidden = true; found.hidden = true; last = null;
       var STEPS = ['Website wird gelesen …', 'Branche wird erkannt …', 'Möglichkeiten werden eingeordnet …', 'Ergebnis wird zusammengestellt …'], si = 0, stepsEl = $('.chk-steps', form), stepTimer = null;
       if (!stepsEl) { stepsEl = el('ol', 'chk-steps'); stepsEl.setAttribute('aria-hidden', 'true'); STEPS.forEach(function (s) { stepsEl.appendChild(el('li', null, s)); }); msg.parentNode.insertBefore(stepsEl, msg.nextSibling); }
       function showStep() { [].forEach.call(stepsEl.children, function (li, i) { li.className = i < si ? 'is-done' : (i === si ? 'is-now' : ''); }); msg.textContent = STEPS[si] + ' Das dauert bis zu 20 Sekunden.'; }
@@ -287,7 +321,7 @@
       fetch('/api/check.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: v }), signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }).then(function (j) { j.__status = r.status; return j; }); })
         .then(function (j) {
-          if (j && j.ok) { msg.textContent = ''; w.__mxCheck = { host: j.host, score: j.score, token: j.token }; render(j); track('website_check', { score: j.score >= 80 ? 'hoch' : j.score >= 55 ? 'mittel' : 'niedrig' }); if (!spam) sendLead(contact); }
+          if (j && j.ok) { msg.textContent = ''; w.__mxCheck = { host: j.host, score: j.score, token: j.token }; last = j; track('website_check', { score: j.score >= 80 ? 'hoch' : j.score >= 55 ? 'mittel' : 'niedrig' }); openDlg('wahl'); }
           else fail((j && j.message) || MSG[j && j.error] || MSG.server);
         })
         .catch(function () { fail('Die Prüfung hat zu lange gedauert oder die Verbindung ist abgebrochen. Bitte versuchen Sie es erneut.'); })
