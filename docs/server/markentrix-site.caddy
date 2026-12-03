@@ -73,6 +73,13 @@
         header @longcache Cache-Control "public, max-age=31536000, immutable"
         @imgcache path /img/*
         header @imgcache Cache-Control "public, max-age=2592000"
+        # Seiten (HTML), Sitemap, robots.txt, llms.txt und PHP-Antworten: Browser fragen bei jedem Aufruf nach (ETag), damit neue Fassungen sofort erscheinen.
+        # Ohne diese Regel darf Chrome Seiten nach eigener Schätzung stundenlang aus dem Zwischenspeicher zeigen.
+        @pages {
+                not path /assets/* /fonts/* /img/* /audio/* /karte/* /beispiel/*/*.css /beispiel/*/*.js
+                not path *.webp *.png *.jpg *.jpeg *.svg *.woff2 *.mp3 *.pdf *.ico *.js *.css
+        }
+        header @pages Cache-Control "no-cache"
 
         # PHP-Endpunkte: nur diese drei Dateien (Formular, Website-Check, Google-Bewertungen), alles andere mit .php -> 404
         @otherphp {
