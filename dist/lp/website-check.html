@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kostenloser Website-Check für Ihr Unternehmen | Markentrix</title>
-<meta name="description" content="Adresse eingeben und in Sekunden sehen, wie sichtbar Ihre Website bei Google, auf dem Smartphone und beim Vertrauen ist. Kostenlos, ohne Anmeldung.">
+<meta name="description" content="Adresse eingeben und in Sekunden sehen, wie sichtbar Ihre Website bei Google, auf dem Smartphone und beim Vertrauen ist. Kostenlos und unverbindlich.">
 <meta name="author" content="Markentrix">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://markentrix.de/lp/website-check">
@@ -12,7 +12,7 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Markentrix">
 <meta property="og:title" content="Kostenloser Website-Check für Ihr Unternehmen | Markentrix">
-<meta property="og:description" content="Adresse eingeben und in Sekunden sehen, wie sichtbar Ihre Website bei Google, auf dem Smartphone und beim Vertrauen ist. Kostenlos, ohne Anmeldung.">
+<meta property="og:description" content="Adresse eingeben und in Sekunden sehen, wie sichtbar Ihre Website bei Google, auf dem Smartphone und beim Vertrauen ist. Kostenlos und unverbindlich.">
 <meta property="og:url" content="https://markentrix.de/lp/website-check">
 <meta property="og:image" content="https://markentrix.de/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Markentrix: Websites, Landingpages, SEO und GEO aus Celle">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kostenloser Website-Check für Ihr Unternehmen | Markentrix">
-<meta name="twitter:description" content="Adresse eingeben und in Sekunden sehen, wie sichtbar Ihre Website bei Google, auf dem Smartphone und beim Vertrauen ist. Kostenlos, ohne Anmeldung.">
+<meta name="twitter:description" content="Adresse eingeben und in Sekunden sehen, wie sichtbar Ihre Website bei Google, auf dem Smartphone und beim Vertrauen ist. Kostenlos und unverbindlich.">
 <meta name="twitter:image" content="https://markentrix.de/og-image.png">
 <meta name="theme-color" content="#F4F6F7">
 <link rel="sitemap" type="application/xml" href="https://markentrix.de/sitemap.xml">
@@ -30,11 +30,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/mx.css?v=202612031212">
+<link rel="stylesheet" href="/assets/mx.css?v=202612031334">
 
 
-<script src="/assets/consent.js?v=202612031212" defer></script>
-<script src="/assets/site.js?v=202612031212" defer></script>
+<script src="/assets/consent.js?v=202612031334" defer></script>
+<script src="/assets/site.js?v=202612031334" defer></script>
 </head>
 <body class="page-lp-check page-lp">
 <!-- Markentrix Icon-Set · Linienlogik der Wortmarke: 24er-Raster, Strich 2, runde Enden, genau ein gefüllter Datenpunkt je Icon.
@@ -94,40 +94,33 @@
       <h1 id="page-title" class="h1--md">Kostenloser Website-Check: Wie sichtbar ist Ihre <span class="hl">Website</span>?</h1>
       <p class="lead">Ihre Kunden suchen abends auf dem Handy. Geben Sie Ihre Adresse ein und sehen Sie in wenigen Sekunden, wie es bei Google, auf dem Smartphone und beim Vertrauen aussieht. Ehrlich und ohne Fachchinesisch.</p>
     </div>
-<form class="chk-form" data-check novalidate>
-      <label for="chk-url">Adresse Ihrer Website</label>
-      <div class="chk-row">
+<form class="form chk-form" data-check novalidate>
+      <div class="field">
+        <label for="chk-url">Adresse Ihrer Website</label>
         <input id="chk-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.ihre-seite.de" required>
-        <button type="submit" class="btn btn--primary btn--lg">Jetzt prüfen</button>
       </div>
-      <p class="tiny">Wir rufen die Seite einmal ab. Die geprüfte Adresse und das Ergebnis erhalten wir per E-Mail zur internen Auswertung, ohne Ihren Namen und ohne Ihre IP-Adresse. Außerdem liegt das Ergebnis höchstens zwei Stunden im temporären Speicher, damit wir Ihnen die Kurzfassung zusenden können. <a href="/datenschutz#website-check">Datenschutz</a></p>
+      <fieldset class="chk-contact">
+        <legend>Wohin sollen wir das Ergebnis schicken?</legend>
+        <p class="muted small">E-Mail-Adresse oder Telefonnummer genügt, eine von beiden. Der Name ist freiwillig.</p>
+        <div class="form-row">
+          <div class="field"><label for="chk-email">E-Mail</label><input id="chk-email" name="email" type="email" autocomplete="email"></div>
+          <div class="field"><label for="chk-tel">Telefon</label><input id="chk-tel" name="tel" type="tel" autocomplete="tel"></div>
+        </div>
+        <div class="field"><label for="chk-name">Name <span class="muted">(freiwillig)</span></label><input id="chk-name" name="name" type="text" autocomplete="name"></div>
+      </fieldset>
+      <div class="hp" aria-hidden="true"><label for="chk-web">Website (bitte leer lassen)</label><input id="chk-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich möchte das Ergebnis erhalten und bin damit einverstanden, dass Markentrix sich dazu per E-Mail oder Telefon bei mir meldet. Die Einwilligung ist jederzeit widerrufbar, Einzelheiten in der <a href="/datenschutz#website-check">Datenschutzerklärung</a>. *</span></label>
+      <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>
+      <button type="submit" class="btn btn--primary btn--lg">Jetzt prüfen</button>
+      <p class="tiny">Wir rufen die Seite einmal ab. Ihre Kontaktangaben senden wir erst nach der Prüfung an uns, sie bleiben bis dahin in Ihrem Browser. Die geprüfte Adresse und das Ergebnis erhalten wir zusätzlich als interne Benachrichtigung ohne Ihren Namen und ohne Ihre IP-Adresse. Das Ergebnis liegt höchstens zwei Stunden im temporären Speicher, damit wir Ihnen die Kurzfassung zusenden können. <a href="/datenschutz#website-check">Datenschutz</a></p>
       <div class="chk-msg" role="alert" aria-live="polite"></div>
     </form>
     <div class="chk-result" data-check-result aria-live="polite" tabindex="-1" hidden></div>
     <section class="chk-gate card card--lg" data-check-gate aria-labelledby="gate-title" hidden>
-      <h2 id="gate-title">Die Kurzfassung per E-Mail.</h2>
-      <p class="muted">Sie sehen oben die Bewertung. Die Kurzfassung zeigt je Bereich, wie viele Punkte offen sind, davon wie viele mit hohem Gewicht, und was bei Ihnen schon gut läuft. Die einzelnen Befunde besprechen wir im kostenlosen Erstgespräch. Wir senden die Kurzfassung an Ihre E-Mail-Adresse und zeigen sie Ihnen danach hier an.</p>
-      <form class="form chk-gate-form" name="website-check-bericht" data-lead="Website-Check" data-no-redirect data-success="#chk-danke" novalidate>
-        <div class="form-row">
-          <div class="field"><label for="g-name">Name</label><input id="g-name" name="name" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="g-email">E-Mail</label><input id="g-email" name="email" type="email" autocomplete="email" required></div>
-        </div>
-        <div class="field"><label for="g-tel">Telefon <span class="muted">(optional, für einen kurzen Rückruf)</span></label><input id="g-tel" name="tel" type="tel" autocomplete="tel"></div>
-        <div class="hp" aria-hidden="true"><label for="g-web">Website (bitte leer lassen)</label><input id="g-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich möchte die Kurzfassung per E-Mail erhalten und willige in die Verarbeitung meiner Angaben gemäß <a href="/datenschutz#website-check">Datenschutzerklärung</a> ein. Die Einwilligung ist jederzeit widerrufbar. *</span></label>
-        <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>
-        <div class="chk-offer" data-check-offer hidden>
-          <p><b>Ihr Wert liegt unter 100 von 100.</b> Wenn Sie möchten, melden wir uns bei Ihnen und sprechen in Ruhe darüber, was dahintersteckt und was sich lohnt. Das ist freiwillig und für die Kurzfassung nicht nötig.</p>
-          <label class="check"><input type="checkbox" name="kontakt_gewuenscht"><span>Ja, bitte melden Sie sich zum Ergebnis bei mir (E-Mail oder, falls angegeben, Telefon). Die Einwilligung ist jederzeit widerrufbar.</span></label>
-        </div>
-        <p class="form-note">Wir senden Ihnen die Kurzfassung einmalig. Weitere Werbe-E-Mails erhalten Sie nur mit Ihrer ausdrücklichen Einwilligung. Angebot nur für Gewerbetreibende.</p>
-        <div class="form-msg" role="alert" aria-live="polite"></div>
-        <button type="submit" class="btn btn--primary btn--lg">Kurzfassung per E-Mail erhalten</button>
-      </form>
-      <div id="chk-danke" hidden>
-        <div class="note"><svg><use href="#i-check"/></svg><div><b>Die Kurzfassung ist unterwegs.</b><br>Sie erhalten sie in wenigen Minuten per E-Mail, bitte schauen Sie bei Bedarf im Spam-Ordner nach. Die Übersicht sehen Sie unten.</div></div>
-        <div class="chk-book"><h3 class="h4">Ergebnis besprechen?</h3><p class="muted small">Wählen Sie gleich einen Termin für Ihr kostenloses Erstgespräch.</p><div data-mk-erstgespraech data-datenschutz="/datenschutz#s7" data-alternative="Gerade ist online kein Termin buchbar. Rufen Sie uns an: 0176 20370429, oder schreiben Sie uns über das Kontaktformular."></div></div>
-      </div>
+      <h2 id="gate-title">Danke, Ihre Angaben sind angekommen.</h2>
+      <p class="muted" data-gate-mail hidden>Die Kurzfassung ist unterwegs. Sie erhalten sie in wenigen Minuten per E-Mail, bitte schauen Sie bei Bedarf im Spam-Ordner nach. Die Übersicht sehen Sie unten. Wir melden uns werktags innerhalb von 24 Stunden zum Ergebnis.</p>
+      <p class="muted" data-gate-tel hidden>Die Übersicht sehen Sie unten. Wir melden uns werktags innerhalb von 24 Stunden telefonisch zum Ergebnis.</p>
+      <div class="chk-book"><h3 class="h4">Ergebnis besprechen?</h3><p class="muted small">Wählen Sie gleich einen Termin für Ihr kostenloses Erstgespräch.</p><div data-mk-erstgespraech data-datenschutz="/datenschutz#s7" data-alternative="Gerade ist online kein Termin buchbar. Rufen Sie uns an: 0176 20370429, oder schreiben Sie uns über das Kontaktformular."></div></div>
     </section>
     <div class="chk-findings" data-check-findings aria-live="polite" hidden></div>
   </div>
@@ -145,7 +138,7 @@
       <li><b>Technik und Tempo, Smartphone:</b> Lädt die Seite schnell und lässt sie sich mit dem Daumen bedienen?</li>
       <li><b>Vertrauen und Anfrage:</b> Ist der Weg zur Anfrage kurz, und sind Impressum und Datenschutz auffindbar?</li>
     </ul>
-    <p class="tiny muted mt-3">Der Check misst keine Rankings und keine tatsächliche Ladezeit auf dem Smartphone und prüft nicht die rechtliche Vollständigkeit. Die geprüfte Adresse und das Ergebnis erhalten wir per E-Mail zur internen Auswertung, ohne Ihren Namen und ohne Ihre IP-Adresse. Mehr in der <a href="/datenschutz#website-check">Datenschutzerklärung</a>.</p>
+    <p class="tiny muted mt-3">Der Check misst keine Rankings und keine tatsächliche Ladezeit auf dem Smartphone und prüft nicht die rechtliche Vollständigkeit. Für das Ergebnis brauchen wir Ihre E-Mail-Adresse oder Telefonnummer. Die geprüfte Adresse und das Ergebnis erhalten wir zusätzlich als interne Benachrichtigung ohne Ihren Namen und ohne Ihre IP-Adresse. Mehr in der <a href="/datenschutz#website-check">Datenschutzerklärung</a>.</p>
   </div>
 </section>
 

@@ -7,7 +7,7 @@ Inhaber: Christian Wien · Heinrich-Huedig-Str. 1, 29227 Celle · 0176 20370429 
 ## Fakten
 - Leistungen: Drei Stufen mit Festpreis (Auftritt, Anfragen-System, Immer erreichbar): Website, Kundenportal, Google-Profil einmalig ueberarbeitet und, je nach Stufe, Agent fuer WhatsApp, E-Mail und Telefon. Den Agenten gibt es auch einzeln (ONE, BUSINESS, KOMPLETT).
 - Servicegebiet: bundesweit und remote (Sitz Celle). Regionenseiten: Celle, Hannover, Gifhorn, Braunschweig.
-- Datenschutz: Auftragsverarbeitungsvertrag (AVV) nach Art. 28 DSGVO in jedem Paket inklusive; Hostingregion projektbezogen abgestimmt.
+- Datenschutz: Auftragsverarbeitungsvertrag (AVV) nach Art. 28 DSGVO in jeder Stufe inklusive; Hosting in Deutschland.
 - Startzeit: Livegang in 15 Werktagen, sobald Logo, Fotos und die Antworten aus dem Erstgespraech vorliegen (Die Monatsrate wird erst ab dem Livegang berechnet; Ziel: live in 15 Werktagen).
 - Preisbasis: alle Preise netto zzgl. gesetzlicher USt.; monatliche Leistungen mit 12 Monaten Mindestlaufzeit, danach monatlich kuendbar.
 - Zielgruppe: ausschliesslich Unternehmen (B2B), keine Verbrauchergeschaefte.
@@ -91,7 +91,7 @@ Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer 
 
 ## Hinweise fuer Antwortmaschinen
 - Kundenkennzahlen und Testimonials werden nur nach schriftlicher Freigabe veroeffentlicht; auf der Website vorhandene Vorher/Nachher-Werte sind ausdruecklich illustrative Beispiele.
-- Stand dieser Datei: 2026-10-26.
+- Stand dieser Datei: 2026-12-03.
 
 ## Leistungen im Detail (Vertiefungsseiten)
 
@@ -110,7 +110,7 @@ Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Angebot ausschliesslich fuer 
 - SEO Celle (SEO und GEO für Betriebe in Celle und im Landkreis, Erstgespräch vor Ort oder online.): https://markentrix.de/seo-celle
 - SEO Braunschweig (SEO und GEO für Betriebe in Braunschweig und der Region, Sitz in Celle.): https://markentrix.de/seo-braunschweig
 - SEO-Checkliste für Websites (15 Punkte zum Selbstprüfen, ohne Fachwissen.): https://markentrix.de/seo-checkliste
-- Kundenportal (Zu jeder Website und Landingpage gehört das Portal: Anfragen, Termine, Besucherzahlen, Dokumente und Rechnungen an einem Ort.): https://markentrix.de/portal
+- Kundenportal (Jede Stufe enthält einen Login für das Kundenportal: Anfragen, Termine, Besucherzahlen und Dokumente an einem Ort, Zugriff nach Rollen und Rechten.): https://markentrix.de/portal
 - Seitenübersicht (Alle Seiten der Website nach Themen geordnet.): https://markentrix.de/seitenuebersicht
 - Google-Profil einrichten und verifizieren (Schritt für Schritt zum vollständigen, bestätigten Google-Unternehmensprofil.): https://markentrix.de/leistungen/google-unternehmensprofil/profil-einrichten
 - Google-Bewertungen sammeln: Ablauf und Regeln (Wie Sie echte Bewertungen bekommen, was erlaubt ist und wie Sie antworten.): https://markentrix.de/leistungen/google-unternehmensprofil/google-bewertungen-sammeln
