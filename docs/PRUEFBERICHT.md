@@ -771,3 +771,9 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Änderung:** Auf der Startseite neuer Abschnitt „Vertriebler und Fotograf gesucht“ (`#mitarbeit`, vor dem Erstgespräch) mit Link auf `/partner-werden`. Fußlink umbenannt in „Mitarbeit: Vertrieb und Fotografie“. Der Abschnitt war am 30.11. (Paket A) von der Startseite entfernt worden; Rückbau auf Wunsch des Inhabers. Texte nennen nur, was `/partner-werden` bereits sagt (Provision, Projektbasis).
 - **Geprüft:** Build, Gate 0 Fehler, axe über alle Seiten.
 - **Nicht geprüft:** Bewerbungsformular auf `/partner-werden` in dieser Runde nicht erneut getestet; Rechtsprüfung der Selbstständigen-/Provisionsformulierungen offen (Scheinselbstständigkeit, Provisionsvertrag).
+
+## Nachtrag 03.12.2026: /mittelstand, Abschnitt „Für Ihr Team“
+
+- **Änderung:** Neuer Abschnitt `#team` auf `/mittelstand` nach dem Portal-Login: drei Karten (Vertrieb, Büro und Zentrale, Geschäftsführung) mit der Sicht der Mitarbeiter auf das Portal. Inhalte nur aus bereits festgelegten Aussagen (Anfragen an einem Ort, Mitteilung aufs Handy, Termine und Rückruf-Anfragen, Rollen und Rechte, Protokollierung, bis zu 5 Zugänge, Übergabe nach vorab festgelegten Regeln). Hinweis ohne Ergebniszusage.
+- **Geprüft:** Build, Gate 0 Fehler, axe über alle Seiten 0 Auffälligkeiten, Layout 1280 und 390 px ohne Seitwärtsscroll.
+- **Nicht geprüft:** Live-Seite; ob die Rollenaufteilung (Vertrieb/Büro/Geschäftsführung) in jedem Portal-Setup so umsetzbar ist, ist mit dem Portal-Stand abzugleichen (OFFEN: Rollenmodell im Portal gegen den Text prüfen).
