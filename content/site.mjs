@@ -247,3 +247,59 @@ export const redirects = [
   ['/baggerarbeiten', '/news/baggerarbeiten/'], ['/forstmulchen', '/news/forstmulchen/'], ['/forstraupe-moritz', '/news/forstraupe-moritz/'],
   ['/feed', '/news/'], ['/author/lena', '/news/'], ['/author/sophie', '/news/'],
 ];
+
+// Saisonkalender – Richtwerte, je nach Witterung und Auftrag (vom Kunden zu bestätigen)
+export const season = {
+  flaechenvorbereitung: [9, 10, 11, 12, 1, 2, 3], kulturpflege: [5, 6, 7, 8, 9], 'holz-ruecken': [10, 11, 12, 1, 2, 3], 'baeume-kneifen': [10, 11, 12, 1, 2],
+  'holz-hacken': [10, 11, 12, 1, 2, 3, 4], forstfraesen: [9, 10, 11, 12, 1, 2, 3, 4], pflanzvorbereitungen: [9, 10, 11, 2, 3, 4],
+  wegebau: [4, 5, 6, 7, 8, 9, 10], 'seitenraender-schlegeln': [6, 7, 8, 9, 10], winterdienst: [11, 12, 1, 2, 3], baufeldraeumung: [10, 11, 12, 1, 2],
+  duengung: [2, 3, 4, 5, 8, 9, 10], aussaat: [3, 4, 5], pflanzenschutz: [4, 5, 6], haeckseln: [5, 6, 7, 9, 10], gruenland: [5, 6, 7, 8, 9], transport: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+};
+
+// Regionale Einstiegsseiten – rund um den Standort Celle (Auswahl vom Kunden zu bestätigen)
+export const regionPages = [
+  {
+    slug: 'forstmulchen-celle', title: 'Forstmulchen im Raum Celle', seo: 'Forstmulchen im Raum Celle & der Südheide', img: 'forstmulcher-2', sector: 'forstwirtschaft',
+    lead: 'Kalamitätsflächen, Windwurf, verbuschte Bestände: Von Celle aus bereiten wir Forstflächen in der Südheide und im ganzen Umland für die Wiederaufforstung vor.',
+    paras: [
+      'Bevor gepflanzt oder gesät werden kann, muss die Fläche frei sein. Unsere Forstmulcher zerkleinern Schlagabraum, Stubben und Strauchwerk direkt auf der Fläche. Die Mulchschicht bleibt liegen, schützt den Boden und wird zu Humus.',
+      'Je nach Fläche setzen wir den passenden Mulcher ein: für starke Stämme den FAE UMH/S 225, der Holz bis 40 cm Durchmesser verarbeitet, für Randstreifen und unebenes Gelände den Seitenmulcher. Wo Pflanzreihen gebraucht werden, folgen Streifenfräse, TTS-Gerät oder Waldstreifenpflug.',
+      'Als RAL-zertifizierter Betrieb für Holzernte und Waldverjüngung arbeiten wir für private Waldbesitzer, Forstbetriebsgemeinschaften und Forstämter.',
+    ],
+    services: ['flaechenvorbereitung', 'pflanzvorbereitungen', 'forstfraesen', 'kulturpflege'],
+    facts: ['Mulchen von Stämmen bis 40 cm Durchmesser', 'Arbeitsbreiten von 2,00 bis 2,50 m', 'Fräsen bis 40 cm Arbeitstiefe', 'RAL-zertifiziert: GZ 224/1 und GZ 224/3'],
+  },
+  {
+    slug: 'winterdienst-landkreis-celle', title: 'Winterdienst im Landkreis Celle', seo: 'Winterdienst für Kommunen im Landkreis Celle', img: 'winterdienst-1', sector: 'kommunal',
+    lead: 'Räumen und Streuen für Gemeinden, Bauhöfe und Unternehmen: Unsere Schlepper mit Schild und Streuer sind vom Standort Celle aus schnell auf der Strecke.',
+    paras: [
+      'Wenn es schneit oder glatt wird, zählt Verlässlichkeit. Wir übernehmen das Räumen und Streuen von Straßen, Wegen, Parkplätzen und Gewerbeflächen – als feste Tour für die ganze Saison oder zur Verstärkung des eigenen Bauhofs.',
+      'Zur Verfügung stehen vier Schneeräumschilde mit 3 m Arbeitsbreite, ein Schneepflug mit bis zu 3,30 m, mehrere Streuer für Salz und Sand mit Streubreiten von 1 bis 8 m sowie eine Kehrmaschine für Gehwege und enge Bereiche.',
+      'Sprechen Sie uns vor dem Winter an, damit wir Strecken, Zeiten und Streumittel gemeinsam festlegen können.',
+    ],
+    services: ['winterdienst', 'wegebau', 'seitenraender-schlegeln'],
+    facts: ['4 Schneeräumschilde mit 3 m Arbeitsbreite', 'Schneepflug mit bis zu 3,30 m', 'Streuer für Salz und Sand, 1 bis 8 m Streubreite', 'Kehrmaschine für Gehwege'],
+  },
+  {
+    slug: 'wegebau-celle', title: 'Wegebau und Wegepflege im Raum Celle', seo: 'Wegebau & Wegepflege im Raum Celle', img: 'wegebau-4', sector: 'kommunal',
+    lead: 'Schlaglöcher, Auswaschungen, zugewachsene Ränder: Wir bringen Wirtschafts-, Forst-, Rad- und Wanderwege rund um Celle wieder in Form.',
+    paras: [
+      'Wassergebundene Wege müssen nicht neu gebaut werden, um wieder gut befahrbar zu sein. Unsere Wegepflegemaschine HEN WPF 200 fräst die Verschleißdecke bis 15 cm tief auf, mischt das vorhandene Material neu, stellt das Ablaufprofil her und verdichtet in einem Arbeitsgang.',
+      'Das spart Material und Transporte: Zusätzlicher Schotter wird nur dort eingebaut, wo er wirklich fehlt. Die Seitenränder halten wir mit dem Schlegelmulcher frei, damit Wasser ablaufen kann und der Weg länger hält.',
+      'Wir arbeiten für Gemeinden, Realverbände, Forstbetriebe und private Eigentümer.',
+    ],
+    services: ['wegebau', 'seitenraender-schlegeln', 'baufeldraeumung'],
+    facts: ['Fräsen, Mischen, Profilieren und Verdichten in einem Arbeitsgang', 'Arbeitsbreite 2 m', 'Aufbereitung bis 15 cm Tiefe', 'Körnungen von 0 bis 60 mm'],
+  },
+  {
+    slug: 'lohnunternehmen-celle', title: 'Lohnunternehmen in Celle', seo: 'Lohnunternehmen in Celle: Häckseln, Düngung, Ernte', img: 'haeckseln-1', sector: 'landwirtschaft',
+    lead: 'Vom Güllefahren im Frühjahr bis zur Maisernte im Herbst: Wir sind als Lohnunternehmen für landwirtschaftliche Betriebe und Biogasanlagen im Raum Celle unterwegs.',
+    paras: [
+      'Nicht jede Maschine lohnt sich für den einzelnen Betrieb. Wir übernehmen einzelne Arbeitsgänge oder die komplette Kette: mähen, wenden, schwaden, häckseln oder pressen, abfahren, Silo bauen und festwalzen.',
+      'Für die Ernte stehen zwei Feldhäcksler Fendt Katana 650 mit Maisgebiss, Pickup und Direktschneidwerk bereit. Gülle und Gärreste bringen wir mit dem 25-m³-Fass aus, Zubringer liefern nach. Rüben und Mais drillen wir mit Einzelkornsätechnik, gehackt wird kameragesteuert mit der Einböck Chopstar.',
+      'Alle Aufträge dokumentieren wir digital mit AGRARMONITOR – schlaggenau und in Echtzeit.',
+    ],
+    services: ['haeckseln', 'duengung', 'gruenland', 'aussaat', 'pflanzenschutz', 'transport'],
+    facts: ['2 Feldhäcksler Fendt Katana 650', 'Güllefass mit 25 m³ Ladevolumen', 'Schmetterlingsmähwerk mit 9,40 m Arbeitsbreite', '12-reihige kameragesteuerte Hacke'],
+  },
+];

@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { company as C, sectors, services, values, timeline, agrarmonitor, team, job, news, faqs, alts, showcase, facts, region, redirects } from './content/site.mjs';
+import { company as C, sectors, services, values, timeline, agrarmonitor, team, job, news, faqs, alts, showcase, facts, region, redirects, season, regionPages } from './content/site.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const ART = process.env.ARTIFACT_OUT; // Vorschau-Variante: Links mit index.html, Startseite als Fragment
@@ -65,7 +65,7 @@ const label = (t, tag = 'p', cls = '') => `<${tag} class="label ${cls}"><span cl
 
 /* ------------------------------------------------------------------ Layout */
 const navLinks = [
-  ['leistungen/', 'Leistungen'], ['unternehmen/', 'Unternehmen'], ['karriere/', 'Karriere'], ['news/', 'Aktuelles'],
+  ['leistungen/', 'Leistungen'], ['technik/', 'Technik'], ['unternehmen/', 'Unternehmen'], ['karriere/', 'Karriere'], ['news/', 'Aktuelles'],
 ];
 const werkstattArea = { id: 'werkstatt', nr: '04', short: 'Werkstatt', swap: 'Ihre Maschinen', heroImg: 'transport-3' };
 const areas = [...sectors, werkstattArea];
@@ -91,11 +91,12 @@ function header(path) {
       <a href="{root}unternehmen/" data-img="gruenland-1"><small>02</small>Unternehmen</a>
       <a href="{root}karriere/" data-img="maehen"><small>03</small>Karriere</a>
       <a href="{root}news/" data-img="forstmulcher-2"><small>04</small>Aktuelles</a>
-      <a href="{root}kontakt/" data-img="beratung"><small>05</small>Kontakt</a>
+      <a href="{root}technik/" data-img="haeckseln-1"><small>05</small>Technik</a>
+      <a href="{root}kontakt/" data-img="beratung"><small>06</small>Kontakt</a>
     </nav>
     <div class="menu__side">
       <div class="menu__preview" aria-hidden="true">
-        ${['bagger-forst', 'baeume-kneifen-1', 'gruenland-1', 'maehen', 'forstmulcher-2', 'beratung'].map((n, i) => `<img data-name="${n}" data-src="{root}assets/img/${n}-800.webp" alt=""${i === 0 ? ' class="is-on"' : ''}>`).join('')}
+        ${['bagger-forst', 'baeume-kneifen-1', 'gruenland-1', 'maehen', 'forstmulcher-2', 'haeckseln-1', 'beratung'].map((n, i) => `<img data-name="${n}" data-src="{root}assets/img/${n}-800.webp" alt=""${i === 0 ? ' class="is-on"' : ''}>`).join('')}
       </div>
       <div class="menu__cols">
         ${sectors.map((s) => `<div><a class="label" href="{root}leistungen/${s.id}/">${s.short}</a><ul>${svcOf(s.id).map((x) => `<li><a href="{root}${x.path}">${x.title}</a></li>`).join('')}</ul></div>`).join('')}<div><a class="label" href="{root}leistungen/werkstatt/">Werkstatt</a></div>
@@ -142,7 +143,7 @@ function footer() {
     <nav class="ftr__col" aria-label="Leistungen"><p class="label">Leistungen</p>
       ${sectors.map((s) => `<a href="{root}leistungen/${s.id}/">${s.short}</a>`).join('')}<a href="{root}leistungen/werkstatt/">Werkstatt</a><a href="{root}leistungen/">Alle Leistungen</a></nav>
     <nav class="ftr__col" aria-label="Unternehmen"><p class="label">Unternehmen</p>
-      <a href="{root}unternehmen/">Über uns</a><a href="{root}karriere/">Karriere</a><a href="{root}news/">Aktuelles</a><a href="{root}faq/">FAQ</a><a href="{root}kontakt/">Kontakt</a></nav>
+      <a href="{root}unternehmen/">Über uns</a><a href="{root}technik/">Technik</a><a href="{root}karriere/">Karriere</a><a href="{root}news/">Aktuelles</a><a href="{root}faq/">FAQ</a><a href="{root}kontakt/">Kontakt</a></nav>
     <div class="ftr__col"><p class="label">Kontakt</p>
       <a href="${C.phoneHref}">${C.phone}</a><a href="mailto:${C.email}">${C.email}</a>
       <span>${C.street}<br>${C.city}</span><span>${C.hours}</span></div>
@@ -198,6 +199,7 @@ ${(shy ? shyText(body + (cta ? contactBlock() : '')) : body).replace(/<h2 class=
 ${footer()}
 <div class="mbar" data-mbar><a class="mbar__call" href="${C.phoneHref}">${ICONS.phone}<span>Anrufen</span></a><a class="mbar__ask" href="${path === 'kontakt/' ? '#f-name' : '{root}kontakt/'}"><span>Anfrage stellen</span>${ARROW}</a></div>
 <dialog class="lb" aria-label="Bildansicht"><button class="lb__x" type="button" aria-label="Schließen">×</button><button class="lb__nav lb__prev" type="button" aria-label="Vorheriges Bild">‹</button><img alt=""><button class="lb__nav lb__next" type="button" aria-label="Nächstes Bild">›</button><p class="lb__cap"></p></dialog>
+<a class="rings" href="#top" aria-label="Nach oben" data-rings><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="7"/></svg></a>
 <div class="cursor" aria-hidden="true"><span></span></div>
 <script src="{root}assets/js/main.js" defer></script>
 </body>
@@ -268,6 +270,8 @@ function home() {
   </div>
 </section>
 
+<div class="now" data-now hidden><div class="wrap now__in"><span class="now__label">Aktuell im <b data-month></b></span><span class="now__links">${sectors.flatMap((q) => svcOf(q.id)).filter((x) => (season[x.slug] || []).length < 12).map((x) => `<a href="{root}${x.path}" data-m="${(season[x.slug] || []).join(' ')}">${x.title}</a>`).join('')}</span><a class="now__all" href="{root}leistungen/#saison">Saisonkalender</a></div></div>
+
 <section class="idx-sec">
   <div class="wrap">
     <h2 class="display" data-split>Was wir für Sie übernehmen</h2>
@@ -315,7 +319,7 @@ function home() {
 
 <section class="sec specs-sec">
   <div class="wrap specs-sec__in">
-    <div><h2 class="display" data-split>Was unsere Maschinen leisten</h2><p data-reveal>Ein Auszug aus unserem Maschinenpark. Alle technischen Daten finden Sie auf den Leistungsseiten.</p></div>
+    <div><h2 class="display" data-split>Was unsere Maschinen leisten</h2><p data-reveal>Ein Auszug aus unserem Maschinenpark.</p><div data-reveal>${btn('{root}technik/', 'Alle Maschinen ansehen', 'dark')}</div></div>
     <ul class="speclist" data-stagger>
       ${facts.map((f) => `<li data-reveal><a href="{root}${f.href}"><span>${f.label}</span><strong>${f.n} ${f.unit === '×' ? 'Stück' : f.unit}</strong></a></li>`).join('')}
     </ul>
@@ -356,6 +360,7 @@ const regionSection = () => `
     <div>
       <p class="lead" data-reveal>${region.text}</p>
       <ul class="area__list" data-stagger>${region.points.map((t) => `<li data-reveal>${ICONS.pin}<span>${t}</span></li>`).join('')}</ul>
+      <p class="area__more" data-reveal>Häufig angefragt: ${regionPages.map((r) => `<a href="{root}einsatzgebiet/${r.slug}/">${r.title}</a>`).join(', ')}</p>
       <div data-reveal>${btn('{root}kontakt/', 'Einsatz anfragen', 'dark')}</div>
     </div>
   </div>
@@ -397,7 +402,16 @@ function leistungen() {
     { nr: '04', title: 'Werkstatt', text: 'Wir bieten jetzt auch einen Werkstattservice in unserem Hause an.', img: 'transport-3', href: 'leistungen/werkstatt/', items: [] },
   ];
   const body = `${pageHero({ kicker: 'Leistungsübersicht', title: 'Dienstleistungen', sub: 'Feld, Forst und Kommune – wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.', img: 'haeckseln-2', crumbs: [['leistungen/', 'Leistungen']] })}
-<section class="sec">
+<section class="sec cal-sec" id="saison">
+  <div class="wrap">
+    <div class="sec__head sec__head--row"><h2 class="display" data-split>Was wann ansteht</h2><p class="show__note" data-reveal>Richtwerte für die Hauptzeiten. Je nach Witterung und Auftrag verschieben sie sich – sprechen Sie uns einfach an.</p></div>
+    <div class="cal" data-cal data-reveal><table>
+      <thead><tr><th scope="col">Leistung</th>${['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map((m) => `<th scope="col">${m}</th>`).join('')}</tr></thead>
+      <tbody>${sectors.map((s) => `<tr class="cal__sec"><th colspan="13" scope="colgroup">${s.short}</th></tr>${svcOf(s.id).map((x) => `<tr><th scope="row"><a href="{root}${x.path}">${x.title}</a></th>${Array.from({ length: 12 }, (_, m) => `<td${(season[x.slug] || []).includes(m + 1) ? ' class="on"' : ''}>${(season[x.slug] || []).includes(m + 1) ? '<span class="sr-only">ja</span>' : ''}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody>
+    </table></div>
+  </div>
+</section>
+<section class="sec sec--flush">
   <div class="wrap rows">
     ${rows.map((r) => `
     <article class="row" data-reveal>
@@ -670,6 +684,70 @@ ${gallery(n.gallery || [], 'Bilder')}
   layout({ path: `news/${n.slug}/`, title: n.title, desc: n.lead, body, img: n.img });
 }
 
+/* ------------------------------------------------------------------ Technik & Einsatzgebiet */
+const BRANDS = ['Fendt', 'CLAAS', 'Pfanzelt', 'FAE', 'SaMASZ', 'KUHN', 'KRONE', 'Kverneland', 'Amazone', 'JOSKIN', 'FLIEGL', 'Feldbinder', 'GRIMME', 'Lemken', 'Einböck', 'Kemper', 'Capello', 'Jenz', 'Samson', 'KÖCKERLING', 'BERGMANN', 'Iseki', 'TMC', 'HEN', 'LELY', 'Rauch', 'Saphir', 'Limpar', 'Schmitz', 'Woodcracker'];
+function machines() {
+  const map = new Map();
+  for (const x of allSvc) for (const sec of x.sections) for (const c of sec.cards) {
+    if (!c.title || !c.lists.length) continue;
+    const name = c.title.replace(/^\d+ x /, '');
+    const key = name.toLowerCase();
+    const brand = BRANDS.find((b) => new RegExp(`(^|[^a-zäöü])${b}`, 'i').test(name + ' ' + (c.kicker || ''))) || '';
+    if (!map.has(key)) map.set(key, { name, kicker: c.kicker, lists: c.lists, brand, svcs: [] });
+    const m = map.get(key);
+    if (!m.svcs.includes(x)) m.svcs.push(x);
+  }
+  return [...map.values()];
+}
+function technik() {
+  const list = machines();
+  const brands = [...new Set(list.map((m) => m.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
+  const body = `${pageHero({ kicker: 'Maschinenpark', title: 'Unsere Technik', sub: `${list.length} Maschinen und Geräte für Forst, Kommune und Landwirtschaft – mit allen technischen Daten.`, crumbs: [['technik/', 'Technik']], light: true })}
+<section class="sec">
+  <div class="wrap">
+    <div class="filt" data-filter>
+      <div class="filt__tabs" role="group" aria-label="Bereich"><button type="button" class="is-on" data-sector="">Alle</button>${sectors.map((x) => `<button type="button" data-sector="${x.id}">${x.short}</button>`).join('')}</div>
+      <label class="filt__brand">Hersteller <select data-brand><option value="">Alle Hersteller</option>${brands.map((b) => `<option>${b}</option>`).join('')}</select></label>
+      <p class="filt__count" aria-live="polite"><b>${list.length}</b> Maschinen</p>
+    </div>
+    <div class="mcards">
+      ${list.map((m) => `<details class="mcard" data-sectors="${[...new Set(m.svcs.map((v) => v.sector))].join(' ')}" data-brand="${m.brand}"><summary class="mcard__head">${m.kicker ? `<span class="mcard__kicker">${esc(m.kicker)}</span>` : ''}<h3>${esc(m.name)}</h3><span class="mcard__ico" aria-hidden="true"></span></summary><div class="mcard__body"><div class="mcard__lists">${m.lists.map((l) => `<div class="mcard__list">${l.label ? `<h4 class="label">${l.label}</h4>` : ''}<ul class="${/Technische Daten|Spezifikationen/.test(l.label) ? 'specs' : 'checks'}">${l.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div><p class="mcard__use">Im Einsatz bei: ${m.svcs.map((v) => `<a href="{root}${v.path}">${v.title}</a>`).join(', ')}</p></div></details>`).join('')}
+    </div>
+    <p class="filt__none" hidden>Für diese Auswahl gibt es keine Maschine.</p>
+  </div>
+</section>`;
+  layout({ cls: 'p-light', path: 'technik/', title: 'Maschinenpark & Technik', desc: `Der Maschinenpark des Lohnunternehmens Linneweh: ${list.length} Maschinen und Geräte von Fendt, CLAAS, Pfanzelt, FAE und weiteren Herstellern mit technischen Daten.`, body, img: 'haeckseln-1' });
+}
+function regionPage(r) {
+  const s = sectorOf(r.sector);
+  const list = r.services.map((k) => allSvc.find((x) => x.slug === k));
+  const body = `${pageHero({ kicker: 'Einsatzgebiet', title: r.title, sub: '', img: r.img, crumbs: [[`leistungen/${s.id}/`, s.short], [`einsatzgebiet/${r.slug}/`, r.title]], tall: true })}
+<section class="sec">
+  <div class="wrap reg">
+    <div class="reg__text">
+      <p class="lead" data-reveal>${r.lead}</p>
+      ${r.paras.map((t) => `<p data-reveal>${t}</p>`).join('')}
+      <div data-reveal>${btn('{root}kontakt/#anfrage', 'Einsatz anfragen', 'dark')}</div>
+    </div>
+    <aside class="reg__side">
+      <h2 class="label">Auf einen Blick</h2>
+      <ul class="specs">${r.facts.map((t) => `<li>${t}</li>`).join('')}</ul>
+      <div class="quick"><p class="label">Direkt anfragen</p><a class="quick__tel" href="${C.phoneHref}">${C.phone}</a><a class="ulink" href="mailto:${C.email}?subject=${encodeURIComponent('Anfrage: ' + r.title)}">${C.email}</a></div>
+    </aside>
+  </div>
+</section>
+<section class="sec sec--flush">
+  <div class="wrap">
+    <h2 class="display" data-split>Was wir dort übernehmen</h2>
+    <div class="slist" data-stagger>
+      ${list.map((x) => `<a href="{root}${x.path}" data-reveal><figure>${pic(x.hero, { alt: '', sizes: '160px' })}</figure><h3>${x.title}</h3><p>${x.teaser}</p>${ARROW}</a>`).join('')}
+    </div>
+    <p class="reg__note" data-reveal>Wir sind von Celle aus in ganz Niedersachsen im Einsatz, weitere Regionen nach Absprache. <a class="ulink" href="{root}leistungen/${s.id}/">Alle Leistungen im Bereich ${s.short}</a></p>
+  </div>
+</section>`;
+  layout({ path: `einsatzgebiet/${r.slug}/`, title: r.seo, desc: r.lead, body, img: r.img });
+}
+
 /* ------------------------------------------------------------------ Kontakt & Rechtliches */
 function kontakt() {
   const body = `${pageHero({ kicker: 'Wir sind für Sie da', title: 'Kontakt aufnehmen', sub: 'Das Team der Lohnunternehmen Linneweh GmbH &amp; Co. KG steht Ihnen gerne zur Seite.', crumbs: [['kontakt/', 'Kontakt']], light: true })}
@@ -685,17 +763,31 @@ function kontakt() {
         <li data-reveal>${ICONS.pin}<div><span class="label">Standort</span><span>${C.name}<br>${C.street} · ${C.city}</span><small>Vor Ort für Sie da: ${C.hours}</small><a class="ulink" href="${C.maps}" target="_blank" rel="noopener">Route planen ↗</a></div></li>
       </ul>
     </div>
-    <form class="kform" name="anfrage" method="POST" action="{root}kontakt/" data-netlify="true" netlify-honeypot="website" data-mailto="${C.email}" data-reveal novalidate>
+    <form class="kform" id="anfrage" name="anfrage" method="POST" action="{root}kontakt/" data-netlify="true" netlify-honeypot="website" data-mailto="${C.email}" data-wizard data-reveal novalidate>
       <input type="hidden" name="form-name" value="anfrage">
       <p class="kform__hp" aria-hidden="true"><label>Bitte leer lassen <input name="website" tabindex="-1" autocomplete="off"></label></p>
-      <p class="label">Projektanfrage</p>
-      <div class="f f--half"><label for="f-name">Name *</label><input id="f-name" name="name" autocomplete="name" required></div>
-      <div class="f f--half"><label for="f-tel">Telefon</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel"></div>
-      <div class="f f--half"><label for="f-mail">E-Mail *</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
-      <div class="f f--half"><label for="f-bereich">Bereich</label><select id="f-bereich" name="bereich"><option>Forstwirtschaft</option><option>Kommunal</option><option>Landwirtschaft</option><option>Werkstatt</option><option>Karriere</option><option>Sonstiges</option></select></div>
-      <div class="f"><label for="f-msg">Ihre Nachricht *</label><textarea id="f-msg" name="nachricht" rows="5" required></textarea></div>
-      <label class="kform__ok" for="f-ok"><input id="f-ok" name="einwilligung" type="checkbox" value="ja" required><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden. Mehr dazu in der <a href="{root}datenschutz/">Datenschutzerklärung</a>. *</span></label>
-      <button class="btn btn--wheat" type="submit"><span>Anfrage senden</span>${ARROW}</button>
+      <div class="wz__top"><p class="label">Projektanfrage</p><p class="wz__count" aria-live="polite">Schritt <b>1</b> von 3</p><div class="wz__bar"><i></i></div></div>
+      <fieldset class="wz__step" data-step="1">
+        <legend>Worum geht es?</legend>
+        <div class="wz__tiles">${[...sectors.map((x) => [x.id, x.short]), ['werkstatt', 'Werkstatt'], ['sonstiges', 'Etwas anderes']].map(([id, t], n) => `<label class="wz__tile"><input type="radio" name="bereich" value="${t}" data-key="${id}"${n === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>
+      </fieldset>
+      <fieldset class="wz__step" data-step="2">
+        <legend>Was sollen wir übernehmen?</legend>
+        ${sectors.map((x) => `<div class="wz__opts" data-for="${x.id}">${svcOf(x.id).map((v) => `<label class="wz__opt"><input type="checkbox" name="leistung" value="${v.title}"><span>${v.title}</span></label>`).join('')}</div>`).join('')}
+        <div class="wz__opts" data-for="werkstatt">${svcData.werkstatt.sections[0].cards[0].lists[0].items.map((t) => `<label class="wz__opt"><input type="checkbox" name="leistung" value="${t}"><span>${t}</span></label>`).join('')}</div>
+        <div class="f f--half"><label for="f-umfang">Fläche, Menge oder Umfang</label><input id="f-umfang" name="umfang" placeholder="z. B. 4 ha, 800 m Weg"></div>
+        <div class="f f--half"><label for="f-ort">Einsatzort</label><input id="f-ort" name="ort" autocomplete="address-level2" placeholder="Ort oder Gemeinde"></div>
+        <div class="f"><label for="f-zeit">Wann soll es losgehen?</label><select id="f-zeit" name="zeitraum"><option>Noch offen</option><option>So bald wie möglich</option><option>In den nächsten Wochen</option><option>In den nächsten Monaten</option></select></div>
+      </fieldset>
+      <fieldset class="wz__step" data-step="3">
+        <legend>Wie erreichen wir Sie?</legend>
+        <div class="f f--half"><label for="f-name">Name *</label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div class="f f--half"><label for="f-tel">Telefon</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel"></div>
+        <div class="f"><label for="f-mail">E-Mail *</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+        <div class="f"><label for="f-msg">Was sollten wir noch wissen?</label><textarea id="f-msg" name="nachricht" rows="3"></textarea></div>
+        <label class="kform__ok" for="f-ok"><input id="f-ok" name="einwilligung" type="checkbox" value="ja" required><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden. Mehr dazu in der <a href="{root}datenschutz/">Datenschutzerklärung</a>. *</span></label>
+      </fieldset>
+      <div class="wz__nav"><button class="btn btn--ghost" type="button" data-back><span>Zurück</span></button><button class="btn btn--wheat" type="button" data-next><span>Weiter</span>${ARROW}</button><button class="btn btn--wheat" type="submit"><span>Anfrage senden</span>${ARROW}</button></div>
       <p class="kform__note" role="status" aria-live="polite">Wir melden uns in der Regel innerhalb eines Werktags.</p>
     </form>
   </div>
@@ -758,6 +850,8 @@ karriere();
 faq();
 newsIndex();
 news.forEach(newsPost);
+technik();
+regionPages.forEach(regionPage);
 kontakt();
 legalPage('impressum', 'impressum/', 'Impressum & AGB');
 legalPage('datenschutz', 'datenschutz/', 'Datenschutz');

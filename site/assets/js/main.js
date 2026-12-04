@@ -169,6 +169,7 @@
   const word = $('.ftr__word span');
   const hs = $('[data-hscroll]');
   const mbar = $('[data-mbar]');
+  const rings = $('[data-rings]');
   const endEl = $('.cta') || $('.ftr');
   let hsDist = 0;
   const hsTrack = hs && $('.hs__track', hs); const hsCount = hs && $('.hs__count b', hs); const hsBar = hs && $('.hs__bar', hs);
@@ -201,6 +202,11 @@
       const n = hsTrack.children.length;
       hsCount.textContent = String(Math.min(n, Math.floor(p * n) + 1)).padStart(2, '0');
       hsBar.style.setProperty('--p', p.toFixed(3));
+    }
+    if (rings) {
+      const max = document.documentElement.scrollHeight - vh;
+      rings.style.setProperty('--p', (max > 0 ? clamp(scrollY / max) : 0).toFixed(3));
+      rings.classList.toggle('is-on', scrollY > vh * 0.8);
     }
     if (mbar) {
       const end = endEl ? endEl.getBoundingClientRect().top : Infinity;
@@ -301,6 +307,61 @@
     }, { passive: true });
   }
 
+  /* ---------- Anfrage-Assistent in drei Schritten ---------- */
+  const wz = $('[data-wizard]');
+  if (wz) {
+    wz.classList.add('is-wizard');
+    const steps = $$('.wz__step', wz); const back = $('[data-back]', wz); const next = $('[data-next]', wz); const send = $('button[type=submit]', wz);
+    let cur = 0;
+    const sync = (focus) => {
+      steps.forEach((st, i) => { st.hidden = i !== cur; });
+      back.hidden = cur === 0; next.hidden = cur === steps.length - 1; send.hidden = cur !== steps.length - 1;
+      $('.wz__count b', wz).textContent = cur + 1;
+      $('.wz__bar', wz).style.setProperty('--p', ((cur + 1) / steps.length).toFixed(2));
+      const key = ($('input[name=bereich]:checked', wz) || {}).dataset;
+      $$('.wz__opts', wz).forEach((o) => { const on = key && o.dataset.for === key.key; o.hidden = !on; $$('input', o).forEach((i) => { i.disabled = !on; if (!on) i.checked = false; }); });
+      const lg = $('legend', steps[1]); const has = $$('.wz__opts', wz).some((o) => !o.hidden);
+      if (lg) lg.textContent = has ? 'Was sollen wir übernehmen?' : 'Ein paar Eckdaten';
+      if (focus) { const f = $('input:not([type=hidden]):not(:disabled), select, textarea', steps[cur]); if (f) f.focus({ preventScroll: true }); }
+    };
+    next.addEventListener('click', () => { cur = Math.min(cur + 1, steps.length - 1); sync(true); });
+    back.addEventListener('click', () => { cur = Math.max(cur - 1, 0); sync(true); });
+    wz.addEventListener('reset', () => setTimeout(() => { cur = 0; sync(false); }, 0));
+    wz.addEventListener('change', (e) => { if (e.target.name === 'bereich') sync(false); });
+    sync(false);
+  }
+
+  /* ---------- Saison: aktueller Monat ---------- */
+  const month = new Date().getMonth() + 1;
+  const now = $('[data-now]');
+  if (now) {
+    const hits = $$('.now__links a', now).filter((a) => { const on = a.dataset.m.split(' ').includes(String(month)); a.hidden = !on; return on; });
+    if (hits.length) { $('[data-month]', now).textContent = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][month - 1]; now.hidden = false; }
+  }
+  $$('[data-cal] tr').forEach((tr) => { const c = tr.children[month]; if (c && tr.children.length === 13) c.classList.add('is-now'); });
+
+  /* ---------- Maschinenpark filtern ---------- */
+  const filt = $('[data-filter]');
+  if (filt) {
+    const items = $$('.mcards > details'); const sel = $('[data-brand]', filt); let sector = '';
+    const apply = () => {
+      let n = 0;
+      items.forEach((d) => { const ok = (!sector || d.dataset.sectors.split(' ').includes(sector)) && (!sel.value || d.dataset.brand === sel.value); d.hidden = !ok; if (ok) n++; });
+      $('.filt__count b', filt).textContent = n; $('.filt__none').hidden = n > 0;
+    };
+    $$('[data-sector]', filt).forEach((b) => b.addEventListener('click', () => { sector = b.dataset.sector; $$('[data-sector]', filt).forEach((x) => x.classList.toggle('is-on', x === b)); apply(); }));
+    sel.addEventListener('change', apply);
+  }
+
+  /* ---------- Bild wächst beim Seitenwechsel in den Kopf der Zielseite ---------- */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('.feat__item, .slist a, .idx__img, .show__item, .newsf__main, .row__media, .ncard');
+    const img = a && $('img', a);
+    if (!img) return;
+    $$('.phero__media img').forEach((im) => { im.style.viewTransitionName = 'none'; });
+    img.style.viewTransitionName = 'hero-img';
+  }, true);
+
   /* ---------- Kontaktformular: Versand über den Server, sonst E-Mail-Programm ---------- */
   const form = $('[data-mailto]');
   if (form) {
@@ -325,7 +386,9 @@
       btnEl.disabled = false;
       if (sent) { form.reset(); say('Vielen Dank! Ihre Anfrage ist bei uns eingegangen. Wir melden uns bei Ihnen.', 'is-ok'); return; }
       const subject = `Anfrage ${d.get('bereich')} – ${d.get('name')}`;
-      const body = `${d.get('nachricht')}\n\n—\nName: ${d.get('name')}\nE-Mail: ${d.get('email')}\nTelefon: ${d.get('telefon') || '–'}\nBereich: ${d.get('bereich')}`;
+      const names = { leistung: 'Leistung', umfang: 'Umfang', ort: 'Einsatzort', zeitraum: 'Zeitraum', name: 'Name', telefon: 'Telefon', email: 'E-Mail', bereich: 'Bereich' };
+      const rows = Object.keys(names).map((k) => [names[k], d.getAll(k).filter(Boolean).join(', ')]).filter((r) => r[1]);
+      const body = `${d.get('nachricht') || 'Anfrage über die Website'}\n\n—\n${rows.map((r) => r.join(': ')).join('\n')}`;
       location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       say('Der direkte Versand hat nicht geklappt. Wir haben stattdessen Ihr E-Mail-Programm mit der vorbereiteten Nachricht geöffnet – bitte senden Sie sie dort ab oder rufen Sie uns an.', 'is-error');
     });
