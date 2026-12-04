@@ -85,7 +85,7 @@ Kampagnenseiten, Website-Check, Funnel-Mails und Folgemails an Leads.
 | `funnelmail` | 2 | 161 | `funnelcheck`, `mailer` |
 | `routes_folgemails` | 3 | 97 | `funnelcheck`, `jobs`, `main` |
 | `routes_funnel` | 3 | 574 | `main` |
-| `routes_websitecheck` | 3 | 160 | `main` |
+| `routes_websitecheck` | 3 | 173 | `main` |
 
 ## Vertrieb (`vertrieb`)
 

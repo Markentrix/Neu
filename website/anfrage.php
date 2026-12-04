@@ -74,6 +74,15 @@ foreach ($data as $key => $value) {
   $clean[$key] = mb_substr($value, 0, $CONFIG['max_len']);
 }
 
+// Werbe-Herkunft (utm_source, utm_medium, utm_campaign): bevorzugt aus dem Formular, sonst aus der Adresse der Seite, von der gesendet wurde
+$utm = [];
+$refQuery = [];
+parse_str((string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_QUERY), $refQuery);
+foreach (['utm_source', 'utm_medium', 'utm_campaign', 'gclid'] as $uk) {
+  $uv = $clean[$uk] ?? ($refQuery[$uk] ?? '');
+  if (is_string($uv) && $uv !== '') $utm[$uk] = mb_substr(trim(strip_tags($uv)), 0, 100);
+}
+
 $name  = $clean['name']  ?? '';
 $email = $clean['email'] ?? '';
 if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -346,7 +355,7 @@ if ($quelle === 'Website-Check' && ($clean['kontakt_gewuenscht'] ?? '') === 'ja'
     $leadBody = json_encode([
       'email' => $email, 'name' => $name, 'firma' => $clean['firma'] ?? '', 'telefon' => $clean['tel'] ?? '',
       'website' => $report ? (string) $report['host'] : '', 'score' => $leadScore, 'ergebnis' => $ergebnis,
-      'einwilligung' => true,
+      'einwilligung' => true, 'utm' => (object) $utm,
       'einwilligung_text' => 'Bericht per E-Mail (Einwilligung) und freiwillig angekreuzt: persönliche Kontaktaufnahme zum Ergebnis, E-Mail oder Telefon (' . gmdate('c') . ' UTC)',
     ], JSON_UNESCAPED_UNICODE);
     $ch = curl_init(getenv('MX_LEAD_URL') ?: 'https://portal.markentrix.de/api/public/website-check');
@@ -372,7 +381,7 @@ if ($quelle !== 'Website-Check' && $leadSent === null && function_exists('curl_i
       'email' => $email, 'name' => $name, 'firma' => $clean['firma'] ?? '', 'telefon' => $clean['tel'] ?? '',
       'thema' => ($clean['thema'] ?? '') !== '' ? $clean['thema'] : $quelle, 'budget' => $clean['budget'] ?? '',
       'nachricht' => $clean['nachricht_text'] ?? '', 'wunschtermin' => $clean['wunschtermin'] ?? '',
-      'einwilligung' => true,
+      'einwilligung' => true, 'utm' => (object) $utm,
       'einwilligung_text' => 'Anfrage über "' . $quelle . '" mit Einwilligung zur Bearbeitung (' . gmdate('c') . ' UTC)',
     ], JSON_UNESCAPED_UNICODE);
     $kUrl = getenv('MX_LEAD_URL') ?: 'https://portal.markentrix.de/api/public/website-check';

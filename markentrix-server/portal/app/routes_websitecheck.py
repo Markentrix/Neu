@@ -27,6 +27,16 @@ class CheckIn(BaseModel):
     ergebnis: dict = {}
     einwilligung: bool = False
     einwilligung_text: str | None = Field(default=None, max_length=500)
+    utm: dict = {}
+
+
+def _utm(d: dict | None) -> dict:
+    return {k[:30]: str(v)[:100] for k, v in list((d or {}).items())[:8] if re.match(r"^(utm_[a-z]+|gclid)$", str(k))}
+
+
+def _quelle(utm: dict, sonst: str) -> str:
+    """Bezahlte Google-Anzeige (utm_source=google und utm_medium=cpc) -> google_ads, sonst die Standardquelle."""
+    return "google_ads" if utm.get("utm_source", "").lower() == "google" and utm.get("utm_medium", "").lower() == "cpc" else sonst
 
 
 def _host(url: str | None) -> str:
@@ -60,6 +70,7 @@ class KontaktIn(BaseModel):
     wunschtermin: str | None = Field(default=None, max_length=200)
     einwilligung: bool = False
     einwilligung_text: str | None = Field(default=None, max_length=500)
+    utm: dict = {}
 
 
 @router.post("/public/kontakt-lead")
@@ -80,9 +91,10 @@ async def kontakt_lead(data: KontaktIn, request: Request, bg: BackgroundTasks):
         l = cur.fetchone()
         neu = not l
         if neu:
-            cur.execute("""INSERT INTO leads (firma, ansprechpartner, email, telefon, quelle, temperatur, loeschen_nach, notiz)
-                           VALUES (%s,%s,%s,%s,'website','heiss', current_date + interval '12 months', 'Über das Kontaktformular auf markentrix.de') RETURNING id""",
-                        (firma, (data.name or "").strip() or None, email, (data.telefon or "").strip() or None))
+            utm = _utm(data.utm)
+            cur.execute("""INSERT INTO leads (firma, ansprechpartner, email, telefon, quelle, temperatur, loeschen_nach, notiz, utm)
+                           VALUES (%s,%s,%s,%s,%s,'heiss', current_date + interval '12 months', 'Über das Kontaktformular auf markentrix.de', %s::jsonb) RETURNING id""",
+                        (firma, (data.name or "").strip() or None, email, (data.telefon or "").strip() or None, _quelle(utm, "website"), json.dumps(utm)))
             lid = cur.fetchone()["id"]
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'consent',%s,'website')",
                         (lid, "Einwilligung im Kontaktformular erteilt" + (f" (Text: {data.einwilligung_text})" if data.einwilligung_text else "")))
@@ -121,9 +133,10 @@ async def website_check(data: CheckIn, request: Request, bg: BackgroundTasks):
         l = cur.fetchone()
         neu = not l
         if neu:
-            cur.execute("""INSERT INTO leads (firma, ansprechpartner, email, telefon, website, quelle, score, temperatur, loeschen_nach, notiz)
-                           VALUES (%s,%s,%s,%s,%s,'website',%s,'warm', current_date + interval '12 months', 'Über den Website-Check auf markentrix.de') RETURNING id""",
-                        (firma, (data.name or "").strip() or None, email, (data.telefon or "").strip() or None, website, data.score))
+            utm = _utm(data.utm)
+            cur.execute("""INSERT INTO leads (firma, ansprechpartner, email, telefon, website, quelle, score, temperatur, loeschen_nach, notiz, utm)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,'warm', current_date + interval '12 months', 'Über den Website-Check auf markentrix.de', %s::jsonb) RETURNING id""",
+                        (firma, (data.name or "").strip() or None, email, (data.telefon or "").strip() or None, website, _quelle(utm, "website_check"), data.score, json.dumps(utm)))
             lid = cur.fetchone()["id"]
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'consent',%s,'website')",
                         (lid, "Einwilligung im Website-Check erteilt" + (f" (Text: {data.einwilligung_text})" if data.einwilligung_text else "")))

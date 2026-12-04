@@ -35,7 +35,22 @@ chk("Score ungültig",httpx.post(U,headers=S,json={**payload,"score":150}).statu
 chk("Ergebnis zu groß",httpx.post(U,headers=S,json={**payload,"ergebnis":{"x":"y"*21000}}).status_code==400)
 n0=len(mails())
 r=httpx.post(U,headers=S,json=payload); chk("Check 1: neuer Lead",r.status_code==200 and r.json()["neu"] is True,r.text)
-chk("Lead gespeichert",sql(f"select quelle||'|'||firma||'|'||score||'|'||status from leads where lower(email)='{mail}'")=="website|Muster Bau|42|neu")
+chk("Lead gespeichert",sql(f"select quelle||'|'||firma||'|'||score||'|'||status from leads where lower(email)='{mail}'")=="website_check|Muster Bau|42|neu")
+# Quelle nach Werbe-Herkunft (TEST-Leads, werden entfernt; Mails gehen nur an das Team)
+qid=[]
+for nm,utm,soll in (("a",{},"website_check"),("b",{"utm_source":"google","utm_medium":"cpc","utm_campaign":"test","evil":"x"},"google_ads"),("c",{"utm_source":"meta","utm_medium":"cpc"},"website_check")):
+    em=f"test-quelle{nm}{sfx}@firma.de"
+    r=httpx.post(U,headers=S,json={**payload,"email":em,"name":"TEST Quelle","firma":"TEST Quelle "+nm,"utm":utm}); assert r.status_code==200,r.text
+    chk(f"Website-Check ohne/mit UTM {utm or 'leer'}: Quelle {soll}",sql(f"select quelle from leads where email='{em}'")==soll,sql(f"select quelle from leads where email='{em}'"))
+    qid.append(sql(f"select id from leads where email='{em}'"))
+import json as _j
+u_=_j.loads(sql(f"select utm::text from leads where id='{qid[1]}'")); chk("UTM wird gespeichert, fremde Felder nicht",u_=={"utm_source":"google","utm_medium":"cpc","utm_campaign":"test"},u_)
+chk("Bestehender Lead behält seine Quelle bei erneuter Anfrage mit Google-UTM",httpx.post(U,headers=S,json={**payload,"email":f"test-quellea{sfx}@firma.de","utm":{"utm_source":"google","utm_medium":"cpc"}}).status_code==200 and sql(f"select quelle from leads where id='{qid[0]}'")=="website_check")
+K=B+"/api/public/kontakt-lead"; ke=f"test-kontakt{sfx}@firma.de"
+chk("Kontaktformular mit Google-UTM: google_ads",httpx.post(K,headers=S,json={"email":ke,"name":"TEST Kontakt","einwilligung":True,"utm":{"utm_source":"google","utm_medium":"cpc"}}).status_code==200 and sql(f"select quelle from leads where email='{ke}'")=="google_ads")
+qid.append(sql(f"select id from leads where email='{ke}'"))
+for x in qid: a.delete(f"/api/admin/leads/{x}")
+chk("TEST-Leads wieder entfernt",sql(f"select count(*) from leads where email like 'test-%{sfx}@firma.de'")=="0")
 lid=sql(f"select id from leads where lower(email)='{mail}'")
 chk("Aufbewahrungsfrist gesetzt",sql(f"select loeschen_nach > current_date + 300 from leads where id='{lid}'")=="t")
 chk("Einwilligung protokolliert",sql(f"select count(*) from lead_aktivitaeten where lead_id='{lid}' and art='consent' and inhalt like '%Ich stimme zu%'")=="1")
