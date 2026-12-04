@@ -52,4 +52,15 @@
     w.addEventListener('scroll', req, { passive: true }); w.addEventListener('resize', req); upd();
     root.classList.add('has-parallax');
   })();
+
+  /* ── Laufband: Pause-Knopf (Pause bei Maus und Fokus macht das Stylesheet) ── */
+  (function () {
+    var lb = d.querySelector('[data-laufband]'); if (!lb) return;
+    var btn = lb.querySelector('[data-laufband-toggle]'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      lb.classList.toggle('is-paused', on);
+    });
+  })();
 })();

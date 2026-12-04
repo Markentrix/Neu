@@ -2471,3 +2471,34 @@ html:root .sec--dark .card-link,html:root .sec--dark a.card-link{color:inherit}
 
 .hero-for{margin:14px 0 0;color:var(--tiefsee)}
 .hero-for a{white-space:nowrap}
+
+/* ── Laufband (Zusagen) und Schritte, die nacheinander einlaufen · 04.12.2026 ── */
+.laufband{background:var(--soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.laufband-in{display:flex;align-items:center;gap:12px;padding-top:6px;padding-bottom:6px}
+.laufband-view{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.laufband-track{display:flex;width:max-content;animation:mx-lauf 80s linear infinite}
+.laufband-list{display:flex;flex:none;list-style:none;margin:0;padding:0}
+.laufband-list li{flex:none;position:relative;padding:10px 28px 10px 28px;font-size:.9375rem;font-weight:600;color:var(--navy);white-space:nowrap}
+.laufband-list li::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--pfau)}
+@keyframes mx-lauf{to{transform:translateX(-50%)}}
+.laufband.is-paused .laufband-track,.laufband-view:hover .laufband-track,.laufband-view:focus-within .laufband-track{animation-play-state:paused}
+.laufband-toggle{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--border);border-radius:50%;background:#FFFFFF;color:var(--navy);cursor:pointer}
+.laufband-toggle:hover{border-color:var(--pfau)}
+.laufband-toggle svg{width:16px;height:16px;fill:currentColor}
+.laufband-toggle .lb-play{display:none}
+.laufband-toggle[aria-pressed="true"] .lb-pause{display:none}
+.laufband-toggle[aria-pressed="true"] .lb-play{display:block}
+/* ohne Bewegung (Betriebssystem, Schalter der Seite, kein Skript): ruhige Zeile statt Laufband */
+html.reduced .laufband-track,html.no-js .laufband-track{animation:none;width:100%}
+html.reduced .laufband-view,html.no-js .laufband-view{-webkit-mask-image:none;mask-image:none}
+html.reduced .laufband-list,html.no-js .laufband-list{flex:1 1 auto;flex-wrap:wrap;justify-content:center}
+html.reduced .laufband-list[aria-hidden],html.no-js .laufband-list[aria-hidden],html.reduced .laufband-toggle,html.no-js .laufband-toggle{display:none}
+@media (prefers-reduced-motion:reduce){.laufband-track{animation:none;width:100%}.laufband-view{-webkit-mask-image:none;mask-image:none}.laufband-list{flex:1 1 auto;flex-wrap:wrap;justify-content:center}.laufband-list[aria-hidden],.laufband-toggle{display:none}}
+html.reduced .laufband-list li,html.no-js .laufband-list li{padding:5px 16px 5px 22px}
+html.reduced .laufband-list li::before,html.no-js .laufband-list li::before{left:6px}
+@media (prefers-reduced-motion:reduce){.laufband-list li{padding:5px 16px 5px 22px}.laufband-list li::before{left:6px}}
+.guarantee-steps.reveal li{transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.guarantee-steps.reveal:not(.is-in) li{opacity:0;transform:translateY(10px)}
+.guarantee-steps.reveal.is-in li:nth-child(2){transition-delay:.15s}.guarantee-steps.reveal.is-in li:nth-child(3){transition-delay:.3s}.guarantee-steps.reveal.is-in li:nth-child(4){transition-delay:.45s}
+html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{opacity:1;transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.guarantee-steps.reveal li{opacity:1!important;transform:none!important;transition:none}}
