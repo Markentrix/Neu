@@ -93,3 +93,38 @@ Die wöchentliche Lead-Übersicht per Mail braucht nur einen Cronjob auf dem Ser
 ## Bei jedem späteren Update
 
 Nur Schritt 1. Schritte 2 und 3 sind einmalig.
+
+## Nachtrag 04.12.2026: neue Caddy-Datei (Weiterleitungen, kein Zwischenspeicher für Seiten)
+
+Enthält: 301 für die sechs entfernten Branchenseiten und für `/beispiel` auf `/branchen`, 301 `/weitere-leistungen` auf `/leistungsumfang`, `Cache-Control: no-cache` für HTML-Seiten. Reihenfolge: zuerst die Website (Schritt 1, `veroeffentlichen.bat`), dann diese Datei.
+
+Auf dem Windows-Rechner (im Ordner docs/server):
+
+```
+scp markentrix-site.caddy deploy@5.75.146.212:/tmp/markentrix-site.caddy
+```
+
+Auf dem Server (`ssh deploy@5.75.146.212`):
+
+```
+mkdir -p ~/sicherung && cp /opt/neu/server/caddy/snippets/markentrix-site.caddy ~/sicherung/markentrix-site.caddy.vor-2026-12-04
+mv /tmp/markentrix-site.caddy /opt/neu/server/caddy/snippets/markentrix-site.caddy
+cd /opt/neu/server
+sudo docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
+```
+
+Nur wenn `validate` ohne Fehler endet, neu laden:
+
+```
+sudo docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+Kontrolle (jede der sechs Adressen und `/beispiel` muss `301` und `location: https://markentrix.de/branchen` zeigen):
+
+```
+for p in website-friseur-beauty website-fitness-sport website-gastronomie website-hotel-pension website-arztpraxis website-haus-garten beispiel beispiel/elektro-muster/ weitere-leistungen; do echo "== /$p"; curl -sI "https://markentrix.de/$p" | grep -i -E "^HTTP|^location"; done
+curl -sI https://markentrix.de/preise | grep -i -E "^HTTP|cache-control"      # erwartet 200 und no-cache
+curl -sI https://markentrix.de/website-handwerker | head -1                    # erwartet 200 (bleibt)
+```
+
+Falls `validate` einen Fehler meldet: Die Fehlermeldung kopieren und weitergeben, dann die Sicherung zurückspielen (`cp ~/sicherung/markentrix-site.caddy.vor-2026-12-04 /opt/neu/server/caddy/snippets/markentrix-site.caddy`). Die Live-Seite läuft bis zum `reload` unverändert weiter.

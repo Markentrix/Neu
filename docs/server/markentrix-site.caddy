@@ -1,13 +1,17 @@
-# Konfiguration der Markentrix-Website (statisches dist/). Stand 30.10.2026.
+# Konfiguration der Markentrix-Website (statisches dist/). Stand 04.12.2026.
+# Ziel: /opt/neu/server/caddy/snippets/markentrix-site.caddy (ersetzt die bisherige Fassung).
+# Verwendung in /srv/caddy-sites/markentrix.de.caddy bleibt unverändert:  root * /srv/sites/markentrix  +  import markentrix_site
+# Einspielen: docs/server/EINSPIELEN.md, Abschnitt „Nachtrag 04.12.2026“. Danach: caddy validate, caddy reload.
+#
+# Neu am 04.12.2026: 301 /beispiel und /beispiel/* auf /branchen (Beispielseiten gelöscht); Sonderregeln für /beispiel/* im Zwischenspeicher entfernt.
+# Neu am 04.12.2026: 301 der sechs Branchenseiten (website-friseur-beauty, -fitness-sport, -gastronomie, -hotel-pension, -arztpraxis, -haus-garten) auf /branchen.
+# Neu am 03.12.2026: 301 /weitere-leistungen auf /leistungsumfang; Cache-Control "no-cache" für HTML-Seiten (Chrome zeigte alte Fassungen).
 # Neu am 05.11.2026: Content-Security-Policy erlaubt portal.markentrix.de nur in script-src und connect-src (Buchungs-Baustein auf /kontakt).
 # Neu am 04.11.2026: dritter Endpunkt /api/bewertungen.php (aktuelle Google-Bewertungen, nur mit MX_GOOGLE_* im php-Container aktiv).
-# Neu am 30.10.2026: Weiterleitung /pfad/ -> /pfad (vorher 404). Nach dem Einspielen Caddy neu laden.
+# Neu am 30.10.2026: Weiterleitung /pfad/ -> /pfad (vorher 404).
 # Neu am 19.10.2026: zweiter Endpunkt /api/check.php (Website-Check) neben /api/anfrage.php.
-# Ziel: /opt/neu/server/caddy/snippets/markentrix-site.caddy (ersetzt die Fassung vom 07.10.2026).
-# Verwendung in /srv/caddy-sites/markentrix.de.caddy bleibt unverändert:  root * /srv/sites/markentrix  +  import markentrix_site
-# Änderungen: Einbettung nur noch für die eigene Domain erlaubt (Live-Miniatur auf der Startseite),
-# vollständige Content-Security-Policy aus dem Website-Projekt, Formular-Endpunkt /api/anfrage.php
-# an den PHP-Container "php" (docker-compose.yml), Protokolldatei nie ausliefern.
+# Grundlage: Einbettung nur für die eigene Domain erlaubt (Karte unter /karte), vollständige Content-Security-Policy aus dem Website-Projekt,
+# Formular-Endpunkt /api/anfrage.php an den PHP-Container "php" (docker-compose.yml), Protokolldatei nie ausliefern.
 (markentrix_site) {
         encode zstd gzip
 
@@ -104,7 +108,7 @@
         @phpapi path /api/anfrage.php /api/check.php /api/bewertungen.php
         php_fastcgi @phpapi php:9000
 
-        # /preise -> preise.html, /leistungen/webdesign -> leistungen/webdesign.html, /beispiel/x/ -> index.html
+        # /preise -> preise.html, /leistungen/webdesign -> leistungen/webdesign.html
         try_files {path} {path}.html {path}/index.html
         file_server
 
