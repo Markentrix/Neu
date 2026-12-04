@@ -54,7 +54,7 @@ export async function angebotDialog(lid, danach) {
   const ergebnis = h('div');
   const termine = terminFelder({ vorhanden: (v.entwurf && v.entwurf.terminvorschlaege) || [] });
   const alsZeile = (p) => ({ text: p.text, menge: p.menge, einheit: p.einheit || '', cent: p.preis_cent, beschreibung: p.beschreibung || '', monatlich: !!p.monatlich });
-  const seitenKarte = angebotSeitenKarte({ seiten: v.entwurf && v.entwurf.angebot_inhalt, frei: true, extraTexte: () => [betreff.value, einl.value, schluss.value, ...zeilen.map(z => z.text + ' ' + (z.beschreibung || ''))],
+  const seitenKarte = angebotSeitenKarte({ seiten: v.entwurf && v.entwurf.angebot_inhalt, frei: true, ansprechpartner: v.lead.ansprechpartner || '', positionen: () => zeilen, betreff: () => betreff.value, extraTexte: () => [betreff.value, einl.value, schluss.value, ...zeilen.map(z => z.text + ' ' + (z.beschreibung || ''))],
     onVorlage: (x) => { zeilen = x.positionen.map(alsZeile); betreff.value = x.betreff || ''; einl.value = x.einleitung || ''; schluss.value = x.schluss || ''; zeichnen(); } });
   const speichern = async () => {
     const pos = zeilen.filter(z => z.text.trim()).map(z => ({ text: z.text.trim(), menge: z.menge || 1, einheit: z.einheit || '', preis_cent: z.cent || 0, beschreibung: z.beschreibung || '', monatlich: !!z.monatlich }));

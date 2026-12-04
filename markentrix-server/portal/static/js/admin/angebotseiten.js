@@ -1,12 +1,12 @@
 // Angebot nach Muster (drei Seiten): Felder für die Seiteninhalte, Stufen-Vorlagen und Anzeige offener ⟦Platzhalter⟧.
-import { h, api } from '../common.js';
+import { h, api, euro } from '../common.js';
 
 const zeilen = (t) => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
 const teile = (z, n) => { const p = z.split(' | ').map(x => x.trim()); while (p.length < n) p.push(''); return p; };
 const joinP = (a) => a.join(' | ').replace(/( \| )+$/, '');
 
 /**
- * @param {{ seiten?: any, frei: boolean, onVorlage?: (v: any) => void, extraTexte?: () => string[] }} opt
+ * @param {{ seiten?: any, frei: boolean, onVorlage?: (v: any) => void, extraTexte?: () => string[], ansprechpartner?: string, positionen?: () => any[], betreff?: () => string }} opt
  */
 export function angebotSeitenKarte(opt) {
   const S = opt.seiten || {}, frei = opt.frei;
@@ -15,7 +15,7 @@ export function angebotSeitenKarte(opt) {
     e.value = wert ?? ''; e.addEventListener('input', pruefe); return { e, el: h('div', {}, h('label', {}, label), e) };
   };
   const f = {
-    anrede: feld('Anrede', S.anrede, 0, { placeholder: 'Guten Tag Herr Mustermann,' }),
+    anrede: feld('Anrede', S.anrede || (opt.ansprechpartner ? 'Guten Tag ' + opt.ansprechpartner + ',' : ''), 0, { placeholder: 'Guten Tag Herr Mustermann,' }),
     starttermin: feld('Starttermin (steht im Kopf)', S.starttermin),
     befunde: feld('Was ich gefunden habe (eine Zeile pro Befund)', (S.befunde || []).join('\n'), 4),
     rechnung_zeilen: feld('Was es heute kostet: Zeilen „Bezeichnung | Wert“', (S.rechnung_zeilen || []).map(z => joinP(z)).join('\n'), 5),
@@ -72,6 +72,16 @@ export function angebotSeitenKarte(opt) {
     if (opt.onVorlage) opt.onVorlage(v);
     pruefe();
   };
+  /** Füllt die Stufen-Zeile aus den Positionen oben (Titel, Einmal- und Monatssumme), damit nichts doppelt getippt wird. */
+  const ausPositionen = () => {
+    const pos = (opt.positionen ? opt.positionen() : []).filter(z => (z.text || '').trim());
+    if (!pos.length) { hinweis.className = 'small msg err'; hinweis.textContent = 'Es gibt noch keine Positionen.'; return; }
+    const cent = (z) => Math.round(Number(z.menge || 1) * (z.preis_cent ?? z.cent ?? 0));
+    const einm = pos.filter(z => !z.monatlich), mon = pos.filter(z => z.monatlich);
+    const sum = (l) => l.reduce((a, z) => a + cent(z), 0);
+    f.stufen.e.value = joinP([(opt.betreff ? opt.betreff() : '') || 'Angebot', pos.map(z => z.text.trim()).join(', '), einm.length ? euro(sum(einm)) + ' netto' : '', mon.length ? euro(sum(mon)) + ' netto pro Monat' : '', 'empfohlen']);
+    pruefe();
+  };
   const wahl = h('select', { 'aria-label': 'Angebots-Vorlage laden', disabled: !frei, onchange: async () => {
     const key = wahl.value; if (!key) return; wahl.value = '';
     if (!confirm('Vorlage laden? Positionen, Texte und Seiteninhalte dieses Entwurfs werden ersetzt. Stellen, die je Kunde neu geschrieben werden, stehen als ⟦Platzhalter⟧ drin.')) return;
@@ -79,7 +89,7 @@ export function angebotSeitenKarte(opt) {
   } }, h('option', { value: '' }, 'Vorlage laden …'), h('option', { value: 'auftritt' }, 'Stufe Auftritt'), h('option', { value: 'anfragen' }, 'Stufe Anfragen-System'), h('option', { value: 'erreichbar' }, 'Stufe Immer erreichbar'));
   const el = h('div', { class: 'card', id: 'angebotseiten' }, h('h3', { style: 'margin:0 0 6px' }, 'Angebot nach Muster (drei Seiten)'),
     h('p', { class: 'small muted' }, 'Seite 1: Befunde und Rechnung. Seite 2: Leistungen, Preise, Zahlung. Seite 3: Stufen, Ablauf, Bedingungen. Je Kunde neu: Befunde, Zahlen, Begründung, Termine.'),
-    frei ? h('p', {}, wahl) : '', hinweis,
+    frei ? h('p', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, wahl, h('button', { class: 'btn sec', type: 'button', onclick: ausPositionen }, 'Stufe aus den Positionen übernehmen')) : '', hinweis,
     h('div', { class: 'form2' }, f.anrede.el, f.starttermin.el), f.befunde.el, f.rechnung_zeilen.el, f.rechnung_fazit.el, f.aenderungen.el, f.empfehlung_titel.el, f.empfehlung_text.el,
     f.nicht_enthalten.el, f.stufen.el, f.stufen_hinweis.el, f.ablauf.el, f.zusage.el, f.brauche.el, f.bedingungen.el,
     h('div', { class: 'form2' }, f.anzahlung_prozent.el, f.laufzeit_monate.el));

@@ -194,12 +194,19 @@ def beleg_pdf(cur, bid, f: dict | None = None, empfaenger: dict | None = None, e
     inhalt += [kopf, pdf.Spacer(1, 8), pdf.p(b["betreff"] or ("Abrechnung der vereinbarten Leistungen" if ist_re else "Unser Angebot"), pdf.H2)]
     if b["einleitung"]:
         inhalt += [pdf.p(b["einleitung"]), pdf.Spacer(1, 8)]
-    zeilen = []
-    for i, p in enumerate(b["positionen"], 1):
+    def _zeile(i, p):
         gesamt = runden(Decimal(str(p["menge"])) * p["preis_cent"])
         menge = (f"{p['menge']:g}".replace(".", ",")) + (" " + p["einheit"] if p.get("einheit") else "")
-        zeilen.append([str(i), pdf.p(p["text"]), menge, pdf.euro(p["preis_cent"]), pdf.euro(gesamt)])
-    inhalt += [pdf.tabelle(["Pos.", "Leistung / Leistungsumfang", "Menge", "Einzelpreis netto", "Gesamt netto"], zeilen, breiten=[12 * pdf.mm, 78 * pdf.mm, 24 * pdf.mm, 28 * pdf.mm, 28 * pdf.mm], rechts_ab=2)]
+        titel = pdf.esc(p["text"])
+        if p.get("beschreibung"):   # Beschreibung der Position steht unter dem Titel, Zeilenumbrüche bleiben erhalten
+            titel += '<br/><font size="8" color="#5b6670">' + pdf.esc(p["beschreibung"]).replace("\n", "<br/>") + "</font>"
+        inh = pdf.Paragraph(titel, pdf.TXT)
+        return [str(i), inh, menge, pdf.euro(p["preis_cent"]), pdf.euro(gesamt)]
+    breiten = [12 * pdf.mm, 78 * pdf.mm, 24 * pdf.mm, 28 * pdf.mm, 28 * pdf.mm]
+    einmalig = [p for p in b["positionen"] if not p.get("monatlich")]
+    monatlich = [p for p in b["positionen"] if p.get("monatlich")]
+    if einmalig or not monatlich:
+        inhalt += [pdf.tabelle(["Pos.", "Leistung / Leistungsumfang", "Menge", "Einzelpreis netto", "Gesamt netto"], [_zeile(i, p) for i, p in enumerate(einmalig, 1)], breiten=breiten, rechts_ab=2)]
     summen_zeilen = [["Nettobetrag", pdf.euro(b["netto_cent"])]]
     if not b["kleinunternehmer"]:
         summen_zeilen.append([f"Umsatzsteuer {float(b['ust_satz']):g} %".replace(".", ","), pdf.euro(b["ust_cent"])])
@@ -207,6 +214,13 @@ def beleg_pdf(cur, bid, f: dict | None = None, empfaenger: dict | None = None, e
     t = Table([[pdf.p(a, pdf.RECHTS_FETT if i == len(summen_zeilen) - 1 else pdf.RECHTS), pdf.p(c, pdf.RECHTS_FETT if i == len(summen_zeilen) - 1 else pdf.RECHTS)] for i, (a, c) in enumerate(summen_zeilen)], colWidths=[130 * pdf.mm, 40 * pdf.mm], hAlign="LEFT")
     t.setStyle(TableStyle([("BACKGROUND", (0, -1), (-1, -1), pdf.LEINEN), ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 8)]))
     inhalt += [pdf.Spacer(1, 6), t]
+    if monatlich:   # wiederkehrende Positionen: eigene Tabelle, nicht in der Summe oben
+        m_netto = sum(runden(Decimal(str(p["menge"])) * p["preis_cent"]) for p in monatlich)
+        satz = Decimal(0) if b["kleinunternehmer"] else Decimal(str(b["ust_satz"]))
+        m_brutto = m_netto + runden(Decimal(m_netto) * satz / 100)
+        inhalt += [pdf.Spacer(1, 12), pdf.p("Monatlich wiederkehrend", pdf.H2),
+                   pdf.tabelle(["Pos.", "Leistung / Leistungsumfang", "Menge", "Preis netto", "Monatlich netto"], [_zeile(len(einmalig) + i, p) for i, p in enumerate(monatlich, 1)], breiten=breiten, rechts_ab=2),
+                   pdf.Spacer(1, 4), pdf.p(f"Monatlich insgesamt: {pdf.euro(m_netto)} netto" + ("" if b["kleinunternehmer"] else f", {pdf.euro(m_brutto)} brutto") + ". Diese Beträge sind nicht in der Summe oben enthalten und werden monatlich berechnet.", pdf.KLEIN)]
     if b["kleinunternehmer"]:
         inhalt += [pdf.Spacer(1, 6), pdf.p(KLEIN_HINWEIS, pdf.KLEIN)]
     if b.get("leistungen") and not ist_re:
