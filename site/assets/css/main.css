@@ -1318,3 +1318,8 @@ h2.display { font-size: clamp(2rem, 3.9vw, 3.7rem); }
   .hero__media::before, .phero:not(.phero--plain) .phero__media::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--wheat); z-index: 5; }
 }
 @media (max-width: 899px) { .hero .hero__line > .hero__swap, .hero .now__label b { color: var(--leaf-d); } }
+
+/* ---------- Leitmotiv im Startbild ---------- */
+.hero__slide:first-child img { object-position: 50% 100%; animation: none !important; transform-origin: 38% 72%; transform: translateY(-11%) scale(1.42) !important; }
+@media (min-width: 900px) { .hero__media { background: var(--forest); } .hero__media::after { height: 22%; } }
+@media (max-width: 899px) { .hero__slide:first-child img { transform-origin: 38% 63%; transform: translateY(-13%) scale(1.45) !important; } }

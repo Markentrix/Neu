@@ -18,7 +18,7 @@ export const sectors = [
   {
     id: 'forstwirtschaft', nr: '01', short: 'Forstwirtschaft', swap: 'Ihren Forst',
     title: 'Forstwirtschaftliche Dienstleistungen', sub: 'In Forst und Wald für Sie unterwegs.',
-    heroImg: 'bagger-forst', pageImg: 'bagger-forst', cardImg: 'baeume-kneifen-1', bandImg: 'baeume-kneifen-2',
+    heroImg: 'leitmotiv', pageImg: 'bagger-forst', cardImg: 'baeume-kneifen-1', bandImg: 'baeume-kneifen-2',
     teaser: 'Flächen vorbereiten, Kulturen pflegen, Holz rücken und hacken: Wir kommen mit Forstmulcher, Fräse, Baumkneifer und Rückewagen auf Ihre Fläche.',
     overview: 'Flächenvorbereitung, Kulturpflege, Holzrücken, Bäume kneifen, Hacken und Fräsen: Wir übernehmen die Arbeit auf Ihren Forstflächen – RAL-zertifiziert für Holzernte und Waldverjüngung, in ganz Niedersachsen.',
     introTitle: 'Für eine grünere Zukunft',
@@ -200,6 +200,7 @@ export const faqs = [
 
 // Bildbeschreibungen (Alt-Texte) nach Namenspräfix
 export const alts = {
+  'leitmotiv': 'Traktor mit Forstmulcher bei der Flächenvorbereitung',
   'agrarmonitor-tablet': 'Tablet mit der AGRARMONITOR-Kartenansicht', 'aussaat': 'Traktor mit Sätechnik bei der Aussaat auf dem Feld', 'baeume-kneifen': 'Bagger mit Woodcracker beim Bäumekneifen im Wald',
   'bagger': 'Doosan Bagger im Forsteinsatz', 'baufeld': 'Bagger und Traktor mit Mulde bei der Baufeldräumung', 'beratung': 'Beratungsgespräch auf dem Feld', 'duengung': 'Traktor mit Güllefass bei der Düngung',
   'ernte-staub': 'Traktor mit Häckselwagen bei der Ernte', 'flaechenvorbereitung': 'Traktor mit Forstmulcher bei der Flächenvorbereitung', 'forst-raupe': 'Raupenfahrzeug mit Mulcher im Forst', 'forstfraese': 'Traktor mit Forstfräse',
