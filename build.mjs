@@ -407,7 +407,7 @@ function leistungen() {
     <div class="sec__head sec__head--row"><h2 class="display" data-split>Was wann ansteht</h2><p class="show__note" data-reveal>Richtwerte für die Hauptzeiten. Je nach Witterung und Auftrag verschieben sie sich – sprechen Sie uns einfach an.</p></div>
     <div class="cal" data-cal data-reveal><table>
       <thead><tr><th scope="col">Leistung</th>${['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map((m) => `<th scope="col">${m}</th>`).join('')}</tr></thead>
-      <tbody>${sectors.map((s) => `<tr class="cal__sec"><th colspan="13" scope="colgroup">${s.short}</th></tr>${svcOf(s.id).map((x) => `<tr><th scope="row"><a href="{root}${x.path}">${x.title}</a></th>${Array.from({ length: 12 }, (_, m) => `<td${(season[x.slug] || []).includes(m + 1) ? ' class="on"' : ''}>${(season[x.slug] || []).includes(m + 1) ? '<span class="sr-only">ja</span>' : ''}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody>
+      <tbody>${sectors.map((s) => `<tr class="cal__sec"><th colspan="13" scope="colgroup">${s.short}</th></tr>${svcOf(s.id).map((x) => `<tr><th scope="row"><a href="{root}${x.path}">${x.title}</a></th>${Array.from({ length: 12 }, (_, m) => `<td data-m="${'JFMAMJJASOND'[m]}"${(season[x.slug] || []).includes(m + 1) ? ' class="on"' : ''}>${(season[x.slug] || []).includes(m + 1) ? '<span class="sr-only">ja</span>' : ''}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody>
     </table></div>
   </div>
 </section>
