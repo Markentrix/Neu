@@ -255,28 +255,29 @@ FILTER_WHERE = """(%(s)s='' OR l.status=%(s)s)
                          AND (%(v)s='' OR (%(v)s='keiner' AND l.vertriebspartner_id IS NULL) OR l.vertriebspartner_id::text=%(v)s)
                          AND (%(li)s='' OR l.liste=%(li)s)
                          AND (%(g)s='' OR l.gruppe=%(g)s)
+                         AND (%(gk)s='' OR (%(gk)s='keine' AND l.groessenklasse IS NULL) OR l.groessenklasse=%(gk)s)
                          AND (%(fk)s='' OR (%(fk)s='ueberfaellig' AND l.wiedervorlage_am < current_date AND l.status IN ('neu','kontaktiert','antwort','termin','angebot'))
                               OR (%(fk)s='ohne_kontakt' AND l.status IN ('kontaktiert','antwort','termin','angebot') AND coalesce(l.letzter_kontakt_am, l.erstellt_am) < now() - interval '7 days')
                               OR (%(fk)s='heiss_unzugewiesen' AND l.vertriebspartner_id IS NULL AND l.temperatur='heiss' AND l.status IN ('neu','kontaktiert','antwort')))"""
 SEITE = 50
 
 
-def _filter(status="", q="", quelle="", temperatur="", vertriebler="", liste="", gruppe="", fokus="") -> dict:
-    return {"s": status, "q": q, "l": f"%{q}%", "qu": quelle, "t": temperatur, "v": vertriebler, "li": liste, "g": gruppe, "fk": fokus if fokus in ("ueberfaellig", "ohne_kontakt", "heiss_unzugewiesen") else ""}
+def _filter(status="", q="", quelle="", temperatur="", vertriebler="", liste="", gruppe="", fokus="", groessenklasse="") -> dict:
+    return {"s": status, "q": q, "l": f"%{q}%", "qu": quelle, "t": temperatur, "v": vertriebler, "li": liste, "g": gruppe, "gk": groessenklasse, "fk": fokus if fokus in ("ueberfaellig", "ohne_kontakt", "heiss_unzugewiesen") else ""}
 
 
 @router.get("/leads")
-def leads_liste(status: str = "", q: str = "", quelle: str = "", temperatur: str = "", vertriebler: str = "", liste: str = "", gruppe: str = "", fokus: str = "", seite: int = 1, user: dict = Depends(require_admin)):
-    """Filter: Status, Suche, Quelle, Einstufung, Vertriebler (ID oder 'keiner'), Importliste, Branchengruppe. 50 Leads pro Seite."""
-    f = _filter(status, q, quelle, temperatur, vertriebler, liste, gruppe, fokus)
+def leads_liste(status: str = "", q: str = "", quelle: str = "", temperatur: str = "", vertriebler: str = "", liste: str = "", gruppe: str = "", fokus: str = "", groessenklasse: str = "", sortierung: str = "", seite: int = 1, user: dict = Depends(require_admin)):
+    """Filter: Status, Suche, Quelle, Einstufung, Vertriebler (ID oder 'keiner'), Importliste, Branchengruppe, Größenklasse; Sortierung optional nach Größenwert. 50 Leads pro Seite."""
+    f = _filter(status, q, quelle, temperatur, vertriebler, liste, gruppe, fokus, groessenklasse)
     seite = max(1, seite)
     with tx("admin") as cur:
         cur.execute(f"SELECT count(*) AS n FROM leads l WHERE {FILTER_WHERE}", f)
         gesamt = cur.fetchone()["n"]
-        cur.execute(f"""SELECT l.id, l.firma, l.ansprechpartner, l.email, l.telefon, l.ort, l.branche, l.quelle, l.status, l.temperatur, l.liste, l.gruppe, l.wiedervorlage_am, l.letzter_kontakt_am, l.score, l.erstellt_am, l.kunden_id, v.name AS vertriebler
+        cur.execute(f"""SELECT l.id, l.firma, l.ansprechpartner, l.email, l.telefon, l.ort, l.branche, l.quelle, l.status, l.temperatur, l.liste, l.gruppe, l.wiedervorlage_am, l.letzter_kontakt_am, l.score, l.erstellt_am, l.kunden_id, l.groessenwert, l.groessenklasse, l.mitarbeiter, v.name AS vertriebler
                        FROM leads l LEFT JOIN vertriebspartner v ON v.id=l.vertriebspartner_id
                        WHERE {FILTER_WHERE}
-                       ORDER BY {"l.wiedervorlage_am NULLS LAST, coalesce(l.letzter_kontakt_am, l.erstellt_am), l.firma" if f["fk"] else "l.erstellt_am DESC, l.firma"} LIMIT {SEITE} OFFSET {(seite - 1) * SEITE}""", f)
+                       ORDER BY {"l.groessenwert DESC NULLS LAST, l.mitarbeiter DESC NULLS LAST, l.firma" if sortierung == "groessenwert" else "l.wiedervorlage_am NULLS LAST, coalesce(l.letzter_kontakt_am, l.erstellt_am), l.firma" if f["fk"] else "l.erstellt_am DESC, l.firma"} LIMIT {SEITE} OFFSET {(seite - 1) * SEITE}""", f)
         rows = cur.fetchall()
         cur.execute("SELECT status, count(*) AS n FROM leads GROUP BY status")
         zaehler = {r["status"]: r["n"] for r in cur.fetchall()}
@@ -304,7 +305,7 @@ def leads_bulk(data: BulkIn, user: dict = Depends(require_admin)):
         raise HTTPException(400, "Ungültige Einstufung.")
     if data.aktion == "status" and data.wert not in ("neu", "kontaktiert", "antwort", "termin", "angebot", "verloren", "tot"):
         raise HTTPException(400, "Ungültiger Status.")
-    f = _filter(**{k: str(v) for k, v in (data.filter or {}).items() if k in ("status", "q", "quelle", "temperatur", "vertriebler", "liste", "gruppe", "fokus")})
+    f = _filter(**{k: str(v) for k, v in (data.filter or {}).items() if k in ("status", "q", "quelle", "temperatur", "vertriebler", "liste", "gruppe", "fokus", "groessenklasse")})
     push_ziel = None
     try:
         with tx("admin") as cur:

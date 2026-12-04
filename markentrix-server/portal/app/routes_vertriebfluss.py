@@ -59,10 +59,12 @@ def leadsuche(q: str = "", status: str = "", faellig: int = 0, temperatur: str =
 
 def _naechster_lead(modus: str, ausser: str, wo: str, par: list) -> dict:
     """Wählt den nächsten Lead für den Anruf-Modus. `wo` ist die Einschränkung auf Vertriebler (SQL mit %s), `par` ihre Werte."""
-    if modus not in ("heiss", "zufall", "zeit"):
+    if modus not in ("heiss", "zufall", "zeit", "mittelstand"):
         raise HTTPException(400, "Unbekannter Modus.")
     ids = [x for x in ausser.split(",") if UUID.match(x)][:300]
     ordnung = "random()" if modus == "zufall" else "(l.wiedervorlage_am <= current_date) DESC NULLS LAST, (l.letzter_kontakt_am IS NULL) DESC, l.letzter_kontakt_am, l.erstellt_am"
+    if modus == "mittelstand":   # wie „heiß der Reihe nach“, aber Leads mit Größenklasse „Mittelstand wahrscheinlich“ zuerst (höherer Größenwert zuerst)
+        ordnung = "(l.groessenklasse = 'Mittelstand wahrscheinlich') DESC NULLS LAST, l.groessenwert DESC NULLS LAST, " + ordnung
     zusatz: list = []
     basis = f"FROM leads l WHERE {wo} AND l.status NOT IN {OFFEN} AND l.id <> ALL(%s::uuid[]) AND (l.wiedervorlage_am IS NULL OR l.wiedervorlage_am <= current_date)"
     with tx("system") as cur:

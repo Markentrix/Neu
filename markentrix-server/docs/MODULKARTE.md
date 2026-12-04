@@ -117,7 +117,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |
 | `routes_kundenbild` | 3 | 43 | `main` |
 | `routes_kundenservice` | 3 | 96 | `main` |
-| `routes_leadimport` | 3 | 261 | `main` |
+| `routes_leadimport` | 3 | 291 | `main` |
 | `routes_leadmerge` | 3 | 111 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
 | `routes_leadtermin` | 3 | 82 | `main` |
@@ -126,7 +126,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_rangliste` | 3 | 69 | `main` |
 | `routes_rollen` | 3 | 130 | `main` |
 | `routes_vertrieb` | 3 | 239 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
-| `routes_vertriebfluss` | 3 | 132 | `main` |
+| `routes_vertriebfluss` | 3 | 134 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
 | `routes_vertriebsplus` | 3 | 159 | `main` |
 | `routes_vertriebwerkzeuge` | 3 | 232 | `main` |
@@ -245,7 +245,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 | `routes_plattformstatus` | 3 | 182 | `main` |
 | `routes_push` | 3 | 81 | `main` |
 | `routes_system` | 3 | 294 | `jobs`, `main`, `t142.py`, `t73.py` |
-| `routes_verwaltung` | 3 | 811 | `jobs`, `main` |
+| `routes_verwaltung` | 3 | 812 | `jobs`, `main` |
 | `routes_werkzeuge` | 3 | 319 | `main` |
 
 ## Start und Hintergrund (`start`)

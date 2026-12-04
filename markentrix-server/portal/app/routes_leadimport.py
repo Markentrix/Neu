@@ -32,12 +32,21 @@ SPALTEN = {
     "km": ["km", "entfernung", "entfernungkm"],
     "bewertung": ["bewertung", "rating", "sterne"],
     "anz_bewertungen": ["anzbewertungen", "anzahlbewertungen", "bewertungen", "reviews"],
+    "rechtsform": ["rechtsform"],
+    "standorte": ["standorte", "anzahlstandorte", "filialen"],
+    "mitarbeiter": ["mitarbeiter", "mitarbeiterzahl", "anzahlmitarbeiter", "beschaeftigte"],
+    "stellenanzeigen": ["stellenanzeigen", "stellenanzeige"],
+    "groessenwert": ["groessenwert", "groessenpunkte"],
+    "groessenklasse": ["groessenklasse", "groesse"],
+    "google_bewertungen": ["googlebewertungen", "anzahlgooglebewertungen", "googlerezensionen"],
     "maps": ["googlemaps", "maps", "kartenlink"],
     "hinweis": ["hinweis", "notiz", "notizen", "bemerkung", "kommentar", "note", "beschreibung"],
     "status": ["status"],
     "plattform": ["plattform", "plattformbaukasten", "baukasten"],
 }
 GRENZEN = {"firma": 200, "ansprechpartner": 200, "email": 254, "telefon": 60, "website": 253, "branche": 120, "gruppe": 120, "plz": 10, "ort": 120, "notiz": 2000}
+KLASSEN = {"mittelstandwahrscheinlich": "Mittelstand wahrscheinlich", "pruefen": "prüfen", "eherklein": "eher klein"}
+ZAHL = re.compile(r"^\d{1,9}([.,]0+)?$")
 PRIO_TEMP = {"a": "heiss", "b": "warm", "c": "kalt"}
 PLZ_ORT = re.compile(r"\b(\d{5})\s+([^,]+?)\s*$")
 
@@ -45,6 +54,26 @@ PLZ_ORT = re.compile(r"\b(\d{5})\s+([^,]+?)\s*$")
 def _norm(s) -> str:
     s = str(s or "").strip().lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
     return re.sub(r"[^a-z0-9]", "", s)
+
+
+def _zahl(v) -> int | None:
+    """Ganze Zahl oder None (leer, Text oder unlesbar = nicht bekannt)."""
+    s = _text(v)
+    return int(re.split(r"[.,]", s)[0]) if s and ZAHL.match(s) else None
+
+
+def _mittelstand(d: dict) -> None:
+    """Wandelt die Mittelstand-Spalten in Datenbankwerte um; Unlesbares bleibt leer."""
+    d["standorte"], d["mitarbeiter"], d["google_bewertungen"] = _zahl(d.get("standorte")), _zahl(d.get("mitarbeiter")), _zahl(d.get("google_bewertungen"))
+    if d["google_bewertungen"] is None:   # ältere Dateien: Spalte „Anzahl Bewertungen“ ist dieselbe Angabe
+        d["google_bewertungen"] = _zahl(d.get("anz_bewertungen"))
+    w = _zahl(d.get("groessenwert"))
+    d["groessenwert"] = w if w is not None and 0 <= w <= 14 else None
+    s = (d.get("stellenanzeigen") or "").strip().lower()
+    d["stellenanzeigen"] = True if s in ("ja", "j", "x", "1", "true", "yes", "wahr") else None
+    k = _norm(d.get("groessenklasse"))
+    d["groessenklasse"] = KLASSEN.get(k) or ((d.get("groessenklasse") or "").strip()[:60] or None)
+    d["rechtsform"] = (d.get("rechtsform") or "").strip()[:60] or None
 
 
 def _text(v) -> str | None:
@@ -141,6 +170,7 @@ def _zeile(zuordnung, kopf, z, l, standard_temp):
     if d.get("maps"):
         teile.append("Karte: " + d["maps"])
     d["notiz"] = " · ".join(teile)[:2000] or None
+    _mittelstand(d)
     return d
 
 
@@ -244,10 +274,10 @@ def importieren(data: ImportIn, user: dict = Depends(require_admin)):
                     else:
                         pids = [None] * len(neu)
                     verteilt.update(p for p in pids if p)
-                    cur.executemany("""INSERT INTO leads (firma, ansprechpartner, email, telefon, website, branche, gruppe, plz, ort, notiz, quelle, temperatur, vertriebspartner_id, liste, loeschen_nach, ansprache_grundlage)
-                                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, current_date + interval '12 months', %s)""",
+                    cur.executemany("""INSERT INTO leads (firma, ansprechpartner, email, telefon, website, branche, gruppe, plz, ort, notiz, quelle, temperatur, vertriebspartner_id, liste, loeschen_nach, ansprache_grundlage, rechtsform, standorte, mitarbeiter, stellenanzeigen, groessenwert, groessenklasse, google_bewertungen)
+                                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, current_date + interval '12 months', %s, %s,%s,%s,%s,%s,%s,%s)""",
                                     [(d["firma"], d.get("ansprechpartner"), d.get("email"), d.get("telefon"), d.get("website"), d.get("branche"), d.get("gruppe"), d.get("plz"), d.get("ort"),
-                                      d.get("notiz"), data.quelle, d["temperatur"], pid, d["_liste"][:120], data.grundlage or None) for d, pid in zip(neu, pids)])
+                                      d.get("notiz"), data.quelle, d["temperatur"], pid, d["_liste"][:120], data.grundlage or None, d["rechtsform"], d["standorte"], d["mitarbeiter"], d["stellenanzeigen"], d["groessenwert"], d["groessenklasse"], d["google_bewertungen"]) for d, pid in zip(neu, pids)])
         if not data.nur_pruefen:
             audit(cur, user, "leads_import", None, {"datei": data.datei_name, "neu": gesamt_neu, "blaetter": sorted(gewaehlt)})
     if not data.nur_pruefen and gesamt_neu and verteilt:

@@ -140,8 +140,10 @@ V.leads = async () => {
     fsel('temperatur', [['', 'Alle Einstufungen'], ['heiss', '🔥 HOT'], ['warm', '☀ Warm'], ['kalt', '❄ Cold'], ['keine', 'Ohne Einstufung']], g('temperatur')),
     fsel('vertriebler', [['', 'Alle Vertriebler'], ['keiner', 'Nicht zugeordnet'], ...partner.map(p => [p.id, p.name])], g('vertriebler')),
     d.gruppen.length ? fsel('gruppe', [['', 'Alle Branchengruppen'], ...d.gruppen.map(l => [l.gruppe, l.gruppe + ' (' + l.n + ')'])], g('gruppe')) : '',
+    fsel('groessenklasse', [['', 'Alle Größenklassen'], 'Mittelstand wahrscheinlich', 'prüfen', 'eher klein', ['keine', 'Ohne Größenangabe']], g('groessenklasse')),
+    fsel('sortierung', [['', 'Neueste zuerst'], ['groessenwert', 'Größenwert (hoch zuerst)']], g('sortierung')),
     d.listen.length ? fsel('liste', [['', 'Alle Importlisten'], ...d.listen.map(l => [l.liste, l.liste.replace(/^.* · /, '') + ' (' + l.n + ')'])], g('liste')) : '',
-    ['status', 'q', 'quelle', 'temperatur', 'vertriebler', 'gruppe', 'liste'].some(k => g(k)) ? knopf('Filter zurücksetzen', () => { location.hash = '#leads'; }, 'sec small') : '');
+    ['status', 'q', 'quelle', 'temperatur', 'vertriebler', 'gruppe', 'liste', 'groessenklasse', 'sortierung'].some(k => g(k)) ? knopf('Filter zurücksetzen', () => { location.hash = '#leads'; }, 'sec small') : '');
   const zuordnen = (z) => select('p', [['', '– niemand –'], ...partner.map(p => [p.id, p.name])], z.vertriebler ? (partner.find(p => p.name === z.vertriebler) || {}).id : '', { onchange: async (e) => {
     try { await api('/api/admin/leads/' + z.id, { method: 'PATCH', body: e.target.value ? { vertriebspartner_id: e.target.value } : { zuordnung_loeschen: true } }); melde(m, 'Zugeordnet.', 'ok'); } catch (x) { fehler(m, x); } } });
   const f = h('form', { onsubmit: async (e) => { e.preventDefault(); const o = leerzu(formular(e.target));
@@ -152,7 +154,7 @@ V.leads = async () => {
     h('p', {}, h('button', { class: 'btn' }, 'Lead anlegen')));
   const gewaehlt = new Set(); let alleTreffer = false;
   const leiste = h('div', { class: 'lbulk', hidden: true });
-  const filterObj = () => Object.fromEntries(['status', 'q', 'quelle', 'temperatur', 'vertriebler', 'gruppe', 'liste'].filter(k => g(k)).map(k => [k, g(k)]));
+  const filterObj = () => Object.fromEntries(['status', 'q', 'quelle', 'temperatur', 'vertriebler', 'gruppe', 'liste', 'groessenklasse', 'sortierung'].filter(k => g(k)).map(k => [k, g(k)]));
   const bulk = async (aktion, wert, text) => {
     const n = alleTreffer ? d.gesamt : gewaehlt.size;
     if (!n || !confirm(n + ' Leads: ' + text + '?')) return;
@@ -175,7 +177,7 @@ V.leads = async () => {
   const heute = new Date().toISOString().slice(0, 10);
   const zeilen = d.leads.map(z => h('tr', {},
     h('td', { class: 'ck' }, haken(z)),
-    h('td', {}, h('a', { href: '#lead/' + z.id, class: 'lfirma' }, z.firma), h('div', { class: 'small muted', title: 'Quelle: ' + z.quelle + (z.liste ? ' · Liste: ' + z.liste : '') }, [z.gruppe || z.branche, z.ort].filter(Boolean).join(' · '))),
+    h('td', {}, h('a', { href: '#lead/' + z.id, class: 'lfirma' }, z.firma), h('div', { class: 'small muted', title: 'Quelle: ' + z.quelle + (z.liste ? ' · Liste: ' + z.liste : '') }, [z.gruppe || z.branche, z.ort].filter(Boolean).join(' · ')), (z.groessenwert !== null && z.groessenwert !== undefined) || z.groessenklasse ? h('div', { class: 'small', title: 'Größenklasse und Größenwert (0 bis 14)' }, [z.groessenklasse, z.groessenwert !== null && z.groessenwert !== undefined ? 'Größe ' + z.groessenwert + '/14' : '', z.mitarbeiter ? z.mitarbeiter + ' Mitarbeiter' : ''].filter(Boolean).join(' · ')) : ''),
     h('td', { class: 'nowrap' }, z.telefon ? h('div', {}, h('a', { href: 'tel:' + z.telefon.replace(/[^+\d]/g, '') }, z.telefon)) : '', z.email ? h('div', { class: 'small muted' }, z.email) : '', !z.telefon && !z.email ? h('span', { class: 'muted' }, '–') : ''),
     h('td', {}, tempWahl(z, m)),
     h('td', {}, pill(z.status), z.wiedervorlage_am ? h('div', { class: 'small ' + (z.wiedervorlage_am.slice(0, 10) <= heute ? 'wv-faellig' : 'muted') }, 'WV ' + datum(z.wiedervorlage_am)) : ''),
@@ -188,7 +190,7 @@ V.leads = async () => {
     knopf('Weiter →', () => setze('seite', String(d.seite + 1)), 'sec small')) : '';
   if (d.seite > 1 && !d.leads.length) { setze('seite', ''); }
   return h('div', { class: 'stack' }, kopf('Leads'), m, modus.karte(m, [['', 'Alle Leads'], ['keiner', 'Nicht zugeordnet'], ...partner.map(p => [p.id, 'Nur ' + p.name])]), h('div', { class: 'card' }, await filterKarte('leads'), tabs, filterLeiste,
-    h('p', { class: 'small muted', style: 'margin:10px 0 6px' }, d.gesamt + ' Leads' + (['status', 'q', 'quelle', 'temperatur', 'vertriebler', 'gruppe', 'liste'].some(k => g(k)) ? ' passen zum Filter' : '')), leiste,
+    h('p', { class: 'small muted', style: 'margin:10px 0 6px' }, d.gesamt + ' Leads' + (['status', 'q', 'quelle', 'temperatur', 'vertriebler', 'gruppe', 'liste', 'groessenklasse', 'sortierung'].some(k => g(k)) ? ' passen zum Filter' : '')), leiste,
     d.leads.length ? h('div', { class: 'tablewrap' }, h('table', { class: 'leadtab' }, h('thead', {}, h('tr', {}, h('th', { class: 'ck' }, alleHaken), ['Firma', 'Kontakt', 'Einstufung', 'Status', 'Vertriebler', 'Angelegt', ''].map(t => h('th', {}, t)))), h('tbody', {}, zeilen))) : h('p', { class: 'muted' }, 'Keine Leads.'), blaettern),
     await leadImportKarte(partner),
     await steuerungKarte(),

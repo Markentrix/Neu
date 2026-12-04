@@ -276,7 +276,9 @@ export function leitfadenKnopf(basis, lid, l, allgemein = '') {
 
 /** Lead-Daten in Kurzform: nur ausgefüllte Felder, Telefon und E-Mail zum Anklicken, lange Notizen eingeklappt. */
 export function leadDatenAnsicht(l, zusatz = []) {
-  const felder = [['Ansprechpartner', l.ansprechpartner], ['Telefon', l.telefon, 'tel'], ['E-Mail', l.email, 'mail'], ['Website', l.website, 'web'], ['Branche', l.branche], ['Ort', [l.plz, l.ort].filter(Boolean).join(' ')], ...zusatz].filter(f => f[1] !== undefined && f[1] !== null && f[1] !== '' && f[1] !== '–');
+  const felder = [['Ansprechpartner', l.ansprechpartner], ['Telefon', l.telefon, 'tel'], ['E-Mail', l.email, 'mail'], ['Website', l.website, 'web'], ['Branche', l.branche], ['Ort', [l.plz, l.ort].filter(Boolean).join(' ')],
+    ['Größe', [l.groessenwert !== null && l.groessenwert !== undefined ? 'Wert ' + l.groessenwert + ' von 14' : '', l.groessenklasse || ''].filter(Boolean).join(' · ')], ['Mitarbeiter', l.mitarbeiter], ['Standorte', l.standorte], ['Rechtsform', l.rechtsform],
+    ['Stellenanzeigen', l.stellenanzeigen ? 'ja' : ''], ['Google-Bewertungen', l.google_bewertungen], ...zusatz].filter(f => f[1] !== undefined && f[1] !== null && f[1] !== '' && f[1] !== '–');
   const wert = ([, w, art]) => art === 'tel' ? h('a', { href: 'tel:' + String(w).replace(/[^+\d]/g, ''), 'data-lead': l.id, 'data-firma': l.firma }, w)
     : art === 'mail' ? h('a', { href: 'mailto:' + w }, w)
       : art === 'web' ? h('a', { href: /^https?:/.test(w) ? w : 'https://' + w, target: '_blank', rel: 'noopener' }, String(w).replace(/^https?:\/\//, '').replace(/\/$/, '')) : String(w);
