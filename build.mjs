@@ -7,7 +7,8 @@ import { company as C, sectors, services, values, timeline, agrarmonitor, team, 
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const ART = process.env.ARTIFACT_OUT; // Vorschau-Variante: Links mit index.html, Startseite als Fragment
-const OUT = ART || join(ROOT, 'site');
+const DEMO = process.env.DEMO_OUT; // Demo-Variante für einen eigenen Server: nicht indexierbar, ohne Weiterleitungen
+const OUT = ART || DEMO || join(ROOT, 'site');
 const json = (f) => JSON.parse(readFileSync(join(ROOT, 'content', f), 'utf8'));
 const svcData = json('services.json');
 const legal = json('legal.json');
@@ -202,6 +203,7 @@ ${footer()}
   const file = join(OUT, path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   let out = html.replaceAll('{root}', root);
+  if (DEMO) out = out.replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex, nofollow">');
   if (ART) {
     out = out.replace(/href="((?:\.\.?\/)(?:[^"#?]*\/)?)"/g, 'href="$1index.html"');
     if (!path) {
@@ -758,9 +760,13 @@ kontakt();
 legalPage('impressum', 'impressum/', 'Impressum & AGB');
 legalPage('datenschutz', 'datenschutz/', 'Datenschutz');
 
-writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
-const allRedirects = [...redirects.filter(([a]) => a !== '/flaechen-vorbereitung'), ...allSvc.map((x) => [`/${x.key}`, `/${x.path}`])];
-writeFileSync(join(OUT, '_redirects'), allRedirects.map(([a, b]) => `${a} ${b} 301\n${a}/ ${b} 301`).join('\n') + '\n/* /404.html 404\n');
-writeFileSync(join(OUT, '.htaccess'), `# Weiterleitungen von den Adressen der bisherigen Website (Apache)\nErrorDocument 404 /404.html\n${allRedirects.map(([a, b]) => `RedirectMatch 301 ^${a}/?$ ${b}`).join('\n')}\n`);
-writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
+if (DEMO) {
+  writeFileSync(join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+} else {
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
+  const allRedirects = [...redirects.filter(([a]) => a !== '/flaechen-vorbereitung'), ...allSvc.map((x) => [`/${x.key}`, `/${x.path}`])];
+  writeFileSync(join(OUT, '_redirects'), allRedirects.map(([a, b]) => `${a} ${b} 301\n${a}/ ${b} 301`).join('\n') + '\n/* /404.html 404\n');
+  writeFileSync(join(OUT, '.htaccess'), `# Weiterleitungen von den Adressen der bisherigen Website (Apache)\nErrorDocument 404 /404.html\n${allRedirects.map(([a, b]) => `RedirectMatch 301 ^${a}/?$ ${b}`).join('\n')}\n`);
+  writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
+}
 console.log(`✔ ${pages.length} Seiten erzeugt in ./site`);
