@@ -1297,3 +1297,24 @@ h2.display { font-size: clamp(2rem, 3.9vw, 3.7rem); }
   .hero__inner { padding-bottom: 16px; }
   .idx-sec { padding-top: 56px; }
 }
+
+/* ---------- Farbgewichtung: Grün trägt, Gelb nur als scharfer Akzent ---------- */
+:root { --gl: #5ad255; }
+.hero__line > .hero__swap, .tl__year, .quick__tel, .wz__count b, .now__label b, .hs__count b { color: var(--gl); }
+.quick__tel:hover { color: var(--paper); }
+.hdr__tel svg { stroke: var(--gl); }
+.job .checks li::before { border-color: var(--gl); }
+.specs li::before { background: var(--leaf-d); width: 6px; height: 6px; top: 19px; }
+/* Gelb bleibt: Hauptknopf, feine Linien, Markierung des aktuellen Stands */
+.hdr__cta, .jobs .btn--wheat, .wz__nav [data-next] { background: var(--paper); color: var(--ink); }
+.hdr__cta::before, .jobs .btn--wheat::before, .wz__nav [data-next]::before { background: var(--wheat); }
+.acc__item[open] .acc__ico, details.mcard[open] .mcard__ico { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.wz__tile input:checked + span, .wz__opt input:checked + span { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.wz__bar i { background: var(--gl); }
+.tag--wheat { background: none; border-color: currentColor; }
+.cta__box { border-top: 2px solid var(--wheat); }
+.menu__main a:hover { color: var(--gl); }
+@media (min-width: 900px) {
+  .hero__media::before, .phero:not(.phero--plain) .phero__media::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--wheat); z-index: 5; }
+}
+@media (max-width: 899px) { .hero .hero__line > .hero__swap, .hero .now__label b { color: var(--leaf-d); } }
