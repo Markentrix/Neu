@@ -59,6 +59,7 @@ function eintragDialog(e, danach) {
 function gespraechDialog(g, danach) {
   const m = h('div'), mail = h('input', { type: 'checkbox', checked: true, style: 'width:auto' });
   const neu = h('input', { type: 'datetime-local', value: eingabe(g.start), 'aria-label': 'Neuer Termin' }), grund = h('textarea', { rows: 2, maxlength: 500, placeholder: 'Kurze Erklärung für den Interessenten (freiwillig)', 'aria-label': 'Grund der Absage' });
+  const vlink = h('input', { type: 'url', value: g.video_link || '', maxlength: 300, placeholder: 'https://meet.google.com/…', 'aria-label': 'Videolink für dieses Gespräch' });
   const mailBox = h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit' }, mail, 'Interessenten per Mail informieren (mit neuer Kalendereinladung)');
   const dlg = dialog('Erstgespräch', h('div', {}, m,
     h('p', {}, h('b', {}, g.name), ' · ', kurz(tagVon(g.start)) + ', ' + uhrVon(g.start) + ' Uhr'),
@@ -66,6 +67,10 @@ function gespraechDialog(g, danach) {
     g.nachricht ? h('p', { class: 'small muted' }, '„' + g.nachricht + '“') : '',
     g.lead_id ? h('p', {}, h('a', { class: 'btn sec small', href: '#lead/' + g.lead_id, onclick: () => dlg.zu() }, 'Lead öffnen')) : '',
     !g.lead_id && g.kunden_id ? h('p', {}, h('a', { class: 'btn sec small', href: '#kunde/' + g.kunden_id, onclick: () => dlg.zu() }, 'Kunde öffnen')) : '',
+    h('h3', {}, 'Videolink'), h('p', { class: 'small muted' }, 'Nur für dieses Gespräch. Leer lassen = Link des Closers bzw. der Standardlink. Beim Verschieben geht er mit in die Mail.'),
+    feld('Videolink (https://…)', vlink), h('p', {}, h('button', { class: 'btn sec', type: 'button', onclick: async () => {
+      try { const r = await api('/api/admin/gespraeche/' + g.id + '/videolink', { method: 'PUT', body: { video_link: vlink.value.trim() } }); melde(m, r.wirksam ? 'Gespeichert. Gilt für dieses Gespräch: ' + r.wirksam : 'Gespeichert. Es ist noch kein Videolink hinterlegt.', 'ok'); } catch (x) { melde(m, x.message); }
+    } }, 'Videolink speichern')),
     h('h3', {}, 'Verschieben'), feld('Neuer Termin', neu), mailBox,
     h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => {
       try { const r = await api('/api/admin/gespraeche/' + g.id + '/verschieben', { method: 'POST', body: { start: neu.value, mail: mail.checked } }); dlg.zu(); toast('Verschoben auf ' + r.wann + '.', 'ok'); danach(); } catch (x) { melde(m, x.message); }

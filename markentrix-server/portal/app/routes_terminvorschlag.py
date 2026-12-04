@@ -190,7 +190,8 @@ def waehlen(data: WahlIn, bg: BackgroundTasks, request: Request):
         except Exception:
             raise nicht_frei
         g = cur.fetchone()
-        g["ort"] = c["ort"]
+        from . import videolink
+        g["ort"] = videolink.ort(cur, c["ort"], v["lead_id"])
         cur.execute("UPDATE terminvorschlaege SET status='gewaehlt', gespraech_id=%s WHERE id=%s", (g["id"], v["id"]))
         if v["lead_id"]:
             cur.execute("UPDATE leads SET status=CASE WHEN status IN ('neu','kontaktiert','antwort') THEN 'termin' ELSE status END, wiedervorlage_am=%s, letzter_kontakt_am=now() WHERE id=%s",

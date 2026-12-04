@@ -42,9 +42,9 @@ def kalender_text(name: str, wiedervorlagen: list[dict], gespraeche: list[dict])
         z += ["BEGIN:VEVENT", f"UID:wv-{w['id']}@markentrix", f"DTSTAMP:{jetzt}", f"DTSTART;VALUE=DATE:{tag:%Y%m%d}", f"DTEND;VALUE=DATE:{tag + timedelta(days=1):%Y%m%d}",
               f"SUMMARY:{_text('Anrufen: ' + w['firma'])}", f"DESCRIPTION:{_text(beschr)}", "TRANSP:TRANSPARENT", "END:VEVENT"]
     for g in gespraeche:
-        beschr = "\n".join(x for x in (f"Telefon: {g['telefon']}" if g["telefon"] else "", f"E-Mail: {g['email']}" if g["email"] else "") if x)
+        beschr = "\n".join(x for x in (f"Telefon: {g['telefon']}" if g["telefon"] else "", f"E-Mail: {g['email']}" if g["email"] else "", f"Videolink: {g['video']}" if g.get("video") else "") if x)
         z += ["BEGIN:VEVENT", f"UID:gt-{g['id']}@markentrix", f"DTSTAMP:{jetzt}", f"DTSTART:{g['start'].astimezone(timezone.utc):%Y%m%dT%H%M%SZ}", f"DTEND:{g['ende'].astimezone(timezone.utc):%Y%m%dT%H%M%SZ}",
-              f"SUMMARY:{_text('Erstgespräch: ' + (g['firma'] or g['name']))}", f"DESCRIPTION:{_text(beschr)}", "END:VEVENT"]
+              f"SUMMARY:{_text('Erstgespräch: ' + (g['firma'] or g['name']))}", f"DESCRIPTION:{_text(beschr)}", *([f"LOCATION:{_text(g['video'])}"] if g.get("video") else []), "END:VEVENT"]
     z.append("END:VCALENDAR")
     return "\r\n".join(_falten(x) for x in z) + "\r\n"
 
@@ -86,7 +86,10 @@ def abo(token: str, request: Request):
                        WHERE (vertriebspartner_id=%s OR closer_id=%s) AND wiedervorlage_am IS NOT NULL AND status NOT IN ('gewonnen','verloren','gesperrt','tot')
                        ORDER BY wiedervorlage_am LIMIT 400""", (p["id"], p["id"]))
         wv = cur.fetchall()
-        cur.execute("""SELECT g.id, g.start, g.ende, g.name, g.email, g.telefon, l.firma FROM gespraechstermine g JOIN leads l ON l.id = g.lead_id
+        cur.execute("""SELECT g.id, g.start, g.ende, g.name, g.email, g.telefon, l.firma, g.video_link, g.lead_id FROM gespraechstermine g JOIN leads l ON l.id = g.lead_id
                        WHERE (l.vertriebspartner_id=%s OR l.closer_id=%s) AND g.status='gebucht' AND g.start > now() - interval '7 days' ORDER BY g.start LIMIT 200""", (p["id"], p["id"]))
         gt = cur.fetchall()
+        from . import videolink
+        for g in gt:
+            g["video"] = videolink.aufloesen(cur, g["lead_id"], g["video_link"])
     return Response(kalender_text(p["name"], wv, gt), media_type="text/calendar; charset=utf-8", headers={"Content-Disposition": 'inline; filename="wiedervorlagen.ics"'})

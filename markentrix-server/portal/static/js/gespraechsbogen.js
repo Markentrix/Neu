@@ -110,7 +110,7 @@ export async function kundenUebergabeKarte(kid) {
 function uebergabeAnsicht(u, titel) {
   const zeile = (k, v) => v ? h('tr', {}, h('th', { scope: 'row', style: 'text-align:left;vertical-align:top;padding:6px 10px 6px 0;white-space:nowrap;font-weight:600' }, k), h('td', { style: 'padding:6px 0;white-space:pre-wrap' }, v)) : '';
   const kontakt = [u.ansprechpartner, u.telefon, u.email].filter(Boolean).join(' · ');
-  const zeilen = [['Betrieb und Ansprechpartner', [u.betrieb, kontakt].filter(Boolean).join(' · ')], ['Termin', u.termin], ['Quelle', u.quelle],
+  const zeilen = [['Betrieb und Ansprechpartner', [u.betrieb, kontakt].filter(Boolean).join(' · ')], ['Termin', u.termin], ['Videolink', u.videolink], ['Quelle', u.quelle],
     ['Das habe ich gesehen', u.gesehen], ['Das hat er gesagt', u.zitate], ['Verlust', [u.verlust, u.kanal ? 'Kanal: ' + u.kanal : ''].filter(Boolean).join('\n')],
     ['Einwände', u.einwaende], ['Zahlen', u.zahlen], ['Ziel', [u.ziel, u.ziel_nach].filter(Boolean).join('\n')], ['Entscheidung', [u.entscheidung, u.entscheidung_nach].filter(Boolean).join('\n')], ['Hinweise', u.hinweise]];
   return h('div', { class: 'card' }, h('h2', {}, titel),

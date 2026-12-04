@@ -321,13 +321,16 @@ def gespraech_erinnerungen(cfg):
         ort = buchung_lesen(cur)["ort"]
         cur.execute("""WITH f AS (SELECT id, 24 AS std FROM gespraechstermine WHERE status='gebucht' AND NOT erinnert_24 AND start > now() + interval '3 hours' AND start <= now() + interval '25 hours'
                                   UNION ALL SELECT id, 2 FROM gespraechstermine WHERE status='gebucht' AND NOT erinnert_2 AND start > now() AND start <= now() + interval '3 hours')
-                       SELECT g.id, g.name, g.email, g.start, g.token, g.lead_id, f.std, l.vertriebspartner_id FROM f JOIN gespraechstermine g ON g.id = f.id LEFT JOIN leads l ON l.id = g.lead_id LIMIT 40""")
+                       SELECT g.id, g.name, g.email, g.start, g.token, g.lead_id, g.video_link, f.std, l.vertriebspartner_id FROM f JOIN gespraechstermine g ON g.id = f.id LEFT JOIN leads l ON l.id = g.lead_id LIMIT 40""")
         faellig = cur.fetchall()
         for g in faellig:   # zuerst markieren; bei Mailfehler unten zurücksetzen
             cur.execute("UPDATE gespraechstermine SET erinnert_24=true WHERE id=%s" if g["std"] == 24 else "UPDATE gespraechstermine SET erinnert_2=true, erinnert_24=true WHERE id=%s", (g["id"],))
     for g in faellig:
         lokal = g["start"].astimezone(TZ).strftime("%d.%m.%Y um %H:%M Uhr")
-        ok, fehler = mailer.gespraech_erinnerung(g["email"], g["name"], lokal, f"{config.BASE_URL}/api/public/buchung/absagen?t={g['token']}", ort, g["std"])
+        from . import videolink
+        with tx("system") as cur:
+            ort_g = videolink.ort(cur, ort, g["lead_id"], g["video_link"])
+        ok, fehler = mailer.gespraech_erinnerung(g["email"], g["name"], lokal, f"{config.BASE_URL}/api/public/buchung/absagen?t={g['token']}", ort_g, g["std"])
         if not ok:
             log.warning("Gesprächserinnerung an %s fehlgeschlagen: %s", g["email"], fehler)
             with tx("system") as cur:

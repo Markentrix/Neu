@@ -15,6 +15,13 @@ def termin_text(cur, lid) -> str:
     return f"{TAGE[t.weekday()]}, {t:%d.%m.%Y}, {t:%H:%M} Uhr"
 
 
+def _video(cur, lid) -> str:
+    from . import videolink
+    cur.execute("SELECT video_link FROM gespraechstermine WHERE lead_id=%s AND status='gebucht' AND start > now() ORDER BY start LIMIT 1", (str(lid),))
+    r = cur.fetchone()
+    return videolink.aufloesen(cur, lid, r["video_link"] if r else None)
+
+
 def _zahlen(a: dict) -> str:
     teile = []
     if a.get("A") not in (None, ""):
@@ -39,7 +46,7 @@ def uebersicht(cur, lid) -> dict:
     kanal = a.get("kanal")
     return {
         "betrieb": l["firma"], "ansprechpartner": l["ansprechpartner"] or "", "telefon": l["telefon"] or "", "email": l["email"] or "",
-        "termin": termin_text(cur, lid), "quelle": quelle + (" · " + l["erstellt_am"].strftime("%d.%m.%Y") if l.get("erstellt_am") else ""),
+        "termin": termin_text(cur, lid), "videolink": _video(cur, lid), "quelle": quelle + (" · " + l["erstellt_am"].strftime("%d.%m.%Y") if l.get("erstellt_am") else ""),
         "gesehen": a.get("u_gesehen", ""), "zitate": a.get("u_zitate", ""), "einwaende": a.get("u_einwaende", ""), "hinweise": a.get("u_hinweise", ""),
         "zahlen": _zahlen(a), "kanal": kanal or "", "verlust": a.get("verlust", ""), "auffindbarkeit": a.get("auffindbarkeit", ""), "ablauf": a.get("ablauf", ""),
         "ziel": a.get("ziel", ""), "ziel_nach": a.get("ziel_nach", ""), "entscheidung": a.get("entscheidung", ""), "entscheidung_nach": a.get("entscheidung_nach", ""),

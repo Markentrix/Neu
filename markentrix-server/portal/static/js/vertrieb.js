@@ -520,6 +520,15 @@ async function leadDetail(lid) {
     ]));
 }
 
+/** Eigener Videolink: kommt automatisch in Terminmail, Erinnerung und Kalender der Gespräche, die du als Closer (oder Setter) führst. */
+async function videolinkKarte() {
+  const m = h('div'), d = await api('/api/vertrieb/videolink').catch(() => ({ video_link: '' }));
+  const f = h('input', { type: 'url', value: d.video_link, maxlength: 300, placeholder: 'https://meet.google.com/…', 'aria-label': 'Dein Videolink' });
+  return h('div', { class: 'card' }, h('h2', {}, 'Mein Videolink'),
+    h('p', { class: 'small muted' }, 'Trage hier den festen Link deines Videoraums ein (z. B. Google Meet, Zoom oder Teams). Er steht dann automatisch in der Bestätigung und Erinnerung an den Kunden und in deinem Kalender. Leer lassen = es wird kein Link verschickt.'),
+    m, f, h('p', {}, h('button', { class: 'btn', onclick: async () => { try { await api('/api/vertrieb/videolink', { method: 'PUT', body: { video_link: f.value.trim() } }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { melde(m, x.message); } } }, 'Speichern')));
+}
+
 /** Kalender-Abo: Wiedervorlagen und Erstgespräche im Handy-Kalender. */
 async function kalenderKarte() {
   const m = h('div'), box = h('div', { class: 'card' });
@@ -548,7 +557,7 @@ V.konto = async () => {
   const erBox = h('input', { type: 'checkbox', checked: er.an, style: 'width:auto', onchange: async () => { try { await api('/api/vertrieb/erinnerung', { method: 'PUT', body: { an: erBox.checked } }); melde(em, 'Gespeichert.', 'ok'); } catch (x) { erBox.checked = !erBox.checked; melde(em, x.message); } } });
   return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h2', {}, 'Passwort ändern'), m, f),
     h('div', { class: 'card' }, h('h2', {}, 'Nachfass-Erinnerung'), h('p', { class: 'small muted' }, 'Werktags morgens bekommst du eine Mail und eine Mitteilung, wenn Leads auf dein Nachfassen warten.'), em,
-      h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit' }, erBox, 'Tägliche Erinnerung per Mail')), await visitenkarteKarte('/api/vertrieb'), await kalenderKarte(), pushKarte('vertrieb'), passkeyKarte(), zweiFaktorKarte());
+      h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit' }, erBox, 'Tägliche Erinnerung per Mail')), await visitenkarteKarte('/api/vertrieb'), await videolinkKarte(), await kalenderKarte(), pushKarte('vertrieb'), passkeyKarte(), zweiFaktorKarte());
 };
 
 let aufruf = 0;

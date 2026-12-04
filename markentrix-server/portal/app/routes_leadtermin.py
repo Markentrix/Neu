@@ -75,7 +75,8 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         audit(cur, user, "lead_termin_vertrieb", None, {"lead": lid, "start": start.isoformat()})
         an = [x for x in [admin_empfaenger(cur)] if x]
         ids = push.admins(cur)
-        ort = c["ort"]
+        from . import videolink
+        ort = videolink.ort(cur, c["ort"], lid)
     push.senden(ids, "Neues Gespräch gebucht", f"{user.get('name') or 'Ein Vertriebler'} hat ein Erstgespräch für {l['firma']} gebucht.", "/admin#leads", "buchung")
     bg.add_task(_mails, g, ort, an)
     return {"ok": True, "wann": lokal.strftime("%d.%m.%Y um %H:%M Uhr")}

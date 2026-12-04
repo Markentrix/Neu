@@ -19,7 +19,7 @@ TZ = ZoneInfo("Europe/Berlin")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 STANDARD = {"aktiv": False, "dauer": 30, "tage": 14, "von": "09:00", "bis": "17:00", "wochentage": [1, 2, 3, 4, 5],
-            "vorlauf_std": 12, "ort": "Telefon oder Videocall, wir melden uns zum Termin bei Ihnen.", "erlaubte_seiten": "markentrix.de, www.markentrix.de"}
+            "vorlauf_std": 12, "ort": "Telefon oder Videocall, wir melden uns zum Termin bei Ihnen.", "erlaubte_seiten": "markentrix.de, www.markentrix.de", "video_link": ""}
 
 
 class BuchungEinst(BaseModel):
@@ -31,6 +31,7 @@ class BuchungEinst(BaseModel):
     wochentage: list[int] = Field(default=[1, 2, 3, 4, 5], max_length=7)
     vorlauf_std: int = Field(default=12, ge=0, le=240)
     ort: str = Field(default=STANDARD["ort"], max_length=300)
+    video_link: str = Field(default="", max_length=300)   # allgemeiner Videolink, wenn weder Termin noch Closer/Setter einen haben
     erlaubte_seiten: str = Field(default=STANDARD["erlaubte_seiten"], max_length=300)   # Domains, auf denen der Buchungs-Baustein eingebettet sein darf
 
 
@@ -66,6 +67,8 @@ def einst_speichern(data: BuchungEinst, user: dict = Depends(require_admin)):
         raise HTTPException(400, "Das Ende muss nach dem Beginn liegen.")
     if any(w < 1 or w > 7 for w in data.wochentage):
         raise HTTPException(400, "Ungültiger Wochentag.")
+    from . import videolink
+    data.video_link = videolink.pruefen(data.video_link)
     with tx("admin") as cur:
         einstellungen.schreiben(cur, "buchung", data.model_dump())
         global _herkunft_cache
@@ -197,7 +200,8 @@ def buchen(data: BuchenIn, bg: BackgroundTasks, request: Request):
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin',%s,'website')",
                     (lid, "Gespräch gebucht für " + start.astimezone(TZ).strftime("%d.%m.%Y %H:%M") + " Uhr"))
         an = [x for x in [admin_empfaenger(cur)] if x]
-        ort = c["ort"]
+        from . import videolink
+        ort = videolink.ort(cur, c["ort"], lid)
         ids = push.admins(cur) + leadeingang.bearbeiten(cur, lid, not l, "Terminbuchung")
     push.senden(ids, "Neues Gespräch gebucht", "Ein Interessent hat ein Erstgespräch gebucht.", "/admin#leads", "buchung")
     bg.add_task(_mails, g, ort, an)

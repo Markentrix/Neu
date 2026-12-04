@@ -37,7 +37,7 @@ def kalender(von: str, bis: str, user: dict = Depends(require_admin)):
     a = datetime(v.year, v.month, v.day, tzinfo=TZ).astimezone(timezone.utc)
     e = datetime(b.year, b.month, b.day, tzinfo=TZ).astimezone(timezone.utc) + timedelta(days=1)
     with tx("admin") as cur:
-        cur.execute("""SELECT g.id, g.start, g.ende, g.name, g.email, g.telefon, g.nachricht, g.lead_id, g.kunden_id, coalesce(l.firma, k.firma) AS firma
+        cur.execute("""SELECT g.id, g.start, g.ende, g.name, g.email, g.telefon, g.nachricht, g.lead_id, g.kunden_id, g.video_link, coalesce(l.firma, k.firma) AS firma
                        FROM gespraechstermine g LEFT JOIN leads l ON l.id=g.lead_id LEFT JOIN kunden k ON k.id=g.kunden_id
                        WHERE g.status='gebucht' AND g.start < %s AND g.ende > %s ORDER BY g.start""", (e, a))
         gespraeche = cur.fetchall()
@@ -106,7 +106,7 @@ def eintrag_loeschen(eid: str, user: dict = Depends(require_admin)):
 
 
 def _gespraech(cur, gid: str) -> dict:
-    cur.execute("SELECT id, start, ende, name, email, lead_id, token, status FROM gespraechstermine WHERE id=%s FOR UPDATE", (gid,))
+    cur.execute("SELECT id, start, ende, name, email, lead_id, token, status, video_link FROM gespraechstermine WHERE id=%s FOR UPDATE", (gid,))
     g = cur.fetchone()
     if not g or g["status"] != "gebucht":
         raise HTTPException(404, "Termin nicht gefunden oder schon abgesagt.")
@@ -149,7 +149,8 @@ def verschieben(gid: str, d: VerschiebenIn, bg: BackgroundTasks, user: dict = De
             cur.execute("UPDATE leads SET wiedervorlage_am=%s WHERE id=%s AND kunden_id IS NULL", (neu.astimezone(TZ).date(), g["lead_id"]))
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin',%s,'admin')", (g["lead_id"], f"Gespräch verschoben auf {_wann(neu)}"))
         audit(cur, user, "gespraech_verschoben", None, {"id": gid})
-        ort = c["ort"]
+        from . import videolink
+        ort = videolink.ort(cur, c["ort"], g["lead_id"], g["video_link"])
     if d.mail:
         bg.add_task(_verschoben_mail, g2, alt, ort, 1)
     return {"ok": True, "wann": _wann(neu)}
