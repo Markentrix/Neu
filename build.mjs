@@ -337,7 +337,7 @@ function home() {
     <div data-reveal>${btn('{root}karriere/', 'Zu den Stellenangeboten')}</div>
   </div>
 </section>`;
-  layout({ path: '', title: `${C.name} | Forst, Kommunal, Landwirtschaft`, desc: 'Lohnunternehmen Linneweh aus Celle: Forstmulchen, Holzrücken, Wegebau, Winterdienst, Häckseln und mehr – niedersachsenweit im Einsatz, familiengeführt seit 1973.', body, cls: 'p-home', loader: true });
+  layout({ path: '', title: `${C.name} | Forst, Kommunal, Landwirtschaft`, desc: 'Lohnunternehmen Linneweh aus Celle: Forstmulchen, Holzrücken, Wegebau, Winterdienst, Häckseln und mehr – niedersachsenweit im Einsatz, familiengeführt seit 1973.', body, cls: 'p-home', loader: false });
 }
 
 const regionSection = () => `
