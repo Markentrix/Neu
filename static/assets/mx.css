@@ -965,23 +965,6 @@ html.no-js .statement p,html.no-js .statement p .dim,html.reduced .statement p,h
 .range-head label{min-width:0}
 
 /* ─── 34. Live-Miniatur, dunkle Bühne, Leistungszeilen, Konfigurator, Schlussblock ─── */
-.mini{position:relative}
-.mini-desk{background:#FFFFFF;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden}
-.mini-desk .browser-bar{border-radius:0}
-.mini-frame{position:relative;overflow:hidden;aspect-ratio:1280/800;background:var(--soft)}
-.mini-frame iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;display:block;transform:scale(var(--s,.3));transform-origin:0 0;background:#FFFFFF}
-.mini-ph{position:absolute;inset:0;z-index:1;background:#FFFFFF;transition:opacity .5s}
-.mini-ph .mock{height:100%}
-.mini-ph--m{display:grid;place-items:center;background:var(--soft);color:var(--muted);font-size:.9rem}
-.mini-frame.is-live .mini-ph{opacity:0;pointer-events:none}
-.mini-frame iframe{opacity:0;transition:opacity .5s}
-.mini-frame.is-live iframe{opacity:1}
-.mini-frame--m{aspect-ratio:390/780;border-radius:12px}
-.mini-frame--m iframe{width:390px;height:780px}
-.mini-phone{display:none;max-width:280px;margin:0 auto;padding:10px;border-radius:12px;background:var(--navy);box-shadow:var(--shadow-lg)}
-.mini.is-mobile .mini-desk{display:none}
-.mini.is-mobile .mini-phone{display:block}
-.mini-hint{font-size:.78rem;color:var(--muted)}
 .seq--row{position:static;width:auto;display:grid;grid-template-columns:1fr;gap:6px;margin-top:14px}
 .seq--row .seq-item{box-shadow:none;background:var(--soft);padding-right:60px}
 .hero-visual{--mx:50%;--my:40%}
@@ -1103,10 +1086,6 @@ html.reduced .ill .il-float{animation:none}
 .band-contact{margin:22px 0 0;font-size:0.95rem;color:rgba(255,255,255,.72)}
 .band-contact a{color:#FFFFFF;text-decoration:none;border-bottom:1px solid var(--cyan)}
 .band-contact a:hover{color:var(--cyan)}
-.mini-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px}
-.mini-tabs button{min-height:36px;padding:4px 16px;border-radius:4px;border:1px solid var(--border);background:#FFFFFF;font-size:.82rem;font-weight:600;color:var(--muted);transition:background .2s,color .2s,border-color .2s}
-.mini-tabs button:hover{border-color:rgba(4,82,104,.5);color:var(--navy)}
-.mini-tabs button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#FFFFFF}
 .post-card:has(.post-thumb){grid-template-columns:clamp(150px,22vw,200px) minmax(0,1fr);column-gap:22px;align-items:start}
 .post-card:has(.post-thumb)>*{grid-column:2}
 .post-thumb{display:block;grid-column:1!important;grid-row:1/span 4;border-radius:8px;overflow:hidden;align-self:start}
@@ -1170,8 +1149,6 @@ main:focus{outline:none}
 .page-home .sec-head{max-width:880px}
 .page-home .sec-head h2{max-width:26ch}
 /* 42 · Hero-Vorschau: größere Darstellung (1024 px breite Ansicht statt 1280) */
-.mini-frame:not(.mini-frame--m){aspect-ratio:900/640}
-.mini-frame:not(.mini-frame--m) iframe{width:900px;height:640px}
 /* 43 · Druckansicht (Preise, Checkliste, Beiträge) */
 @media print{
   .site-header,.mobile-panel,.mobile-tabbar,.wa-float,.tabbar,.scroll-progress,.rail,#mx-modal,#mx-consent,.a11y-bar,.footer-cta,.band,.hero-visual,.device-toggle,.reveal-skip,.skip-link,.foot-social,.btn--primary,.row .btn,.filter{display:none!important}
@@ -1326,13 +1303,6 @@ main:focus{outline:none}
 .branch-more .link-arrow{margin-left:6px;white-space:nowrap}
 
 /* 53 Live-Miniatur: ganze Seite sichtbar, ohne inneren Scrollbalken */
-.mini-frame.is-full:not(.mini-frame--m){aspect-ratio:auto;height:calc(var(--ph) * 1px * var(--s,.3))}
-.mini-frame.is-full:not(.mini-frame--m) iframe{height:calc(var(--ph) * 1px)}
-.mini-ph .mock-pic{background:url(/beispiel/elektro-muster/img/wallbox-garagenwand-800.webp) center/cover,var(--soft)}
-.mini-ph .mock-pic::after{display:none}
-.mini-frame.is-full.mini-frame--m{aspect-ratio:auto;height:calc(var(--ph) * 1px * var(--s,.7))}
-.mini-frame.is-full.mini-frame--m iframe{height:calc(var(--ph) * 1px)}
-@media (max-width:600px){.mini-phone{max-width:340px}}
 /* Hero Startseite: Text oben verankert und beim Scrollen sichtbar, neben der hohen Vorschau */
 @media (min-width:901px){.hero--stage .hero-grid{align-items:start}.hero--stage .hero-grid>div:first-child{position:sticky;top:96px}}
 .footer-col h2.mt-2{margin-top:26px}
@@ -1348,12 +1318,6 @@ main:focus{outline:none}
 @media (max-width:420px){.cal-wrap summary{flex-wrap:wrap}.cal-sum{margin-left:0;text-align:left;order:3;flex-basis:100%}}
 
 /* Live-Miniatur: auf Startseite, Prozess und Webdesign zunächst der obere Teil, "Ganze Seite ansehen" öffnet sie komplett */
-.mini-frame.is-full{transition:height .45s ease}
-.mini.is-collapsed .mini-frame.is-full:not(.mini-frame--m){height:calc(1000px * var(--s,.5))}
-.mini.is-collapsed .mini-frame.is-full.mini-frame--m{height:calc(900px * var(--s,.8))}
-.mini.is-collapsed .mini-frame.is-full::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(255,255,255,0),#FFFFFF);pointer-events:none;z-index:2}
-.mini-more{text-align:center;margin-top:14px}
-.mini-more[hidden]{display:none}
 
 /* Branchenfotos (KI-Symbolbilder) */
 .bphoto{position:relative;margin:0;border-radius:8px;overflow:hidden;background:var(--soft);aspect-ratio:4/3}

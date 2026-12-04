@@ -80,6 +80,19 @@
   status = 301
   force = true
 
+# Beispielseiten entfallen (04.12.2026): auf die Branchenübersicht
+[[redirects]]
+  from = "/beispiel"
+  to = "/branchen"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/beispiel/*"
+  to = "/branchen"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/Prozess.dc.html"
   to = "/prozess"

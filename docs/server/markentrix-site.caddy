@@ -43,6 +43,9 @@
         redir /website-hotel-pension /branchen 301
         redir /website-arztpraxis /branchen 301
         redir /website-haus-garten /branchen 301
+        # Beispielseiten entfallen (04.12.2026): /beispiel und alles darunter auf die Branchenübersicht
+        redir /beispiel /branchen 301
+        redir /beispiel/* /branchen 301
         redir /Prozess.dc.html /prozess 301
         redir /Ueber-uns.dc.html /ueber-uns 301
         redir /Referenzen.dc.html /referenzen 301
@@ -70,7 +73,7 @@
         }
         redir @dothtml /{re.dothtml.1} 301
 
-        # Abschließender Schrägstrich: /preise/ -> /preise (301). Beispielseiten unter /beispiel/ bleiben mit Schrägstrich erreichbar.
+        # Abschließender Schrägstrich: /preise/ -> /preise (301). /beispiel/* wird oben bereits mit einer eigenen Regel weitergeleitet.
         @slash {
                 path_regexp slash ^/(.+)/$
                 not path /beispiel/*
@@ -78,14 +81,14 @@
         redir @slash /{re.slash.1} 301
 
         # Caching
-        @longcache path /assets/* /fonts/* /beispiel/*/*.css /beispiel/*/*.js
+        @longcache path /assets/* /fonts/*
         header @longcache Cache-Control "public, max-age=31536000, immutable"
         @imgcache path /img/*
         header @imgcache Cache-Control "public, max-age=2592000"
         # Seiten (HTML), Sitemap, robots.txt, llms.txt und PHP-Antworten: Browser fragen bei jedem Aufruf nach (ETag), damit neue Fassungen sofort erscheinen.
         # Ohne diese Regel darf Chrome Seiten nach eigener Schätzung stundenlang aus dem Zwischenspeicher zeigen.
         @pages {
-                not path /assets/* /fonts/* /img/* /audio/* /karte/* /beispiel/*/*.css /beispiel/*/*.js
+                not path /assets/* /fonts/* /img/* /audio/* /karte/*
                 not path *.webp *.png *.jpg *.jpeg *.svg *.woff2 *.mp3 *.pdf *.ico *.js *.css
         }
         header @pages Cache-Control "no-cache"
