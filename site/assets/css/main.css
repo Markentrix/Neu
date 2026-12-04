@@ -1278,3 +1278,22 @@ h2.display { font-size: clamp(2rem, 3.9vw, 3.7rem); }
 .tile strong { font-size: clamp(1.3rem, 2vw, 1.8rem); }
 .area__in { align-items: start; }
 .area { background: var(--paper); border-top: 1px solid var(--line); }
+
+/* ---------- Handy: Startbild-Text auf Weiß statt Grün ---------- */
+@media (max-width: 899px) {
+  .hero { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); }
+  .hero__tabs { position: absolute; left: 0; right: 0; top: max(320px, 50svh); transform: translateY(-100%); z-index: 4; border: 0; }
+  .hero__tab + .hero__tab { border-left-color: rgba(255, 255, 255, .22); }
+  .hero .hero__kicker { color: var(--muted) !important; }
+  .hero .hero__line > .hero__swap { color: var(--leaf-d); }
+  .hero__lead { color: var(--muted); font-size: 1.08rem; }
+  .hero .btn--ghost { border-color: var(--ink); color: var(--ink); }
+  .hero .btn--ghost::before { background: var(--ink); }
+  .hero .btn--ghost:hover { color: var(--paper); }
+  .hero .now { border-top-color: var(--line); }
+  .hero .now__label { color: var(--muted); }
+  .hero .now__label b { color: var(--leaf-d); }
+  .hero .now__run a { color: var(--ink); }
+  .hero__inner { padding-bottom: 16px; }
+  .idx-sec { padding-top: 56px; }
+}
