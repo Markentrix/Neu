@@ -159,7 +159,9 @@ function footer() {
 function layout({ path, title, desc, body, cls = '', img = 'grasernte', cta = true, loader = false, shy = true }) {
   const depth = path.split('/').filter(Boolean).length;
   const root = depth ? '../'.repeat(depth) : './';
-  const full = path ? `${title} | ${C.name}` : title;
+  // Seitentitel auf höchstens 60 Zeichen bringen (Google kürzt längere Titel)
+  const plain = title.replace(' in Niedersachsen', '');
+  const full = !path ? title : [`${title} | ${C.name}`, `${title} | Linneweh`, `${plain} | ${C.name}`, `${plain} | Linneweh`, plain].find((t) => t.length <= 60) || plain;
   const html = `<!doctype html>
 <html lang="de" id="top">
 <head>
@@ -343,7 +345,7 @@ ${regionSection()}
     <div data-reveal>${btn('{root}karriere/', 'Zu den Stellenangeboten')}</div>
   </div>
 </section>`;
-  layout({ path: '', title: `${C.name} – Forst, Kommunal & Landwirtschaft in Niedersachsen`, desc: 'Lohnunternehmen Linneweh aus Celle: Forstmulchen, Holzrücken, Wegebau, Winterdienst, Häckseln und mehr – niedersachsenweit im Einsatz, familiengeführt seit 1973.', body, cls: 'p-home', loader: true });
+  layout({ path: '', title: `${C.name} | Forst, Kommunal, Landwirtschaft`, desc: 'Lohnunternehmen Linneweh aus Celle: Forstmulchen, Holzrücken, Wegebau, Winterdienst, Häckseln und mehr – niedersachsenweit im Einsatz, familiengeführt seit 1973.', body, cls: 'p-home', loader: true });
 }
 
 const regionSection = () => `
@@ -451,7 +453,7 @@ function sectorPage(s) {
     </div>
   </div>
 </section>`;
-  layout({ path: `leistungen/${s.id}/`, title: `${s.title} in Niedersachsen`, desc: `${s.overview} Lohnunternehmen Linneweh, Celle.`, body, img: s.pageImg });
+  layout({ path: `leistungen/${s.id}/`, title: `${s.short === 'Kommunal' ? 'Kommunale Dienste' : s.short} in Niedersachsen`, desc: `${s.overview} Lohnunternehmen Linneweh, Celle.`, body, img: s.pageImg });
 }
 
 let mcardOpen = 0;

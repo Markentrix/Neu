@@ -62,7 +62,7 @@ export const services = [
   { key: 'pflanzvorbereitungen', slug: 'pflanzvorbereitungen', sector: 'forstwirtschaft', teaser: 'Streifenfräse, TTS Gerät und Waldstreifenpflug.', hero: 'pflanzvorbereitung-1', gallery: ['pflanzvorbereitung-2', 'forst-raupe'] },
   { key: 'wegebau', slug: 'wegebau', seo: 'Wegebau & Wegepflege', sector: 'kommunal', teaser: 'Schotter- und Sandwegebau, sowie Pflege- und Erneuerungsarbeiten.', hero: 'wegebau-4', gallery: ['wegebau-1', 'wegebau-2', 'wegebau-5', 'wegepflege-2', 'wegepflege-1'] },
   { key: 'seitenraender-schlegeln', slug: 'seitenraender-schlegeln', seo: 'Seitenränder schlegeln & Randstreifenpflege', sector: 'kommunal', teaser: 'Beseitigung von Unkraut zur Pflege und Sicherung von Wegen.', hero: 'seitenraender-1', gallery: ['seitenraender-2', 'seitenraender-3', 'seitenraender-4'] },
-  { key: 'winterdienst', slug: 'winterdienst', seo: 'Winterdienst für Kommunen & Unternehmen', sector: 'kommunal', teaser: 'Streu- und Räumarbeiten auf Wegen und Grundstücken.', hero: 'winterdienst-1', gallery: ['winterdienst-2', 'winterdienst-3'] },
+  { key: 'winterdienst', slug: 'winterdienst', seo: 'Winterdienst: Räumen & Streuen', sector: 'kommunal', teaser: 'Streu- und Räumarbeiten auf Wegen und Grundstücken.', hero: 'winterdienst-1', gallery: ['winterdienst-2', 'winterdienst-3'] },
   { key: 'baufeldraeumung', slug: 'baufeldraeumung', sector: 'kommunal', teaser: 'Befreiung von Grundstücken von Störfaktoren mit der Fräse.', hero: 'baufeld-1', gallery: ['baufeld-2', 'forstfraese-1'] },
 ];
 
