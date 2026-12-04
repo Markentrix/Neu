@@ -252,7 +252,7 @@ function home() {
   const mq = marquee.map((t) => `<span>${t}</span><i aria-hidden="true">✳</i>`).join('');
   const panels = [
     ...sectors.map((s) => ({ nr: s.nr, short: s.short, title: s.title, text: s.teaser, img: s.cardImg, href: `leistungen/${s.id}/`, items: svcOf(s.id) })),
-    { nr: '04', short: 'Werkstatt', title: 'Werkstatt', text: 'Wir bieten jetzt auch einen Werkstattservice in unserem Hause an – für Land- und Baumaschinen, Kraft- und Nutzfahrzeuge, Industrieanlagen sowie Kleingeräte.', img: 'transport-3', href: 'leistungen/werkstatt/', items: [] },
+    { nr: '04', short: 'Werkstatt', title: 'Werkstatt', text: 'Wir bieten jetzt auch einen Werkstattservice in unserem Hause an – für Land- und Baumaschinen, Kraft- und Nutzfahrzeuge, Industrieanlagen sowie Kleingeräte.', img: 'werkstatt-motiv', href: 'leistungen/werkstatt/', items: [] },
   ];
   const body = `
 <section class="hero" data-hero>
@@ -283,7 +283,7 @@ function home() {
       <article class="idx__row" data-reveal>
         <a class="idx__name display" href="{root}${p.href}"><small>${p.nr}</small>${p.short}</a>
         <div class="idx__body"><p>${p.text}</p>${p.items.length ? `<p class="idx__links">${p.items.map((x) => `<a href="{root}${x.path}">${x.title}</a>`).join(', ')}</p>` : `<p class="idx__links"><a href="{root}${p.href}">Zum Werkstattservice</a></p>`}</div>
-        <a class="idx__img" href="{root}${p.href}" tabindex="-1" aria-hidden="true">${pic(p.img, { alt: '', sizes: '(max-width:900px) 30vw, 240px' })}</a>
+        <a class="idx__img" href="{root}${p.href}" tabindex="-1" aria-hidden="true">${pic(p.img, { alt: '', sizes: '(max-width:900px) 30vw, 340px' })}</a>
       </article>`).join('')}
     </div>
   </div>
@@ -387,7 +387,7 @@ function newsCard(n) {
 function leistungen() {
   const rows = [
     ...sectors.map((s) => ({ nr: s.nr, title: s.title, text: s.overview, img: s.cardImg, href: `leistungen/${s.id}/`, items: svcOf(s.id) })),
-    { nr: '04', title: 'Werkstatt', text: 'Wir bieten jetzt auch einen Werkstattservice in unserem Hause an.', img: 'transport-3', href: 'leistungen/werkstatt/', items: [] },
+    { nr: '04', title: 'Werkstatt', text: 'Wir bieten jetzt auch einen Werkstattservice in unserem Hause an.', img: 'werkstatt-motiv', href: 'leistungen/werkstatt/', items: [] },
   ];
   const body = `${pageHero({ kicker: 'Leistungsübersicht', title: 'Dienstleistungen', sub: 'Feld, Forst und Kommune – wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.', img: 'haeckseln-2', crumbs: [['leistungen/', 'Leistungen']] })}
 <section class="sec cal-sec" id="saison">
@@ -507,7 +507,7 @@ ${gallery(x.gallery, 'Im Einsatz')}
 function werkstatt() {
   const w = svcData.werkstatt;
   const items = w.sections[0].cards[0].lists[0].items;
-  const body = `${pageHero({ kicker: 'Leistungen', title: 'Werkstatt', sub: 'Wir haben jetzt auch einen Werkstattservice im Hause.', crumbs: [['leistungen/', 'Leistungen'], ['leistungen/werkstatt/', 'Werkstatt']] })}
+  const body = `${pageHero({ kicker: 'Leistungen', title: 'Werkstatt', sub: 'Wir haben jetzt auch einen Werkstattservice im Hause.', crumbs: [['leistungen/', 'Leistungen'], ['leistungen/werkstatt/', 'Werkstatt']], light: true })}
 <section class="sec intro">
   <div class="wrap intro__grid">
     <h2 class="display" data-split>Service für Maschinen aller Art</h2>
@@ -524,7 +524,7 @@ function werkstatt() {
     <div data-reveal>${btn('{root}kontakt/', 'Kontakt aufnehmen', 'dark')}</div>
   </div>
 </section>`;
-  layout({ path: 'leistungen/werkstatt/', title: 'Werkstatt', desc: 'Werkstattservice für Land- und Baumaschinen, Kraft- und Nutzfahrzeuge, Industrieanlagen sowie Kleingeräte.', body });
+  layout({ cls: 'p-light', path: 'leistungen/werkstatt/', title: 'Werkstatt', desc: 'Werkstattservice für Land- und Baumaschinen, Kraft- und Nutzfahrzeuge, Industrieanlagen sowie Kleingeräte.', body });
 }
 
 /* ------------------------------------------------------------------ Unternehmen, Karriere, FAQ */

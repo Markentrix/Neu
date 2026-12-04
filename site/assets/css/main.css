@@ -1259,3 +1259,22 @@ h2.display { font-size: clamp(2rem, 3.9vw, 3.7rem); }
   .phero:not(.phero--plain) .phero__media { order: 1; aspect-ratio: 16 / 11; margin: 0 var(--gut) -40px; }
   .phero:not(.phero--plain) + .sec, .phero:not(.phero--plain) + article.sec { padding-top: calc(var(--sec) + 20px); }
 }
+
+/* ---------- Letzter Feinschliff ---------- */
+@media (min-width: 900px) {
+  .hero__inner { align-self: center; padding-block: 24px 110px; }
+  .hero__title { font-size: clamp(3rem, 6.9vw, 7.6rem); }
+  .hero__tabs { margin-inline: 0 var(--gut); padding-inline: 10px; }
+  .hero__tab { flex-direction: column; gap: 6px; padding: 18px 12px 22px; font-size: 1.05rem; letter-spacing: .06em; }
+  .hero__tab small { font-size: .78rem; }
+  .idx__row { grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) clamp(220px, 22vw, 340px); }
+  .idx__img { aspect-ratio: 3 / 2; }
+}
+.trio { gap: 28px clamp(28px, 5vw, 80px); }
+.trio h3 { font: 600 clamp(1.4rem, 2vw, 1.8rem)/1.15 'Barlow', sans-serif; letter-spacing: -.02em; margin-bottom: 12px; }
+.trio p { font-size: 1.1rem; max-width: 34ch; }
+.acc__q, .tile strong { font-family: 'Barlow', sans-serif; font-weight: 600; text-transform: none; letter-spacing: -.02em; line-height: 1.15; }
+.acc__q { font-size: clamp(1.25rem, 2.2vw, 2rem); }
+.tile strong { font-size: clamp(1.3rem, 2vw, 1.8rem); }
+.area__in { align-items: start; }
+.area { background: var(--paper); border-top: 1px solid var(--line); }
