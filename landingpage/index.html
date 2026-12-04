@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website mit Agent für Anrufe & Anfragen | Markentrix Celle</title>
-<meta name="description" content="Website, die Anfragen annimmt, plus Agent für Telefon, WhatsApp und E-Mail. Festpreis ab 4.490 €, Ziel: live in 15 Werktagen, Monatsrate erst ab Livegang. Kostenloses Erstgespräch.">
+<title>Das Markentrix-System: Website, Agent, Terminbuchung und Portal | Markentrix Celle</title>
+<meta name="description" content="Ein System für alle Anfragen: Website, Agent für Telefon, WhatsApp und E-Mail, Online-Terminbuchung, Kundenportal und Bewertungsanfragen. Festpreis ab 4.490 €, Monatsrate erst ab Livegang.">
 <!-- Ads-Landingpage: nicht indexieren, damit sie der Startseite keine Konkurrenz macht -->
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://markentrix.de/">
@@ -19,16 +19,17 @@
 @font-face{font-family:"Source Sans 3";src:url(assets/fonts/source-sans-3-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 
 :root{
-  --ink:#0E2229;         /* Text, Überschriften, Footer */
-  --ink-2:#3E5058;       /* Fließtext sekundär (Kontrast >= 7:1 auf --bg) */
-  --teal:#045268;        /* Marken-Petrol */
+  --ink:#0E2229;
+  --ink-2:#3E5058;
+  --teal:#045268;
+  --teal-2:#0A6F8A;
   --teal-soft:#E3EEF1;
-  --orange:#C67432;      /* Hauptaktion */
+  --orange:#C67432;
   --orange-hover:#B0652A;
+  --orange-soft:#FBEFE5;
   --bg:#F4F6F7;
   --white:#FFFFFF;
   --line:#D6DEE2;
-  --ok:#1E7A4C;
   --err:#B42318;
 
   --f-display:"Archivo",system-ui,sans-serif;
@@ -50,7 +51,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-m)/1.55 va
 @media (min-width:900px){body{padding-bottom:0}}
 img{max-width:100%;height:auto;display:block}
 a{color:var(--teal);text-underline-offset:3px}
-h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:0 0 var(--s2);text-wrap:balance}
+h1,h2,h3{hyphens:auto;overflow-wrap:break-word;font-family:var(--f-display);font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:0 0 var(--s2);text-wrap:balance}
 h1{font-size:var(--fs-xxl)}
 h2{font-size:var(--fs-xl)}
 h3{font-size:var(--fs-l);font-weight:700;letter-spacing:-.015em;line-height:1.2}
@@ -62,6 +63,7 @@ p{margin:0 0 var(--s2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:2px}
 section{padding:var(--s6) 0}
+.intro{font-size:clamp(1.125rem,1rem + .4vw,1.3rem);color:var(--ink-2);max-width:60ch}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;padding:.75rem 1.5rem;border-radius:var(--r-s);font:700 var(--fs-m)/1.2 var(--f-text);text-decoration:none;cursor:pointer;border:2px solid transparent;transition:transform .15s ease-out,background-color .15s ease-out}
@@ -69,6 +71,7 @@ section{padding:var(--s6) 0}
 .btn-main{background:var(--orange);color:#1b0f05;box-shadow:0 6px 16px rgba(198,116,50,.32)}
 .btn-ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
 .btn-dark{background:var(--ink);color:#fff}
+.btn[disabled]{opacity:.7;cursor:progress}
 @media (hover:hover) and (pointer:fine){
   .btn-main:hover{background:var(--orange-hover)}
   .btn-ghost:hover{background:var(--white)}
@@ -79,24 +82,22 @@ section{padding:var(--s6) 0}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:68px}
 .logo{display:flex;align-items:center;gap:.5rem;color:var(--ink);text-decoration:none;font:800 1.5rem/1 var(--f-display);letter-spacing:-.02em}
 .top-r{display:flex;align-items:center;gap:1.25rem}
-.top-tel{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
+.top-tel{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap;min-height:44px;display:flex;align-items:center}
 .top .btn{min-height:44px;padding:.5rem 1rem;font-size:var(--fs-s)}
 @media (max-width:640px){.top-tel span{display:none}.top .btn{display:none}}
 
 .deal{background:var(--teal-soft);font-size:var(--fs-s);text-align:center;padding:.6rem 1rem}
 .deal strong{font-family:var(--f-display)}
-.deal[hidden]{display:none}
 
 /* Hero */
 .hero{padding:clamp(2rem,1rem + 4vw,4.5rem) 0 var(--s5)}
-.hero-grid{display:grid;gap:var(--s5);align-items:start}
-.hero-grid{grid-template-areas:"copy" "form" "proof"}
+.hero-grid{display:grid;gap:var(--s4);align-items:start;grid-template-areas:"copy" "form" "proof"}
 .hero-copy{grid-area:copy}.lead-card{grid-area:form}.hero-proof{grid-area:proof}
-@media (min-width:980px){.hero-grid{grid-template-columns:1.05fr .95fr;grid-template-areas:"copy form" "proof form";row-gap:var(--s3)}}
-.kicker{color:var(--teal);font:700 var(--fs-l)/1.2 var(--f-display);letter-spacing:-.01em;margin-bottom:.5rem}
+@media (min-width:980px){.hero-grid{grid-template-columns:1.05fr .95fr;grid-template-areas:"copy form" "proof form";gap:var(--s3) var(--s5)}}
+.kicker{color:var(--teal);font:700 clamp(1.125rem,1rem + .5vw,1.375rem)/1.25 var(--f-display);letter-spacing:-.01em;margin-bottom:.6rem}
 .hero h1 em{font-style:normal;color:var(--orange)}
-.hero .lead{font:600 clamp(1.125rem,1rem + .6vw,1.375rem)/1.45 var(--f-text);margin-bottom:0;max-width:40ch}
-@media (max-width:979px){.hero-grid{gap:var(--s4)}}
+.hero .lead{font:400 clamp(1.125rem,1rem + .5vw,1.3rem)/1.5 var(--f-text);margin-bottom:0;max-width:44ch}
+.hero .lead b{font-weight:700}
 .facts{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:.6rem}
 .facts li{display:flex;gap:.6rem;align-items:flex-start}
 .check{flex:0 0 22px;height:22px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;margin-top:3px}
@@ -108,12 +109,12 @@ section{padding:var(--s6) 0}
 .card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow)}
 .lead-card{padding:clamp(1.25rem,1rem + 1.5vw,2rem);border-top:4px solid var(--orange);scroll-margin-top:1rem}
 .lead-card h2{font-size:var(--fs-l);font-weight:800;margin-bottom:.25rem}
-.progress{display:flex;gap:6px;margin:var(--s2) 0 var(--s3)}
-.progress i{flex:1;height:6px;border-radius:3px;background:var(--line);transform-origin:left;transition:background-color .2s ease-out}
+.progress{display:flex;gap:6px;margin:var(--s2) 0 .4rem}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background-color .2s ease-out}
 .progress i.on{background:var(--teal)}
+.step-label{font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:var(--s3)}
 .step{border:0;margin:0;padding:0;min-width:0}
-.step[hidden]{display:none}
-.step legend{font:700 var(--fs-m)/1.3 var(--f-display);margin-bottom:.75rem;padding:0}
+.step legend,.qh{font:700 var(--fs-m)/1.3 var(--f-display);margin:0 0 .75rem;padding:0}
 .step .q+.q{margin-top:var(--s3)}
 .opts{display:grid;gap:.6rem}
 .opts.two{grid-template-columns:1fr 1fr}
@@ -124,9 +125,13 @@ section{padding:var(--s6) 0}
 .opt input:checked+span{border-color:var(--teal);background:var(--teal-soft)}
 .opt input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.opt:hover span{border-color:var(--ink-2)}}
+.reco{background:var(--teal);color:#fff;border-radius:var(--r-m);padding:1rem 1.1rem;margin-bottom:var(--s3)}
+.reco p{margin:0;color:#fff}
+.reco .reco-name{font:800 1.35rem/1.2 var(--f-display);letter-spacing:-.01em;margin:.15rem 0 .35rem}
+.reco .small{opacity:.95}
 .field{display:grid;gap:.3rem;margin-bottom:.9rem}
 .field label{font-weight:600;font-size:var(--fs-s)}
-.field input,.field textarea{font:400 16px/1.4 var(--f-text);min-height:48px;padding:.7rem .85rem;border:1.5px solid #9AA9B0;border-radius:var(--r-m);background:#fff;color:var(--ink);width:100%}
+.field input{font:400 16px/1.4 var(--f-text);min-height:48px;padding:.7rem .85rem;border:1.5px solid #9AA9B0;border-radius:var(--r-m);background:#fff;color:var(--ink);width:100%}
 .field input:focus{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:0}
 .field input[aria-invalid=true]{border-color:var(--err)}
 .row2{display:grid;gap:0 .9rem}
@@ -137,41 +142,83 @@ section{padding:var(--s6) 0}
 .nav{display:flex;gap:.75rem;margin-top:var(--s3);align-items:center}
 .nav .btn-main{flex:1}
 .back{background:none;border:0;font:600 var(--fs-s) var(--f-text);color:var(--ink-2);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 .5rem}
-.note{background:var(--teal-soft);border-radius:var(--r-m);padding:.75rem 1rem;font-size:var(--fs-s);margin-top:.9rem}
-.note[hidden]{display:none}
-.form-foot{margin-top:var(--s2);font-size:var(--fs-xs);color:var(--ink-2);display:flex;gap:.4rem;align-items:center}
-.done{text-align:left}
-.done[hidden]{display:none}
+.note{background:var(--orange-soft);border-radius:var(--r-m);padding:.75rem 1rem;font-size:var(--fs-s);margin-top:.9rem}
+.form-foot{margin-top:var(--s2);font-size:var(--fs-xs);color:var(--ink-2)}
 .done .btn{width:100%;margin-top:.6rem}
 .hp{position:absolute;left:-9999px}
 
-/* Ticker-Ersatz: ruhige Faktenleiste */
-.factbar{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--white)}
-.factbar ul{list-style:none;margin:0;padding:1rem 0;display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:center;font-weight:600;font-size:var(--fs-s)}
-.factbar li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin-right:.6rem;vertical-align:middle}
+/* System-Kette unter dem Hero */
+.chain{background:var(--ink);color:#fff}
+.chain ol{list-style:none;margin:0;padding:1.1rem 0;display:flex;flex-wrap:wrap;gap:.5rem .4rem;justify-content:center;align-items:center;font-weight:600;font-size:var(--fs-s)}
+.chain li{display:flex;align-items:center;gap:.4rem}
+.chain li+li::before{content:"→";color:#E9A46E;margin-right:.4rem}
+.chain .loop{color:#E9A46E}
 
 /* Problem */
-.loss{display:grid;gap:var(--s4);margin-top:var(--s4)}
-@media (min-width:860px){.loss{grid-template-columns:repeat(3,1fr)}}
-.loss div{border-top:3px solid var(--orange);padding-top:var(--s2)}
-.loss h3{font-size:1.25rem}
+.gaps{display:grid;gap:var(--s4);margin-top:var(--s4)}
+@media (min-width:860px){.gaps{grid-template-columns:repeat(3,1fr)}}
+.gaps div{border-top:3px solid var(--orange);padding-top:var(--s2)}
+.gaps h3{font-size:1.25rem}
 .calc{margin-top:var(--s5);padding:clamp(1.25rem,1rem + 2vw,2.25rem);display:grid;gap:var(--s4)}
 @media (min-width:860px){.calc{grid-template-columns:1fr 1fr;align-items:center}}
-.calc .field input{max-width:100%}
 .calc-out{background:var(--ink);color:#fff;border-radius:var(--r-l);padding:var(--s4)}
 .calc-out .big{font:800 clamp(2.25rem,1.6rem + 2.5vw,3.25rem)/1 var(--f-display);letter-spacing:-.03em;margin:.4rem 0 .6rem}
 .calc-out p{color:#fff}
 
-/* So funktioniert es */
+/* Das System: Kreislauf */
+.sys-head{display:grid;gap:var(--s3)}
+@media (min-width:980px){.sys-head{grid-template-columns:1.1fr .9fr;align-items:end}}
+.loop-track{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:0;position:relative;counter-reset:st}
+@media (min-width:1000px){.loop-track{grid-template-columns:repeat(5,1fr);gap:var(--s3)}}
+.station{position:relative;padding:0 0 var(--s4) 3.5rem;counter-increment:st}
+.station::before{content:counter(st);position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:800 1.15rem var(--f-display);z-index:1}
+.station::after{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+@media (min-width:1000px){
+  .station{padding:0}
+  .station::before{position:static;margin-bottom:var(--s2)}
+  .station::after{left:52px;right:calc(-1 * var(--s3));top:21px;bottom:auto;width:auto;height:2px}
+  .station:last-child::after{display:none}
+}
+.station h3{font-size:1.2rem;margin-bottom:.4rem}
+.station p{font-size:var(--fs-s);color:var(--ink-2);margin-bottom:.6rem}
+.station ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;font-size:var(--fs-xs)}
+.station li{display:flex;gap:.45rem}
+.station li::before{content:"✓";color:var(--teal);font-weight:700}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:var(--r-s);padding:.15rem .45rem;margin-top:.5rem}
+.loop-back{margin-top:var(--s3);display:flex;gap:.8rem;align-items:center;background:var(--orange-soft);border-radius:var(--r-l);padding:1rem 1.25rem;font-weight:600}
+.loop-back svg{flex:0 0 32px}
+
+/* Beispielablauf */
 .dark{background:var(--teal);color:#fff}
-.dark h2,.dark h3,.dark p,.dark li{color:#fff}
-.how{display:grid;gap:var(--s5);align-items:center}
-@media (min-width:980px){.how{grid-template-columns:1fr 1.1fr}}
-.steps{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s3);counter-reset:n}
-.steps li{display:grid;grid-template-columns:44px 1fr;gap:1rem;counter-increment:n}
-.steps li::before{content:counter(n);width:44px;height:44px;border-radius:50%;background:#fff;color:var(--teal);display:grid;place-items:center;font:800 1.2rem var(--f-display)}
+.dark h2,.dark h3,.dark p,.dark li,.dark b{color:#fff}
+.story{display:grid;gap:var(--s5);align-items:start}
+@media (min-width:980px){.story{grid-template-columns:1fr 1.05fr}}
+.clock{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s3)}
+.clock li{display:grid;grid-template-columns:6.2rem 1fr;gap:1rem;align-items:start}
+.clock time{font:800 1.15rem/1.3 var(--f-display);color:#FFD2AE;white-space:nowrap}
+.clock p{margin:0}
 .shot{border-radius:var(--r-l);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.cap{font-size:var(--fs-xs);margin-top:.6rem;opacity:.9}
+.cap{font-size:var(--fs-xs);margin-top:.6rem}
+.dark .cap{color:#fff}
+
+/* Vergleich */
+.vs{width:100%;border-collapse:separate;border-spacing:0;margin-top:var(--s4);font-size:var(--fs-s);background:var(--white);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden}
+.vs th,.vs td{padding:1rem 1.1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.vs tr:last-child td,.vs tr:last-child th{border-bottom:0}
+.vs thead th{font:700 var(--fs-s)/1.3 var(--f-display);background:var(--bg)}
+.vs thead th.us{background:var(--teal);color:#fff}
+.vs td.us{background:#F1F7F9;font-weight:600}
+.vs tbody th{font-weight:700;width:22%}
+.vs td:not(.us){color:var(--ink-2)}
+@media (max-width:700px){
+  .vs thead{display:none}
+  .vs,.vs tbody,.vs tr,.vs th,.vs td{display:block;width:100%}
+  .vs tr{border-bottom:1px solid var(--line)}
+  .vs tbody th{border:0;padding-bottom:.25rem;width:100%}
+  .vs td{border:0;padding-top:.25rem}
+  .vs td::before{content:attr(data-l);display:block;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+  .vs td.us{border-radius:var(--r-m);margin:0 .75rem .9rem;width:auto}
+}
 
 /* Referenz */
 .ref{display:grid;gap:var(--s5);align-items:center}
@@ -190,17 +237,20 @@ section{padding:var(--s6) 0}
 .badge{align-self:flex-start;font:700 .8rem/1 var(--f-text);letter-spacing:.08em;text-transform:uppercase;padding:.45rem .7rem;border-radius:var(--r-s);margin-bottom:.9rem}
 .badge.o{background:var(--orange);color:#1b0f05}
 .badge.d{background:var(--ink);color:#fff}
+.badge.l{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .tier h3{margin-bottom:.25rem}
 .price{font:800 clamp(2.25rem,1.8rem + 1.5vw,2.75rem)/1 var(--f-display);letter-spacing:-.03em;margin:var(--s2) 0 .35rem}
 .price s{font-size:.5em;color:var(--ink-2);font-weight:700;margin-left:.4rem}
-.tier ul{list-style:none;padding:0;margin:var(--s2) 0 var(--s3);display:grid;gap:.55rem;font-size:var(--fs-s)}
-.tier ul li{display:flex;gap:.55rem}
+.stations{list-style:none;padding:0;margin:var(--s2) 0 var(--s3);display:grid;gap:.5rem;font-size:var(--fs-s)}
+.stations li{display:grid;grid-template-columns:22px 1fr;gap:.55rem;align-items:start}
+.stations li.off{color:#7A8A91}
+.stations .x{width:22px;height:22px;border-radius:50%;border:1.5px solid #B9C5CA;margin-top:3px}
+.stations b{font-weight:700}
 .tier .btn{margin-top:auto;width:100%}
-.plus{color:var(--teal);font-weight:700;font-size:var(--fs-s)}
 
-/* Ablauf */
-.flow{display:grid;gap:var(--s5)}
-@media (min-width:980px){.flow{grid-template-columns:1.1fr .9fr}}
+/* Risiko */
+.risk{display:grid;gap:var(--s5)}
+@media (min-width:980px){.risk{grid-template-columns:1.1fr .9fr}}
 .timeline{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
 .timeline li{border-left:3px solid var(--teal);padding:.25rem 0 .25rem 1.25rem}
 .timeline b{display:block}
@@ -223,7 +273,7 @@ section{padding:var(--s6) 0}
 .faq details p{padding-bottom:1.1rem;color:var(--ink-2)}
 
 /* Schluss */
-.final{background:var(--ink);color:#fff;text-align:left}
+.final{background:var(--ink);color:#fff}
 .final h2,.final p{color:#fff}
 .final .btns{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:var(--s3)}
 .final .btn-ghost{color:#fff;border-color:#fff}
@@ -233,16 +283,22 @@ footer{background:var(--ink);color:#C9D3D7;border-top:1px solid rgba(255,255,255
 footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between}
 footer a{color:#fff}
 footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
 
 /* Mobile: Hauptaktion immer erreichbar */
-.sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--white);border-top:1px solid var(--line);padding:.6rem clamp(1rem,4vw,2rem) calc(.6rem + env(safe-area-inset-bottom));display:flex;gap:.6rem;box-shadow:0 -6px 20px rgba(14,34,41,.08);transform:translateY(0);transition:transform .2s ease-out}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--white);border-top:1px solid var(--line);padding:.6rem clamp(1rem,4vw,2rem) calc(.6rem + env(safe-area-inset-bottom));display:flex;gap:.6rem;box-shadow:0 -6px 20px rgba(14,34,41,.08);transition:transform .2s ease-out}
 .sticky .btn{flex:1;min-height:48px;padding:.5rem .75rem;font-size:var(--fs-s)}
 .sticky .btn-ghost{flex:0 0 auto}
 .sticky.hide{transform:translateY(110%)}
 @media (min-width:900px){.sticky{display:none}}
 
-.js .reveal{opacity:0;transform:translateY(12px);transition:opacity .28s ease-out,transform .28s ease-out}
-.js .reveal.in{opacity:1;transform:none}
+/* Ein orchestrierter Moment: die Systemkette baut sich auf */
+.js .loop-track .station{opacity:0;transform:translateY(12px);transition:opacity .28s ease-out,transform .28s ease-out}
+.js .loop-track.in .station{opacity:1;transform:none}
+.js .loop-track.in .station:nth-child(2){transition-delay:.08s}
+.js .loop-track.in .station:nth-child(3){transition-delay:.16s}
+.js .loop-track.in .station:nth-child(4){transition-delay:.24s}
+.js .loop-track.in .station:nth-child(5){transition-delay:.32s}
 </style>
 </head>
 <body>
@@ -255,15 +311,15 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
     </a>
     <div class="top-r">
       <a class="top-tel" href="tel:+4917620370429" data-ev="click_phone" aria-label="Anrufen: 0176 20370429">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>0176 20370429</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="margin-right:6px"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>0176 20370429</span>
       </a>
-      <a class="btn btn-dark" href="#anfrage" data-ev="cta_header">Erstgespräch anfragen</a>
+      <a class="btn btn-dark" href="#anfrage" data-ev="cta_header">System planen</a>
     </div>
   </div>
 </header>
 
 <div class="deal" id="deal" hidden>
-  <strong>Nikolaus-Special</strong> bis 6.12.: Stufe Auftritt für <strong>2.245 €</strong> statt 4.490 € einmalig · netto, nur für Unternehmer · <span id="deal-left"></span>
+  <strong>Nikolaus-Special</strong> bis 6.12.: Einstieg mit der Stufe Auftritt für <strong>2.245 €</strong> statt 4.490 € einmalig · netto, nur für Unternehmer · <span id="deal-left"></span>
 </div>
 
 <main>
@@ -271,49 +327,49 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="kicker" data-kw="kicker">Website & Agent für den Mittelstand</p>
-      <h1 data-kw="h1">Anfragen im <em>Griff</em>.<br>Auch wenn keiner ans Telefon geht.</h1>
-      <p class="lead">Markentrix baut Ihnen die Website, die Anfragen annimmt, und einen Agenten, der Telefon, WhatsApp und E-Mail für Sie beantwortet.</p>
+      <p class="kicker" data-kw="kicker">Das Markentrix-System für den Mittelstand</p>
+      <h1 data-kw="h1">Ein System für alle Anfragen. <em>Vom ersten Klingeln bis zum Termin.</em></h1>
+      <p class="lead">Sie kaufen bei uns keine einzelne Website. Sie bekommen ein System, in dem alles ineinandergreift: <b>Website, Agent für Telefon, WhatsApp und E-Mail, Online-Terminbuchung, Kundenportal und Bewertungsanfragen.</b> Ein Festpreis, ein Login, ein Ansprechpartner.</p>
     </div>
+
     <div class="hero-proof">
       <ul class="facts">
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Festpreis ab 4.490 €</b> einmalig, schriftliches Angebot vor dem Start</span></li>
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ziel: live in 15 Werktagen</b>, Website und Agent inklusive Test</span></li>
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Monatsrate erst ab Livegang</b>, zweite Hälfte erst bei Abnahme</span></li>
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Alle Anfragen an einem Ort</b>: Kundenportal mit Login nach Rollen und Rechten</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ein Anbieter statt fünf</b>: kein Zusammenstückeln von Webdesigner, Telefonservice und Einzel-Tools</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ziel: das ganze System live in 15 Werktagen</b>, einschließlich Test des Agenten</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Monatsrate erst ab Livegang</b>, zweite Hälfte des Festpreises erst bei Abnahme</span></li>
       </ul>
       <div class="trust">
         <img src="assets/img/christian-wien.webp" width="52" height="52" alt="Christian Wien, Inhaber von Markentrix">
-        <p class="small" style="margin:0"><b>Christian Wien baut Ihre Seite selbst</b> und bleibt Ihr fester Ansprechpartner.<br>
+        <p class="small" style="margin:0"><b>Christian Wien baut Ihr System selbst</b> und bleibt Ihr fester Ansprechpartner.<br>
         <span data-mk-bew="anzahl">11</span> Google-Bewertungen <span data-mk-bew="stand">(Stand November 2026)</span> · Hosting in Deutschland · Sitz in Celle</p>
       </div>
     </div>
 
     <!-- LEAD-FORMULAR -->
     <div class="card lead-card" id="anfrage">
-      <h2 id="form-title">Kostenloses Erstgespräch anfragen</h2>
-      <p class="small muted" style="margin:0">4 kurze Fragen, rund 60 Sekunden. Wir melden uns innerhalb eines Werktags.</p>
-      <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-      <p class="sr" id="step-status" aria-live="polite">Schritt 1 von 4</p>
+      <div id="form-head">
+        <h2 id="form-title">Welches System passt zu Ihrem Betrieb?</h2>
+        <p class="small muted" style="margin:0">4 kurze Fragen, rund 60 Sekunden. Sie sehen sofort, welche Stufe wir Ihnen empfehlen würden.</p>
+        <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+        <p class="step-label" id="step-status" aria-live="polite">Schritt 1 von 4</p>
+      </div>
 
       <form id="lead" novalidate aria-labelledby="form-title">
-        <!-- Schritt 1 -->
         <fieldset class="step" data-step="1">
-          <legend>Was möchten Sie zuerst lösen?</legend>
+          <legend>Wo verlieren Sie heute die meisten Anfragen?</legend>
           <div class="opts">
-            <label class="opt"><input type="radio" name="ziel" value="anrufe" required><span>Verpasste Anrufe auffangen<small>Agent am Telefon und bei WhatsApp</small></span></label>
-            <label class="opt"><input type="radio" name="ziel" value="ordnen"><span>Anfragen sammeln und ordnen<small>WhatsApp oder E-Mail, Online-Terminbuchung</small></span></label>
-            <label class="opt"><input type="radio" name="ziel" value="website"><span>Neue Website, die Anfragen bringt<small>Bis zu sieben Seiten, Texte von uns</small></span></label>
-            <label class="opt"><input type="radio" name="ziel" value="unsicher"><span>Weiß ich noch nicht genau<small>Wir klären es im Gespräch</small></span></label>
+            <label class="opt"><input type="radio" name="ziel" value="anrufe" required><span>Am Telefon<small>Keiner geht ran, weil alle beim Kunden sind</small></span></label>
+            <label class="opt"><input type="radio" name="ziel" value="ordnen"><span>In WhatsApp und E-Mail<small>Anfragen bleiben liegen oder landen bei der falschen Person</small></span></label>
+            <label class="opt"><input type="radio" name="ziel" value="website"><span>Schon auf der Website<small>Sie bringt kaum Anfragen oder ist veraltet</small></span></label>
+            <label class="opt"><input type="radio" name="ziel" value="unsicher"><span>Überall ein bisschen<small>Wir finden es gemeinsam heraus</small></span></label>
           </div>
           <p class="err" data-err></p>
         </fieldset>
 
-        <!-- Schritt 2 -->
         <fieldset class="step" data-step="2" hidden>
           <legend class="sr">Ihr Unternehmen</legend>
           <div class="q" role="radiogroup" aria-labelledby="q-ma">
-            <p id="q-ma" style="font:700 var(--fs-m)/1.3 var(--f-display);margin-bottom:.75rem">Wie viele Mitarbeiter hat Ihr Unternehmen?</p>
+            <p id="q-ma" class="qh">Wie viele Mitarbeiter hat Ihr Unternehmen?</p>
             <div class="opts two">
               <label class="opt"><input type="radio" name="mitarbeiter" value="1-4" required><span>1 bis 4</span></label>
               <label class="opt"><input type="radio" name="mitarbeiter" value="5-19"><span>5 bis 19</span></label>
@@ -322,7 +378,7 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
             </div>
           </div>
           <div class="q" role="radiogroup" aria-labelledby="q-start">
-            <p id="q-start" style="font:700 var(--fs-m)/1.3 var(--f-display);margin-bottom:.75rem">Wann möchten Sie starten?</p>
+            <p id="q-start" class="qh">Wann soll Ihr System laufen?</p>
             <div class="opts two">
               <label class="opt"><input type="radio" name="start" value="sofort" required><span>So bald wie möglich</span></label>
               <label class="opt"><input type="radio" name="start" value="1-3m"><span>In 1 bis 3 Monaten</span></label>
@@ -333,22 +389,25 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
           <p class="err" data-err></p>
         </fieldset>
 
-        <!-- Schritt 3: Preis-Check filtert unpassende Anfragen -->
         <fieldset class="step" data-step="3" hidden>
-          <legend>Passt dieser Rahmen für Sie?</legend>
-          <p class="small muted">Unsere drei Stufen kosten <b>4.490 €, 5.490 € oder 6.480 €</b> einmalig plus <b>89 €, 400 € oder 750 €</b> im Monat (netto). Festpreis, im Angebot schriftlich.</p>
+          <legend class="sr">Unsere Empfehlung und Ihr Rahmen</legend>
+          <div class="reco" aria-live="polite">
+            <p class="small">Nach Ihren Antworten empfehlen wir:</p>
+            <p class="reco-name" id="reco-name">Anfragen-System</p>
+            <p class="small" id="reco-text"></p>
+          </div>
+          <p class="qh">Passt dieser Rahmen für Ihren Betrieb?</p>
           <div class="opts">
             <label class="opt"><input type="radio" name="budget" value="ja" required><span>Ja, das passt</span></label>
             <label class="opt"><input type="radio" name="budget" value="wenn-rechnet"><span>Ja, wenn es sich für uns rechnet</span></label>
             <label class="opt"><input type="radio" name="budget" value="nein"><span>Nein, das ist zu viel</span></label>
           </div>
-          <p class="note" id="budget-note" hidden>Danke für die Offenheit. Ehrlich gesagt: Dann passen wir wahrscheinlich nicht zusammen. Sie können trotzdem weitermachen; wir sagen Ihnen im Gespräch offen, ob es sich lohnt.</p>
+          <p class="note" id="budget-note" hidden>Danke für die Offenheit. Dann passen wir wahrscheinlich nicht zusammen. Sie können trotzdem weitermachen; wir sagen Ihnen im Gespräch offen, ob es sich für Sie lohnt.</p>
           <p class="err" data-err></p>
         </fieldset>
 
-        <!-- Schritt 4 -->
         <fieldset class="step" data-step="4" hidden>
-          <legend>Wohin dürfen wir uns melden?</legend>
+          <legend>Fast geschafft. Wohin dürfen wir uns melden?</legend>
           <div class="row2">
             <div class="field"><label for="f-name">Ihr Name</label><input id="f-name" name="name" autocomplete="name" required></div>
             <div class="field"><label for="f-firma">Unternehmen</label><input id="f-firma" name="firma" autocomplete="organization" required></div>
@@ -357,7 +416,7 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
             <div class="field"><label for="f-tel">Telefon</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" required></div>
             <div class="field"><label for="f-mail">E-Mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
           </div>
-          <div class="field"><label for="f-web">Ihre Website <span class="muted">(falls vorhanden)</span></label><input id="f-web" name="website" type="url" inputmode="url" placeholder="www.ihre-seite.de" autocomplete="url"></div>
+          <div class="field"><label for="f-web">Ihre Website <span class="muted">(falls vorhanden)</span></label><input id="f-web" name="website" inputmode="url" placeholder="www.ihre-seite.de" autocomplete="url"></div>
           <label class="consent"><input type="checkbox" name="unternehmer" value="ja" required><span>Ich frage als Unternehmer an (§ 14 BGB), nicht als Privatperson.</span></label>
           <label class="consent"><input type="checkbox" name="datenschutz" value="ja" required><span>Ich bin einverstanden, dass Markentrix meine Angaben zur Bearbeitung der Anfrage nutzt. Details in der <a href="https://markentrix.de/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
           <input class="hp" type="text" name="firma_web2" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -368,12 +427,12 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
           <button type="button" class="back" id="back" hidden>Zurück</button>
           <button type="submit" class="btn btn-main" id="next">Weiter</button>
         </div>
-        <p class="form-foot"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z"/></svg>Kostenlos und unverbindlich. Keine Weitergabe Ihrer Daten.</p>
+        <p class="form-foot">Kostenlos und unverbindlich. Im Erstgespräch müssen Sie nichts entscheiden.</p>
       </form>
 
       <div class="done" id="done" hidden tabindex="-1">
         <h2>Danke, <span id="done-name"></span>!</h2>
-        <p>Ihre Anfrage ist da. Christian Wien meldet sich innerhalb eines Werktags bei Ihnen.</p>
+        <p>Ihre Anfrage ist da. Christian Wien meldet sich persönlich bei Ihnen, um Ihr System im Erstgespräch durchzurechnen.</p>
         <p class="small muted">Schneller geht es direkt:</p>
         <a class="btn btn-main" id="done-book" href="#" hidden data-ev="click_booking">Jetzt Termin wählen</a>
         <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone">Anrufen: 0176 20370429</a>
@@ -383,28 +442,29 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
   </div>
 </section>
 
-<div class="factbar">
-  <ul class="wrap">
-    <li>Monatsrate erst ab Livegang</li><li>Nachbesserung bis zur Abnahme</li><li>Ziel: live in 15 Werktagen</li><li>Hosting in Deutschland</li><li>Die Domain gehört Ihnen</li>
-  </ul>
+<div class="chain" aria-label="So greift das System ineinander">
+  <ol class="wrap">
+    <li>Gefunden werden</li><li>Anfrage annehmen</li><li>Im Portal ordnen</li><li>Termin eintragen</li><li>Bewertung erhalten</li><li class="loop">und wieder von vorn</li>
+  </ol>
 </div>
 
 <!-- PROBLEM -->
 <section>
   <div class="wrap">
-    <h2 class="measure">Wo Ihr Unternehmen heute Anfragen verliert.</h2>
-    <div class="loss">
-      <div class="reveal"><h3>Verpasste Anrufe.</h3><p class="muted">Ihr Team ist beim Kunden, in der Produktion, in einer Besprechung, oder es ist Feierabend. Jeder unbeantwortete Anruf ist eine offene Anfrage.</p></div>
-      <div class="reveal"><h3>Späte Antworten.</h3><p class="muted">Wird eine Anfrage erst am nächsten Tag beantwortet, hat sich der Interessent womöglich schon bei einem anderen Anbieter gemeldet.</p></div>
-      <div class="reveal"><h3>Kein Überblick.</h3><p class="muted">Zentrale, Vertrieb, Büro, Außendienst: Eine Anfrage landet hier, die nächste dort, und am Ende steht sie in keinem Kalender.</p></div>
+    <h2 class="measure">Das Problem ist selten Ihre Website. Es sind die Lücken dazwischen.</h2>
+    <p class="intro">Website hier, Telefon dort, WhatsApp auf dem Handy des Chefs, Termine im Kopf. Jede Übergabe ist eine Stelle, an der eine Anfrage verloren gehen kann.</p>
+    <div class="gaps">
+      <div><h3>Lücke 1: Keiner geht ran.</h3><p class="muted">Ihr Team ist beim Kunden, in der Produktion oder im Feierabend. Der Anrufer versucht es beim nächsten Anbieter.</p></div>
+      <div><h3>Lücke 2: Die Antwort kommt zu spät.</h3><p class="muted">Wird eine Anfrage erst am nächsten Tag beantwortet, hat sich der Interessent womöglich schon anders entschieden.</p></div>
+      <div><h3>Lücke 3: Niemand hat den Überblick.</h3><p class="muted">Eine Anfrage landet in der Zentrale, die nächste im Außendienst. Am Ende steht sie in keinem Kalender.</p></div>
     </div>
 
     <div class="card calc" id="rechner">
       <div>
-        <h3>Was kosten Sie verpasste Anrufe?</h3>
+        <h3>Was kosten Sie diese Lücken im Jahr?</h3>
         <p class="small muted">Tragen Sie Ihre eigenen Zahlen ein. Die Rechnung bleibt in Ihrem Browser.</p>
         <div class="row2">
-          <div class="field"><label for="c-anrufe">Verpasste Anrufe pro Woche</label><input id="c-anrufe" type="number" inputmode="numeric" min="0" value="5"></div>
+          <div class="field"><label for="c-anrufe">Verpasste Anfragen pro Woche</label><input id="c-anrufe" type="number" inputmode="numeric" min="0" value="5"></div>
           <div class="field"><label for="c-wert">Ø Auftragswert in €</label><input id="c-wert" type="number" inputmode="numeric" min="0" step="50" value="800"></div>
         </div>
         <div class="field"><label for="c-quote">Davon würden Auftrag (in %)</label><input id="c-quote" type="number" inputmode="numeric" min="0" max="100" value="20"></div>
@@ -412,33 +472,101 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
       <div class="calc-out" aria-live="polite">
         <p class="small" style="margin:0">Entgangener Umsatz pro Jahr, nach Ihren Angaben</p>
         <p class="big" id="c-out">41.600 €</p>
-        <p class="small">Zum Vergleich: Die Stufe <b>Immer erreichbar</b> mit Agent am Telefon kostet im ersten Jahr 15.480 € netto.</p>
-        <a class="btn btn-main" href="#anfrage" data-ev="cta_calc">Im Erstgespräch durchrechnen</a>
+        <p class="small" id="c-compare">Zum Vergleich: Das vollständige System mit Agent am Telefon kostet im ersten Jahr 15.480 € netto.</p>
+        <a class="btn btn-main" href="#anfrage" data-ev="cta_calc">Diese Lücken schließen</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SO FUNKTIONIERT ES -->
+<!-- DAS SYSTEM -->
+<section style="background:var(--white)" id="system">
+  <div class="wrap">
+    <div class="sys-head">
+      <h2>Fünf Stationen. Ein System. Jede Anfrage läuft durch.</h2>
+      <p class="intro" style="margin:0">Jede Station übergibt an die nächste, ohne dass jemand etwas abtippen, weiterleiten oder sich merken muss. Darum nennen wir es System und nicht Website.</p>
+    </div>
+    <ol class="loop-track" id="loop">
+      <li class="station">
+        <h3>Gefunden werden</h3>
+        <p>Ihre Website und Ihr Google-Profil sorgen dafür, dass Kunden Sie finden und anfragen.</p>
+        <ul><li>Website bis zu sieben Seiten, Deutsch und Englisch</li><li>SEO- und GEO-Grundlagen</li><li>Google-Profil einmalig überarbeitet</li></ul>
+        <span class="tag">in jeder Stufe</span>
+      </li>
+      <li class="station">
+        <h3>Anfrage annehmen</h3>
+        <p>Der Agent antwortet, wenn Ihr Team keine Zeit hat. Er sagt, dass er ein Agent ist, und fragt nach dem Anliegen.</p>
+        <ul><li>Telefon, WhatsApp oder E-Mail, je nach Stufe</li><li>Kontaktformular und Rückrufwunsch</li><li>Was er sagen darf, legen Sie fest</li></ul>
+        <span class="tag">Agent ab Anfragen-System</span>
+      </li>
+      <li class="station">
+        <h3>Im Portal ordnen</h3>
+        <p>Jede Anfrage landet an einem Ort. Ihr Team sieht, was es sehen soll.</p>
+        <ul><li>Login nach Rollen und Rechten</li><li>Mitteilung aufs Handy bei neuer Anfrage</li><li>Besucherzahlen, Dokumente, Rechnungen</li></ul>
+        <span class="tag">in jeder Stufe</span>
+      </li>
+      <li class="station">
+        <h3>Termin eintragen</h3>
+        <p>Aus der Anfrage wird ein Termin, eingetragen vom Agenten oder vom Kunden selbst.</p>
+        <ul><li>Online-Terminbuchung</li><li>Agent trägt Termin oder Rückrufbitte ein</li></ul>
+        <span class="tag">ab Anfragen-System</span>
+      </li>
+      <li class="station">
+        <h3>Bewertung erhalten</h3>
+        <p>Nach dem Auftrag bittet das System Ihren Kunden um eine Google-Bewertung.</p>
+        <ul><li>Bewertungsanfrage per E-Mail</li><li>Erinnerung nach 3 und 7 Tagen</li></ul>
+        <span class="tag">in jeder Stufe</span>
+      </li>
+    </ol>
+    <div class="loop-back">
+      <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="#C67432" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Und dann beginnt der Kreislauf von vorn: Neue Bewertungen sind das Erste, was der nächste Kunde bei Google sieht.</span>
+    </div>
+  </div>
+</section>
+
+<!-- BEISPIELABLAUF -->
 <section class="dark">
-  <div class="wrap how">
+  <div class="wrap story">
     <div>
-      <h2>So funktioniert es: von der Anfrage bis zum Portal.</h2>
-      <ol class="steps">
-        <li><p><b>Ihr Kunde ruft an oder schreibt.</b> Per Telefon, WhatsApp, E-Mail oder über das Formular Ihrer Website.</p></li>
-        <li><p><b>Der Agent nimmt an.</b> Er sagt, dass er ein Agent ist, fragt nach dem Anliegen und trägt den Termin ein oder notiert die Rückrufbitte. Was er beantworten darf, legen Sie vorab fest.</p></li>
-        <li><p><b>Sie sehen alles an einem Ort.</b> Im Kundenportal, mit Zugang nach Rollen und Rechten. Bei einer neuen Anfrage kommt eine Mitteilung aufs Handy.</p></li>
+      <h2>Ein Dienstag mit dem System.</h2>
+      <p>So läuft eine Anfrage in der Stufe Immer erreichbar. Ein Beispiel, damit Sie sehen, wie die Stationen zusammenspielen.</p>
+      <ol class="clock">
+        <li><time>16:47</time><p><b>Ein Kunde ruft an.</b> Ihr ganzes Team ist auf Terminen. Früher wäre hier die Mailbox angesprungen.</p></li>
+        <li><time>16:47</time><p><b>Der Agent nimmt ab.</b> Er stellt sich als Agent vor, fragt nach dem Anliegen und bietet einen freien Termin an.</p></li>
+        <li><time>16:50</time><p><b>Der Termin steht im Kalender.</b> Sie bekommen eine Mitteilung aufs Handy, die Anfrage liegt im Portal bei der zuständigen Person.</p></li>
+        <li><time>Do., 10:00</time><p><b>Ihr Team fährt hin.</b> Mit allen Angaben aus dem Gespräch, ohne Rückfragen und Zettelwirtschaft.</p></li>
+        <li><time>Danach</time><p><b>Das System fragt nach einer Bewertung.</b> Mit Erinnerung nach 3 und 7 Tagen. Niemand im Team muss daran denken.</p></li>
       </ol>
     </div>
     <figure style="margin:0">
       <div class="shot"><img src="assets/img/portal-beispiel.webp" width="1060" height="662" loading="lazy" alt="Beispielansicht des Kundenportals: Übersicht mit neuen Anfragen, Terminen, Besuchern pro Tag und Dokumenten, daneben eine Handy-Mitteilung über eine neue Anfrage"></div>
-      <figcaption class="cap">Beispielansicht mit fiktiven Daten, nicht das echte Portal.</figcaption>
+      <figcaption class="cap">Beispielansicht des Portals mit fiktiven Daten, nicht das echte Portal. Anmeldung mit E-Mail und Passwort, auf Wunsch mit Zwei-Faktor-Code oder Passkey.</figcaption>
     </figure>
   </div>
 </section>
 
-<!-- REFERENZ -->
+<!-- VERGLEICH -->
 <section>
+  <div class="wrap">
+    <h2 class="measure">Zusammengestückelt oder ein System?</h2>
+    <p class="intro">Viele Betriebe bauen sich ihre Lösung aus einzelnen Anbietern zusammen. Das kann funktionieren. Der Unterschied liegt darin, wer am Ende dafür sorgt, dass alles zusammenpasst.</p>
+    <table class="vs">
+      <thead><tr><th scope="col"><span class="sr">Punkt</span></th><th scope="col">Einzeln zusammengestellt</th><th scope="col" class="us">Das Markentrix-System</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ansprechpartner</th><td data-l="Einzeln">Webdesigner, Telefonservice, Tool-Anbieter, jeweils getrennt</td><td class="us" data-l="Markentrix">Einer: Christian Wien, vom Erstgespräch bis nach dem Livegang</td></tr>
+        <tr><th scope="row">Anfragen</th><td data-l="Einzeln">Verteilt auf Telefon, WhatsApp, Postfach und Notizzettel</td><td class="us" data-l="Markentrix">An einem Ort im Portal, mit Mitteilung aufs Handy</td></tr>
+        <tr><th scope="row">Zugänge</th><td data-l="Einzeln">Für jedes Tool ein eigener Login</td><td class="us" data-l="Markentrix">Ein Portal-Login für Ihr Team, Zugriff nach Rollen und Rechten</td></tr>
+        <tr><th scope="row">Wenn etwas hakt</th><td data-l="Einzeln">Sie klären, welcher Anbieter zuständig ist</td><td class="us" data-l="Markentrix">Einer ist zuständig, Nachbesserung bis zur Abnahme</td></tr>
+        <tr><th scope="row">Kosten</th><td data-l="Einzeln">Mehrere Verträge und Rechnungen</td><td class="us" data-l="Markentrix">Ein Festpreis und eine Monatsrate, schriftlich im Angebot</td></tr>
+        <tr><th scope="row">Start</th><td data-l="Einzeln">Sie koordinieren, wer wann was liefert</td><td class="us" data-l="Markentrix">Ziel: live in 15 Werktagen, Website und Agent</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- REFERENZ -->
+<section style="background:var(--white)">
   <div class="wrap ref">
     <figure>
       <div class="shot"><img src="assets/img/referenz-elbdetail.webp" width="976" height="716" loading="lazy" alt="Website von ElbDetail, Fahrzeugaufbereitung in Celle, auf Desktop und Handy"></div>
@@ -446,92 +574,95 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
     </figure>
     <div>
       <h2>Echte Projekte statt Versprechen.</h2>
-      <p class="muted">Diese Seiten sind online und mit Zustimmung der Unternehmen veröffentlicht. Sehen Sie selbst, wie eine Markentrix-Seite Anfragen annimmt.</p>
-      <ul class="ref-list">
-        <li>ElbDetail</li><li>Pony Club Lila</li><li>Anadolu Market</li>
-      </ul>
+      <p class="muted">Diese Seiten sind online und mit Zustimmung der Unternehmen veröffentlicht. Schauen Sie selbst, wie eine Markentrix-Seite Anfragen annimmt.</p>
+      <ul class="ref-list"><li>ElbDetail</li><li>Pony Club Lila</li><li>Anadolu Market</li></ul>
       <p class="small"><a href="https://markentrix.de/referenzen" target="_blank" rel="noopener">Alle Referenzen ansehen</a> · <a href="https://www.google.com/search?q=Markentrix+Celle+Bewertungen" target="_blank" rel="noopener">Google-Bewertungen lesen</a></p>
     </div>
   </div>
 </section>
 
 <!-- PREISE -->
-<section style="background:var(--white)" id="preise">
+<section id="preise">
   <div class="wrap">
-    <h2 class="measure">Drei Stufen, feste Preise.</h2>
-    <p class="muted measure">Alle Beträge netto zzgl. Umsatzsteuer, nur für Unternehmen. Jede Stufe enthält Website, Portal-Login, Hosting und Pflege. 12 Monate Laufzeit, danach monatlich kündbar.</p>
+    <h2 class="measure">Ein System, drei Ausbaustufen. Feste Preise.</h2>
+    <p class="intro">Jede Stufe ist ein vollständiges System mit Website, Portal, Hosting und Pflege. Die Stufen unterscheiden sich darin, wie viele Stationen der Agent für Sie übernimmt. Alle Beträge netto, nur für Unternehmen. 12 Monate Laufzeit, danach monatlich kündbar.</p>
     <div class="tiers">
       <article class="card tier">
+        <span class="badge l">Einstieg</span>
         <h3>Auftritt</h3>
-        <p class="muted" style="margin:0">Die Website, die Anfragen annimmt.</p>
+        <p class="muted" style="margin:0">Die Website, die Anfragen annimmt, mit Portal.</p>
         <p class="price"><span data-deal-price>4.490 €</span></p>
         <p class="small muted">einmalig, und 89 € im Monat für Hosting, Portal und Pflege</p>
-        <ul>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Website bis zu sieben Seiten, Deutsch und Englisch, Texte und Bildauswahl</li>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Portal-Login nach Rollen und Rechten</li>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Kontaktformular und Rückrufwunsch</li>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>SEO-/GEO-Grundlagen, Google-Profil einmalig überarbeitet</li>
+        <ul class="stations">
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Gefunden werden:</b> Website, SEO/GEO, Google-Profil</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Annehmen:</b> Kontaktformular und Rückrufwunsch</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ordnen:</b> Portal-Login nach Rollen und Rechten</span></li>
+          <li class="off"><span class="x" aria-hidden="true"></span><span>Kein Agent, keine Online-Terminbuchung</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Bewertung:</b> Anfragen mit Erinnerung nach 3 und 7 Tagen</span></li>
         </ul>
-        <a class="btn btn-ghost" href="#anfrage" data-tier="auftritt" data-ev="cta_tier">Auftritt anfragen</a>
+        <a class="btn btn-ghost" href="#anfrage" data-tier="auftritt" data-ev="cta_tier">Mit Auftritt starten</a>
       </article>
       <article class="card tier rec">
         <span class="badge o">Unsere Empfehlung</span>
         <h3>Anfragen-System</h3>
-        <p class="muted" style="margin:0">Der Agent nimmt WhatsApp oder E-Mail an und ordnet die Anfragen im Portal.</p>
+        <p class="muted" style="margin:0">Alle fünf Stationen. Der Agent übernimmt WhatsApp oder E-Mail.</p>
         <p class="price">5.490 €</p>
         <p class="small muted">einmalig, und 400 € im Monat für Hosting, Portal, Pflege und Agent</p>
-        <p class="plus">Alles aus Auftritt, dazu:</p>
-        <ul>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Agent für WhatsApp oder E-Mail, 1.500 Nachrichten, WhatsApp-Gebühren inklusive</li>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Online-Terminbuchung</li>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen</li>
+        <ul class="stations">
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Gefunden werden:</b> wie Auftritt</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Annehmen:</b> Agent für WhatsApp oder E-Mail, 1.500 Nachrichten, WhatsApp-Gebühren inklusive</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ordnen:</b> Portal-Login nach Rollen und Rechten</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Termin:</b> Online-Terminbuchung</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Bewertung:</b> Anfragen mit Erinnerung nach 3 und 7 Tagen</span></li>
         </ul>
-        <a class="btn btn-main" href="#anfrage" data-tier="anfragen-system" data-ev="cta_tier">Anfragen-System anfragen</a>
+        <a class="btn btn-main" href="#anfrage" data-tier="anfragen-system" data-ev="cta_tier">Anfragen-System planen</a>
       </article>
       <article class="card tier phone">
         <span class="badge d">Mit Telefon-Agent</span>
         <h3>Immer erreichbar</h3>
-        <p class="muted" style="margin:0">Der Agent geht ans Telefon, wenn Ihr Team es nicht kann.</p>
+        <p class="muted" style="margin:0">Alle fünf Stationen. Der Agent geht auch ans Telefon.</p>
         <p class="price">6.480 €</p>
         <p class="small muted">einmalig, und 750 € im Monat für Hosting, Portal, Pflege und Agent</p>
-        <p class="plus">Alles aus Auftritt, dazu:</p>
-        <ul>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Agent für Telefon und WhatsApp, 600 Minuten, 3.000 Nachrichten, WhatsApp-Gebühren inklusive</li>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Online-Terminbuchung</li>
-          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span>Bewertungsanfragen mit E-Mail-Erinnerung nach 3 und 7 Tagen</li>
+        <ul class="stations">
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Gefunden werden:</b> wie Auftritt</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Annehmen:</b> Agent für Telefon und WhatsApp, 600 Minuten, 3.000 Nachrichten, WhatsApp-Gebühren inklusive</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ordnen:</b> Portal-Login nach Rollen und Rechten</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Termin:</b> Online-Terminbuchung</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Bewertung:</b> Anfragen mit Erinnerung nach 3 und 7 Tagen</span></li>
         </ul>
-        <a class="btn btn-ghost" href="#anfrage" data-tier="immer-erreichbar" data-ev="cta_tier">Immer erreichbar anfragen</a>
+        <a class="btn btn-ghost" href="#anfrage" data-tier="immer-erreichbar" data-ev="cta_tier">Immer erreichbar planen</a>
       </article>
     </div>
     <p class="small muted" style="margin-top:var(--s3)">Nicht im Festpreis: mehr als sieben Seiten, weitere Sprachen, Fotos vor Ort, laufende Pflege des Google-Profils, Werbeanzeigen, Social Media, Anbindung an CRM oder Telefonanlage, mehrere Standorte (nur nach schriftlichem Angebot). <a href="https://markentrix.de/preise" target="_blank" rel="noopener">Alle Details und Vergleich</a></p>
   </div>
 </section>
 
-<!-- ABLAUF -->
-<section>
-  <div class="wrap flow">
+<!-- RISIKO -->
+<section style="background:var(--white)">
+  <div class="wrap risk">
     <div>
-      <h2>Ihre Monatsrate beginnt erst, wenn Ihre Seite online ist.</h2>
+      <h2>Sie zahlen erst voll, wenn Ihr System läuft.</h2>
       <ul class="facts" style="margin-top:var(--s3)">
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ziel: live in 15 Werktagen.</b> Die Frist läuft, sobald Logo, Fotos und Ihre Antworten aus dem Erstgespräch vorliegen. Sie gilt für Website und Agent, einschließlich Test.</span></li>
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Nachbesserung bis zur Abnahme.</b> Die zweite Hälfte zahlen Sie erst bei Abnahme.</span></li>
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ein fester Ansprechpartner.</b> Christian Wien, von der ersten Frage bis nach dem Livegang.</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Die Hälfte erst bei Abnahme.</b> Wir bessern nach, bis der vereinbarte Umfang stimmt. Erst dann zahlen Sie die zweite Hälfte.</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Monatsrate erst ab Livegang.</b> Solange das System nicht online ist, zahlen Sie keine laufenden Kosten.</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Die Domain gehört Ihnen.</b> Nach Vertragsende können Sie Ihre Daten bis zu 30 Tage lang anfordern.</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Nach 12 Monaten monatlich kündbar.</b> Hosting in Deutschland, Vertrag zur Auftragsverarbeitung inklusive.</span></li>
       </ul>
-      <p class="small muted">Ihr Aufwand: rund 60 Minuten für Gespräch, Durchsicht und Freigabe, dazu Logo, Fotos und Ihre Angaben.</p>
+      <p class="small muted">Ihr Aufwand: rund 60 Minuten für Gespräch, Durchsicht und Freigabe, dazu Logo, Fotos und Ihre Angaben. Die Frist von 15 Werktagen läuft, sobald diese vorliegen.</p>
     </div>
     <ol class="timeline">
       <li><b>Erstgespräch</b><span class="muted">30 Minuten, kostenlos, per Telefon oder online</span></li>
       <li><b>Angebot</b><span class="muted">mit Festpreis, schriftlich, in der Regel 15 bis 30 Minuten nach dem Gespräch</span></li>
-      <li><b>Umsetzung</b><span class="muted">Ziel: 15 Werktage für Website und Agent</span></li>
+      <li><b>Umsetzung</b><span class="muted">Ziel: 15 Werktage für Website und Agent, einschließlich Test</span></li>
       <li><b>Livegang</b><span class="muted">nach Ihrer Freigabe, Monatsrate ab Livegang</span></li>
     </ol>
   </div>
 </section>
 
 <!-- FÜR WEN -->
-<section style="background:var(--white)">
+<section>
   <div class="wrap">
-    <h2 class="measure">Für wen das passt. Und für wen nicht.</h2>
+    <h2 class="measure">Für wen das System gebaut ist. Und für wen nicht.</h2>
     <div class="fit">
       <div class="card">
         <h3>Das passt, wenn</h3>
@@ -556,15 +687,15 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
 </section>
 
 <!-- FAQ -->
-<section>
+<section style="background:var(--white)">
   <div class="wrap">
     <h2 class="measure">Häufige Fragen vor dem Erstgespräch.</h2>
     <div class="faq">
-      <details><summary>Merken meine Kunden, dass sie mit einem Agenten sprechen?</summary><p>Ja. Der Agent sagt am Anfang, dass er ein Agent ist. Was er beantworten und eintragen darf, legen Sie vorab fest. Alles Weitere notiert er als Rückrufbitte im Portal.</p></details>
-      <details><summary>Muss ich im Erstgespräch etwas entscheiden?</summary><p>Nein. Das Gespräch dauert rund 30 Minuten und ist kostenlos. Danach bekommen Sie ein schriftliches Angebot mit Festpreis und klarem Umfang und entscheiden in Ruhe.</p></details>
+      <details><summary>Warum ein System und nicht einfach eine neue Website?</summary><p>Eine Website allein nimmt keinen Anruf an, ordnet keine WhatsApp-Nachricht und erinnert niemanden an eine Bewertung. Verloren gehen Anfragen meist zwischen den Kanälen. Das System schließt genau diese Lücken, weil alle Teile von einem Anbieter kommen und an einem Ort zusammenlaufen.</p></details>
+      <details><summary>Merken meine Kunden, dass sie mit einem Agenten sprechen?</summary><p>Ja. Der Agent sagt am Anfang, dass er ein Agent ist. Was er beantworten und eintragen darf, legen Sie vorab fest. Alles andere notiert er als Rückrufbitte im Portal.</p></details>
+      <details><summary>Kann ich klein anfangen und später ausbauen?</summary><p>Ja, die Stufen bauen aufeinander auf. Sie können mit Auftritt starten und den Agenten später dazunehmen. Den genauen Umfang halten wir im Angebot schriftlich fest.</p></details>
+      <details><summary>Muss ich im Erstgespräch etwas entscheiden?</summary><p>Nein. Das Gespräch dauert rund 30 Minuten und ist kostenlos. Wir rechnen mit Ihren Zahlen, welche Stufe sich für Sie lohnt. Danach bekommen Sie ein schriftliches Angebot mit Festpreis und entscheiden in Ruhe.</p></details>
       <details><summary>Wann zahle ich was?</summary><p>Die Hälfte des Einmalpreises bei Auftrag, die zweite Hälfte bei Abnahme. Die Monatsrate beginnt erst ab dem Livegang. 12 Monate Laufzeit, danach monatlich kündbar.</p></details>
-      <details><summary>Was brauchen Sie von mir?</summary><p>Logo und Fotos, Ihre Antworten aus dem Erstgespräch und rund 30 Minuten für Durchsicht und Freigabe von Texten und Bildern. Bei einer Stufe mit Agent zusätzlich Ihre Vorgaben, was der Agent beantworten darf.</p></details>
-      <details><summary>Gehört mir die Domain?</summary><p>Ja, die Domain gehört Ihnen. Nach Vertragsende können Sie Ihre Daten bis zu 30 Tage lang anfordern.</p></details>
       <details><summary>Arbeiten Sie nur in Celle?</summary><p>Sitz ist Celle, Projekte laufen bundesweit. Das Erstgespräch findet per Telefon oder online statt.</p></details>
     </div>
   </div>
@@ -573,10 +704,10 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
 <!-- SCHLUSS -->
 <section class="final">
   <div class="wrap">
-    <h2 class="measure">In 30 Minuten wissen Sie, welche Stufe sich für Sie rechnet.</h2>
-    <p class="measure">Kostenlos, per Telefon oder online. Sie müssen im Gespräch nichts entscheiden.</p>
+    <h2 class="measure">Wie viele Anfragen sind diese Woche schon an Ihnen vorbeigegangen?</h2>
+    <p class="measure">In 30 Minuten rechnen wir mit Ihren Zahlen durch, welches System sich für Ihren Betrieb lohnt. Kostenlos, per Telefon oder online, ohne dass Sie etwas entscheiden müssen.</p>
     <div class="btns">
-      <a class="btn btn-main" href="#anfrage" data-ev="cta_final">Erstgespräch anfragen</a>
+      <a class="btn btn-main" href="#anfrage" data-ev="cta_final">Mein System planen</a>
       <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone">Lieber anrufen: 0176 20370429</a>
     </div>
     <p class="small" style="margin-top:var(--s3)">Erreichbar Mo–Do 09:00–17:00 Uhr, Fr 09:00–15:00 Uhr.</p>
@@ -597,14 +728,14 @@ footer nav{display:flex;gap:1.25rem;flex-wrap:wrap}
 
 <div class="sticky" id="sticky">
   <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone" aria-label="Anrufen">Anrufen</a>
-  <a class="btn btn-main" href="#anfrage" data-ev="cta_sticky">Erstgespräch anfragen</a>
+  <a class="btn btn-main" href="#anfrage" data-ev="cta_sticky">Mein System planen</a>
 </div>
 
 <script>
+document.documentElement.classList.add("js");
 /* ============================================================
    EINSTELLUNGEN – vor dem Livegang ausfüllen
    ============================================================ */
-document.documentElement.classList.add("js");
 const MK = {
   // OFFEN: Webhook-Adresse, an die das bestehende Kontaktformular sendet (POST, JSON).
   // Leer = Rückfall per E-Mail-Programm an info@markentrix.de (kein Lead geht verloren).
@@ -612,18 +743,24 @@ const MK = {
   // OFFEN: Link zur Terminbuchung im Markentrix-Portal. Leer = Knopf wird ausgeblendet.
   bookingUrl: "",
   mailFallback: "info@markentrix.de",
-  // Nikolaus-Special: endet automatisch nach diesem Zeitpunkt
   dealEnd: "2026-12-06T23:59:59+01:00"
+};
+const DEAL_ACTIVE = new Date() <= new Date(MK.dealEnd);
+
+const TIERS = {
+  "auftritt":         { name: "Auftritt", once: "4.490 €", month: "89 €", what: "Website, Portal und Bewertungsanfragen. Ohne Agent, Anfragen kommen über Formular und Rückrufwunsch." },
+  "anfragen-system":  { name: "Anfragen-System", once: "5.490 €", month: "400 €", what: "Alle fünf Stationen. Der Agent übernimmt WhatsApp oder E-Mail, dazu Online-Terminbuchung." },
+  "immer-erreichbar": { name: "Immer erreichbar", once: "6.480 €", month: "750 €", what: "Alle fünf Stationen. Der Agent geht auch ans Telefon, wenn Ihr Team es nicht kann." }
 };
 
 /* --- Messung: nur dataLayer; die bestehende Consent-/Tag-Manager-Architektur entscheidet --- */
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
 
-/* --- Anzeigen-Parameter merken (gclid, UTM), für Zuordnung im Webhook --- */
+/* --- Anzeigen-Parameter merken (gclid, UTM) --- */
 const params = new URLSearchParams(location.search);
 const attribution = {};
-["gclid","gbraid","wbraid","utm_source","utm_medium","utm_campaign","utm_term","utm_content","kw"].forEach(k => {
+["gclid","gbraid","wbraid","utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(k => {
   const v = params.get(k); if (v) attribution[k] = v.slice(0,200);
 });
 try {
@@ -633,29 +770,26 @@ try {
 
 /* --- Botschaft passend zur Anzeigengruppe: ?b=handwerk | werkstatt | b2b | telefon --- */
 const VARIANTS = {
-  handwerk:  { kicker: "Für Handwerksbetriebe", h1: "Sie auf der Baustelle.<br>Der Agent <em>am Telefon</em>." },
-  werkstatt: { kicker: "Für Werkstätten und Fahrzeugpflege", h1: "Kein Anruf geht mehr<br><em>verloren</em>." },
-  b2b:       { kicker: "Für B2B-Dienstleister und Gewerbe", h1: "Jede Anfrage an einem Ort.<br><em>Für Ihr ganzes Team</em>." },
-  telefon:   { kicker: "Agent am Telefon für den Mittelstand", h1: "Ihr Telefon ist ab jetzt<br><em>immer besetzt</em>." }
+  handwerk:  { kicker: "Das Markentrix-System für Handwerksbetriebe", h1: "Sie auf der Baustelle. <em>Das System nimmt die Anfrage an.</em>" },
+  werkstatt: { kicker: "Das Markentrix-System für Werkstätten und Fahrzeugpflege", h1: "Vom Anruf bis zum Termin. <em>Auch wenn Sie unterm Auto liegen.</em>" },
+  b2b:       { kicker: "Das Markentrix-System für B2B-Dienstleister", h1: "Jede Anfrage an einem Ort. <em>Für Ihr ganzes Team.</em>" },
+  telefon:   { kicker: "Agent am Telefon, eingebunden in ein System", h1: "Ihr Telefon ist ab jetzt <em>immer besetzt.</em>" }
 };
-const v = VARIANTS[(params.get("b") || "").toLowerCase()];
-if (v) {
-  document.querySelector('[data-kw="kicker"]').textContent = v.kicker;
-  document.querySelector('[data-kw="h1"]').innerHTML = v.h1;
+const variant = VARIANTS[(params.get("b") || "").toLowerCase()];
+if (variant) {
+  document.querySelector('[data-kw="kicker"]').textContent = variant.kicker;
+  document.querySelector('[data-kw="h1"]').innerHTML = variant.h1;
 }
 
 /* --- Nikolaus-Special mit Ablaufdatum --- */
-(function deal(){
-  const end = new Date(MK.dealEnd), now = new Date();
-  if (now > end) return;
-  const days = Math.ceil((end - now) / 864e5);
+if (DEAL_ACTIVE) {
+  const days = Math.ceil((new Date(MK.dealEnd) - new Date()) / 864e5);
   document.getElementById("deal-left").textContent = days <= 1 ? "Nur noch heute" : `Noch ${days} Tage`;
   document.getElementById("deal").hidden = false;
-  const p = document.querySelector("[data-deal-price]");
-  p.innerHTML = '2.245 € <s>4.490 €</s>';
-})();
+  document.querySelector("[data-deal-price]").innerHTML = '2.245 € <s>4.490 €</s>';
+}
 
-/* --- Rechner verpasste Anrufe (nur Nutzereingaben, nichts geschätzt) --- */
+/* --- Rechner (nur Nutzereingaben) --- */
 (function calc(){
   const a = document.getElementById("c-anrufe"), w = document.getElementById("c-wert"), q = document.getElementById("c-quote"), o = document.getElementById("c-out");
   const fmt = n => new Intl.NumberFormat("de-DE",{maximumFractionDigits:0}).format(n) + " €";
@@ -669,7 +803,7 @@ if (v) {
   o.textContent = fmt(5*52*800*0.2);
 })();
 
-/* --- Mehrstufiges Formular --- */
+/* --- Mehrstufiges Formular mit persönlicher Empfehlung --- */
 (function form(){
   const f = document.getElementById("lead");
   const steps = [...f.querySelectorAll(".step")];
@@ -677,24 +811,36 @@ if (v) {
   const next = document.getElementById("next"), back = document.getElementById("back");
   const status = document.getElementById("step-status");
   let cur = 0, started = false;
+  const labels = ["Schritt 1 von 4", "Schritt 2 von 4", "Schritt 3 von 4: Ihre Empfehlung", "Letzter Schritt"];
+
+  const recommend = () => {
+    const z = (f.querySelector('input[name=ziel]:checked')||{}).value;
+    const ma = (f.querySelector('input[name=mitarbeiter]:checked')||{}).value;
+    let t = f.dataset.tier;
+    if (!t) t = z === "anrufe" ? "immer-erreichbar" : z === "website" && ma === "1-4" ? "auftritt" : "anfragen-system";
+    const T = TIERS[t];
+    document.getElementById("reco-name").textContent = T.name;
+    const price = t === "auftritt" && DEAL_ACTIVE ? "2.245 € einmalig (Nikolaus-Special, statt 4.490 €)" : `${T.once} einmalig`;
+    document.getElementById("reco-text").textContent = `${T.what} ${price} und ${T.month} im Monat, netto. Im Erstgespräch rechnen wir es mit Ihren Zahlen durch.`;
+    f.dataset.reco = t;
+  };
 
   const show = i => {
     steps.forEach((s,k) => s.hidden = k !== i);
     bars.forEach((b,k) => b.classList.toggle("on", k <= i));
     back.hidden = i === 0;
-    next.textContent = i === steps.length - 1 ? "Erstgespräch anfragen" : "Weiter";
-    status.textContent = `Schritt ${i+1} von ${steps.length}`;
+    if (i === 2) recommend();
+    next.textContent = i === steps.length - 1 ? "Kostenloses Erstgespräch anfragen" : i === 1 ? "Empfehlung ansehen" : "Weiter";
+    status.textContent = labels[i];
     cur = i;
   };
 
   const validate = s => {
     const err = s.querySelector("[data-err]"); err.textContent = "";
-    // Radiogruppen
     const groups = [...new Set([...s.querySelectorAll('input[type=radio][required]')].map(r => r.name))];
     for (const g of groups) {
       if (!s.querySelector(`input[name="${g}"]:checked`)) { err.textContent = "Bitte wählen Sie eine Antwort."; s.querySelector(`input[name="${g}"]`).focus(); return false; }
     }
-    // Felder
     for (const i of s.querySelectorAll("input:not([type=radio]):not(.hp)")) {
       i.removeAttribute("aria-invalid");
       let bad = false;
@@ -704,15 +850,13 @@ if (v) {
       else if (i.type === "tel" && i.value && i.value.replace(/\D/g,"").length < 6) bad = true;
       if (bad) {
         i.setAttribute("aria-invalid","true");
-        const lbl = i.type === "checkbox" ? "Bitte bestätigen Sie die Angabe." : `Bitte prüfen Sie: ${(f.querySelector(`label[for="${i.id}"]`)||{}).textContent || "Feld"}.`;
-        err.textContent = lbl.replace(/\s*\(falls vorhanden\)/,"");
+        err.textContent = i.type === "checkbox" ? "Bitte bestätigen Sie die Angabe." : `Bitte prüfen Sie: ${(f.querySelector(`label[for="${i.id}"]`)||{}).textContent || "Feld"}.`;
         i.focus(); return false;
       }
     }
     return true;
   };
 
-  // Auto-Weiter bei Einzelfrage-Schritten
   f.addEventListener("change", e => {
     if (!started) { started = true; track("form_start"); }
     if (e.target.name === "budget") document.getElementById("budget-note").hidden = e.target.value !== "nein";
@@ -724,11 +868,10 @@ if (v) {
 
   back.addEventListener("click", () => show(Math.max(0, cur - 1)));
 
-  // Preis-Knöpfe vorbelegen
   document.querySelectorAll("[data-tier]").forEach(a => a.addEventListener("click", () => {
     const map = { "auftritt":"website", "anfragen-system":"ordnen", "immer-erreichbar":"anrufe" };
     const r = f.querySelector(`input[name="ziel"][value="${map[a.dataset.tier]}"]`);
-    if (r && cur === 0) { r.checked = true; }
+    if (r && cur === 0) r.checked = true;
     f.dataset.tier = a.dataset.tier;
   }));
 
@@ -753,7 +896,7 @@ if (v) {
     const q = score(d);
     const payload = {
       quelle: "google-ads-landingpage", seite: location.href.split("?")[0], variante: params.get("b") || "standard",
-      stufe_geklickt: f.dataset.tier || "", zeit: new Date().toISOString(),
+      stufe_geklickt: f.dataset.tier || "", stufe_empfohlen: f.dataset.reco || "", zeit: new Date().toISOString(),
       ...d, lead_score: q.punkte, lead_qualitaet: q.stufe, ...attribution
     };
 
@@ -766,18 +909,14 @@ if (v) {
       } catch (err) { ok = false; }
     }
     if (!ok) {
-      // Rückfall: E-Mail-Programm mit allen Angaben öffnen, damit keine Anfrage verloren geht
       const body = Object.entries(payload).map(([k,v]) => `${k}: ${v}`).join("\n");
       location.href = `mailto:${MK.mailFallback}?subject=${encodeURIComponent("Anfrage Erstgespräch: " + (d.firma||""))}&body=${encodeURIComponent(body)}`;
       if (MK.endpoint) { s.querySelector("[data-err]").textContent = "Senden hat nicht geklappt. Ihr E-Mail-Programm öffnet sich mit Ihren Angaben, oder rufen Sie uns an: 0176 20370429."; next.disabled = false; next.textContent = "Erneut senden"; return; }
     }
 
-    // Conversion für Google Ads (Tag Manager: Auslöser auf Event "generate_lead")
-    track("generate_lead", { lead_qualitaet: q.stufe, lead_score: q.punkte, value: q.stufe === "heiss" ? 100 : q.stufe === "warm" ? 40 : 5, currency: "EUR" });
+    track("generate_lead", { lead_qualitaet: q.stufe, lead_score: q.punkte, stufe_empfohlen: f.dataset.reco || "", value: q.stufe === "heiss" ? 100 : q.stufe === "warm" ? 40 : 5, currency: "EUR" });
 
-    f.hidden = true; document.querySelector(".progress").hidden = true;
-    document.getElementById("form-title").hidden = true;
-    document.querySelector(".lead-card > p.small").hidden = true;
+    f.hidden = true; document.getElementById("form-head").hidden = true;
     document.getElementById("done-name").textContent = (d.name || "").split(" ")[0];
     const book = document.getElementById("done-book");
     if (MK.bookingUrl) { book.href = MK.bookingUrl; book.hidden = false; }
@@ -787,18 +926,18 @@ if (v) {
   show(0);
 })();
 
-/* --- Klick-Messung für Telefon, WhatsApp, CTAs --- */
+/* --- Klick-Messung --- */
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-ev]"); if (a) track(a.dataset.ev, { link_text: a.textContent.trim().slice(0,60) });
 });
 
-/* --- Sticky-Leiste ausblenden, solange das Formular sichtbar ist --- */
+/* --- Sticky-Leiste ausblenden, solange das Formular sichtbar ist; Systemkette aufbauen --- */
 (function(){
+  if (!("IntersectionObserver" in window)) { document.getElementById("loop").classList.add("in"); return; }
   const st = document.getElementById("sticky"), card = document.getElementById("anfrage");
-  if (!("IntersectionObserver" in window)) return;
   new IntersectionObserver(([en]) => st.classList.toggle("hide", en.isIntersecting), { threshold: .15 }).observe(card);
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .2 });
-  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  io.observe(document.getElementById("loop"));
 })();
 </script>
 </body>

@@ -23,9 +23,14 @@ Vorschlag für den Pfad: `markentrix.de/erstgespraech/`. Die Seite ist auf `noin
 
 Mit dem Wert pro Lead lernt die Gebotsstrategie „Conversion-Wert maximieren" heiße Leads höher zu gewichten als kalte.
 
+## Positionierung: System statt Website
+
+Die Seite verkauft das „Markentrix-System“ mit fünf Stationen: Gefunden werden → Anfrage annehmen → Im Portal ordnen → Termin eintragen → Bewertung erhalten (und wieder von vorn).
+Jede Station besteht nur aus Leistungen, die laut Preisseite in den Stufen enthalten sind. Das Formular zeigt nach Schritt 2 eine persönliche Stufen-Empfehlung mit Preis.
+
 ## Was beim Webhook ankommt
 
-`ziel`, `mitarbeiter`, `start`, `budget`, `name`, `firma`, `telefon`, `email`, `website`, `lead_score`, `lead_qualitaet`, `variante`, dazu `gclid`, `gbraid`, `wbraid` und `utm_*`, wenn vorhanden.
+`ziel`, `stufe_empfohlen`, `mitarbeiter`, `start`, `budget`, `name`, `firma`, `telefon`, `email`, `website`, `lead_score`, `lead_qualitaet`, `variante`, dazu `gclid`, `gbraid`, `wbraid` und `utm_*`, wenn vorhanden.
 Mit der `gclid` lassen sich später abgeschlossene Aufträge als Offline-Conversion an Google Ads zurückmelden. Das ist das stärkste Signal für gute Leads.
 
 Lead-Score: Mitarbeiter (0–3) + Start (0–3) + Budget (−3 bis 3) + Ziel (0–1). Ab 7 Punkten „heiss“, ab 4 „warm“.
@@ -36,9 +41,9 @@ Den Parameter `?b=` an die finale URL der Anzeige hängen:
 
 | Parameter | Überschrift |
 |---|---|
-| (keiner) | Anfragen im Griff. Auch wenn keiner ans Telefon geht. |
-| `?b=handwerk` | Sie auf der Baustelle. Der Agent am Telefon. |
-| `?b=werkstatt` | Kein Anruf geht mehr verloren. |
+| (keiner) | Ein System für alle Anfragen. Vom ersten Klingeln bis zum Termin. |
+| `?b=handwerk` | Sie auf der Baustelle. Das System nimmt die Anfrage an. |
+| `?b=werkstatt` | Vom Anruf bis zum Termin. Auch wenn Sie unterm Auto liegen. |
 | `?b=b2b` | Jede Anfrage an einem Ort. Für Ihr ganzes Team. |
 | `?b=telefon` | Ihr Telefon ist ab jetzt immer besetzt. |
 
