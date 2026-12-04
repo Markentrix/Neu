@@ -602,8 +602,9 @@
         .then(function (j) {
           if (j.ok) {
             track("Anfrage gesendet", { typ: typ });
-            var anz = form.getAttribute("data-anzahlung");
-            location.href = "danke.html?typ=" + encodeURIComponent(typ) + (j.ref ? "&ref=" + encodeURIComponent(j.ref) : "") + (anz ? "&anz=" + encodeURIComponent(anz) : "");
+            var anz = form.getAttribute("data-anzahlung"), wert = form.getAttribute("data-wert");
+            location.href = "danke.html?typ=" + encodeURIComponent(typ) + (j.ref ? "&ref=" + encodeURIComponent(j.ref) : "") + (anz ? "&anz=" + encodeURIComponent(anz) : "") +
+              (wert ? "&wert=" + encodeURIComponent(wert) : "");
           } else if (j.status === 429) {
             setStatus(form, "", "error", fallbackHtml(form, t("Gerade kommen sehr viele Anfragen an. Bitte versuchen Sie es später noch einmal oder melden Sie sich direkt:")));
           } else if (j.errors) {
@@ -803,11 +804,13 @@
         setVc("value", p ? p.name : t("Paket")); setVc("desc", t("Fahrzeugaufbereitung für einen Kleinwagen") + (p ? " · " + t("Wert {preis}", { preis: eur(pv) }) : ""));
         setOs("art", t("Paketgutschein")); setOs("leistung", p ? t("Paket {name}", { name: p.name }) : "–");
         if (osKlasse) osKlasse.hidden = false; setOs("klasse", small.name); setOs("preis", pv != null ? eur(pv) : "–");
+        vf.setAttribute("data-wert", pv != null ? String(pv) : "");
       } else {
         var c = vf.wunschbetrag.value ? parseInt(vf.wunschbetrag.value, 10) : parseInt(radio(vf, "betrag") || "0", 10);
         setVc("value", eur(c || 0)); setVc("desc", t("für eine Fahrzeugaufbereitung nach Wahl"));
         setOs("art", t("Wertgutschein")); setOs("leistung", t("Fahrzeugaufbereitung nach Wahl"));
         if (osKlasse) osKlasse.hidden = true; setOs("preis", c > 0 ? eur(c) : "–");
+        vf.setAttribute("data-wert", c > 0 ? String(c) : "");
       }
       setOs("zustellung", radio(vf, "zustellung") === "abholung" ? t("Gedruckt zum Abholen in Celle") : t("PDF per E-Mail"));
       setVc("fuer", vf.fuer.value.trim() || "…"); setVc("von", vf.von.value.trim() || "…"); setVc("msg", vf.widmung.value.trim());
@@ -837,7 +840,10 @@
     if (!label || !Q.ref || !/^[A-Za-z0-9-]{3,40}$/.test(Q.ref)) return;
     var mark = "elb_conv:" + Q.ref;
     try { if (localStorage.getItem(mark)) return; } catch (e) { /* weiter */ }
-    if (adsEvent(label, { transaction_id: Q.ref })) { try { localStorage.setItem(mark, "1"); } catch (e) { /* egal */ } }
+    /* Bestellwert (Gutschein) für die Kauf-Conversion: nur eine plausible Zahl */
+    var extra = { transaction_id: Q.ref }, wert = parseFloat(Q.wert || "");
+    if (wert > 0 && wert <= 5000) { extra.value = wert; extra.currency = "EUR"; }
+    if (adsEvent(label, extra)) { try { localStorage.setItem(mark, "1"); } catch (e) { /* egal */ } }
   }
 
   /* Danke-Seite */

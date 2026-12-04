@@ -443,7 +443,9 @@ test("Gutschein-Vorschau und Bestellung", async ({ page }) => {
   await page.fill("#g-email", "kauf@example.com");
   await page.locator('label[for="g-consent"]').click();
   await page.locator('#voucherForm button[type="submit"]').click();
-  await expect(page).toHaveURL(/danke\.html\?typ=gutschein/);
+  // Danke-Seite mit Vorgangsnummer und Bestellwert (für die Kauf-Conversion in Google Ads)
+  await expect(page).toHaveURL(/danke\.html\?typ=gutschein&ref=G[\w-]+&wert=120$/);
+  await expect(page.locator("[data-thanks-title]")).toContainText("Gutscheinbestellung");
 });
 
 test("404-Seite", async ({ request }) => {
@@ -654,6 +656,11 @@ test("Google Ads: Termin-Conversion nur auf der Danke-Seite, nur mit Werbe-Einwi
   await p2.reload(); await p2.waitForTimeout(800); expect(await conv(p2)).toEqual([]);
   await p2.goto("/danke.html?typ=termin"); await p2.waitForTimeout(800); expect(await conv(p2)).toEqual([]);
   await p2.goto("/danke.html?typ=gutschein&ref=G26-ADS3"); await p2.waitForTimeout(800); expect(await conv(p2)).toEqual([]);
+  // Gutschein-Kauf: Conversion mit Wert, sobald ein Label hinterlegt ist (hier im Test gesetzt)
+  const p3 = await page.context().newPage();
+  await p3.addInitScript(stub(true) + ` Object.defineProperty(window, "ELB", { configurable: true, set(v) { v.ads.conversions.gutschein = "TEST-KAUF"; Object.defineProperty(window, "ELB", { value: v, writable: true }); } });`);
+  await p3.goto("/danke.html?typ=gutschein&ref=G26-ADS4&wert=150");
+  await expect.poll(() => conv(p3)).toEqual([{ send_to: "AW-18502160520/TEST-KAUF", transaction_id: "G26-ADS4", value: 150, currency: "EUR" }]);
   // WhatsApp-Klick: Conversion
   await p2.goto("/");
   await p2.evaluate(() => { document.querySelectorAll('a[href*="wa.me/"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault())); });
