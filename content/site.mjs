@@ -28,7 +28,7 @@ export const sectors = [
   {
     id: 'kommunal', nr: '02', short: 'Kommunal', swap: 'Ihre Kommune',
     title: 'Kommunale Dienstleistungen', sub: 'Wir machen den Weg frei.',
-    heroImg: 'winterdienst-1', pageImg: 'winterdienst-1', cardImg: 'baufeld-1', bandImg: 'baufeld-2',
+    heroImg: 'wegebau-4', pageImg: 'wegebau-4', cardImg: 'baufeld-1', bandImg: 'baufeld-2',
     teaser: 'Wege bauen und pflegen, Seitenränder schlegeln, Baufelder räumen, Schnee räumen und streuen: Wir halten Wege und Flächen für Kommunen und Unternehmen instand.',
     overview: 'Wegebau und Wegepflege, Seitenränder schlegeln, Winterdienst und Baufeldräumung: Wir machen für Kommunen und Unternehmen in Niedersachsen den Weg frei.',
     introTitle: 'Wir machen den Weg frei',

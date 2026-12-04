@@ -116,14 +116,19 @@ function contactBlock() {
 <section class="cta" id="kontakt-cta">
   <div class="cta__bg" aria-hidden="true">${pic('gruenland-1', { alt: '', sizes: '100vw', attrs: 'data-parallax="0.12"' })}</div>
   <div class="wrap cta__inner">
-    ${label('Kontaktieren Sie uns')}
-    <h2 class="display cta__title" data-split>Sprechen wir über Ihr Projekt</h2>
-    <div class="cta__row" data-reveal>
-      <p>Noch Fragen? Schauen Sie in unsere <a class="ulink" href="{root}faq/">FAQs</a> oder wenden Sie sich an uns, um mehr über unser Dienstleistungsangebot und unsere Arbeitsweise zu erfahren.</p>
-      ${btn('{root}kontakt/', 'Kontakt aufnehmen')}
+    <div class="cta__text">
+      <h2 class="display cta__title" data-split>Sprechen wir über Ihr Projekt</h2>
+      <p class="lead" data-reveal>${region.text}</p>
+      <p class="cta__more" data-reveal>Häufig angefragt: ${regionPages.map((r) => `<a href="{root}einsatzgebiet/${r.slug}/">${r.title}</a>`).join(', ')}</p>
     </div>
-    <a class="cta__tel display" href="${C.phoneHref}" data-reveal>${C.phone}</a>
-    <p class="cta__meta" data-reveal><a href="mailto:${C.email}">${C.email}</a><a href="${C.maps}" target="_blank" rel="noopener">${C.street}, ${C.city}</a><span>${C.hours}</span></p>
+    <div class="cta__box" data-reveal>
+      <p class="cta__name">${C.name}</p>
+      <a class="cta__phone" href="${C.phoneHref}">${C.phone}</a>
+      <a href="mailto:${C.email}">${C.email}</a>
+      <a href="${C.maps}" target="_blank" rel="noopener">${C.street}, ${C.city}</a>
+      <span>${C.hours}</span>
+      ${btn('{root}kontakt/#anfrage', 'Anfrage stellen')}
+    </div>
   </div>
 </section>`;
 }
@@ -148,7 +153,6 @@ function footer() {
       <a href="${C.phoneHref}">${C.phone}</a><a href="mailto:${C.email}">${C.email}</a>
       <span>${C.street}<br>${C.city}</span><span>${C.hours}</span></div>
   </div>
-  <div class="ftr__word" aria-hidden="true"><span>Linneweh</span></div>
   <div class="wrap ftr__bottom">
     <span>© ${YEAR} ${C.name}</span>
     <span><a href="{root}datenschutz/">Datenschutz</a><a href="{root}impressum/">Impressum &amp; AGB</a></span>
@@ -264,13 +268,12 @@ function home() {
       <p class="hero__lead">Forstmulchen, Wegebau, Winterdienst, Ernte: Das Lohnunternehmen Linneweh aus Celle übernimmt Arbeiten in Forst, Kommune und Landwirtschaft – niedersachsenweit, mit moderner Technik und über 50 Jahren Erfahrung.</p>
       <div class="hero__cta">${btn('{root}kontakt/', 'Kontakt aufnehmen')}${btn('{root}leistungen/', 'Unsere Dienstleistungen', 'ghost')}</div>
     </div>
+    <div class="now" data-now hidden><div class="wrap now__in"><span class="now__label">Aktuell im <b data-month></b></span><span class="now__links">${sectors.flatMap((q) => svcOf(q.id)).filter((x) => (season[x.slug] || []).length < 12).map((x) => `<a href="{root}${x.path}" data-m="${(season[x.slug] || []).join(' ')}">${x.title}</a>`).join('')}</span><a class="now__all" href="{root}leistungen/#saison">Saisonkalender</a></div></div>
   </div>
   <div class="hero__tabs" role="tablist" aria-label="Bereiche">
     ${areas.map((s, i) => `<button type="button" role="tab" aria-selected="${i === 0}" class="hero__tab${i === 0 ? ' is-active' : ''}"><small>${s.nr}</small><span>${s.short}</span><i aria-hidden="true"></i></button>`).join('')}
   </div>
 </section>
-
-<div class="now" data-now hidden><div class="wrap now__in"><span class="now__label">Aktuell im <b data-month></b></span><span class="now__links">${sectors.flatMap((q) => svcOf(q.id)).filter((x) => (season[x.slug] || []).length < 12).map((x) => `<a href="{root}${x.path}" data-m="${(season[x.slug] || []).join(' ')}">${x.title}</a>`).join('')}</span><a class="now__all" href="{root}leistungen/#saison">Saisonkalender</a></div></div>
 
 <section class="idx-sec">
   <div class="wrap">
@@ -286,15 +289,10 @@ function home() {
   </div>
 </section>
 
-<section class="sec show">
-  <div class="wrap">
-    <div class="sec__head sec__head--row">
-      <div>${label('Im Einsatz')}<h2 class="display" data-split>So sieht unsere Arbeit aus</h2></div>
-      <p class="show__note" data-reveal>Aufnahmen aus unserem Arbeitsalltag auf dem Feld, im Forst und auf der Straße.</p>
-    </div>
-    <div class="show__grid">
-      ${showcase.map((x, i) => `<a class="show__item show__item--${'abcdef'[i]}" href="{root}${x.href}" data-reveal="clip" data-cursor="Öffnen">${pic(x.img, { sizes: i === 0 || i === 3 ? '(max-width:800px) 100vw, 55vw' : '(max-width:800px) 50vw, 40vw' })}<span class="show__cap"><small>${x.sub}</small><strong class="display">${x.title}</strong></span></a>`).join('')}
-    </div>
+<section class="work">
+  <div class="work__grid">
+    <div class="work__text"><h2 class="display" data-split>So sieht unsere Arbeit aus</h2><p data-reveal>Aufnahmen aus unserem Arbeitsalltag im Forst, für Kommunen und auf dem Feld.</p></div>
+    ${showcase.map((x, i) => `<a class="work__item work__item--${'abcd'[i]}" href="{root}${x.href}" data-cursor="Öffnen"><span class="work__img" data-reveal="clip">${pic(x.img, { sizes: i === 0 ? '(max-width:800px) 100vw, 66vw' : '(max-width:800px) 50vw, 33vw' })}</span><span class="work__cap"><b>${x.title}</b>${x.sub}</span></a>`).join('')}
   </div>
 </section>
 
@@ -317,16 +315,6 @@ function home() {
   </div>
 </section>
 
-<section class="sec specs-sec">
-  <div class="wrap specs-sec__in">
-    <div><h2 class="display" data-split>Was unsere Maschinen leisten</h2><p data-reveal>Ein Auszug aus unserem Maschinenpark.</p><div data-reveal>${btn('{root}technik/', 'Alle Maschinen ansehen', 'dark')}</div></div>
-    <ul class="speclist" data-stagger>
-      ${facts.map((f) => `<li data-reveal><a href="{root}${f.href}"><span>${f.label}</span><strong>${f.n} ${f.unit === '×' ? 'Stück' : f.unit}</strong></a></li>`).join('')}
-    </ul>
-  </div>
-</section>
-
-${regionSection()}
 
 <section class="sec">
   <div class="wrap">
@@ -334,7 +322,7 @@ ${regionSection()}
     <div class="newsf">
       <a class="newsf__main" href="{root}news/${news[0].slug}/" data-reveal data-cursor="Lesen"><figure class="frame">${pic(news[0].img, { sizes: '(max-width:900px) 100vw, 50vw' })}</figure><span class="tag">${news[0].tag}</span><h3 class="display">${news[0].title}</h3><p>${news[0].lead}</p></a>
       <div class="newsf__list" data-stagger>
-        ${news.slice(1, 5).map((n) => `<a href="{root}news/${n.slug}/" data-reveal><span class="tag">${n.tag}</span><h3>${n.title}</h3><p>${n.lead}</p></a>`).join('')}
+        ${news.slice(1, 4).map((n) => `<a href="{root}news/${n.slug}/" data-reveal><figure>${pic(n.img, { alt: '', sizes: '180px' })}</figure><span><small>${n.tag}</small><h3>${n.title}</h3><p>${n.lead}</p></span></a>`).join('')}
       </div>
     </div>
   </div>
