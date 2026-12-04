@@ -43,6 +43,43 @@
   status = 301
   force = true
 
+# Sechs Branchenseiten entfallen (Ausrichtung Mittelstand, 04.12.2026): dauerhaft auf die Branchenübersicht
+[[redirects]]
+  from = "/website-friseur-beauty"
+  to = "/branchen"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/website-fitness-sport"
+  to = "/branchen"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/website-gastronomie"
+  to = "/branchen"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/website-hotel-pension"
+  to = "/branchen"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/website-arztpraxis"
+  to = "/branchen"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/website-haus-garten"
+  to = "/branchen"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/Prozess.dc.html"
   to = "/prozess"
