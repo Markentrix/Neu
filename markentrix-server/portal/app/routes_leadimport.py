@@ -163,7 +163,7 @@ def _standard_blatt(name: str) -> bool:
 
 @router.post("/admin/leads/import")
 def importieren(data: ImportIn, user: dict = Depends(require_admin)):
-    if data.quelle not in ("manuell", "lead_finder", "empfehlung", "akquise", "messe"):
+    if data.quelle not in ("manuell", "lead_finder", "empfehlung", "akquise", "messe", "google_ads", "website_check", "roi_rechner", "linkedin", "partner"):
         raise HTTPException(400, "Ungültige Quelle.")
     if data.grundlage not in (None, "", "b2b_mutmasslich", "einwilligung", "empfehlung", "bestandskontakt"):
         raise HTTPException(400, "Ungültige Grundlage der Ansprache.")

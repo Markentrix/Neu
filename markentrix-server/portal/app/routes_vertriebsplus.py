@@ -122,6 +122,7 @@ def skript_admin(lid: str, user: dict = Depends(require_admin)):
 def _trichter(cur, gruppierung: str, join: str = "") -> list:
     cur.execute(f"""SELECT {gruppierung} AS name,
                   count(*) AS leads,
+                  count(*) FILTER (WHERE l.erstellt_am >= now() - interval '30 days') AS leads_30t,
                   count(*) FILTER (WHERE l.letzter_kontakt_am IS NOT NULL) AS bearbeitet,
                   count(*) FILTER (WHERE l.status IN ('antwort','termin','angebot','gewonnen')) AS erreicht,
                   count(*) FILTER (WHERE l.status IN ('termin','angebot','gewonnen')) AS termine,

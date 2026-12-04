@@ -84,7 +84,7 @@ Kampagnenseiten, Website-Check, Funnel-Mails und Folgemails an Leads.
 | `funnelcheck` | 2 | 627 | `funnelmail`, `jobs`, `routes_funnel` |
 | `funnelmail` | 2 | 161 | `funnelcheck`, `mailer` |
 | `routes_folgemails` | 3 | 97 | `funnelcheck`, `jobs`, `main` |
-| `routes_funnel` | 3 | 572 | `main` |
+| `routes_funnel` | 3 | 574 | `main` |
 | `routes_websitecheck` | 3 | 160 | `main` |
 
 ## Vertrieb (`vertrieb`)
@@ -128,7 +128,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_vertrieb` | 3 | 239 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
 | `routes_vertriebfluss` | 3 | 132 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
-| `routes_vertriebsplus` | 3 | 158 | `main` |
+| `routes_vertriebsplus` | 3 | 159 | `main` |
 | `routes_vertriebwerkzeuge` | 3 | 232 | `main` |
 | `routes_zusammenfassung` | 3 | 160 | `main` |
 

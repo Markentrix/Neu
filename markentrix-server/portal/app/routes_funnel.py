@@ -137,7 +137,9 @@ def anmelden(slug: str, data: AnmeldungIn, request: Request, bg: BackgroundTasks
             cur.execute("SELECT id FROM kunden WHERE empfehlungscode=%s AND status NOT IN ('beendet')", (data.ref.strip().upper(),))
             g = cur.fetchone()
             geber = g and g["id"]
-        quelle = "empfehlung" if geber else "website"
+        # Quelle fürs Reporting: Empfehlung, bezahlte Google-Anzeige (utm_source=google und utm_medium=cpc) oder sonst Website-Check
+        gads = utm.get("utm_source", "").lower() == "google" and utm.get("utm_medium", "").lower() == "cpc"
+        quelle = "empfehlung" if geber else "google_ads" if gads else "website_check" if check else "website"
         cur.execute("SELECT id FROM leads WHERE lower(email)=%s ORDER BY erstellt_am LIMIT 1", (email,))
         l = cur.fetchone()
         neu = not l

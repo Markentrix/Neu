@@ -136,7 +136,7 @@ V.leads = async () => {
   const suche = h('input', { placeholder: 'Suchen: Firma, Ort, E-Mail, Telefon, Branche, Notiz …', value: g('q'), onkeydown: (e) => { if (e.key === 'Enter') setze('q', e.target.value.trim()); } });
   const filterLeiste = h('div', { class: 'lfilter' },
     h('div', { class: 'lsuche' }, suche, knopf('Suchen', () => setze('q', suche.value.trim()), 'small')),
-    fsel('quelle', [['', 'Alle Quellen'], 'manuell', 'empfehlung', 'lead_finder', 'website', 'akquise', 'messe'], g('quelle')),
+    fsel('quelle', [['', 'Alle Quellen'], 'manuell', 'empfehlung', 'lead_finder', 'website', 'akquise', 'messe', 'google_ads', 'website_check', 'roi_rechner', 'linkedin', 'partner'], g('quelle')),
     fsel('temperatur', [['', 'Alle Einstufungen'], ['heiss', '🔥 HOT'], ['warm', '☀ Warm'], ['kalt', '❄ Cold'], ['keine', 'Ohne Einstufung']], g('temperatur')),
     fsel('vertriebler', [['', 'Alle Vertriebler'], ['keiner', 'Nicht zugeordnet'], ...partner.map(p => [p.id, p.name])], g('vertriebler')),
     d.gruppen.length ? fsel('gruppe', [['', 'Alle Branchengruppen'], ...d.gruppen.map(l => [l.gruppe, l.gruppe + ' (' + l.n + ')'])], g('gruppe')) : '',
@@ -147,7 +147,7 @@ V.leads = async () => {
   const f = h('form', { onsubmit: async (e) => { e.preventDefault(); const o = leerzu(formular(e.target));
     bestaetigt(m, () => api('/api/admin/leads', { method: 'POST', body: o }), 'Lead angelegt.'); } },
     h('div', { class: 'form2' }, feld('Firma *', 'firma', '', { required: true }), feld('Ansprechpartner', 'ansprechpartner'), feld('E-Mail', 'email'), feld('Telefon', 'telefon'), feld('Website', 'website'), feld('Branche', 'branche'), feld('PLZ', 'plz'), feld('Ort', 'ort'),
-      h('div', {}, h('label', {}, 'Quelle'), select('quelle', ['manuell', 'empfehlung', 'lead_finder', 'website', 'akquise', 'messe'], 'manuell')),
+      h('div', {}, h('label', {}, 'Quelle'), select('quelle', ['manuell', 'empfehlung', 'lead_finder', 'website', 'akquise', 'messe', 'google_ads', 'website_check', 'roi_rechner', 'linkedin', 'partner'], 'manuell')),
       h('div', {}, h('label', {}, 'Vertriebler'), select('vertriebspartner_id', [['', '– niemand –'], ...partner.map(p => [p.id, p.name])], ''))),
     h('p', {}, h('button', { class: 'btn' }, 'Lead anlegen')));
   const gewaehlt = new Set(); let alleTreffer = false;
@@ -210,14 +210,14 @@ V.auswertung = async () => {
     h('p', { class: 'small muted' }, 'So viele Leads sind auf welcher Stufe angekommen. „Bearbeitet“ heißt: mindestens ein Kontakt festgehalten. Die Quoten zeigen, welche Liste, Branche und welcher Vertriebler wirklich Termine und Kunden bringt. Ein Lead zählt auf der höchsten Stufe, die er erreicht hat.'),
     h('div', { class: 'grid3' }, stufe('Leads', g.leads), stufe('Bearbeitet', g.bearbeitet, g.leads), stufe('Erreicht / Antwort', g.erreicht, g.bearbeitet), stufe('Termine', g.termine, g.erreicht), stufe('Kunden', g.kunden, g.termine),
       h('div', { class: 'card stat' }, h('span', { class: 'muted small' }, 'Gebuchte Gespräche (kommend)'), h('b', {}, d.gebuchte_gespraeche))),
-    tab('Je Vertriebler', d.je_vertriebler, [['Anrufe heute', z => z.anrufe_heute], ['Anrufe 7 Tage', z => z.anrufe_7t]]), tab('Je Importliste', d.je_liste), tab('Je Branche', d.je_gruppe), tab('Je Quelle', d.je_quelle));
+    tab('Je Vertriebler', d.je_vertriebler, [['Anrufe heute', z => z.anrufe_heute], ['Anrufe 7 Tage', z => z.anrufe_7t]]), tab('Je Importliste', d.je_liste), tab('Je Branche', d.je_gruppe), tab('Je Quelle', d.je_quelle, [['Leads (30 Tage)', z => z.leads_30t]]));
 };
 
 export async function leadImportKarte(partner) {
   const m = h('div'), erg = h('div');
   const datei = h('input', { type: 'file', accept: '.xlsx,.xlsm,.csv,.txt' });
   const liste = h('input', { placeholder: 'optional, sonst der Dateiname' });
-  const quelle = select('quelle', [['lead_finder', 'lead_finder (Lead-Finder / Recherche)'], 'akquise', 'messe', 'empfehlung', 'manuell'], 'lead_finder');
+  const quelle = select('quelle', [['lead_finder', 'lead_finder (Lead-Finder / Recherche)'], 'akquise', 'messe', 'empfehlung', 'manuell', 'google_ads', 'website_check', 'roi_rechner', 'linkedin', 'partner'], 'lead_finder');
   const temp = select('temperatur', [['', 'ohne Einstufung'], ['kalt', 'Kalt'], ['warm', 'Warm'], ['heiss', 'Heiß']], '');
   const vt = select('vt', [['', 'niemand'], ...partner.map(p => [p.id, p.name])], '');
   let auswahl = null;

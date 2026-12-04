@@ -100,6 +100,22 @@ schlecht_=[p["titel"] for p in st.get("punkte",[]) if p["status"]!="gut"]
 chk("Prüfung ist nach kurzer Zeit fertig: 15 Prüfpunkte, nur https fehlt (Testseite läuft über http)",st["status"]=="fertig" and len(st["punkte"])==15 and schlecht_==["Sichere Verbindung (https)"] and st["ampel"]=="rot" and st["score"]==90 and st["mail"],st)
 chk("Status-Abfrage gibt keine persönlichen Daten heraus",not any(x in json.dumps(st) for x in (mail,"Max Muster","069")),st)
 chk("Falsches Kennzeichen oder falsche Seite: nicht gefunden",pub.get(f"/api/public/funnel/{slug}/check/{'x'*24}").status_code==404 and pub.get(f"/api/public/funnel/{std}/check/{tok}").status_code==404)
+# Lead-Quellen: ohne UTM -> website_check, Google-Anzeige (utm_source=google, utm_medium=cpc) -> google_ads; Test-Leads werden wieder entfernt
+chk("Quelle ohne Google-Anzeige: website_check (alte UTM meta)",sql(f"select quelle from leads where id='{lid}'")=="website_check",sql(f"select quelle from leads where id='{lid}'"))
+q_ids=[]
+for nm,utm,soll in (("a",{},"website_check"),("b",{"utm_source":"google","utm_medium":"cpc","utm_campaign":"test"},"google_ads"),("c",{"utm_source":"Google","utm_medium":"organic"},"website_check")):
+    em=f"quelle{nm}{sfx}@lead.de"
+    r=pub.post(f"/api/public/funnel/{slug}",json={"name":"TEST Quelle","email":em,"telefon":"069 98","einwilligung":True,"website":WEB+"/gut","utm":utm}); assert r.status_code==200,r.text
+    chk(f"Quelle {soll} bei UTM {utm or 'ohne'}",sql(f"select quelle from leads where email='{em}'")==soll,sql(f"select quelle from leads where email='{em}'"))
+    q_ids.append(sql(f"select id from leads where email='{em}'"))
+ex=a.get("/api/admin/vertrieb/auswertung").json()["je_quelle"]
+chk("Auswertung Je Quelle zeigt google_ads und website_check mit Leads der letzten 30 Tage",{z["name"]:z["leads_30t"] for z in ex}.get("google_ads",0)>=1 and {z["name"]:z["leads_30t"] for z in ex}.get("website_check",0)>=3,ex)
+chk("Manuell angelegter Lead mit neuer Quelle linkedin/partner/roi_rechner möglich",all(a.post("/api/admin/leads",json={"firma":f"TEST Q {q} {sfx}","telefon":f"0511 7{k}{sfx[-5:]}","ort":"Celle","quelle":q}).status_code==200 for k,q in enumerate(("linkedin","partner","roi_rechner","google_ads","website_check"))))
+chk("Unbekannte Quelle wird abgelehnt",a.post("/api/admin/leads",json={"firma":f"TEST X {sfx}","telefon":f"0511 69{sfx[-5:]}","quelle":"gibtsnicht"}).status_code>=400)
+for x in q_ids: a.delete(f"/api/admin/leads/{x}")
+for x in sql(f"select id from leads where firma like 'TEST Q %{sfx}'").split("\n"):
+    if x: a.delete(f"/api/admin/leads/{x}")
+chk("Test-Leads wieder entfernt",sql(f"select count(*) from leads where email like 'quelle_{sfx}@lead.de' or email like 'quelle%{sfx}@lead.de' or firma like 'TEST Q %{sfx}'")=="0")
 chk("Lead: Firma aus der Website, Punktzahl, UTM und Kampagne",sql(f"select firma||'|'||score||'|'||(utm->>'utm_content')||'|'||(kampagne_id='{kid}') from leads where id='{lid}'")=="127.0.0.1|90|A|true",sql(f"select firma, score from leads where id='{lid}'"))
 chk("Check gespeichert (fertig, grün, Kampagne)",sql(f"select status||'|'||ampel||'|'||(kampagne_id='{kid}') from lead_checks where lead_id='{lid}'")=="fertig|rot|true")
 time.sleep(1)
