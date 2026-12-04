@@ -336,6 +336,13 @@
   const now = $('[data-now]');
   if (now) {
     const hits = $$('.now__links a', now).filter((a) => { const on = a.dataset.m.split(' ').includes(String(month)); a.hidden = !on; return on; });
+    if (hits.length) {
+      // Laufband: sichtbare Leistungen einmal verdoppeln, damit die Schleife nahtlos läuft
+      const run = document.createElement('span'); run.className = 'now__run'; run.style.setProperty('--dur', hits.length * 4.5 + 's');
+      hits.forEach((x) => run.append(x));
+      hits.forEach((x) => { const c = x.cloneNode(true); c.classList.add('now__clone'); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; run.append(c); });
+      $('.now__links', now).replaceChildren(run);
+    }
     if (hits.length) { $('[data-month]', now).textContent = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][month - 1]; now.hidden = false; }
   }
   $$('[data-cal] tr').forEach((tr) => { const c = tr.children[month]; if (c && tr.children.length === 13) c.classList.add('is-now'); });
