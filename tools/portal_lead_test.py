@@ -23,7 +23,11 @@ funnels = {'website-check', 'google-ads'}  # Kampagnen, die im Test-Portal "exis
 class Portal(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
-        n = int(self.headers.get('Content-Length', 0)); body = json.loads(self.rfile.read(n) or b'{}')
+        n = int(self.headers.get('Content-Length', 0)); raw = self.rfile.read(n) or b'{}'
+        if self.headers.get('X-MK') != '1':  # wie das echte Portal: ohne diesen Kopf 403
+            self.send_response(403); self.send_header('Content-Type', 'application/json'); self.end_headers()
+            self.wfile.write('{"detail":"Ungültige Anfrage."}'.encode()); return
+        body = json.loads(raw)
         slug = self.path.rsplit('/', 1)[-1]
         if not self.path.startswith('/api/public/funnel/') or slug not in funnels:
             self.send_response(404); self.send_header('Content-Type', 'application/json'); self.end_headers()

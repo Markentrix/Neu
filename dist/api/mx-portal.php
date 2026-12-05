@@ -5,6 +5,7 @@
  * Nutzt die öffentliche Lead-Schnittstelle des Portals, dieselbe wie die Seiten unter /f/<Kennung>:
  *   POST {portal_url}/api/public/funnel/<Kennung>   (JSON, kein Schlüssel)
  *   Felder: name, firma, email, telefon, website, einwilligung (true), ref, utm {utm_source, utm_medium, utm_campaign, …}, zweitfeld (Lockfeld, leer)
+ * Das Portal verlangt bei jedem POST den Kopf „X-MK: 1“ (Schutz vor fremden Aufrufen), sonst antwortet es mit 403 „Ungültige Anfrage.“.
  * Welche Quelle im Portal erscheint, bestimmt die Kampagne mit dieser Kennung (Einstellung im Portal-Admin).
  *
  * Regeln:
@@ -42,7 +43,7 @@ function mx_portal_post(string $url, array $body): array {
   $ch = curl_init($url);
   curl_setopt_array($ch, [
     CURLOPT_POST => true,
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'User-Agent: markentrix-website/1.0'],
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-MK: 1', 'User-Agent: markentrix-website/1.0'],
     CURLOPT_POSTFIELDS => $json,
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_CONNECTTIMEOUT => 3,
