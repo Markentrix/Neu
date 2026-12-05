@@ -144,6 +144,23 @@ def suche(aid: str, user: dict = Depends(require_admin)):
         return _treffer(cur, _anfrage(cur, aid))
 
 
+# Weitere Tabellen mit Daten zu einem Lead (Tabelle, ausgegebene Spalten, Sortierung): gehören in die Auskunft nach Art. 15 DSGVO.
+# Feste Namen, nie aus Eingaben gebaut. Die Löschung räumt sie über die Fremdschlüssel (CASCADE) mit ab; SET NULL-Tabellen siehe Übergabe.
+AUSKUNFT_ZUSATZ = {
+    "mails_verlauf": ("mail_verlauf", "zeit, art, betreff, an, ok", "zeit"),
+    "mails_wartend_oder_gesendet": ("mail_ausgang", "erstellt_am, status, an, betreff, art", "erstellt_am"),
+    "mails_eingang": ("postfach_eingang", "zeit, absender, betreff, vorschau", "zeit"),
+    "kalender": ("kalender_eintraege", "art, titel, start, ende, ort, teilnehmer_email", "start"),
+    "gespraechstermine": ("gespraechstermine", "start, name, email, telefon, nachricht, status", "start"),
+    "terminvorschlaege": ("terminvorschlaege", "erstellt_am, name, email, zeiten, nachricht, status", "erstellt_am"),
+    "einwilligungen": ("einwilligungen", "zeit, zweck, erteilt, textversion", "zeit"),
+    "nachfass_mails_website_check": ("lead_funnel_folge", "stufe, gesendet_am", "gesendet_am"),
+    "angebotsanfragen": ("angebotsanfragen", "erstellt_am, paket_code, notiz, status", "erstellt_am"),
+    "akquise_versand": ("akquise_versand", "gesendet_am, betreff, status", "gesendet_am"),
+    "akquise_antworten": ("akquise_antworten", "erstellt_am, text", "erstellt_am"),
+}
+
+
 @admin.get("/{aid}/auskunft")
 def auskunft(aid: str, user: dict = Depends(require_admin)):
     """Auskunftsdatei (JSON) mit allen gefundenen Daten der Person. Kundenkonten: Datenexport über die Kundenakte."""
@@ -166,6 +183,9 @@ def auskunft(aid: str, user: dict = Depends(require_admin)):
             l["zusammenfassungen"] = cur.fetchall()
             cur.execute("SELECT art, inhalt, erstellt_am FROM lead_leitfaeden WHERE lead_id=%s", (lid,))
             l["leitfaeden"] = cur.fetchall()
+            for schluessel, (tabelle, spalten, ordnung) in AUSKUNFT_ZUSATZ.items():
+                cur.execute(f"SELECT {spalten} FROM {tabelle} WHERE lead_id=%s ORDER BY {ordnung}", (lid,))   # noqa: S608 - feste Namen aus AUSKUNFT_ZUSATZ
+                l[schluessel] = cur.fetchall()
             daten["leads"].append(l)
         audit(cur, user, "dsgvo_auskunft", None, {"id": aid, "leads": len(ids)})
     return Response(json.dumps(daten, ensure_ascii=False, indent=2, default=str), media_type="application/json",

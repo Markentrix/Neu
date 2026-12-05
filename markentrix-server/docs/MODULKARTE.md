@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 53 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 187 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 188 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `domaincheck`, `funnelcheck` und 53 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 373 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -129,7 +129,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_vertrieb` | 3 | 239 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
 | `routes_vertriebfluss` | 3 | 135 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
-| `routes_vertriebsplus` | 3 | 159 | `main` |
+| `routes_vertriebsplus` | 3 | 158 | `main` |
 | `routes_vertriebwerkzeuge` | 3 | 232 | `main` |
 | `routes_zusammenfassung` | 3 | 160 | `main` |
 
@@ -186,7 +186,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 | `rechtstexte` | 2 | 75 | `abo`, `angebotserinnerung`, `belege`, `berichte` und 14 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_signatur` und 1 weitere |
-| `routes_dsgvo` | 3 | 206 | `main` |
+| `routes_dsgvo` | 3 | 226 | `main` |
 | `routes_offboarding` | 3 | 63 | `main` |
 | `routes_public` | 3 | 13 | `main` |
 | `routes_uav` | 3 | 129 | `main` |

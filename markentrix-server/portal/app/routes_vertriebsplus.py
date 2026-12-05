@@ -81,7 +81,6 @@ def _skript_erzeugen(lid: str, pid: str | None, user: dict):
         s = ki.skript_entwurf(cfg["api_key"], cfg.get("modell") or ki.STANDARD_MODELL, l)
     except Exception as e:
         raise ki.fehler(e, user, "Der KI-Dienst hat nicht geantwortet. Bitte später erneut versuchen.")
-    import json
     with tx("system") as cur:
         cur.execute("UPDATE leads SET skript=%s::jsonb, skript_am=now() WHERE id=%s", (json.dumps(s, ensure_ascii=False), lid))
         audit(cur, user, "lead_skript", None, {"id": lid})

@@ -54,6 +54,11 @@ chk("Ohne Anmeldung kein Zugriff",pub.get("/api/admin/datenschutz-anfragen").sta
 t=a.get(f"/api/admin/datenschutz-anfragen/{aid}/suche").json(); chk("Suche findet den Lead",[l["id"] for l in t["leads"]]==[L],t)
 r=a.get(f"/api/admin/datenschutz-anfragen/{aid}/auskunft"); j=r.json()
 chk("Auskunftsdatei enthält Lead und Verlauf",r.status_code==200 and "attachment" in r.headers["content-disposition"] and j["leads"][0]["firma"]==f"Person Betrieb {sfx}" and any("Rückruf" in (e["inhalt"] or "") for e in j["leads"][0]["verlauf"]),r.text[:300])
+sql(f"insert into mail_verlauf (lead_id, art, betreff, an, ok) values ('{L}', 'test', 'Auskunftsmail {sfx}', '{mail}', true)")
+sql(f"insert into einwilligungen (lead_id, person_ref, zweck, erteilt, textversion) values ('{L}', 'p{sfx}', 'kontakt', true, 'v1')")
+sql(f"insert into gespraechstermine (lead_id, start, ende, name, email, token, status) values ('{L}', now() + interval '2 days', now() + interval '2 days 30 minutes', 'Paula Person', '{mail}', 'tok{sfx}xx', 'gebucht')")
+j=a.get(f"/api/admin/datenschutz-anfragen/{aid}/auskunft").json()["leads"][0]
+chk("Auskunft enthält auch Mail-Verlauf, Einwilligungen und Gesprächstermine",any(f"Auskunftsmail {sfx}"==x["betreff"] for x in j["mails_verlauf"]) and len(j["einwilligungen"])==1 and len(j["gespraechstermine"])==1 and "kalender" in j and "mails_eingang" in j,{k:(len(v) if isinstance(v,list) else v) for k,v in j.items() if k.startswith(("mails","einw","gespr","kal"))})
 # ---------------------------------------------------------------- Löschen
 r=a.post(f"/api/admin/datenschutz-anfragen/{aid}/loeschen",json={"lead_ids":["00000000-0000-0000-0000-000000000000"]}); chk("Fremde Lead-ID wird nicht gelöscht",r.status_code==200 and r.json()["geloescht"]==0 and r.json()["fehler"],r.text)
 r=a.post(f"/api/admin/datenschutz-anfragen/{aid}/loeschen",json={"lead_ids":[L],"sperren":True}); chk("Löschen mit Sperre klappt",r.status_code==200 and r.json()["geloescht"]==1 and not r.json()["fehler"],r.text)
