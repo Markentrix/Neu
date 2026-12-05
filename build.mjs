@@ -280,11 +280,11 @@ function home() {
   <div class="wrap">
     <h2 class="display" data-split>Was wir für Sie <em class="hl">übernehmen</em></h2>
     <div class="idx">
-      ${panels.map((p) => `
-      <article class="idx__row" data-reveal>
+      ${panels.map((p, n) => `
+      <article class="idx__row${n === 0 ? ' is-active' : ''}${p.img === 'werkstatt-motiv' ? ' idx__row--noimg' : ''}" data-reveal>
         <a class="idx__name display" href="{root}${p.href}"><small>${p.nr}</small><span>${p.short}</span><i class="idx__ico" aria-hidden="true"></i></a>
         <div class="idx__body"><p>${p.text}</p>${p.items.length ? `<p class="idx__links">${p.items.map((x) => `<a href="{root}${x.path}">${x.title}</a>`).join(', ')}</p><p class="idx__go"><a href="{root}${p.href}">Zum Bereich ${p.short} ${ARROW}</a></p>` : `<p class="idx__links"><a href="{root}${p.href}">Zum Werkstattservice</a></p>`}</div>
-        ${p.img === 'werkstatt-motiv' ? '' : `<a class="idx__img" href="{root}${p.href}" tabindex="-1" aria-hidden="true">${pic(p.img, { alt: '', sizes: '(max-width:900px) 30vw, 340px' })}</a>`}
+        ${p.img === 'werkstatt-motiv' ? '' : `<a class="idx__img" href="{root}${p.href}" tabindex="-1" aria-hidden="true">${pic(p.img, { alt: '', sizes: '(max-width:900px) 30vw, 46vw' })}</a>`}
       </article>`).join('')}
     </div>
   </div>

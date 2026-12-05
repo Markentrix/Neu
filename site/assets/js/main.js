@@ -340,6 +340,13 @@
     row.classList.toggle('is-open', open); a.setAttribute('aria-expanded', String(open));
   }));
 
+  /* ---------- Bereiche am Desktop: Name überfahren, Vorschau rechts wechselt ---------- */
+  $$('.idx__row').forEach((row) => {
+    const on = () => { if (innerWidth < 900) return; $$('.idx__row.is-active').forEach((r) => r.classList.remove('is-active')); row.classList.add('is-active'); };
+    row.addEventListener('pointerenter', on);
+    row.addEventListener('focusin', on);
+  });
+
   /* ---------- Saison: aktueller Monat ---------- */
   const month = new Date().getMonth() + 1;
   const now = $('[data-now]');
