@@ -283,7 +283,7 @@ function home() {
       <article class="idx__row" data-reveal>
         <a class="idx__name display" href="{root}${p.href}"><small>${p.nr}</small>${p.short}</a>
         <div class="idx__body"><p>${p.text}</p>${p.items.length ? `<p class="idx__links">${p.items.map((x) => `<a href="{root}${x.path}">${x.title}</a>`).join(', ')}</p>` : `<p class="idx__links"><a href="{root}${p.href}">Zum Werkstattservice</a></p>`}</div>
-        <a class="idx__img" href="{root}${p.href}" tabindex="-1" aria-hidden="true">${pic(p.img, { alt: '', sizes: '(max-width:900px) 30vw, 340px' })}</a>
+        ${p.img === 'werkstatt-motiv' ? '' : `<a class="idx__img" href="{root}${p.href}" tabindex="-1" aria-hidden="true">${pic(p.img, { alt: '', sizes: '(max-width:900px) 30vw, 340px' })}</a>`}
       </article>`).join('')}
     </div>
   </div>
@@ -318,7 +318,7 @@ function home() {
 
 <section class="sec">
   <div class="wrap">
-    <div class="sec__head sec__head--row"><h2 class="display" data-split><em class="hl">Aktuelles</em> aus dem Betrieb</h2><div data-reveal>${btn('{root}news/', 'Alle Beiträge', 'dark')}</div></div>
+    <div class="sec__head sec__head--row"><h2 class="display" data-split>Aktuelles aus dem Betrieb</h2><div data-reveal>${btn('{root}news/', 'Alle Beiträge', 'dark')}</div></div>
     <div class="newsf">
       <a class="newsf__main" href="{root}news/${news[0].slug}/" data-reveal data-cursor="Lesen"><figure class="frame">${pic(news[0].img, { sizes: '(max-width:900px) 100vw, 50vw' })}</figure><span class="tag">${news[0].tag}</span><h3 class="display">${news[0].title}</h3><p>${news[0].lead}</p></a>
       <div class="newsf__list" data-stagger>
@@ -392,7 +392,7 @@ function leistungen() {
   const body = `${pageHero({ kicker: 'Leistungsübersicht', title: 'Dienstleistungen', sub: 'Feld, Forst und Kommune – wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.', img: 'haeckseln-2', crumbs: [['leistungen/', 'Leistungen']] })}
 <section class="sec cal-sec" id="saison">
   <div class="wrap">
-    <div class="sec__head sec__head--row"><h2 class="display" data-split>Was <em class="hl">wann</em> ansteht</h2><p class="show__note" data-reveal>Richtwerte für die Hauptzeiten. Je nach Witterung und Auftrag verschieben sie sich – sprechen Sie uns einfach an.</p></div>
+    <div class="sec__head sec__head--row"><h2 class="display" data-split>Was wann ansteht</h2><p class="show__note" data-reveal>Richtwerte für die Hauptzeiten. Je nach Witterung und Auftrag verschieben sie sich – sprechen Sie uns einfach an.</p></div>
     <div class="cal" data-cal data-reveal><table>
       <thead><tr><th scope="col">Leistung</th>${['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map((m) => `<th scope="col">${m}</th>`).join('')}</tr></thead>
       <tbody>${sectors.map((s) => `<tr class="cal__sec"><th colspan="13" scope="colgroup">${s.short}</th></tr>${svcOf(s.id).map((x) => `<tr><th scope="row"><a href="{root}${x.path}">${x.title}</a></th>${Array.from({ length: 12 }, (_, m) => `<td data-m="${'JFMAMJJASOND'[m]}"${(season[x.slug] || []).includes(m + 1) ? ' class="on"' : ''}>${(season[x.slug] || []).includes(m + 1) ? '<span class="sr-only">ja</span>' : ''}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody>
@@ -556,7 +556,7 @@ ${regionSection()}
 ${techSection()}
 <section class="sec certs">
   <div class="wrap certs__grid">
-    <div>${label('Geprüfte Qualität')}<h2 class="display" data-split><em class="hl">Geprüft</em> und organisiert</h2></div>
+    <div>${label('Geprüfte Qualität')}<h2 class="display" data-split>Geprüft und organisiert</h2></div>
     <div class="certs__items" data-stagger>
       <div class="cert" data-reveal><img src="{root}assets/img/ral-guetezeichen.png" width="200" height="400" alt="RAL Gütezeichen" loading="lazy"><div><h3>RAL Gütezeichen</h3><p>Seit 2021 RAL-zertifiziert durch die Gütegemeinschaft Wald- und Landschaftspflege e.V. – GZ 224/1 Holzernte und GZ 224/3 Waldverjüngung.</p></div></div>
       <div class="cert" data-reveal><img src="{root}assets/img/blu-logo.png" width="258" height="300" alt="Bundesverband Lohnunternehmen e.V." loading="lazy"><div><h3>Mitglied im BLU</h3><p>Als Lohnunternehmen sind wir Mitglied beim Bundesverband Lohnunternehmen e.V., dem Berufsverband und Ansprechpartner für Lohnunternehmen in ganz Deutschland.</p></div></div>
@@ -566,7 +566,7 @@ ${techSection()}
 </section>
 <section class="sec band">
   <div class="wrap band__in">
-    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere <em class="hl">Leistungen</em> im Überblick</h2></div>
+    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere Leistungen im Überblick</h2></div>
     <div><p class="lead" data-reveal>Wir bieten Ihnen ein vielfältiges Angebot an land- und forstwirtschaftlichen Dienstleistungen. Wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.</p><div data-reveal>${btn('{root}leistungen/', 'Zur Leistungsübersicht', 'dark')}</div></div>
   </div>
 </section>`;
@@ -609,7 +609,7 @@ function faq() {
   const body = `${pageHero({ kicker: 'Antworten & Ansprechpartner', title: 'Häufig gestellte Fragen', sub: 'Sie haben eine Frage zu unserem Unternehmen oder unseren Dienstleistungen? Hier finden Sie Antworten und Ansprechpartner.', crumbs: [['faq/', 'FAQ']], light: true })}
 <section class="sec intro">
   <div class="wrap intro__grid">
-    <h2 class="display" data-split>Wir <em class="hl">helfen</em> gerne!</h2>
+    <h2 class="display" data-split>Wir helfen gerne!</h2>
     <div>
       <p class="lead" data-reveal>Als Dienstleistungsunternehmen wissen wir, wie wichtig eine gute Beziehung zum Kunden ist, daher helfen wir Ihnen gerne weiter.</p>
       <p data-reveal>Hier finden Sie häufig gestellte Fragen, um Ihnen die Orientierung bei unserem Dienstleistungsangebot zu erleichtern.</p>
@@ -726,7 +726,7 @@ function regionPage(r) {
 </section>
 <section class="sec sec--flush">
   <div class="wrap">
-    <h2 class="display" data-split>Was wir dort <em class="hl">übernehmen</em></h2>
+    <h2 class="display" data-split>Was wir dort übernehmen</h2>
     <div class="slist" data-stagger>
       ${list.map((x) => `<a href="{root}${x.path}" data-reveal><figure>${pic(x.hero, { alt: '', sizes: '160px' })}</figure><h3>${x.title}</h3><p>${x.teaser}</p>${ARROW}</a>`).join('')}
     </div>
@@ -743,7 +743,7 @@ function kontakt() {
   <div class="wrap kgrid">
     <div class="kinfo">
       ${label('Kontaktieren Sie uns')}
-      <h2 class="display" data-split>Fragen, Anregungen oder <em class="hl">Unterstützung</em>?</h2>
+      <h2 class="display" data-split>Fragen, Anregungen oder Unterstützung?</h2>
       <p class="lead" data-reveal>Sei es telefonisch oder per E-Mail. Wir sind immer gerne für Sie da.</p>
       <ul class="klist" data-stagger>
         <li data-reveal>${ICONS.phone}<div><span class="label">Telefon</span><a href="${C.phoneHref}">${C.phone}</a></div></li>
@@ -794,7 +794,7 @@ function kontakt() {
 </section>
 <section class="sec band">
   <div class="wrap band__in">
-    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere <em class="hl">Leistungen</em> im Überblick</h2></div>
+    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere Leistungen im Überblick</h2></div>
     <div><p class="lead" data-reveal>Wir bieten Ihnen ein vielfältiges Angebot an land- und forstwirtschaftlichen Dienstleistungen. Wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.</p><div data-reveal>${btn('{root}leistungen/', 'Zur Leistungsübersicht', 'dark')}</div></div>
   </div>
 </section>`;

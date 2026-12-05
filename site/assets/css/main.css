@@ -1329,3 +1329,5 @@ h2.display { font-size: clamp(2rem, 3.9vw, 3.7rem); }
 /* ---------- Grüne Hervorhebung einzelner Wörter in Überschriften ---------- */
 .hl { font-style: normal; color: var(--leaf-d); }
 .cta .hl, .tl-sec .hl, .jobs .hl, .job .hl { color: var(--gl); }
+
+.reg__side .quick .label { color: var(--gl); }
