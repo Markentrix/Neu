@@ -8,7 +8,9 @@ Vorschlag für den Pfad: `markentrix.de/erstgespraech/`. Die Seite ist auf `noin
 1. **Webhook eintragen:** In `index.html` oben im Skript `MK.endpoint` = die Adresse, an die das bestehende Kontaktformular sendet (POST, JSON).
    Ohne Eintrag öffnet sich als Rückfall das E-Mail-Programm mit allen Angaben an info@markentrix.de.
 2. **Terminbuchung:** `MK.bookingUrl` = Link zum Kalender im Markentrix-Portal. Ohne Eintrag wird der Knopf auf der Danke-Ansicht ausgeblendet.
-3. **Tracking:** Die Seite lädt selbst kein Google-Skript. Sie schreibt nur Ereignisse in `dataLayer`. Den Tag Manager bzw. das Google-Tag über die bestehende Einwilligungslösung einbinden.
+3. **Tracking:** `MK.gtmId` mit der Container-ID des Google Tag Managers füllen. Der Tag Manager wird erst geladen, wenn `window.mkConsentGranted()` aufgerufen wird. Das Cookie-Banner der Hauptseite muss auf dieser Seite eingebunden sein und diese Funktion nach Zustimmung aufrufen. Bis dahin landen die Ereignisse nur im `dataLayer` und werden nachgereicht, sobald der Tag Manager lädt.
+6. **Logo:** `assets/img/logo-platzhalter.svg` ist nachgezeichnet. Durch die echte Logodatei ersetzen.
+7. **Zu bestätigen:** Wer die Bewertungsanfrage auslöst (automatisch oder von Hand). Die Texte sagen dazu bewusst nichts, bis das geklärt ist.
 4. **Google-Bewertungen:** Die Zahl steht in `<span data-mk-bew="anzahl">`. Wenn das Portal-Skript `site.js` mit Site-ID eingebunden wird, kommt die Zahl live aus dem Portal.
 5. **Nikolaus-Special:** Endet automatisch am 6.12.2026 um 23:59 (`MK.dealEnd`). Danach sind Leiste und Rabattpreis ausgeblendet.
 

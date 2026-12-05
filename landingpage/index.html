@@ -306,7 +306,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 <header class="top">
   <div class="wrap">
     <a class="logo" href="https://markentrix.de/" aria-label="Markentrix Startseite">
-      <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M2 28V4l11 13L24 4v24" fill="none" stroke="#0E2229" stroke-width="5" stroke-linejoin="round"/><path d="M24 2h8v8" fill="none" stroke="#045268" stroke-width="4"/></svg>
+      <!-- OFFEN: assets/img/logo-platzhalter.svg durch die echte Logodatei ersetzen (gleicher Name oder src anpassen) -->
+      <img src="assets/img/logo-platzhalter.svg" width="34" height="30" alt="">
       Markentrix
     </a>
     <div class="top-r">
@@ -513,7 +514,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
       </li>
       <li class="station">
         <h3>Bewertung erhalten</h3>
-        <p>Nach dem Auftrag bittet das System Ihren Kunden um eine Google-Bewertung.</p>
+        <p>Ihre Kunden bekommen eine Bitte um eine Google-Bewertung, damit der nächste Kunde sieht, wie Sie arbeiten.</p>
         <ul><li>Bewertungsanfrage per E-Mail</li><li>Erinnerung nach 3 und 7 Tagen</li></ul>
         <span class="tag">in jeder Stufe</span>
       </li>
@@ -533,10 +534,10 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
       <p>So läuft eine Anfrage in der Stufe Immer erreichbar. Ein Beispiel, damit Sie sehen, wie die Stationen zusammenspielen.</p>
       <ol class="clock">
         <li><time>16:47</time><p><b>Ein Kunde ruft an.</b> Ihr ganzes Team ist auf Terminen. Früher wäre hier die Mailbox angesprungen.</p></li>
-        <li><time>16:47</time><p><b>Der Agent nimmt ab.</b> Er stellt sich als Agent vor, fragt nach dem Anliegen und bietet einen freien Termin an.</p></li>
-        <li><time>16:50</time><p><b>Der Termin steht im Kalender.</b> Sie bekommen eine Mitteilung aufs Handy, die Anfrage liegt im Portal bei der zuständigen Person.</p></li>
-        <li><time>Do., 10:00</time><p><b>Ihr Team fährt hin.</b> Mit allen Angaben aus dem Gespräch, ohne Rückfragen und Zettelwirtschaft.</p></li>
-        <li><time>Danach</time><p><b>Das System fragt nach einer Bewertung.</b> Mit Erinnerung nach 3 und 7 Tagen. Niemand im Team muss daran denken.</p></li>
+        <li><time>16:47</time><p><b>Der Agent nimmt ab.</b> Er stellt sich als Agent vor, fragt nach dem Anliegen und trägt den Termin ein oder notiert die Rückrufbitte.</p></li>
+        <li><time>16:50</time><p><b>Der Termin steht im Kalender.</b> Sie bekommen eine Mitteilung aufs Handy, die Anfrage liegt im Portal für Ihr Team bereit.</p></li>
+        <li><time>Do., 10:00</time><p><b>Ihr Team fährt hin.</b> Die Angaben aus dem Gespräch stehen im Portal, statt auf einem Zettel.</p></li>
+        <li><time>Danach</time><p><b>Ihr Kunde bekommt eine Bewertungsanfrage per E-Mail.</b> Mit Erinnerung nach 3 und 7 Tagen.</p></li>
       </ol>
     </div>
     <figure style="margin:0">
@@ -693,7 +694,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
     <div class="faq">
       <details><summary>Warum ein System und nicht einfach eine neue Website?</summary><p>Eine Website allein nimmt keinen Anruf an, ordnet keine WhatsApp-Nachricht und erinnert niemanden an eine Bewertung. Verloren gehen Anfragen meist zwischen den Kanälen. Das System schließt genau diese Lücken, weil alle Teile von einem Anbieter kommen und an einem Ort zusammenlaufen.</p></details>
       <details><summary>Merken meine Kunden, dass sie mit einem Agenten sprechen?</summary><p>Ja. Der Agent sagt am Anfang, dass er ein Agent ist. Was er beantworten und eintragen darf, legen Sie vorab fest. Alles andere notiert er als Rückrufbitte im Portal.</p></details>
-      <details><summary>Kann ich klein anfangen und später ausbauen?</summary><p>Ja, die Stufen bauen aufeinander auf. Sie können mit Auftritt starten und den Agenten später dazunehmen. Den genauen Umfang halten wir im Angebot schriftlich fest.</p></details>
+      <details><summary>Was ist, wenn ich mehr brauche als eine Stufe enthält?</summary><p>Sprechen Sie es im Erstgespräch an. Mehrere Standorte oder ein abweichender Umfang gehören nicht zum Festpreis und werden vorab schriftlich in einem eigenen Angebot festgehalten.</p></details>
       <details><summary>Muss ich im Erstgespräch etwas entscheiden?</summary><p>Nein. Das Gespräch dauert rund 30 Minuten und ist kostenlos. Wir rechnen mit Ihren Zahlen, welche Stufe sich für Sie lohnt. Danach bekommen Sie ein schriftliches Angebot mit Festpreis und entscheiden in Ruhe.</p></details>
       <details><summary>Wann zahle ich was?</summary><p>Die Hälfte des Einmalpreises bei Auftrag, die zweite Hälfte bei Abnahme. Die Monatsrate beginnt erst ab dem Livegang. 12 Monate Laufzeit, danach monatlich kündbar.</p></details>
       <details><summary>Arbeiten Sie nur in Celle?</summary><p>Sitz ist Celle, Projekte laufen bundesweit. Das Erstgespräch findet per Telefon oder online statt.</p></details>
@@ -743,6 +744,8 @@ const MK = {
   // OFFEN: Link zur Terminbuchung im Markentrix-Portal. Leer = Knopf wird ausgeblendet.
   bookingUrl: "",
   mailFallback: "info@markentrix.de",
+  // OFFEN: Container-ID des Google Tag Managers, z. B. "GTM-XXXXXXX". Wird erst nach Einwilligung geladen.
+  gtmId: "",
   dealEnd: "2026-12-06T23:59:59+01:00"
 };
 const DEAL_ACTIVE = new Date() <= new Date(MK.dealEnd);
@@ -756,6 +759,19 @@ const TIERS = {
 /* --- Messung: nur dataLayer; die bestehende Consent-/Tag-Manager-Architektur entscheidet --- */
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
+
+/* --- Google Tag Manager erst nach Einwilligung laden.
+   Das bestehende Cookie-Banner ruft nach Zustimmung zu Marketing/Statistik auf: window.mkConsentGranted()
+   OFFEN: Cookie-Banner der Hauptseite hier einbinden und diesen Aufruf eintragen. --- */
+window.mkConsentGranted = function () {
+  if (!MK.gtmId || window.__mkGtm) return;
+  window.__mkGtm = true;
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const sc = document.createElement("script");
+  sc.async = true;
+  sc.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(MK.gtmId);
+  document.head.appendChild(sc);
+};
 
 /* --- Anzeigen-Parameter merken (gclid, UTM) --- */
 const params = new URLSearchParams(location.search);
