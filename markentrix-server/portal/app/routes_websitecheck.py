@@ -25,6 +25,7 @@ class CheckIn(BaseModel):
     website: str | None = Field(default=None, max_length=300)
     score: int | None = Field(default=None, ge=0, le=100)
     ergebnis: dict = {}
+    kontakt_gewuenscht: bool = True   # freiwilliges Häkchen; ohne Häkchen wird der Lead nur erfasst und nicht zum Kontakt freigegeben
     einwilligung: bool = False
     einwilligung_text: str | None = Field(default=None, max_length=500)
     utm: dict = {}
@@ -134,23 +135,30 @@ async def website_check(data: CheckIn, request: Request, bg: BackgroundTasks):
         neu = not l
         if neu:
             utm = _utm(data.utm)
-            cur.execute("""INSERT INTO leads (firma, ansprechpartner, email, telefon, website, quelle, score, temperatur, loeschen_nach, notiz, utm)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s,'warm', current_date + interval '12 months', 'Über den Website-Check auf markentrix.de', %s::jsonb) RETURNING id""",
-                        (firma, (data.name or "").strip() or None, email, (data.telefon or "").strip() or None, website, _quelle(utm, "website_check"), data.score, json.dumps(utm)))
+            cur.execute("""INSERT INTO leads (firma, ansprechpartner, email, telefon, website, quelle, score, temperatur, status, loeschen_nach, notiz, utm)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,'warm',%s, current_date + interval '12 months', %s, %s::jsonb) RETURNING id""",
+                        (firma, (data.name or "").strip() or None, email, (data.telefon or "").strip() or None, website, _quelle(utm, "website_check"), data.score,
+                         "neu" if data.kontakt_gewuenscht else "consent_ausstehend",
+                         "Über den Website-Check auf markentrix.de" + ("" if data.kontakt_gewuenscht else " (nur Bericht, kein Kontaktwunsch: nicht anrufen)"), json.dumps(utm)))
             lid = cur.fetchone()["id"]
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'consent',%s,'website')",
                         (lid, "Einwilligung im Website-Check erteilt" + (f" (Text: {data.einwilligung_text})" if data.einwilligung_text else "")))
         else:
             lid = l["id"]
             cur.execute("UPDATE leads SET website=coalesce(website,%s), score=coalesce(%s,score), loeschen_nach=greatest(loeschen_nach, current_date + interval '12 months') WHERE id=%s", (website, data.score, lid))
+            if data.kontakt_gewuenscht:   # späterer Check mit Häkchen gibt einen bisher nur erfassten Lead zum Kontakt frei
+                cur.execute("UPDATE leads SET status='neu' WHERE id=%s AND status='consent_ausstehend'", (lid,))
+                cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'consent',%s,'website')", (lid, "Kontaktwunsch im Website-Check angekreuzt" + (f" (Text: {data.einwilligung_text})" if data.einwilligung_text else "")))
         cur.execute("INSERT INTO lead_checks (lead_id, website, score, ergebnis) VALUES (%s,%s,%s,%s::jsonb)", (lid, website, data.score, ergebnis))
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,'website')",
                     (lid, f"Website-Check für {website or 'ohne Website'}: {data.score if data.score is not None else '-'} von 100"))
         an = admin_empfaenger(cur)
-        push_ids = push.admins(cur) + leadeingang.bearbeiten(cur, lid, neu, "Website-Check")
-        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, zustaendig, faellig_am, quelle, auto_schluessel)
-                      VALUES (NULL, %s, %s, current_date + 1, 'auto', %s) ON CONFLICT (auto_schluessel) DO NOTHING""",
-                    (f"Lead nachfassen: {firma}", an, f"lead-check-{lid}-{__import__('datetime').date.today().isoformat()}"))
+        push_ids = push.admins(cur)
+        if data.kontakt_gewuenscht:   # Zuteilung und Nachfassen nur mit Kontaktwunsch
+            push_ids += leadeingang.bearbeiten(cur, lid, neu, "Website-Check")
+            cur.execute("""INSERT INTO aufgaben (kunden_id, titel, zustaendig, faellig_am, quelle, auto_schluessel)
+                          VALUES (NULL, %s, %s, current_date + 1, 'auto', %s) ON CONFLICT (auto_schluessel) DO NOTHING""",
+                        (f"Lead nachfassen: {firma}", an, f"lead-check-{lid}-{__import__('datetime').date.today().isoformat()}"))
     push.senden(push_ids, "Neuer Website-Check", "Ein Interessent hat den Website-Check genutzt." if neu else "Ein bekannter Lead hat den Website-Check erneut genutzt.", "/admin#leads", "check")
     if an:
         bg.add_task(mailer.website_check_team, an, (data.name or "").strip(), firma, email, website or "", data.score, neu, str(lid))

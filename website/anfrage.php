@@ -331,7 +331,9 @@ if ($CONFIG['webhook'] !== '' && function_exists('curl_init')) {
 // Schlüssel: Umgebungsvariable MX_LEAD_SECRET oder Datei "lead-secret" im Ordner der Protokolldatei (außerhalb des Webroots).
 // Fehler hier blockieren den Nutzer nicht.
 $leadSent = null;
-if ($quelle === 'Website-Check' && ($clean['kontakt_gewuenscht'] ?? '') === 'ja' && function_exists('curl_init')) {
+// Jeder ausgefüllte Check wird als Lead erfasst; ohne Häkchen „Kontakt gewünscht“ bleibt er im Portal gesperrt (nicht anrufen).
+$kontaktJa = ($clean['kontakt_gewuenscht'] ?? '') === 'ja';
+if ($quelle === 'Website-Check' && $email !== '' && function_exists('curl_init')) {
   $leadKey = (string) (getenv('MX_LEAD_SECRET') ?: '');
   if ($leadKey === '' && $CONFIG['log_file'] !== '') {
     $leadKeyFile = dirname($CONFIG['log_file']) . '/lead-secret';
@@ -355,8 +357,8 @@ if ($quelle === 'Website-Check' && ($clean['kontakt_gewuenscht'] ?? '') === 'ja'
     $leadBody = json_encode([
       'email' => $email, 'name' => $name, 'firma' => $clean['firma'] ?? '', 'telefon' => $clean['tel'] ?? '',
       'website' => $report ? (string) $report['host'] : '', 'score' => $leadScore, 'ergebnis' => $ergebnis,
-      'einwilligung' => true, 'utm' => (object) $utm,
-      'einwilligung_text' => 'Bericht per E-Mail (Einwilligung) und freiwillig angekreuzt: persönliche Kontaktaufnahme zum Ergebnis, E-Mail oder Telefon (' . gmdate('c') . ' UTC)',
+      'einwilligung' => true, 'kontakt_gewuenscht' => $kontaktJa, 'utm' => (object) $utm,
+      'einwilligung_text' => $kontaktJa ? 'Bericht per E-Mail (Einwilligung) und freiwillig angekreuzt: persönliche Kontaktaufnahme zum Ergebnis, E-Mail oder Telefon (' . gmdate('c') . ' UTC)' : 'Bericht per E-Mail angefordert, kein Kontaktwunsch angekreuzt (' . gmdate('c') . ' UTC)',
     ], JSON_UNESCAPED_UNICODE);
     $ch = curl_init(getenv('MX_LEAD_URL') ?: 'https://portal.markentrix.de/api/public/website-check');
     curl_setopt_array($ch, [

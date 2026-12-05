@@ -52,13 +52,14 @@ function kampagneDialog(k, danach, vorgabe = {}) {
     ...t('fk_kosten', 'Werbekosten gesamt in € (für „Kosten pro Lead“, freiwillig)', k.kosten_cent ? (k.kosten_cent / 100).toFixed(2).replace('.', ',') : '', { inputmode: 'decimal' }),
     h('h3', {}, 'Messung der Werbung (freiwillig)'), h('p', { class: 'small muted' }, 'Leer lassen = keine Messung, kein Banner. Sonst fragt die Seite zuerst um Einwilligung und lädt Meta/Google erst nach „Einverstanden“. Datenschutzerklärung und Banner-Text vom Anwalt prüfen lassen.'),
     ...t('fk_meta', 'Meta-Pixel-ID (nur Ziffern)', k.meta_pixel_id, { inputmode: 'numeric', maxlength: 20 }), ...t('fk_gtag', 'Google-Tag-ID (G-… oder AW-…)', k.google_tag_id, { maxlength: 30 }), ...t('fk_glabel', 'Google-Conversion (AW-123456789/AbCdEf…)', k.google_lead_label, { maxlength: 80 }),
+    box('fk_nur', 'Nur Schnittstelle der Website (keine öffentliche Seite, nimmt Leads per POST von markentrix.de an; Haken „rechtlich geprüft“ nicht nötig)', k.nur_schnittstelle),
     box('fk_geprueft', 'Rechtlich geprüft (Einwilligung, Datenschutz, Impressum)', k.rechtlich_geprueft),
     box('fk_aktiv', 'Seite ist live (nur möglich, wenn rechtlich geprüft)', k.aktiv), m,
     h('button', { class: 'btn', onclick: async (e) => {
       e.target.disabled = true;
       const body = { slug: neu ? val('fk_slug').value.trim() : undefined, name: val('fk_name').value, titel: val('fk_titel').value, untertitel: val('fk_unter').value, nutzen: val('fk_nutzen').value.split('\n').map(x => x.trim()).filter(Boolean),
         button: val('fk_button').value, einwilligung_text: val('fk_ew').value, danke_titel: val('fk_dt').value, danke_text: val('fk_dx').value, telefon_pflicht: val('fk_tel').checked, website_abfragen: val('fk_web').checked,
-        termin_anbieten: val('fk_term').checked, kosten_cent: centAusEuro(val('fk_kosten').value), rechtlich_geprueft: val('fk_geprueft').checked, aktiv: val('fk_aktiv').checked,
+        termin_anbieten: val('fk_term').checked, kosten_cent: centAusEuro(val('fk_kosten').value), rechtlich_geprueft: val('fk_geprueft').checked, aktiv: val('fk_aktiv').checked, nur_schnittstelle: val('fk_nur').checked,
         vorlage: val('fk_vorlage').value, quelle: val('fk_quelle').value, kicker: val('fk_kicker').value, check_mail: val('fk_cm').checked, check_betreff: val('fk_cb').value || undefined, check_text: val('fk_ct').value || undefined,
         folge_aktiv: val('fk_fa').checked, referenz_text: val('fk_rt').value, referenz_name: val('fk_rn').value, referenz_link: val('fk_rl').value.trim(), referenz_sterne: Number(val('fk_rs').value) || 0,
         angebot_preis: val('fk_ap').value, angebot_zusatz: val('fk_az').value, angebot_text: val('fk_at').value, plaetze_zeitraum: val('fk_pz').value, plaetze_monatlich: val('fk_pm').checked, meta_pixel_id: val('fk_meta').value.trim(), google_tag_id: val('fk_gtag').value.trim(), google_lead_label: val('fk_glabel').value.trim(),

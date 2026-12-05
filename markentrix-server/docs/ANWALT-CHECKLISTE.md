@@ -100,3 +100,7 @@ Das Portal stellt Rechnungen auch ohne Steuernummer oder USt-IdNr. aus (nur Warn
 ## Fragebogen für neue Vertriebler (Migration 185)
 - Der Fragebogen bewertet Antworten automatisch und schlägt eine Rolle (Setter/Closer) vor. Die Rolle setzt der Admin; es gibt keine automatische Zuweisung. Prüfen: Profiling/Art. 22 DSGVO, Information der Bewerber, Aufbewahrung und Löschung der Antworten (Offboarding).
 - Fragetexte (Verkaufspsychologie, „Druck“-Antworten als schlechte Antwort) und die Einführungsregeln (Sperrliste, keine Garantien) auf Zulässigkeit und Wortlaut prüfen.
+
+## Website-Check ohne Kontaktwunsch und Kampagnen „nur Schnittstelle“ (Migration 186)
+- Jeder ausgefüllte Website-Check auf markentrix.de wird als Lead erfasst. Ohne Häkchen „Kontakt gewünscht“ steht er auf „consent_ausstehend“ (gesperrt, kein Anruf, keine Zuteilung, keine Nachfass-Aufgabe). Prüfen: Speicherung von E-Mail/Name ohne Kontaktwunsch, Datenschutzerklärung, Löschfrist (12 Monate).
+- Die Kampagnen `website-check` und `google-ads` nehmen Leads auch ohne „Rechtlich geprüft“ an, weil die Einwilligung das Formular der Website einholt. Wortlaut dort prüfen.

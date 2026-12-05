@@ -76,6 +76,16 @@ chk("Löschen: 404 beim zweiten Mal",a.delete(f"/api/admin/leads/{lid}").status_
 chk("Löschen im Audit",sql("select count(*) from audit_log where aktion='lead_geloescht'")>="1")
 k=httpx.Client(base_url=B,headers=H)
 chk("Kunde darf Admin-Endpunkt nicht",k.get("/api/admin/website-check").status_code in (401,403))
+# Check ohne Kontaktwunsch: Lead wird erfasst, bleibt aber gesperrt; späterer Check mit Häkchen gibt ihn frei
+import subprocess
+def _sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
+sec=a.post("/api/admin/website-check/schluessel",json={}).json()["schluessel"]; S={**H,"X-Lead-Secret":sec}
+mail2=f"nur{sfx}@firma.de"; p2={**payload,"email":mail2,"firma":"Nur Bericht GmbH","kontakt_gewuenscht":False}
+chk("Check ohne Kontaktwunsch wird angenommen",httpx.post(U,headers=S,json=p2).status_code==200)
+chk("Lead angelegt, aber gesperrt (nicht anrufen)",_sql(f"select status from leads where email='{mail2}'")=="consent_ausstehend")
+chk("Keine Nachfass-Aufgabe ohne Kontaktwunsch",_sql("select count(*) from aufgaben where titel='Lead nachfassen: Nur Bericht GmbH'")=="0")
+chk("Check mit Häkchen gibt den Lead frei",httpx.post(U,headers=S,json={**p2,"kontakt_gewuenscht":True}).status_code==200 and _sql(f"select status from leads where email='{mail2}'")=="neu")
+chk("Ohne Angabe gilt wie bisher Kontaktwunsch",httpx.post(U,headers=S,json={**payload,"email":f"alt{sfx}@firma.de"}).status_code==200 and _sql(f"select status from leads where email='alt{sfx}@firma.de'")=="neu")
 import app.db as db
 try: db.close_pool()
 except Exception: pass

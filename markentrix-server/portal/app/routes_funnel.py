@@ -29,8 +29,13 @@ def _empfehlung_einst(cur) -> dict:
     return {"aktiv": False, "beschreibung": "", **(einstellungen.lesen(cur, "empfehlung") or {})}
 
 
+def _annahme_bereit(k: dict | None, cur) -> bool:
+    """POST: Reine Schnittstellen der Website brauchen nur „aktiv“ (die Einwilligung holt das Formular der Website ein), öffentliche Seiten zusätzlich „Rechtlich geprüft“."""
+    return bool(k and k["aktiv"] and k["nur_schnittstelle"]) or _oeffentlich_bereit(k, cur)
+
+
 def _oeffentlich_bereit(k: dict | None, cur) -> bool:
-    if not k or not k["aktiv"] or not k["rechtlich_geprueft_am"]:
+    if not k or k.get("nur_schnittstelle") or not k["aktiv"] or not k["rechtlich_geprueft_am"]:
         return False
     return not (k["slug"] == "empfehlung" and not _empfehlung_einst(cur)["aktiv"])
 
@@ -125,7 +130,7 @@ def anmelden(slug: str, data: AnmeldungIn, request: Request, bg: BackgroundTasks
     with tx("system") as cur:
         cur.execute("SELECT * FROM lead_kampagnen WHERE slug=%s", (slug,))
         k = cur.fetchone()
-        if not _oeffentlich_bereit(k, cur):
+        if not _annahme_bereit(k, cur):
             raise HTTPException(404, "Diese Seite gibt es nicht.")
         telefon = (data.telefon or "").strip() or None
         if k["telefon_pflicht"] and not telefon:
@@ -235,6 +240,7 @@ class KampagneIn(BaseModel):
     notiz: str | None = Field(default=None, max_length=1000)
     rechtlich_geprueft: bool = False
     aktiv: bool = False
+    nur_schnittstelle: bool | None = None   # nur POST der Website, keine öffentliche Seite
     # Vorlage „Website-Check“ und Nachfass-Mails (None = unverändert lassen bzw. Standard der Datenbank)
     vorlage: str | None = Field(default=None, pattern="^(standard|website_check)$")
     kicker: str | None = Field(default=None, max_length=120)
@@ -264,7 +270,7 @@ class KampagneIn(BaseModel):
     quelle: str | None = Field(default=None, pattern="^(|manuell|lead_finder|empfehlung|website|akquise|messe|google_ads|website_check|roi_rechner|linkedin|partner)$")
 
 
-ZUSATZ = ("vorlage", "kicker", "check_mail", "check_betreff", "check_text", "folge_aktiv", "folge_tage", "folge_betreffe", "folge_texte",
+ZUSATZ = ("nur_schnittstelle", "vorlage", "kicker", "check_mail", "check_betreff", "check_text", "folge_aktiv", "folge_tage", "folge_betreffe", "folge_texte",
           "referenz_text", "referenz_name", "referenz_link", "referenz_sterne",
           "angebot_preis", "angebot_zusatz", "angebot_text", "plaetze_frei", "plaetze_gesamt", "plaetze_zeitraum", "plaetze_monatlich",
           "meta_pixel_id", "google_tag_id", "google_lead_label", "quelle")
@@ -348,7 +354,7 @@ def kampagnen(tage: int = 0, user: dict = Depends(require_admin)):
 
 
 def _pruefen(d: KampagneIn):
-    if d.aktiv and not d.rechtlich_geprueft:
+    if d.aktiv and not d.rechtlich_geprueft and not d.nur_schnittstelle:
         raise HTTPException(400, "Die Seite geht erst live, wenn der Rechtstext (Einwilligung, Datenschutz) geprüft ist. Bitte zuerst „Rechtlich geprüft“ eintragen.")
     if d.aktiv and not (d.titel.strip() and d.einwilligung_text.strip()):
         raise HTTPException(400, "Für eine aktive Seite braucht es eine Überschrift und den Einwilligungstext.")
@@ -564,8 +570,10 @@ def seite_antwort(slug: str):
     if not SLUG.match(slug or ""):
         return antwort
     with tx("system") as cur:
-        cur.execute("SELECT aktiv, rechtlich_geprueft_am, meta_pixel_id, google_tag_id FROM lead_kampagnen WHERE slug=%s", (slug,))
+        cur.execute("SELECT aktiv, nur_schnittstelle, rechtlich_geprueft_am, meta_pixel_id, google_tag_id FROM lead_kampagnen WHERE slug=%s", (slug,))
         k = cur.fetchone()
+    if k and k["nur_schnittstelle"]:
+        raise HTTPException(404, "Diese Seite gibt es nicht.")
     if not (k and k["aktiv"] and k["rechtlich_geprueft_am"] and (k["meta_pixel_id"] or k["google_tag_id"])):
         return antwort
     skript, verbinden, bild = ["'self'"], ["'self'"], ["'self'", "data:"]

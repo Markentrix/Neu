@@ -6,6 +6,7 @@ def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/
 PW=open("/var/tmp/pt/adminpw").read().strip(); sfx=str(int(time.time())+1850)
 a=httpx.Client(base_url=B,headers=H,timeout=90); a.post("/api/login",json={"email":"chef@test.de","password":PW})
 pub=httpx.Client(base_url=B,headers={**H,"user-agent":"Mozilla/5.0"},timeout=60)
+sql("update lead_kampagnen set nur_schnittstelle=false, aktiv=false where slug in ('website-check','google-ads')")   # Migration 186 stellt sie auf „nur Schnittstelle“; hier zuerst der Ablauf als öffentliche Seite
 ks={k["slug"]:k for k in a.get("/api/admin/funnel").json()["kampagnen"]}
 chk("Beide Kampagnen sind angelegt",{"website-check","google-ads"}<=set(ks),list(ks))
 chk("Vorgaben: aus, nicht geprüft, Quelle fest",all(not ks[s]["aktiv"] and not ks[s]["rechtlich_geprueft_am"] for s in ("website-check","google-ads")) and ks["website-check"]["quelle"]=="website_check" and ks["google-ads"]["quelle"]=="google_ads",{s:(ks[s]["aktiv"],ks[s]["quelle"]) for s in ("website-check","google-ads")})
@@ -35,3 +36,13 @@ for s in ("website-check","google-ads"):   # im Test wieder ausschalten
 for x in sql(f"select id from leads where email like 'test-%{sfx}@firma.de'").split("\n"):
     if x: a.delete(f"/api/admin/leads/{x}")
 chk("Test-Leads wieder entfernt",sql(f"select count(*) from leads where email like 'test-%{sfx}@firma.de'")=="0")
+sql("update lead_kampagnen set nur_schnittstelle=true, aktiv=true where slug in ('website-check','google-ads')")
+import time; sfx=str(int(time.time()))+"n"
+# Nur Schnittstelle: POST geht ohne „Rechtlich geprüft“, aber keine öffentliche Seite und kein öffentliches GET
+c=httpx.Client(base_url=B,headers=H,timeout=60)
+chk("website-check: nur Schnittstelle, aktiv",sql("select nur_schnittstelle::text||aktiv::text from lead_kampagnen where slug='website-check'")=="truetrue")
+chk("GET der Kampagne ist 404",c.get("/api/public/funnel/website-check").status_code==404)
+chk("Seite /f/website-check ist 404",httpx.get(B+"/f/website-check").status_code==404)
+em=f"schnittstelle{sfx}@firma.de"; r=c.post("/api/public/funnel/website-check",json={"name":"Ohne Namen","email":em,"einwilligung":True,"website":"www.beispiel-schnittstelle.de"})
+chk("POST nimmt den Lead an (ohne Rechtlich geprüft)",r.status_code==200 and sql(f"select quelle from leads where email='{em}'")=="website_check",r.text)
+chk("Schalter aus: Kampagne ohne Prüfung bleibt zu",c.post("/api/public/funnel/google-ads",json={"name":"X Y","email":f"g{sfx}@firma.de","einwilligung":True}).status_code==200 and sql("select count(*) from lead_kampagnen where nur_schnittstelle and slug not in ('website-check','google-ads')")=="0")
