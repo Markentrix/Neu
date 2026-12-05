@@ -14,6 +14,7 @@ function kampagneDialog(k, danach, vorgabe = {}) {
     angebot_preis: '', angebot_zusatz: 'netto', angebot_text: vorgabe.angebot_text || '', plaetze_frei: null, plaetze_gesamt: null, plaetze_zeitraum: '', plaetze_monatlich: false };
   const ta = (id, label, wert, zeilen = 4) => [h('label', { for: id }, label), h('textarea', { id, rows: zeilen, maxlength: 4000 }, wert || '')];
   const stufen = [0, 1, 2].map(i => ({ tag: (k.folge_tage || [])[i] ?? '', betreff: (k.folge_betreffe || [])[i] || '', text: (k.folge_texte || [])[i] || '' }));
+  const quelleWahl = h('select', { id: 'fk_quelle' }, ...[['', 'automatisch (Google-Anzeige per UTM, sonst Website-Check)'], 'website_check', 'google_ads', 'website', 'linkedin', 'partner', 'roi_rechner', 'akquise', 'messe', 'manuell'].map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v, selected: (k.quelle || '') === v }, t); }));
   const vorlage = h('select', { id: 'fk_vorlage' }, h('option', { value: 'website_check', selected: k.vorlage !== 'standard' }, 'Website-Check (Ampel, Ergebnis als PDF)'), h('option', { value: 'standard', selected: k.vorlage === 'standard' }, 'Standard (einfaches Formular)'));
   const platz = 'Platzhalter: {name}, {firma}, {website}, {ergebnis} (Punktzahl und wichtigste Punkte, in der Mail als Ergebnis-Karte), {score}, {zusammenfassung}, {punkte}, {wichtigster_punkt}, {buchen} (wird zum Termin-Knopf, wenn er allein in einer Zeile steht). Gruß „Ihr Markentrix-Team“ und Abmeldelink kommen automatisch dazu.';
   const t = (id, label, wert, extra = {}) => [h('label', { for: id }, label), h('input', { id, value: wert || '', ...extra })];
@@ -25,6 +26,7 @@ function kampagneDialog(k, danach, vorgabe = {}) {
     h('label', { for: 'fk_ew' }, 'Einwilligungstext (neben dem Haken, vom Anwalt prüfen lassen)'), h('textarea', { id: 'fk_ew', rows: 3, maxlength: 800 }, k.einwilligung_text || ''),
     ...t('fk_dt', 'Überschrift nach dem Absenden', k.danke_titel), ...t('fk_dx', 'Text nach dem Absenden', k.danke_text),
     h('label', { for: 'fk_vorlage' }, 'Vorlage der Seite'), vorlage,
+    h('label', { for: 'fk_quelle' }, 'Quelle der Leads (leer = automatisch)'), quelleWahl,
     ...t('fk_kicker', 'Zeile über der Überschrift (z. B. „Für Betriebe in Hannover, Braunschweig und ganz Niedersachsen“)', k.kicker, { maxlength: 120 }),
     h('h3', {}, 'Kundenstimme (nur echte, mit Erlaubnis des Kunden)'),
     ...ta('fk_rt', 'Zitat, z. B. aus der Google-Bewertung (leer = Abschnitt wird nicht gezeigt)', k.referenz_text, 3),
@@ -57,7 +59,7 @@ function kampagneDialog(k, danach, vorgabe = {}) {
       const body = { slug: neu ? val('fk_slug').value.trim() : undefined, name: val('fk_name').value, titel: val('fk_titel').value, untertitel: val('fk_unter').value, nutzen: val('fk_nutzen').value.split('\n').map(x => x.trim()).filter(Boolean),
         button: val('fk_button').value, einwilligung_text: val('fk_ew').value, danke_titel: val('fk_dt').value, danke_text: val('fk_dx').value, telefon_pflicht: val('fk_tel').checked, website_abfragen: val('fk_web').checked,
         termin_anbieten: val('fk_term').checked, kosten_cent: centAusEuro(val('fk_kosten').value), rechtlich_geprueft: val('fk_geprueft').checked, aktiv: val('fk_aktiv').checked,
-        vorlage: val('fk_vorlage').value, kicker: val('fk_kicker').value, check_mail: val('fk_cm').checked, check_betreff: val('fk_cb').value || undefined, check_text: val('fk_ct').value || undefined,
+        vorlage: val('fk_vorlage').value, quelle: val('fk_quelle').value, kicker: val('fk_kicker').value, check_mail: val('fk_cm').checked, check_betreff: val('fk_cb').value || undefined, check_text: val('fk_ct').value || undefined,
         folge_aktiv: val('fk_fa').checked, referenz_text: val('fk_rt').value, referenz_name: val('fk_rn').value, referenz_link: val('fk_rl').value.trim(), referenz_sterne: Number(val('fk_rs').value) || 0,
         angebot_preis: val('fk_ap').value, angebot_zusatz: val('fk_az').value, angebot_text: val('fk_at').value, plaetze_zeitraum: val('fk_pz').value, plaetze_monatlich: val('fk_pm').checked, meta_pixel_id: val('fk_meta').value.trim(), google_tag_id: val('fk_gtag').value.trim(), google_lead_label: val('fk_glabel').value.trim(),
         plaetze_frei: val('fk_pf').value.trim() === '' ? -1 : Number(val('fk_pf').value), plaetze_gesamt: val('fk_pg').value.trim() === '' ? 0 : Number(val('fk_pg').value) };

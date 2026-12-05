@@ -131,7 +131,8 @@ def anmelden(slug: str, data: AnmeldungIn, request: Request, bg: BackgroundTasks
             website = funnelcheck.normalisieren(website)
             if not website:
                 raise HTTPException(400, "Bitte geben Sie die Adresse Ihrer Website an, z. B. www.ihr-betrieb.de.")
-        firma = (data.firma or "").strip() or (funnelcheck.host(website) if check else "") or data.name.strip()
+        ohne_name = data.name.strip().lower().startswith("ohne namen")   # die Website sendet so, wenn der Besucher keinen Namen angibt
+        firma = (data.firma or "").strip() or (funnelcheck.host(website) if website and (check or ohne_name) else "") or data.name.strip()
         geber = None
         if slug == "empfehlung" and data.ref:
             cur.execute("SELECT id FROM kunden WHERE empfehlungscode=%s AND status NOT IN ('beendet')", (data.ref.strip().upper(),))
@@ -139,14 +140,15 @@ def anmelden(slug: str, data: AnmeldungIn, request: Request, bg: BackgroundTasks
             geber = g and g["id"]
         # Quelle fürs Reporting: Empfehlung, bezahlte Google-Anzeige (utm_source=google und utm_medium=cpc) oder sonst Website-Check
         gads = utm.get("utm_source", "").lower() == "google" and utm.get("utm_medium", "").lower() == "cpc"
-        quelle = "empfehlung" if geber else "google_ads" if gads else "website_check" if check else "website"
+        # Hat die Seite eine feste Quelle (Admin → Lead-Funnel), gilt sie; sonst wie bisher
+        quelle = "empfehlung" if geber else k.get("quelle") or ("google_ads" if gads else "website_check" if check else "website")
         cur.execute("SELECT id FROM leads WHERE lower(email)=%s ORDER BY erstellt_am LIMIT 1", (email,))
         l = cur.fetchone()
         neu = not l
         if neu:
             cur.execute("""INSERT INTO leads (firma, ansprechpartner, email, telefon, website, quelle, temperatur, loeschen_nach, notiz, kampagne_id, utm, empfohlen_von, kampagne_seit)
                            VALUES (%s,%s,%s,%s,%s,%s,'heiss', current_date + interval '12 months', %s, %s, %s::jsonb, %s, now()) RETURNING id""",
-                        (firma, data.name.strip(), email, telefon, website, quelle, f"Über die Seite „{k['name']}“", k["id"],
+                        (firma, None if ohne_name else data.name.strip(), email, telefon, website, quelle, f"Über die Seite „{k['name']}“", k["id"],
                          __import__("json").dumps(utm), geber))
             lid = cur.fetchone()["id"]
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'consent',%s,'website')",
@@ -253,20 +255,22 @@ class KampagneIn(BaseModel):
     meta_pixel_id: str | None = Field(default=None, max_length=30, pattern=r"^([0-9]{8,20})?$")
     google_tag_id: str | None = Field(default=None, max_length=30, pattern=r"^((G|AW|GT)-[A-Z0-9]{4,20})?$")
     google_lead_label: str | None = Field(default=None, max_length=80, pattern=r"^(AW-[0-9]+/[A-Za-z0-9_-]{6,40})?$")
+    # Quelle der Leads dieser Seite; leer = automatisch (Google-Anzeige per UTM, sonst Website-Check bzw. Website)
+    quelle: str | None = Field(default=None, pattern="^(|manuell|lead_finder|empfehlung|website|akquise|messe|google_ads|website_check|roi_rechner|linkedin|partner)$")
 
 
 ZUSATZ = ("vorlage", "kicker", "check_mail", "check_betreff", "check_text", "folge_aktiv", "folge_tage", "folge_betreffe", "folge_texte",
           "referenz_text", "referenz_name", "referenz_link", "referenz_sterne",
           "angebot_preis", "angebot_zusatz", "angebot_text", "plaetze_frei", "plaetze_gesamt", "plaetze_zeitraum", "plaetze_monatlich",
-          "meta_pixel_id", "google_tag_id", "google_lead_label")
+          "meta_pixel_id", "google_tag_id", "google_lead_label", "quelle")
 
 
 def _zusatz_speichern(cur, kid, d: KampagneIn):
     werte = {f: getattr(d, f) for f in ZUSATZ if getattr(d, f) is not None}
-    for f in ("kicker", "check_betreff", "check_text", "referenz_text", "referenz_name", "referenz_link", "angebot_preis", "angebot_zusatz", "angebot_text", "plaetze_zeitraum", "meta_pixel_id", "google_tag_id", "google_lead_label"):
+    for f in ("kicker", "check_betreff", "check_text", "referenz_text", "referenz_name", "referenz_link", "angebot_preis", "angebot_zusatz", "angebot_text", "plaetze_zeitraum", "quelle", "meta_pixel_id", "google_tag_id", "google_lead_label"):
         if f in werte:
             werte[f] = werte[f].strip()
-            if f in ("meta_pixel_id", "google_tag_id", "google_lead_label") and not werte[f]:
+            if f in ("meta_pixel_id", "google_tag_id", "google_lead_label", "quelle") and not werte[f]:
                 werte[f] = None
     for f in ("folge_betreffe", "folge_texte"):
         if f in werte:
