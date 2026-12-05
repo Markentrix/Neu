@@ -35,6 +35,10 @@ services:
       MX_MAIL_TO: info@markentrix.de
       MX_MAIL_FROM: info@markentrix.de         # muss bei Gmail die Kontoadresse sein
       MX_LOG_FILE: /srv/markentrix-daten/anfragen.log
+      # Übergabe der Website-Check-Berichtsanfragen an das Portal-CRM (Standardwerte, nur setzen, wenn sie abweichen):
+      # MX_PORTAL_URL: https://portal.markentrix.de        # leer = Übergabe aus
+      # MX_PORTAL_FUNNEL_CHECK: website-check               # Kampagne mit Quelle website_check
+      # MX_PORTAL_FUNNEL_ADS: google-ads                    # Kampagne mit Quelle google_ads (utm_source=google, utm_medium=cpc)
       MX_GOOGLE_API_KEY: ${MX_GOOGLE_API_KEY:-}      # optional, aus .env, siehe docs/server/BEWERTUNGEN.md (leer = keine Bewertungen auf der Website)
       MX_GOOGLE_PLACE_ID: ${MX_GOOGLE_PLACE_ID:-}
     networks: [web]

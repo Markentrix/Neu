@@ -7,12 +7,14 @@
  * (z. B. in docker-compose.yml), geht die Mail direkt per SMTP raus (Port 465 SSL oder 587 STARTTLS).
  * Sonst wird mail() benutzt, was einen lokalen Mailserver voraussetzt. Optional: MX_SMTP_PORT,
  * MX_MAIL_TO, MX_MAIL_FROM, MX_LOG_FILE, MX_WEBHOOK, MX_SMTP_SECURITY (ssl, tls, none).
+ * Portal-CRM (nur Website-Check-Berichtsanfragen, siehe mx-portal.php): MX_PORTAL_URL (Standard https://portal.markentrix.de, leer = aus),
+ * MX_PORTAL_FUNNEL_CHECK (Standard website-check), MX_PORTAL_FUNNEL_ADS (Standard google-ads).
  *
  * Eingang:  POST /api/anfrage.php  mit JSON (Content-Type: application/json) oder Formulardaten
  * Ausgang:  JSON {"ok":true} bzw. {"ok":false,"error":"…"} mit passendem HTTP-Status
  *
  * Ablauf: Honeypot prüfen → Pflichtfelder prüfen → Ratenbegrenzung je IP → E-Mail an Postfach
- *         → optional Weiterleitung an einen Webhook (n8n o. ä.) → optional Protokollzeile.
+ *         → Website-Check-Bericht: Lead im Portal-CRM anlegen → optional Weiterleitung an einen Webhook (n8n o. ä.) → optional Protokollzeile.
  * Konfiguration nur in $CONFIG. Keine Ausgabe von Serverpfaden oder Stacktraces an den Browser.
  */
 declare(strict_types=1);
@@ -21,6 +23,9 @@ $CONFIG = [
   'to'             => getenv('MX_MAIL_TO')   ?: 'info@markentrix.de',    // Empfänger der Anfragen
   'from'           => getenv('MX_MAIL_FROM') ?: 'website@markentrix.de', // Absender, muss zur Domain passen (SPF/DKIM beim Hoster)
   'subject_prefix' => '[markentrix.de] ',
+  'portal_url'     => getenv('MX_PORTAL_URL') !== false ? (string) getenv('MX_PORTAL_URL') : 'https://portal.markentrix.de', // Portal-CRM; '' = keine Übergabe
+  'portal_funnel_check' => getenv('MX_PORTAL_FUNNEL_CHECK') ?: 'website-check', // Kampagne im Portal (Quelle website_check)
+  'portal_funnel_ads'   => getenv('MX_PORTAL_FUNNEL_ADS') !== false ? (string) getenv('MX_PORTAL_FUNNEL_ADS') : 'google-ads', // Kampagne für Google-Ads-Besucher (Quelle google_ads)
   'webhook'        => getenv('MX_WEBHOOK') ?: '',      // optional, z. B. https://n8n.example.de/webhook/markentrix-anfrage
   'log_file'       => getenv('MX_LOG_FILE') !== false ? (string) getenv('MX_LOG_FILE') : dirname(__DIR__, 2) . '/anfragen.log', // außerhalb des Webroots; '' = kein Protokoll
   'smtp_host'      => getenv('MX_SMTP_HOST') ?: '',    // leer = mail() verwenden
@@ -473,6 +478,14 @@ if ($sent && $CONFIG['confirm'] && !$report && $email !== '' && $quelle !== 'Che
   }
 }
 
+// Portal-CRM: Berichtsanfrage des Website-Checks als Lead anlegen (Fehler dort blockieren den Nutzer nicht, das Ergebnis steht im Protokoll)
+$portalResult = '';
+if ($sent && $isCheck) {
+  require_once __DIR__ . '/mx-portal.php';
+  try { $portalResult = mx_portal_lead($CONFIG, $clean, $report, $name, $email); }
+  catch (Throwable $e) { $portalResult = 'fehler ' . get_class($e); }
+}
+
 // Optional: Weiterleitung an Webhook (Fehler dort blockieren den Nutzer nicht)
 if ($CONFIG['webhook'] !== '' && function_exists('curl_init')) {
   $ch = curl_init($CONFIG['webhook']);
@@ -489,7 +502,7 @@ if ($CONFIG['webhook'] !== '' && function_exists('curl_init')) {
 
 // Optional: Protokoll (eine JSON-Zeile je Anfrage, außerhalb des Webroots)
 if ($CONFIG['log_file'] !== '') {
-  @file_put_contents($CONFIG['log_file'], json_encode(['t' => gmdate('c'), 'sent' => $sent, 'bestaetigt' => $confirmed, 'bericht' => $reported] + array_diff_key($clean, ['bericht_token' => 1]), JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+  @file_put_contents($CONFIG['log_file'], json_encode(['t' => gmdate('c'), 'sent' => $sent, 'bestaetigt' => $confirmed, 'bericht' => $reported] + ($portalResult !== '' ? ['portal' => $portalResult] : []) + array_diff_key($clean, ['bericht_token' => 1]), JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 }
 
 if (!$sent) {
