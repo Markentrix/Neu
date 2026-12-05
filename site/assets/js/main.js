@@ -331,6 +331,15 @@
     sync(false);
   }
 
+  /* ---------- Bereiche: auf dem Handy als aufklappbare Zeilen ---------- */
+  $$('.idx__name').forEach((a) => a.addEventListener('click', (e) => {
+    if (innerWidth >= 900) return;
+    e.preventDefault();
+    const row = a.closest('.idx__row'); const open = !row.classList.contains('is-open');
+    $$('.idx__row.is-open').forEach((r) => { r.classList.remove('is-open'); $('.idx__name', r).setAttribute('aria-expanded', 'false'); });
+    row.classList.toggle('is-open', open); a.setAttribute('aria-expanded', String(open));
+  }));
+
   /* ---------- Saison: aktueller Monat ---------- */
   const month = new Date().getMonth() + 1;
   const now = $('[data-now]');

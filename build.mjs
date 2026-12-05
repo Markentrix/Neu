@@ -136,6 +136,7 @@ function contactBlock() {
 function footer() {
   return `
 <footer class="ftr">
+  <div class="wrap"><a class="ftr__job" href="{root}karriere/"><span>Wir suchen Verstärkung</span><span>${job.title} ${ARROW}</span></a></div>
   <div class="wrap ftr__top">
     <div class="ftr__brand">
       <img src="{root}assets/img/logo-weiss.png" width="720" height="174" alt="${C.name}" loading="lazy">
@@ -281,8 +282,8 @@ function home() {
     <div class="idx">
       ${panels.map((p) => `
       <article class="idx__row" data-reveal>
-        <a class="idx__name display" href="{root}${p.href}"><small>${p.nr}</small>${p.short}</a>
-        <div class="idx__body"><p>${p.text}</p>${p.items.length ? `<p class="idx__links">${p.items.map((x) => `<a href="{root}${x.path}">${x.title}</a>`).join(', ')}</p>` : `<p class="idx__links"><a href="{root}${p.href}">Zum Werkstattservice</a></p>`}</div>
+        <a class="idx__name display" href="{root}${p.href}"><small>${p.nr}</small><span>${p.short}</span><i class="idx__ico" aria-hidden="true"></i></a>
+        <div class="idx__body"><p>${p.text}</p>${p.items.length ? `<p class="idx__links">${p.items.map((x) => `<a href="{root}${x.path}">${x.title}</a>`).join(', ')}</p><p class="idx__go"><a href="{root}${p.href}">Zum Bereich ${p.short} ${ARROW}</a></p>` : `<p class="idx__links"><a href="{root}${p.href}">Zum Werkstattservice</a></p>`}</div>
         ${p.img === 'werkstatt-motiv' ? '' : `<a class="idx__img" href="{root}${p.href}" tabindex="-1" aria-hidden="true">${pic(p.img, { alt: '', sizes: '(max-width:900px) 30vw, 340px' })}</a>`}
       </article>`).join('')}
     </div>
@@ -292,49 +293,28 @@ function home() {
 <section class="work">
   <div class="work__grid">
     <div class="work__text"><h2 class="display" data-split>So sieht <em class="hl">unsere Arbeit</em> aus</h2><p data-reveal>Aufnahmen aus unserem Arbeitsalltag im Forst, für Kommunen und auf dem Feld.</p></div>
-    ${showcase.map((x, i) => `<a class="work__item work__item--${'abcd'[i]}" href="{root}${x.href}" data-cursor="Öffnen"><span class="work__img" data-reveal="clip">${pic(x.img, { sizes: i === 0 ? '(max-width:800px) 100vw, 66vw' : '(max-width:800px) 50vw, 33vw' })}</span><span class="work__cap"><b>${x.title}</b>${x.sub}</span></a>`).join('')}
+    <div class="work__row" data-drag>${showcase.map((x, i) => `<a class="work__item work__item--${'abcd'[i]}" href="{root}${x.href}" data-cursor="Öffnen"><span class="work__img" data-reveal="clip">${pic(x.img, { sizes: i === 0 ? '(max-width:800px) 100vw, 66vw' : '(max-width:800px) 50vw, 33vw' })}</span><span class="work__cap"><b>${x.title}</b>${x.sub}</span></a>`).join('')}</div>
   </div>
 </section>
 
-<section class="sec about">
-  <div class="wrap about__grid">
-    <div class="about__media">
-      <figure class="frame frame--tall" data-reveal="clip">${pic('gruenland-1', { sizes: '(max-width:900px) 100vw, 45vw', attrs: 'data-parallax="0.12"' })}</figure>
-    </div>
-    <div class="about__text">
-      ${label('Unser Unternehmen')}
-      <h2 class="display" data-split>Ein <em class="hl">Familienbetrieb</em> aus Celle, seit 1973</h2>
-      <p class="lead" data-reveal>Ob Forstfläche, Gemeindeweg oder Acker: Die Lohnunternehmen Linneweh GmbH &amp; Co. KG übernimmt die Arbeiten, für die Sie Maschinen, Zeit oder Personal nicht selbst vorhalten möchten – seit über 50 Jahren, als Familienbetrieb und mit Technik auf aktuellem Stand.</p>
-      <p data-reveal>Uns liegt die Zukunft am Herzen. Darum helfen wir, Wälder umzubauen, Wege instand zu halten und die Ernährung und Energieversorgung zu sichern – für eine grünere Zukunft.</p>
-      <p class="sign" data-reveal>${C.claim}<br><span>Ihr Lohnunternehmen Linneweh</span></p>
-      <div data-reveal>${btn('{root}unternehmen/', 'Mehr erfahren', 'dark')}</div>
-    </div>
+<section class="say">
+  <div class="wrap">
+    <p class="say__text" data-split><em class="hl">Seit 1973</em> übernehmen wir die Arbeit, für die sich eigene Maschinen nicht lohnen – im Forst, für Kommunen und auf dem Feld.</p>
+    <a class="tlink" href="{root}unternehmen/" data-reveal>Mehr über den Familienbetrieb ${ARROW}</a>
   </div>
-  <div class="wrap trio" data-stagger>
-    ${values.map((v) => `<div data-reveal><h3>${v.title[0].toUpperCase() + v.title.slice(1)}</h3><p>${v.text}</p></div>`).join('')}
-  </div>
+  <figure class="say__img" data-reveal="clip">${pic('gruenland-1', { sizes: '100vw' })}<figcaption>Ballenpressen im Abendlicht</figcaption></figure>
 </section>
 
 
 <section class="sec">
   <div class="wrap">
-    <div class="sec__head sec__head--row"><h2 class="display" data-split>Aktuelles aus dem Betrieb</h2><div data-reveal>${btn('{root}news/', 'Alle Beiträge', 'dark')}</div></div>
+    <div class="sec__head sec__head--row"><h2 class="display" data-split>Aktuelles aus dem Betrieb</h2><a class="tlink" href="{root}news/" data-reveal>Alle Beiträge ${ARROW}</a></div>
     <div class="newsf">
       <a class="newsf__main" href="{root}news/${news[0].slug}/" data-reveal data-cursor="Lesen"><figure class="frame">${pic(news[0].img, { sizes: '(max-width:900px) 100vw, 50vw' })}</figure><span class="tag">${news[0].tag}</span><h3 class="display">${news[0].title}</h3><p>${news[0].lead}</p></a>
       <div class="newsf__list" data-stagger>
         ${news.slice(1, 4).map((n) => `<a href="{root}news/${n.slug}/" data-reveal><figure>${pic(n.img, { alt: '', sizes: '180px' })}</figure><span><small>${n.tag}</small><h3>${n.title}</h3><p>${n.lead}</p></span></a>`).join('')}
       </div>
     </div>
-  </div>
-</section>
-
-<section class="jobs">
-  <div class="jobs__media" aria-hidden="true">${pic('maehen', { alt: '', sizes: '100vw', attrs: 'data-parallax="0.15"' })}</div>
-  <div class="wrap jobs__inner">
-    ${label('Karriere', 'p', 'label--light')}
-    <h2 class="display" data-split>Wir suchen Verstärkung</h2>
-    <p data-reveal>Wenn du dich für die Land- und Forstwirtschaft interessierst, melde dich bei uns.</p>
-    <div data-reveal>${btn('{root}karriere/', 'Zu den Stellenangeboten')}</div>
   </div>
 </section>`;
   layout({ path: '', title: `${C.name} | Forst, Kommunal, Landwirtschaft`, desc: 'Lohnunternehmen Linneweh aus Celle: Forstmulchen, Holzrücken, Wegebau, Winterdienst, Häckseln und mehr – niedersachsenweit im Einsatz, familiengeführt seit 1973.', body, cls: 'p-home', loader: false });
