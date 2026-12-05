@@ -1325,3 +1325,7 @@ h2.display { font-size: clamp(2rem, 3.9vw, 3.7rem); }
 @media (max-width: 899px) { .hero__slide:first-child img { transform-origin: 38% 63%; transform: translateY(-13%) scale(1.45) !important; } }
 
 .hero__tab { text-decoration: none; }
+
+/* ---------- Grüne Hervorhebung einzelner Wörter in Überschriften ---------- */
+.hl { font-style: normal; color: var(--leaf-d); }
+.cta .hl, .tl-sec .hl, .jobs .hl, .job .hl { color: var(--gl); }

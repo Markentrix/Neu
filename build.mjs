@@ -117,7 +117,7 @@ function contactBlock() {
   <div class="cta__bg" aria-hidden="true">${pic('gruenland-1', { alt: '', sizes: '100vw', attrs: 'data-parallax="0.12"' })}</div>
   <div class="wrap cta__inner">
     <div class="cta__text">
-      <h2 class="display cta__title" data-split>Sprechen wir über Ihr Projekt</h2>
+      <h2 class="display cta__title" data-split>Sprechen wir über <em class="hl">Ihr Projekt</em></h2>
       <p class="lead" data-reveal>${region.text}</p>
       <p class="cta__more" data-reveal>Häufig angefragt: ${regionPages.map((r) => `<a href="{root}einsatzgebiet/${r.slug}/">${r.title}</a>`).join(', ')}</p>
     </div>
@@ -277,7 +277,7 @@ function home() {
 
 <section class="idx-sec">
   <div class="wrap">
-    <h2 class="display" data-split>Was wir für Sie übernehmen</h2>
+    <h2 class="display" data-split>Was wir für Sie <em class="hl">übernehmen</em></h2>
     <div class="idx">
       ${panels.map((p) => `
       <article class="idx__row" data-reveal>
@@ -291,7 +291,7 @@ function home() {
 
 <section class="work">
   <div class="work__grid">
-    <div class="work__text"><h2 class="display" data-split>So sieht unsere Arbeit aus</h2><p data-reveal>Aufnahmen aus unserem Arbeitsalltag im Forst, für Kommunen und auf dem Feld.</p></div>
+    <div class="work__text"><h2 class="display" data-split>So sieht <em class="hl">unsere Arbeit</em> aus</h2><p data-reveal>Aufnahmen aus unserem Arbeitsalltag im Forst, für Kommunen und auf dem Feld.</p></div>
     ${showcase.map((x, i) => `<a class="work__item work__item--${'abcd'[i]}" href="{root}${x.href}" data-cursor="Öffnen"><span class="work__img" data-reveal="clip">${pic(x.img, { sizes: i === 0 ? '(max-width:800px) 100vw, 66vw' : '(max-width:800px) 50vw, 33vw' })}</span><span class="work__cap"><b>${x.title}</b>${x.sub}</span></a>`).join('')}
   </div>
 </section>
@@ -303,7 +303,7 @@ function home() {
     </div>
     <div class="about__text">
       ${label('Unser Unternehmen')}
-      <h2 class="display" data-split>Ein Familienbetrieb aus Celle, seit 1973</h2>
+      <h2 class="display" data-split>Ein <em class="hl">Familienbetrieb</em> aus Celle, seit 1973</h2>
       <p class="lead" data-reveal>Ob Forstfläche, Gemeindeweg oder Acker: Die Lohnunternehmen Linneweh GmbH &amp; Co. KG übernimmt die Arbeiten, für die Sie Maschinen, Zeit oder Personal nicht selbst vorhalten möchten – seit über 50 Jahren, als Familienbetrieb und mit Technik auf aktuellem Stand.</p>
       <p data-reveal>Uns liegt die Zukunft am Herzen. Darum helfen wir, Wälder umzubauen, Wege instand zu halten und die Ernährung und Energieversorgung zu sichern – für eine grünere Zukunft.</p>
       <p class="sign" data-reveal>${C.claim}<br><span>Ihr Lohnunternehmen Linneweh</span></p>
@@ -318,7 +318,7 @@ function home() {
 
 <section class="sec">
   <div class="wrap">
-    <div class="sec__head sec__head--row"><h2 class="display" data-split>Aktuelles aus dem Betrieb</h2><div data-reveal>${btn('{root}news/', 'Alle Beiträge', 'dark')}</div></div>
+    <div class="sec__head sec__head--row"><h2 class="display" data-split><em class="hl">Aktuelles</em> aus dem Betrieb</h2><div data-reveal>${btn('{root}news/', 'Alle Beiträge', 'dark')}</div></div>
     <div class="newsf">
       <a class="newsf__main" href="{root}news/${news[0].slug}/" data-reveal data-cursor="Lesen"><figure class="frame">${pic(news[0].img, { sizes: '(max-width:900px) 100vw, 50vw' })}</figure><span class="tag">${news[0].tag}</span><h3 class="display">${news[0].title}</h3><p>${news[0].lead}</p></a>
       <div class="newsf__list" data-stagger>
@@ -392,7 +392,7 @@ function leistungen() {
   const body = `${pageHero({ kicker: 'Leistungsübersicht', title: 'Dienstleistungen', sub: 'Feld, Forst und Kommune – wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.', img: 'haeckseln-2', crumbs: [['leistungen/', 'Leistungen']] })}
 <section class="sec cal-sec" id="saison">
   <div class="wrap">
-    <div class="sec__head sec__head--row"><h2 class="display" data-split>Was wann ansteht</h2><p class="show__note" data-reveal>Richtwerte für die Hauptzeiten. Je nach Witterung und Auftrag verschieben sie sich – sprechen Sie uns einfach an.</p></div>
+    <div class="sec__head sec__head--row"><h2 class="display" data-split>Was <em class="hl">wann</em> ansteht</h2><p class="show__note" data-reveal>Richtwerte für die Hauptzeiten. Je nach Witterung und Auftrag verschieben sie sich – sprechen Sie uns einfach an.</p></div>
     <div class="cal" data-cal data-reveal><table>
       <thead><tr><th scope="col">Leistung</th>${['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map((m) => `<th scope="col">${m}</th>`).join('')}</tr></thead>
       <tbody>${sectors.map((s) => `<tr class="cal__sec"><th colspan="13" scope="colgroup">${s.short}</th></tr>${svcOf(s.id).map((x) => `<tr><th scope="row"><a href="{root}${x.path}">${x.title}</a></th>${Array.from({ length: 12 }, (_, m) => `<td data-m="${'JFMAMJJASOND'[m]}"${(season[x.slug] || []).includes(m + 1) ? ' class="on"' : ''}>${(season[x.slug] || []).includes(m + 1) ? '<span class="sr-only">ja</span>' : ''}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody>
@@ -510,7 +510,7 @@ function werkstatt() {
   const body = `${pageHero({ kicker: 'Leistungen', title: 'Werkstatt', sub: 'Wir haben jetzt auch einen Werkstattservice im Hause.', crumbs: [['leistungen/', 'Leistungen'], ['leistungen/werkstatt/', 'Werkstatt']], light: true })}
 <section class="sec intro">
   <div class="wrap intro__grid">
-    <h2 class="display" data-split>Service für Maschinen aller Art</h2>
+    <h2 class="display" data-split>Service für <em class="hl">Maschinen aller Art</em></h2>
     <p class="lead" data-reveal>Land- und Baumaschinen, Kraft- und Nutzfahrzeuge, Industrieanlagen sowie Kleingeräte.</p>
   </div>
 </section>
@@ -537,7 +537,7 @@ function unternehmen() {
     </div>
     <div class="about__text">
       ${label('Seit 1973')}
-      <h2 class="display" data-split>${C.claim}</h2>
+      <h2 class="display" data-split>Mit <em class="hl">Leidenschaft</em> in der Landwirtschaft</h2>
       <p class="lead" data-reveal>Unser 1973 gegründetes Familienunternehmen arbeitet nun schon seit zwei Generationen als Lohnunternehmen im land- und forstwirtschaftlichen, sowie kommunalen Sektor. Dabei war uns schon immer die Nähe zum Kunden wichtig, denn wir arbeiten für Sie, um Sie bestmöglich bei Ihrer Arbeit zu unterstützen.</p>
       <p data-reveal>Mit modernster Technologie bringen wir dafür nicht nur die nötige Erfahrung, sondern auch das passende Equipment mit, um auf Ihren Flächen das bestmögliche Ergebnis zu erzielen und die größtmöglichen Erträge zu erwirtschaften.</p>
       <p class="sign" data-reveal>${C.claim}<br><span>Ihr Lohnunternehmen Linneweh</span></p>
@@ -556,7 +556,7 @@ ${regionSection()}
 ${techSection()}
 <section class="sec certs">
   <div class="wrap certs__grid">
-    <div>${label('Geprüfte Qualität')}<h2 class="display" data-split>Geprüft und organisiert</h2></div>
+    <div>${label('Geprüfte Qualität')}<h2 class="display" data-split><em class="hl">Geprüft</em> und organisiert</h2></div>
     <div class="certs__items" data-stagger>
       <div class="cert" data-reveal><img src="{root}assets/img/ral-guetezeichen.png" width="200" height="400" alt="RAL Gütezeichen" loading="lazy"><div><h3>RAL Gütezeichen</h3><p>Seit 2021 RAL-zertifiziert durch die Gütegemeinschaft Wald- und Landschaftspflege e.V. – GZ 224/1 Holzernte und GZ 224/3 Waldverjüngung.</p></div></div>
       <div class="cert" data-reveal><img src="{root}assets/img/blu-logo.png" width="258" height="300" alt="Bundesverband Lohnunternehmen e.V." loading="lazy"><div><h3>Mitglied im BLU</h3><p>Als Lohnunternehmen sind wir Mitglied beim Bundesverband Lohnunternehmen e.V., dem Berufsverband und Ansprechpartner für Lohnunternehmen in ganz Deutschland.</p></div></div>
@@ -566,7 +566,7 @@ ${techSection()}
 </section>
 <section class="sec band">
   <div class="wrap band__in">
-    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere Leistungen im Überblick</h2></div>
+    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere <em class="hl">Leistungen</em> im Überblick</h2></div>
     <div><p class="lead" data-reveal>Wir bieten Ihnen ein vielfältiges Angebot an land- und forstwirtschaftlichen Dienstleistungen. Wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.</p><div data-reveal>${btn('{root}leistungen/', 'Zur Leistungsübersicht', 'dark')}</div></div>
   </div>
 </section>`;
@@ -578,7 +578,7 @@ function karriere() {
   const body = `${pageHero({ kicker: C.claim, title: 'Karriere bei uns', sub: 'Du möchtest Teil unseres Teams werden?', crumbs: [['karriere/', 'Karriere']], light: true })}
 <section class="sec intro">
   <div class="wrap intro__grid">
-    <h2 class="display" data-split>Wir suchen Verstärkung</h2>
+    <h2 class="display" data-split>Wir suchen <em class="hl">Verstärkung</em></h2>
     <div>
       <p class="lead" data-reveal>Du möchtest Teil unseres Teams werden? Wir freuen uns über deine Initiativbewerbung. Bewirb dich ganz einfach per Post oder E-Mail.</p>
       <ul class="plain" data-reveal>
@@ -609,7 +609,7 @@ function faq() {
   const body = `${pageHero({ kicker: 'Antworten & Ansprechpartner', title: 'Häufig gestellte Fragen', sub: 'Sie haben eine Frage zu unserem Unternehmen oder unseren Dienstleistungen? Hier finden Sie Antworten und Ansprechpartner.', crumbs: [['faq/', 'FAQ']], light: true })}
 <section class="sec intro">
   <div class="wrap intro__grid">
-    <h2 class="display" data-split>Wir helfen gerne!</h2>
+    <h2 class="display" data-split>Wir <em class="hl">helfen</em> gerne!</h2>
     <div>
       <p class="lead" data-reveal>Als Dienstleistungsunternehmen wissen wir, wie wichtig eine gute Beziehung zum Kunden ist, daher helfen wir Ihnen gerne weiter.</p>
       <p data-reveal>Hier finden Sie häufig gestellte Fragen, um Ihnen die Orientierung bei unserem Dienstleistungsangebot zu erleichtern.</p>
@@ -726,7 +726,7 @@ function regionPage(r) {
 </section>
 <section class="sec sec--flush">
   <div class="wrap">
-    <h2 class="display" data-split>Was wir dort übernehmen</h2>
+    <h2 class="display" data-split>Was wir dort <em class="hl">übernehmen</em></h2>
     <div class="slist" data-stagger>
       ${list.map((x) => `<a href="{root}${x.path}" data-reveal><figure>${pic(x.hero, { alt: '', sizes: '160px' })}</figure><h3>${x.title}</h3><p>${x.teaser}</p>${ARROW}</a>`).join('')}
     </div>
@@ -743,7 +743,7 @@ function kontakt() {
   <div class="wrap kgrid">
     <div class="kinfo">
       ${label('Kontaktieren Sie uns')}
-      <h2 class="display" data-split>Fragen, Anregungen oder Unterstützung?</h2>
+      <h2 class="display" data-split>Fragen, Anregungen oder <em class="hl">Unterstützung</em>?</h2>
       <p class="lead" data-reveal>Sei es telefonisch oder per E-Mail. Wir sind immer gerne für Sie da.</p>
       <ul class="klist" data-stagger>
         <li data-reveal>${ICONS.phone}<div><span class="label">Telefon</span><a href="${C.phoneHref}">${C.phone}</a></div></li>
@@ -794,7 +794,7 @@ function kontakt() {
 </section>
 <section class="sec band">
   <div class="wrap band__in">
-    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere Leistungen im Überblick</h2></div>
+    <div>${label('Unsere Leistungen')}<h2 class="display" data-split>Unsere <em class="hl">Leistungen</em> im Überblick</h2></div>
     <div><p class="lead" data-reveal>Wir bieten Ihnen ein vielfältiges Angebot an land- und forstwirtschaftlichen Dienstleistungen. Wir stimmen unsere Leistungen speziell auf Ihre Bedürfnisse ab.</p><div data-reveal>${btn('{root}leistungen/', 'Zur Leistungsübersicht', 'dark')}</div></div>
   </div>
 </section>`;

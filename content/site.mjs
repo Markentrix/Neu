@@ -21,7 +21,7 @@ export const sectors = [
     heroImg: 'leitmotiv', pageImg: 'bagger-forst', cardImg: 'baeume-kneifen-1', bandImg: 'baeume-kneifen-2',
     teaser: 'Flächen vorbereiten, Kulturen pflegen, Holz rücken und hacken: Wir kommen mit Forstmulcher, Fräse, Baumkneifer und Rückewagen auf Ihre Fläche.',
     overview: 'Flächenvorbereitung, Kulturpflege, Holzrücken, Bäume kneifen, Hacken und Fräsen: Wir übernehmen die Arbeit auf Ihren Forstflächen – RAL-zertifiziert für Holzernte und Waldverjüngung, in ganz Niedersachsen.',
-    introTitle: 'Für eine grünere Zukunft',
+    introTitle: 'Für eine <em class="hl">grünere Zukunft</em>',
     intro: 'Von der geräumten Fläche bis zur Pflanzung, von der Kulturpflege bis zum Hackschnitzel: Wir bearbeiten Ihre Forst- und Waldflächen mit der passenden Maschine für jedes Gelände – und sorgen gemeinsam mit Ihnen für eine grünere Zukunft.',
     ral: true,
   },
@@ -31,7 +31,7 @@ export const sectors = [
     heroImg: 'wegebau-4', pageImg: 'wegebau-4', cardImg: 'baufeld-1', bandImg: 'baufeld-2',
     teaser: 'Wege bauen und pflegen, Seitenränder schlegeln, Baufelder räumen, Schnee räumen und streuen: Wir halten Wege und Flächen für Kommunen und Unternehmen instand.',
     overview: 'Wegebau und Wegepflege, Seitenränder schlegeln, Winterdienst und Baufeldräumung: Wir machen für Kommunen und Unternehmen in Niedersachsen den Weg frei.',
-    introTitle: 'Wir machen den Weg frei',
+    introTitle: 'Wir machen den <em class="hl">Weg frei</em>',
     intro: 'Ob Schotterweg, Radweg oder Gewerbefläche: Wir bauen und pflegen Wege, halten Seitenränder frei, räumen Baufelder und übernehmen den Winterdienst – damit alle sicher ans Ziel kommen.',
   },
   {
@@ -40,7 +40,7 @@ export const sectors = [
     heroImg: 'grasernte', pageImg: 'ernte-staub', cardImg: 'haeckseln-1', bandImg: 'haeckseln-2',
     teaser: 'Düngen, säen, hacken, mähen, häckseln, pressen, transportieren: Wir übernehmen einzelne Arbeitsgänge oder die komplette Kette vom Feld bis ins Silo.',
     overview: 'Düngung, Aussaat, Pflanzenschutz, Häckseln, Grünland und Transport: Wir sind auf Ihren Feldern in Niedersachsen unterwegs – für die Energie und Ernährung von morgen.',
-    introTitle: 'Für die Energie und Ernährung von morgen',
+    introTitle: 'Für die Energie und Ernährung <em class="hl">von morgen</em>',
     intro: 'Vom Kartoffellegen bis zur Maisernte, von der Gülleausbringung bis zum Ballenpressen: Wir bringen die Technik mit, die sich für den einzelnen Betrieb nicht lohnt, und unterstützen Sie dabei, Ernährung und Energieversorgung zu sichern.',
   },
 ];
@@ -232,7 +232,7 @@ export const facts = [
 
 // Einsatzgebiet
 export const region = {
-  title: 'Wir kommen zu Ihnen – in ganz Niedersachsen',
+  title: 'Wir kommen zu Ihnen – in <em class="hl">ganz Niedersachsen</em>',
   text: 'Von unserem Standort in Celle aus arbeiten wir in ganz Niedersachsen – im Forst, für Kommunen und auf dem Feld. Aufträge darüber hinaus übernehmen wir gerne nach Absprache.',
   points: ['Standort Celle, Bleckenweg 92', 'Einsätze in ganz Niedersachsen', 'Weitere Regionen nach Absprache'],
 };
