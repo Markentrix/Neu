@@ -46,9 +46,10 @@ d=a.get(f"/api/admin/leads/{lid}").json(); l=d.get("lead",d); chk("Detail enthä
 # Anruf-Modus: gleiche Vertriebler-Einschränkung über Liste nicht möglich -> alle heißen Test-Leads einem Vertriebler zuordnen
 p=a.post("/api/admin/vertrieb/partner",json={"name":f"Mittelstand {sfx}","email":f"ms{sfx}@v.de","status":"aktiv"}).json()["id"]
 sql(f"update leads set vertriebspartner_id='{p}', status='neu', letzter_kontakt_am=null, wiedervorlage_am=null where liste='{liste_name}'")
-sql(f"update leads set temperatur='heiss' where liste='{liste_name}' and firma like 'TEST %'")
+sql(f"update leads set temperatur='heiss' where liste='{liste_name}' and firma like 'TEST %' and firma not like 'TEST Gross%'")
+sql(f"update leads set temperatur=null where firma='TEST Gross {sfx} GmbH'")   # Mittelstand-Lead ohne HOT-Einstufung
 sql(f"update leads set erstellt_am=now()-interval '3 days' where firma='TEST Gross {sfx} GmbH'")   # normaler Modus würde die anderen vorziehen
-n=a.get("/api/admin/anrufmodus/naechster",params={"modus":"mittelstand","vertriebler":p}).json(); chk("Anruf-Modus „Mittelstand zuerst“ liefert den Mittelstand-Lead",n["firma"]==f"TEST Gross {sfx} GmbH",n)
+n=a.get("/api/admin/anrufmodus/naechster",params={"modus":"mittelstand","vertriebler":p}).json(); chk("Anruf-Modus „Mittelstand zuerst“ liefert den Mittelstand-Lead auch ohne HOT-Einstufung",n["firma"]==f"TEST Gross {sfx} GmbH" and n["quelle"]=="mittelstand",n)
 n2=a.get("/api/admin/anrufmodus/naechster",params={"modus":"mittelstand","vertriebler":p,"ausser":n["id"]}).json(); chk("Danach die übrigen heißen Leads nach Größenwert",n2["firma"] in (f"TEST Mitte {sfx} GmbH",f"TEST Klein {sfx}",f"TEST Ohne {sfx}",f"TEST Alt {sfx}") and n2["id"]!=n["id"],n2)
 chk("Unbekannter Modus abgelehnt",a.get("/api/admin/anrufmodus/naechster",params={"modus":"quatsch"}).status_code==400)
 # Aufräumen

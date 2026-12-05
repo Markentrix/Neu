@@ -126,7 +126,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_rangliste` | 3 | 69 | `main` |
 | `routes_rollen` | 3 | 130 | `main` |
 | `routes_vertrieb` | 3 | 239 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
-| `routes_vertriebfluss` | 3 | 134 | `main` |
+| `routes_vertriebfluss` | 3 | 135 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
 | `routes_vertriebsplus` | 3 | 159 | `main` |
 | `routes_vertriebwerkzeuge` | 3 | 232 | `main` |
