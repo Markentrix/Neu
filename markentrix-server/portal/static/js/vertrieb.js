@@ -15,6 +15,7 @@ import { leitfadenKarte } from './leitfaeden.js';
 import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbogen.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
+import { eignungSeite, einfuehrungSeite } from './eignung.js';
 import { hilfeSuche } from './hilfe.js';
 
 const root = document.getElementById('app');
@@ -199,6 +200,8 @@ V.uebung = async () => {
   return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h2', {}, 'Übungsmodus'),
     h('p', {}, 'Hier übst du Gespräche mit erfundenen Betrieben. Es wird nichts gespeichert, niemand wird angerufen und die Zahlen in „Meine Zahlen“ bleiben unverändert.')), wahl);
 };
+V.eignung = eignungSeite;
+V.einfuehrung = einfuehrungSeite;
 V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung'); return h('div', { class: 'stack' }, checkKarte(e, false), await anleitungSeite('vertrieb')); };
 { const heuteOrig = V.heute;
   V.heute = async () => { const [el, e] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true }))]); return e.fertig ? el : h('div', { class: 'stack' }, checkKarte(e, true), el); }; }

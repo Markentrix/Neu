@@ -96,3 +96,7 @@ Das Portal stellt Rechnungen auch ohne Steuernummer oder USt-IdNr. aus (nur Warn
 - Neue AGB-Version: Kunden müssen erneut bestätigen. Prüfen, ob Änderungsmitteilungen vorab nötig sind.
 
 - **Neuer Kunde aus Screenshot (Admin):** Das Bild (z. B. Impressum, Visitenkarte) geht zur Texterkennung an den KI-Anbieter (Anthropic), wird nicht gespeichert; nur die vom Büro geprüften Felder landen im Kunden. Prüfen: Auftragsverarbeitung/Drittlandübertragung, Datenschutzerklärung und Verarbeitungsverzeichnis, ob Daten aus fremden Impressen/Screenshots so verarbeitet werden dürfen.
+
+## Fragebogen für neue Vertriebler (Migration 185)
+- Der Fragebogen bewertet Antworten automatisch und schlägt eine Rolle (Setter/Closer) vor. Die Rolle setzt der Admin; es gibt keine automatische Zuweisung. Prüfen: Profiling/Art. 22 DSGVO, Information der Bewerber, Aufbewahrung und Löschung der Antworten (Offboarding).
+- Fragetexte (Verkaufspsychologie, „Druck“-Antworten als schlechte Antwort) und die Einführungsregeln (Sperrliste, keine Garantien) auf Zulässigkeit und Wortlaut prüfen.

@@ -206,13 +206,18 @@ def partner_bestaetigen(zid: str, data: Antworten, request: Request, user: dict 
 
 # ---------------------------------------------------------------- Einarbeitung
 def einarbeitung(cur, pid) -> list:
-    cur.execute("SELECT iban_hinterlegt, vereinbarung_am, leitfaden_gelesen_am FROM vertriebspartner WHERE id=%s", (pid,))
+    cur.execute("SELECT iban_hinterlegt, vereinbarung_am, leitfaden_gelesen_am, eignung_erforderlich, einfuehrung_am FROM vertriebspartner WHERE id=%s", (pid,))
     p = cur.fetchone()
     cur.execute("SELECT bool_or(totp_aktiv) AS zf FROM benutzer WHERE vertriebspartner_id=%s", (pid,))
     zf = bool(cur.fetchone()["zf"])
     cur.execute("SELECT count(*) AS n FROM lead_aktivitaeten a JOIN leads l ON l.id=a.lead_id WHERE l.vertriebspartner_id=%s AND a.art='anruf'", (pid,))
     anrufe = cur.fetchone()["n"]
-    return [{"code": "vertrag", "text": "Handelsvertretervertrag unterschrieben", "erledigt": bool(p["vereinbarung_am"]), "link": "#vertrag"},
+    punkte = []
+    if p["eignung_erforderlich"]:   # nur neu angelegte Vertriebler: Fragebogen und Einführung zuerst
+        cur.execute("SELECT 1 FROM vertrieb_eignung WHERE partner_id=%s", (pid,))
+        punkte = [{"code": "eignung", "text": "Kurzen Fragebogen ausfüllen (10 Fragen, ca. 5 Minuten)", "erledigt": bool(cur.fetchone()), "link": "#eignung"},
+                  {"code": "einfuehrung", "text": "Einführung ins Portal durcharbeiten", "erledigt": bool(p["einfuehrung_am"]), "link": "#einfuehrung"}]
+    return punkte + [{"code": "vertrag", "text": "Handelsvertretervertrag unterschrieben", "erledigt": bool(p["vereinbarung_am"]), "link": "#vertrag"},
             {"code": "leitfaden", "text": "Telefonleitfaden gelesen", "erledigt": bool(p["leitfaden_gelesen_am"]), "link": "#leitfaden"},
             {"code": "zwei_faktor", "text": "Zwei-Faktor-Anmeldung eingerichtet", "erledigt": zf, "link": "#konto"},
             {"code": "iban", "text": "Bankverbindung für die Provision hinterlegt", "erledigt": bool(p["iban_hinterlegt"]), "link": "#konto"},

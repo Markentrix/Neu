@@ -55,7 +55,7 @@ from .routes_passkey import router as passkey_router
 from .ersteswoche import router as ersteswoche_router
 from .routes_zahlung import router as zahlung_router
 from .routes_fruehwarnung import router as fruehwarnung_router
-from . import videolink, preisaenderung, routes_aktuelles, routes_gespraechsbogen, routes_leitfaeden, routes_rollen, routes_zusammenfassung, routes_betriebplus, routes_shop, routes_plattformstatus, routes_status, routes_leadsteuerung, routes_leadtermin, routes_rangliste, routes_referenzseite, routes_umfrage, routes_vertragportal, routes_vertraege
+from . import routes_eignung, videolink, preisaenderung, routes_aktuelles, routes_gespraechsbogen, routes_leitfaeden, routes_rollen, routes_zusammenfassung, routes_betriebplus, routes_shop, routes_plattformstatus, routes_status, routes_leadsteuerung, routes_leadtermin, routes_rangliste, routes_referenzseite, routes_umfrage, routes_vertragportal, routes_vertraege
 from .routes_push import router as push_router
 from .routes_dashboard import router as dashboard_router
 from .routes_telefon import router as telefon_router
@@ -249,6 +249,8 @@ app.include_router(routes_zusammenfassung.admin)
 app.include_router(routes_zusammenfassung.vertrieb)
 app.include_router(routes_leitfaeden.admin)
 app.include_router(routes_leitfaeden.vertrieb)
+app.include_router(routes_eignung.vertrieb)
+app.include_router(routes_eignung.admin)
 app.include_router(videolink.admin)
 app.include_router(videolink.vertrieb)
 app.include_router(routes_rollen.admin)
