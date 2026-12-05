@@ -128,7 +128,7 @@
       if (i === cur) return;
       loadDeferred(hero);
       const prev = cur; cur = i;
-      slides.forEach((s, n) => {
+      if (slides.length > 1) slides.forEach((s, n) => {
         const img = $('img', s);
         if (n === prev) { img.style.transform = getComputedStyle(img).transform; s.classList.add('is-prev'); s.classList.remove('is-active'); } else { s.classList.remove('is-prev'); }
         if (n === i) { img.style.transform = ''; s.classList.add('is-active'); }
@@ -138,11 +138,11 @@
           w.style.transition = 'none'; w.classList.remove('is-out'); void w.offsetWidth; w.style.transition = ''; w.classList.add('is-active');
         }
       });
-      tabs.forEach((t, n) => { t.classList.toggle('is-active', n === i); t.setAttribute('aria-selected', String(n === i)); });
+      tabs.forEach((t, n) => { t.classList.toggle('is-active', n === i); if (t.tagName === 'BUTTON') t.setAttribute('aria-selected', String(n === i)); });
       schedule();
     };
-    const schedule = () => { clearTimeout(timer); if (!reduced) timer = setTimeout(() => go((cur + 1) % slides.length), DUR); };
-    tabs.forEach((t, n) => t.addEventListener('click', () => go(n)));
+    const schedule = () => { clearTimeout(timer); if (!reduced) timer = setTimeout(() => go((cur + 1) % words.length), DUR); };
+    tabs.forEach((t, n) => { if (t.tagName === 'BUTTON') t.addEventListener('click', () => go(n)); });
     document.addEventListener('visibilitychange', () => { hero.classList.toggle('is-paused', document.hidden); document.hidden ? clearTimeout(timer) : schedule(); });
     schedule();
   }

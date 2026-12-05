@@ -247,7 +247,7 @@ const gallery = (names, title = 'Einblicke') => names.length ? `
 
 /* ------------------------------------------------------------------ Startseite */
 function home() {
-  const heroSlides = areas.map((s, i) => `<div class="hero__slide${i === 0 ? ' is-active' : ''}">${pic(s.heroImg, { alt: i === 0 ? altFor(s.heroImg) : '', eager: i === 0, defer: i > 0, sizes: '100vw' })}</div>`).join('');
+  const heroSlides = areas.slice(0, 1).map((s, i) => `<div class="hero__slide${i === 0 ? ' is-active' : ''}">${pic(s.heroImg, { alt: i === 0 ? altFor(s.heroImg) : '', eager: i === 0, defer: i > 0, sizes: '100vw' })}</div>`).join('');
   const marquee = ['Forstmulchen', 'Bäume kneifen', 'Holz rücken', 'Wegebau', 'Winterdienst', 'Baufeldräumung', 'Häckseln', 'Düngung', 'Grünland', 'Transport', 'Werkstatt'];
   const mq = marquee.map((t) => `<span>${t}</span><i aria-hidden="true">✳</i>`).join('');
   const panels = [
@@ -270,9 +270,9 @@ function home() {
     </div>
     <div class="now" data-now hidden><div class="wrap now__in"><span class="now__label">Aktuell im <b data-month></b></span><span class="now__links">${sectors.flatMap((q) => svcOf(q.id)).filter((x) => (season[x.slug] || []).length < 12).map((x) => `<a href="{root}${x.path}" data-m="${(season[x.slug] || []).join(' ')}">${x.title}</a>`).join('')}</span><a class="now__all" href="{root}leistungen/#saison">Saisonkalender</a></div></div>
   </div>
-  <div class="hero__tabs" role="tablist" aria-label="Bereiche">
-    ${areas.map((s, i) => `<button type="button" role="tab" aria-selected="${i === 0}" class="hero__tab${i === 0 ? ' is-active' : ''}"><small>${s.nr}</small><span>${s.short}</span><i aria-hidden="true"></i></button>`).join('')}
-  </div>
+  <nav class="hero__tabs" aria-label="Bereiche">
+    ${areas.map((s, i) => `<a href="{root}leistungen/${s.id}/" class="hero__tab${i === 0 ? ' is-active' : ''}"><small>${s.nr}</small><span>${s.short}</span><i aria-hidden="true"></i></a>`).join('')}
+  </nav>
 </section>
 
 <section class="idx-sec">
