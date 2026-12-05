@@ -1,39 +1,46 @@
 # Google-Ads-Landingpage Markentrix
 
-Eigenständige Seite für bezahlten Traffic. Eine statische Datei (`index.html`), Schriften und Bilder lokal unter `assets/`, keine Fremd-CDNs.
+Eigenständige Seite für bezahlten Traffic. Eine statische Datei (`index.html`), Schriften und Bilder lokal unter `assets/`. Nutzt Formular-Endpunkt, Cookie-Banner und Terminbuchung von markentrix.de.
 Vorschlag für den Pfad: `markentrix.de/erstgespraech/`. Die Seite ist auf `noindex` gesetzt, damit sie der Startseite bei Google keine Konkurrenz macht.
 
-## Vor dem Livegang (OFFEN)
+## Anbindung (aus markentrix.de übernommen)
 
-1. **Webhook eintragen:** In `index.html` oben im Skript `MK.endpoint` = die Adresse, an die das bestehende Kontaktformular sendet (POST, JSON).
-   Ohne Eintrag öffnet sich als Rückfall das E-Mail-Programm mit allen Angaben an info@markentrix.de.
-2. **Terminbuchung:** `MK.bookingUrl` = Link zum Kalender im Markentrix-Portal. Ohne Eintrag wird der Knopf auf der Danke-Ansicht ausgeblendet.
-3. **Tracking:** `MK.gtmId` mit der Container-ID des Google Tag Managers füllen. Der Tag Manager wird erst geladen, wenn `window.mkConsentGranted()` aufgerufen wird. Das Cookie-Banner der Hauptseite muss auf dieser Seite eingebunden sein und diese Funktion nach Zustimmung aufrufen. Bis dahin landen die Ereignisse nur im `dataLayer` und werden nachgereicht, sobald der Tag Manager lädt.
-6. **Logo:** `assets/img/logo-platzhalter.svg` ist nachgezeichnet. Durch die echte Logodatei ersetzen.
-7. **Zu bestätigen:** Wer die Bewertungsanfrage auslöst (automatisch oder von Hand). Die Texte sagen dazu bewusst nichts, bis das geklärt ist.
-4. **Google-Bewertungen:** Die Zahl steht in `<span data-mk-bew="anzahl">`. Wenn das Portal-Skript `site.js` mit Site-ID eingebunden wird, kommt die Zahl live aus dem Portal.
-5. **Nikolaus-Special:** Endet automatisch am 6.12.2026 um 23:59 (`MK.dealEnd`). Danach sind Leiste und Rabattpreis ausgeblendet.
+- **Anfragen:** `POST /api/anfrage.php` (JSON), derselbe Endpunkt wie das Kontaktformular. Feldnamen wie dort: `quelle`, `name`, `firma`, `email`, `tel`, `website`, `thema`, `stufe`, `kanal`, `unternehmer`, `einwilligung`, `nachricht_text`. Die Antworten aus dem Formular und die Lead-Qualität stehen lesbar in `nachricht_text`. Zusätzlich gehen `lead_score`, `lead_qualitaet`, `stufe_empfohlen`, `variante`, `gclid`, `gbraid`, `wbraid`, `utm_*` mit.
+- **Einwilligung und Messung:** Die Seite lädt `/assets/consent.js` der Hauptseite: gleiches Cookie-Banner, Google Analytics 4 (`G-E1VP4SYQ7K`) und Metricool erst nach Zustimmung. Events werden wie in `site.js` mit `gtag('event', …)` gesendet.
+- **Terminbuchung:** Widget aus dem Portal (`https://portal.markentrix.de/static/js/erstgespraech.js`) im Abschnitt `#termin`. Die Portal-Schnittstelle erlaubt nur den Ursprung `https://markentrix.de`. Die Seite muss deshalb genau dort liegen, nicht unter `www.` oder einer Testdomain. Sonst erscheint der Hinweis mit Telefonnummer.
+
+**Voraussetzung:** Die Seite muss auf `https://markentrix.de/…` liegen, sonst greifen `/api/anfrage.php`, `/assets/consent.js` und die Terminbuchung nicht. Vorschlag: `https://markentrix.de/erstgespraech/`.
+
+## Noch offen
+
+1. **Google Ads misst noch nicht.** Auf markentrix.de gibt es weder Google Tag Manager noch ein Google-Ads-Tag, nur Google Analytics 4. Das Cookie-Banner fragt nur nach Statistik, nicht nach Werbung. Möglichkeiten:
+   - GA4 mit Google Ads verknüpfen und `generate_lead` als Conversion importieren. Ohne Einwilligung in Werbezwecke ist das nur eingeschränkt zulässig und messbar.
+   - Banner um eine Kategorie „Marketing“ erweitern (`ad_storage`, `ad_user_data`) und das Google-Ads-Tag laden. Das ändert Banner und Datenschutzerklärung und braucht deine Freigabe.
+   - Ohne Cookies: Abschlüsse per `gclid` aus den Anfragen als Offline-Conversion in Google Ads hochladen.
+2. **`/api/anfrage.php` prüfen:** Ob der Server die Zusatzfelder (`lead_score`, `gclid` …) speichert oder nur bekannte Felder übernimmt, ist von außen nicht sichtbar. `nachricht_text` kommt in jedem Fall an. Bitte eine als Test gekennzeichnete Anfrage nach dem Hochladen absenden.
+3. **Logo:** `assets/img/logo-platzhalter.svg` ist nachgezeichnet. Durch die echte Logodatei ersetzen (z. B. aus dem Code von markentrix.de).
+4. **Zu bestätigen:** Wer die Bewertungsanfrage auslöst (automatisch oder von Hand).
+5. **Nikolaus-Special** endet automatisch am 6.12.2026 um 23:59 (`MK.dealEnd`).
 
 ## Conversions für Google Ads
 
 | Event (dataLayer) | Auslöser | In Google Ads anlegen als |
 |---|---|---|
-| `generate_lead` | Formular erfolgreich gesendet. Enthält `lead_qualitaet` (heiss/warm/kalt) und `value` (100/40/5 €) | **Primäre Conversion**, Wert aus `value` übernehmen |
+| `generate_lead` | Formular gesendet (`lead_type: kontaktformular`, `value` 100/40/5 € nach Lead-Qualität) oder Termin im Portal gebucht (`lead_type: terminbuchung`, `value` 100 €) | **Primäre Conversion**, Wert aus `value` übernehmen |
 | `click_phone` | Klick auf eine Telefonnummer | Sekundär (oder primär, wenn Anrufe wichtig sind) |
 | `click_whatsapp` | WhatsApp-Knopf nach dem Senden | Sekundär |
 | `form_start`, `form_step`, `calc_used` | Formular begonnen, Schritt geschafft, Rechner benutzt | Nur Beobachtung, keine Gebotsgrundlage |
 
-Mit dem Wert pro Lead lernt die Gebotsstrategie „Conversion-Wert maximieren" heiße Leads höher zu gewichten als kalte.
+Events gehen per `gtag` an GA4, sobald eingewilligt wurde. Mit dem Wert pro Lead lernt die Gebotsstrategie „Conversion-Wert maximieren" heiße Leads höher zu gewichten als kalte.
 
 ## Positionierung: System statt Website
 
 Die Seite verkauft das „Markentrix-System“ mit fünf Stationen: Gefunden werden → Anfrage annehmen → Im Portal ordnen → Termin eintragen → Bewertung erhalten (und wieder von vorn).
 Jede Station besteht nur aus Leistungen, die laut Preisseite in den Stufen enthalten sind. Das Formular zeigt nach Schritt 2 eine persönliche Stufen-Empfehlung mit Preis.
 
-## Was beim Webhook ankommt
+## Lead-Bewertung
 
-`ziel`, `stufe_empfohlen`, `mitarbeiter`, `start`, `budget`, `name`, `firma`, `telefon`, `email`, `website`, `lead_score`, `lead_qualitaet`, `variante`, dazu `gclid`, `gbraid`, `wbraid` und `utm_*`, wenn vorhanden.
-Mit der `gclid` lassen sich später abgeschlossene Aufträge als Offline-Conversion an Google Ads zurückmelden. Das ist das stärkste Signal für gute Leads.
+Mit der `gclid` lassen sich abgeschlossene Aufträge später als Offline-Conversion an Google Ads zurückmelden. Das ist das stärkste Signal für gute Leads.
 
 Lead-Score: Mitarbeiter (0–3) + Start (0–3) + Budget (−3 bis 3) + Ziel (0–1). Ab 7 Punkten „heiss“, ab 4 „warm“.
 

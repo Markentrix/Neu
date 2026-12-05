@@ -272,6 +272,12 @@ section{padding:var(--s6) 0}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{padding-bottom:1.1rem;color:var(--ink-2)}
 
+/* Terminbuchung */
+.book{display:grid;gap:var(--s4);align-items:start}
+@media (min-width:980px){.book{grid-template-columns:.9fr 1.1fr}}
+.book-card{padding:clamp(1rem,.8rem + 1vw,1.5rem);box-shadow:none;min-height:180px}
+.book-card .note{margin:0}
+
 /* Schluss */
 .final{background:var(--ink);color:#fff}
 .final h2,.final p{color:#fff}
@@ -300,6 +306,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .js .loop-track.in .station:nth-child(4){transition-delay:.24s}
 .js .loop-track.in .station:nth-child(5){transition-delay:.32s}
 </style>
+<!-- Cookie-Banner und Google Analytics 4 der Hauptseite (Einwilligung, gtag mit Consent Mode) -->
+<script src="/assets/consent.js" defer></script>
 </head>
 <body>
 
@@ -435,7 +443,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
         <h2>Danke, <span id="done-name"></span>!</h2>
         <p>Ihre Anfrage ist da. Christian Wien meldet sich persönlich bei Ihnen, um Ihr System im Erstgespräch durchzurechnen.</p>
         <p class="small muted">Schneller geht es direkt:</p>
-        <a class="btn btn-main" id="done-book" href="#" hidden data-ev="click_booking">Jetzt Termin wählen</a>
+        <a class="btn btn-main" href="#termin" data-ev="click_booking">Jetzt direkt Termin wählen</a>
         <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone">Anrufen: 0176 20370429</a>
         <a class="btn btn-ghost" href="https://wa.me/4917620370429" target="_blank" rel="noopener" data-ev="click_whatsapp">WhatsApp schreiben</a>
       </div>
@@ -702,6 +710,21 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   </div>
 </section>
 
+<!-- TERMIN DIREKT -->
+<section id="termin" style="background:var(--white)">
+  <div class="wrap book">
+    <div>
+      <h2>Lieber gleich einen Termin wählen?</h2>
+      <p class="intro">Das Erstgespräch dauert 30 Minuten, ist kostenlos und läuft per Telefon oder online. Suchen Sie sich direkt einen freien Termin aus.</p>
+      <p class="small muted">Oder rufen Sie an: <a href="tel:+4917620370429" data-ev="click_phone">0176 20370429</a> (Mo–Do 09:00–17:00 Uhr, Fr 09:00–15:00 Uhr)</p>
+    </div>
+    <div class="card book-card">
+      <div data-mk-erstgespraech data-datenschutz="/datenschutz#s7" data-alternative="Gerade ist online kein Termin buchbar. Rufen Sie uns an: 0176 20370429, oder nutzen Sie das Formular oben auf dieser Seite."></div>
+      <p class="small muted" data-book-wait>Kalender wird geladen …</p>
+    </div>
+  </div>
+</section>
+
 <!-- SCHLUSS -->
 <section class="final">
   <div class="wrap">
@@ -709,7 +732,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
     <p class="measure">In 30 Minuten rechnen wir mit Ihren Zahlen durch, welches System sich für Ihren Betrieb lohnt. Kostenlos, per Telefon oder online, ohne dass Sie etwas entscheiden müssen.</p>
     <div class="btns">
       <a class="btn btn-main" href="#anfrage" data-ev="cta_final">Mein System planen</a>
-      <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone">Lieber anrufen: 0176 20370429</a>
+      <a class="btn btn-ghost" href="#termin" data-ev="cta_booking">Termin direkt wählen</a>
+      <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone">Anrufen: 0176 20370429</a>
     </div>
     <p class="small" style="margin-top:var(--s3)">Erreichbar Mo–Do 09:00–17:00 Uhr, Fr 09:00–15:00 Uhr.</p>
   </div>
@@ -738,14 +762,11 @@ document.documentElement.classList.add("js");
    EINSTELLUNGEN – vor dem Livegang ausfüllen
    ============================================================ */
 const MK = {
-  // OFFEN: Webhook-Adresse, an die das bestehende Kontaktformular sendet (POST, JSON).
-  // Leer = Rückfall per E-Mail-Programm an info@markentrix.de (kein Lead geht verloren).
-  endpoint: "",
-  // OFFEN: Link zur Terminbuchung im Markentrix-Portal. Leer = Knopf wird ausgeblendet.
-  bookingUrl: "",
+  // Derselbe Endpunkt wie das Kontaktformular auf markentrix.de (gleiche Domain nötig).
+  endpoint: "/api/anfrage.php",
+  // Terminbuchung aus dem Markentrix-Portal (gleiches Widget wie auf /kontakt)
+  bookingScript: "https://portal.markentrix.de/static/js/erstgespraech.js",
   mailFallback: "info@markentrix.de",
-  // OFFEN: Container-ID des Google Tag Managers, z. B. "GTM-XXXXXXX". Wird erst nach Einwilligung geladen.
-  gtmId: "",
   dealEnd: "2026-12-06T23:59:59+01:00"
 };
 const DEAL_ACTIVE = new Date() <= new Date(MK.dealEnd);
@@ -756,33 +777,15 @@ const TIERS = {
   "immer-erreichbar": { name: "Immer erreichbar", once: "6.480 €", month: "750 €", what: "Alle fünf Stationen. Der Agent geht auch ans Telefon, wenn Ihr Team es nicht kann." }
 };
 
-/* --- Messung: nur dataLayer; die bestehende Consent-/Tag-Manager-Architektur entscheidet --- */
-window.dataLayer = window.dataLayer || [];
-const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
+/* --- Messung wie auf markentrix.de: gtag-Events; consent.js sendet sie erst nach Einwilligung --- */
+const track = (event, data = {}) => { try { if (typeof window.gtag === "function") window.gtag("event", event, data); } catch (e) {} };
 
-/* --- Google Tag Manager erst nach Einwilligung laden.
-   Das bestehende Cookie-Banner ruft nach Zustimmung zu Marketing/Statistik auf: window.mkConsentGranted()
-   OFFEN: Cookie-Banner der Hauptseite hier einbinden und diesen Aufruf eintragen. --- */
-window.mkConsentGranted = function () {
-  if (!MK.gtmId || window.__mkGtm) return;
-  window.__mkGtm = true;
-  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-  const sc = document.createElement("script");
-  sc.async = true;
-  sc.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(MK.gtmId);
-  document.head.appendChild(sc);
-};
-
-/* --- Anzeigen-Parameter merken (gclid, UTM) --- */
+/* --- Anzeigen-Parameter (gclid, UTM) nur im Speicher dieses Seitenaufrufs, gehen mit der Anfrage mit --- */
 const params = new URLSearchParams(location.search);
 const attribution = {};
 ["gclid","gbraid","wbraid","utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(k => {
   const v = params.get(k); if (v) attribution[k] = v.slice(0,200);
 });
-try {
-  if (Object.keys(attribution).length) sessionStorage.setItem("mk_attr", JSON.stringify(attribution));
-  else Object.assign(attribution, JSON.parse(sessionStorage.getItem("mk_attr") || "{}"));
-} catch (e) {}
 
 /* --- Botschaft passend zur Anzeigengruppe: ?b=handwerk | werkstatt | b2b | telefon --- */
 const VARIANTS = {
@@ -910,36 +913,87 @@ if (DEAL_ACTIVE) {
     const d = Object.fromEntries(new FormData(f).entries());
     delete d.firma_web2;
     const q = score(d);
+    // Gleiche Feldnamen wie das Kontaktformular auf markentrix.de, damit /api/anfrage.php sie wie gewohnt verarbeitet
+    const T = TIERS[f.dataset.reco] || {};
+    const label = (name) => { const r = f.querySelector(`input[name="${name}"]:checked`); return r ? r.closest("label").querySelector("span").firstChild.textContent.trim() : ""; };
     const payload = {
-      quelle: "google-ads-landingpage", seite: location.href.split("?")[0], variante: params.get("b") || "standard",
-      stufe_geklickt: f.dataset.tier || "", stufe_empfohlen: f.dataset.reco || "", zeit: new Date().toISOString(),
-      ...d, lead_score: q.punkte, lead_qualitaet: q.stufe, ...attribution
+      quelle: "Google-Ads-Landingpage",
+      name: d.name, firma: d.firma, email: d.email, tel: d.telefon, website: d.website || "",
+      thema: T.name ? "Stufe " + T.name : "Noch unklar, bitte beraten",
+      stufe: { "auftritt": "1", "anfragen-system": "2", "immer-erreichbar": "3" }[f.dataset.reco] || "",
+      kanal: "Anzeige",
+      unternehmer: "ja", einwilligung: "ja",
+      nachricht_text: [
+        `Lead-Qualität: ${q.stufe.toUpperCase()} (${q.punkte} Punkte)`,
+        `Wo gehen Anfragen verloren: ${label("ziel")}`,
+        `Mitarbeiter: ${label("mitarbeiter")}`,
+        `Start: ${label("start")}`,
+        `Preisrahmen: ${label("budget")}`,
+        `Empfohlene Stufe: ${T.name || "-"}${f.dataset.tier ? " (Preisknopf geklickt: " + f.dataset.tier + ")" : ""}`,
+        `Anzeigengruppe: ${params.get("b") || "standard"}`
+      ].join("\n"),
+      seite: location.pathname, zeit: new Date().toISOString(),
+      lead_score: q.punkte, lead_qualitaet: q.stufe, stufe_empfohlen: f.dataset.reco || "", variante: params.get("b") || "standard",
+      ...attribution
     };
 
     next.disabled = true; next.textContent = "Wird gesendet …";
     let ok = false;
-    if (MK.endpoint) {
+    if (MK.endpoint && !MK.preview) {
+      const ctrl = "AbortController" in window ? new AbortController() : null;
+      const timer = ctrl && setTimeout(() => ctrl.abort(), 12000);
       try {
-        const r = await fetch(MK.endpoint, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) });
+        const r = await fetch(MK.endpoint, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined });
         ok = r.ok;
       } catch (err) { ok = false; }
+      clearTimeout(timer);
     }
+    if (MK.preview) ok = true;
     if (!ok) {
-      const body = Object.entries(payload).map(([k,v]) => `${k}: ${v}`).join("\n");
-      location.href = `mailto:${MK.mailFallback}?subject=${encodeURIComponent("Anfrage Erstgespräch: " + (d.firma||""))}&body=${encodeURIComponent(body)}`;
-      if (MK.endpoint) { s.querySelector("[data-err]").textContent = "Senden hat nicht geklappt. Ihr E-Mail-Programm öffnet sich mit Ihren Angaben, oder rufen Sie uns an: 0176 20370429."; next.disabled = false; next.textContent = "Erneut senden"; return; }
+      const body = [payload.nachricht_text, "", `Name: ${d.name}`, `Firma: ${d.firma}`, `Telefon: ${d.telefon}`, `E-Mail: ${d.email}`, `Website: ${d.website || ""}`].join("\n");
+      s.querySelector("[data-err]").innerHTML = 'Senden hat nicht geklappt. Bitte rufen Sie uns an: <a href="tel:+4917620370429">0176 20370429</a>, oder <a id="mail-fb" href="#">schicken Sie die Angaben per E-Mail</a>.';
+      document.getElementById("mail-fb").href = `mailto:${MK.mailFallback}?subject=${encodeURIComponent("Anfrage Erstgespräch: " + (d.firma||""))}&body=${encodeURIComponent(body)}`;
+      track("form_error", { location: "Google-Ads-Landingpage" });
+      next.disabled = false; next.textContent = "Erneut senden"; return;
     }
 
-    track("generate_lead", { lead_qualitaet: q.stufe, lead_score: q.punkte, stufe_empfohlen: f.dataset.reco || "", value: q.stufe === "heiss" ? 100 : q.stufe === "warm" ? 40 : 5, currency: "EUR" });
+    track("generate_lead", { location: "Google-Ads-Landingpage", lead_type: "kontaktformular", lead_qualitaet: q.stufe, value: q.stufe === "heiss" ? 100 : q.stufe === "warm" ? 40 : 5, currency: "EUR" });
 
     f.hidden = true; document.getElementById("form-head").hidden = true;
     document.getElementById("done-name").textContent = (d.name || "").split(" ")[0];
-    const book = document.getElementById("done-book");
-    if (MK.bookingUrl) { book.href = MK.bookingUrl; book.hidden = false; }
     const done = document.getElementById("done"); done.hidden = false; done.focus();
   });
 
   show(0);
+})();
+
+/* --- Terminbuchung aus dem Portal: lädt, sobald der Abschnitt in die Nähe kommt --- */
+(function booking(){
+  const sec = document.getElementById("termin");
+  const host = sec.querySelector("[data-mk-erstgespraech]");
+  const wait = sec.querySelector("[data-book-wait]");
+  let loaded = false;
+  const fallback = () => {
+    if (host.childNodes.length || host.shadowRoot) { wait.hidden = true; return; }
+    wait.hidden = true; host.textContent = host.getAttribute("data-alternative"); host.className = "note";
+  };
+  const load = () => {
+    if (loaded) return; loaded = true;
+    const sc = document.createElement("script");
+    sc.src = MK.bookingScript; sc.defer = true;
+    sc.onload = () => setTimeout(fallback, 2500);
+    sc.onerror = fallback;
+    document.head.appendChild(sc);
+    setTimeout(fallback, 10000);
+  };
+  document.addEventListener("mk-erstgespraech-gebucht", () => {
+    track("generate_lead", { location: "Google-Ads-Landingpage", lead_type: "terminbuchung", value: 100, currency: "EUR" });
+  });
+  document.querySelectorAll('a[href="#termin"]').forEach(a => a.addEventListener("click", load));
+  if ("IntersectionObserver" in window) {
+    const bo = new IntersectionObserver(es => { if (es[0].isIntersecting) { load(); bo.disconnect(); } }, { rootMargin: "800px 0px" });
+    bo.observe(sec);
+  } else load();
 })();
 
 /* --- Klick-Messung --- */
