@@ -2502,3 +2502,47 @@ html.reduced .laufband-list li::before,html.no-js .laufband-list li::before{left
 .guarantee-steps.reveal.is-in li:nth-child(2){transition-delay:.15s}.guarantee-steps.reveal.is-in li:nth-child(3){transition-delay:.3s}.guarantee-steps.reveal.is-in li:nth-child(4){transition-delay:.45s}
 html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{opacity:1;transform:none;transition:none}
 @media (prefers-reduced-motion:reduce){.guarantee-steps.reveal li{opacity:1!important;transform:none!important;transition:none}}
+
+/* ══ Startseite: Abschnitte mit eigenem Aufbau statt immer Überschrift + Karten (05.12.2026) ══ */
+/* Problem: dunkle Fläche, große Überschrift links, drei Punkte mit Ziffer rechts */
+.stm-sec{background:var(--tiefsee);color:rgba(255,255,255,.86);padding:clamp(56px,3rem + 4vw,120px) 0}
+.stm-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,6vw,96px);align-items:start}
+.stm-head{position:sticky;top:96px}
+.stm-head h2{color:#FFFFFF;font-size:clamp(2.1rem,1.2rem + 2.8vw,3.6rem);line-height:1.04;letter-spacing:-.025em;max-width:13ch;margin:0 0 clamp(18px,3vw,32px)}
+.stm-links{color:rgba(255,255,255,.72);line-height:1.7}
+.stm-links a{color:#FFFFFF}
+.stm-list{margin:0;padding:0;display:flex;flex-direction:column}
+.stm-list li{display:grid;grid-template-columns:clamp(64px,7vw,96px) minmax(0,1fr);gap:clamp(8px,2vw,24px);padding:clamp(22px,3vw,36px) 0;border-top:1px solid rgba(255,255,255,.2)}
+.stm-list li:last-child{border-bottom:1px solid rgba(255,255,255,.2)}
+.stm-n{font:800 clamp(2.4rem,1.6rem + 2.4vw,3.5rem)/1 var(--f-head);color:var(--kupfer-hell);letter-spacing:-.03em}
+.stm-list p{margin:0;font-size:1.125rem;line-height:1.6;color:rgba(255,255,255,.82)}
+.stm-list b{display:block;color:#FFFFFF;font:700 clamp(1.3rem,1.1rem + .7vw,1.65rem)/1.2 var(--f-head);margin-bottom:8px}
+@media (max-width:900px){.stm-grid{grid-template-columns:minmax(0,1fr)}.stm-head{position:static}.stm-head h2{max-width:none}}
+
+/* Portal-Login: Zeilen statt Haken-Karten, dazu ein Band für Zugang und Sicherheit */
+.pl-sec{background:#FFFFFF;border-top:1px solid var(--border);padding:clamp(52px,3rem + 3vw,104px) 0 0}
+.pl-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:start;padding-bottom:clamp(44px,5vw,80px)}
+.pl-intro h2{font-size:clamp(2rem,1.2rem + 2.4vw,3.2rem);line-height:1.06;letter-spacing:-.02em;margin:0 0 .6em;max-width:16ch}
+.pl-label{margin:0 0 6px;font:700 .8125rem/1.2 var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--nebentext)}
+.pl-rows{margin:0;padding:0}
+.pl-rows li{padding:14px 0;border-bottom:1px solid var(--border);font:600 clamp(1.15rem,1rem + .6vw,1.45rem)/1.3 var(--f-head);color:var(--tiefsee)}
+.pl-rows li:first-child{border-top:1px solid var(--border)}
+.pl-band{background:var(--pfau);color:#FFFFFF;padding:clamp(40px,4vw,72px) 0}
+.pl-band-h{margin:0 0 clamp(18px,2.5vw,32px);color:#FFFFFF;font-size:clamp(1.4rem,1.1rem + 1vw,2rem);line-height:1.15}
+.pl-band-list{margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.pl-band-list li{padding-top:14px;border-top:2px solid rgba(255,255,255,.55);font-size:1.0625rem;line-height:1.55;color:#FFFFFF}
+@media (max-width:1100px){.pl-band-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.pl-top{grid-template-columns:minmax(0,1fr)}.pl-intro h2{max-width:none}}
+@media (max-width:560px){.pl-band-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Verlust: ohne Karten, Überschrift links, Text und Knopf rechts */
+.vl2-sec{background:var(--soft)}
+.vl2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,6vw,96px);align-items:center}
+.vl2 h2{font-size:clamp(2rem,1.2rem + 2.4vw,3.2rem);line-height:1.06;letter-spacing:-.02em;margin:0;max-width:15ch}
+@media (max-width:900px){.vl2{grid-template-columns:minmax(0,1fr)}.vl2 h2{max-width:none}}
+
+/* Ablauf: Ziffern mit durchgehender Linie, mehr Platz für das Portalbild */
+.page-home .flow-steps{gap:0}
+.page-home .flow-steps li{position:relative;padding-bottom:26px}
+.page-home .flow-steps li:not(:last-child)::before{content:"";position:absolute;left:19px;top:44px;bottom:2px;width:2px;background:var(--leinen)}
+.page-home .flow-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
