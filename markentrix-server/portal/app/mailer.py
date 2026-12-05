@@ -46,8 +46,11 @@ def senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | No
     html = (fertiges HTML, PNG-Logo für cid:logo@mail oder None): eigenes Layout statt der Standard-Mailvorlage.
     automatisch=True + art="erinnerung": unterbleibt, wenn die Obergrenze (Admin → Einstellungen, Standard aus) für diesen Empfänger erreicht ist."""
     from . import mailfreigabe
-    if mailfreigabe.abfangen(an, betreff, text, anhang, reply_to, von_name, kunden_id, art, vorlage, html, lead_id):
-        return True, mailfreigabe.VORGEMERKT     # Hintergrundjob: Mail wartet auf deine Freigabe (Admin → Mail-Freigabe)
+    try:
+        if mailfreigabe.abfangen(an, betreff, text, anhang, reply_to, von_name, kunden_id, art, vorlage, html, lead_id):
+            return True, mailfreigabe.VORGEMERKT     # Hintergrundjob: Mail wartet auf deine Freigabe (Admin → Mail-Freigabe)
+    except mailfreigabe.FreigabeFehler:
+        return False, "Nicht gesendet: Die Mail konnte nicht zur Freigabe vorgemerkt werden."
     if automatisch and art == "erinnerung" and verlauf.erinnerung_gesperrt(an, kunden_id, lead_id):
         verlauf.notieren(an, betreff, art, False, "nicht gesendet: Obergrenze für Erinnerungen erreicht", kunden_id, lead_id, uebersprungen=True)
         return False, "Nicht gesendet: Obergrenze für Erinnerungen erreicht."

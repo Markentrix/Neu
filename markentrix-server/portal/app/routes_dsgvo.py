@@ -213,6 +213,10 @@ def loeschen(aid: str, d: LoeschenIn, user: dict = Depends(require_admin)):
                 with cur.connection.transaction():
                     if d.sperren:
                         sperre.eintragen(cur, "widerspruch", "Datenschutz-Anfrage", l["email"], l["telefon"], None)
+                    # Tabellen, die den Lead nur per SET NULL lösen würden, aber Name/E-Mail behielten: mitlöschen. Einwilligungen (Nachweis, Art. 7 Abs. 1)
+                    # und Belege (Aufbewahrung) bleiben bewusst erhalten.
+                    cur.execute("DELETE FROM terminvorschlaege WHERE lead_id=%s", (lid,))
+                    cur.execute("DELETE FROM gespraechstermine WHERE lead_id=%s", (lid,))
                     cur.execute("DELETE FROM leads WHERE id=%s AND kunden_id IS NULL", (lid,))
                     if not cur.rowcount:
                         raise ValueError("Der Lead gehört zu einem Kunden. Bitte über die Kundenakte beenden.")

@@ -8,6 +8,10 @@ from .db import tx
 
 log = logging.getLogger("mk.mailfreigabe")
 
+class FreigabeFehler(Exception):
+    """Die Mail konnte nicht zur Freigabe vorgemerkt werden. Sie darf dann auch nicht von allein rausgehen."""
+
+
 QUELLE = contextvars.ContextVar("mk_mail_quelle", default=None)   # Name des laufenden Hintergrundjobs, sonst None
 VORGEMERKT = "Zur Freigabe vorgemerkt."
 # Zeitkritische Meldungen laufen immer von allein (sonst kämen sie zu spät): neue Anfragen, Terminerinnerungen
@@ -39,7 +43,7 @@ def _intern(cur, adr: str) -> bool:
 
 
 def abfangen(an, betreff, text, anhang=None, reply_to=None, von_name=None, kunden_id=None, art="system", vorlage=None, html=None, lead_id=None) -> bool:
-    """True = die Mail wurde nicht gesendet, sondern zur Freigabe vorgemerkt. Wirft nie."""
+    """True = die Mail wurde nicht gesendet, sondern zur Freigabe vorgemerkt. False = normal senden. Wirft FreigabeFehler, wenn das Vormerken scheitert (dann wird NICHT gesendet)."""
     quelle = QUELLE.get()
     if not quelle or quelle in IMMER_AUTOMATISCH:
         return False
@@ -60,6 +64,6 @@ def abfangen(an, betreff, text, anhang=None, reply_to=None, von_name=None, kunde
             ids = push.admins(cur)
         push.senden(ids, "Mail wartet auf deine Freigabe", f"{n} Mail{'s' if n != 1 else ''} warten im Bereich „Mail-Freigabe“.", "/admin#mailfreigabe", "mailfreigabe")
         return True
-    except Exception:  # noqa: BLE001 - lieber senden als eine Mail verlieren
+    except Exception as e:  # noqa: BLE001 - ohne Freigabe geht nichts raus; der Job meldet den Fehler und versucht es später erneut
         log.exception("Mail konnte nicht zur Freigabe vorgemerkt werden")
-        return False
+        raise FreigabeFehler(str(e)[:200]) from e

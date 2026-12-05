@@ -62,6 +62,7 @@ chk("Auskunft enthält auch Mail-Verlauf, Einwilligungen und Gesprächstermine",
 # ---------------------------------------------------------------- Löschen
 r=a.post(f"/api/admin/datenschutz-anfragen/{aid}/loeschen",json={"lead_ids":["00000000-0000-0000-0000-000000000000"]}); chk("Fremde Lead-ID wird nicht gelöscht",r.status_code==200 and r.json()["geloescht"]==0 and r.json()["fehler"],r.text)
 r=a.post(f"/api/admin/datenschutz-anfragen/{aid}/loeschen",json={"lead_ids":[L],"sperren":True}); chk("Löschen mit Sperre klappt",r.status_code==200 and r.json()["geloescht"]==1 and not r.json()["fehler"],r.text)
+chk("Gesprächstermine der Person sind mitgelöscht, die Einwilligung (Nachweis) bleibt",sql(f"select count(*) from gespraechstermine where token='tok{sfx}xx'")=="0" and sql(f"select count(*) from einwilligungen where person_ref='p{sfx}'")=="1")
 chk("Lead ist weg",sql(f"select count(*) from leads where id='{L}'")=="0" and sql(f"select count(*) from lead_aktivitaeten where lead_id='{L}'")=="0")
 chk("E-Mail steht auf der Sperrliste",sql(f"select count(*) from sperrliste where wert='{mail}'")=="1")
 chk("Löschprotokoll hat einen Eintrag",int(sql("select count(*) from loeschprotokoll where tabelle like 'leads (Datenschutz-Anfrage)%'"))>=1)
