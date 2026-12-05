@@ -1,6 +1,7 @@
 """Lead-Funnel (Kampagnen mit eigener Anmeldeseite /f/<name>) und Empfehlungsprogramm.
 Alles ist ab Werk aus: eine Kampagne geht erst live, wenn ihr Rechtstext als geprüft eingetragen ist.
 Prämien-Beträge legt nur der Admin je Empfehlung fest, es gibt keine Standardbeträge."""
+import hmac
 import re
 import secrets
 from datetime import date
@@ -108,7 +109,11 @@ class AnmeldungIn(BaseModel):
 @public.post("/funnel/{slug}")
 def anmelden(slug: str, data: AnmeldungIn, request: Request, bg: BackgroundTasks):
     ip = client_ip(request)
-    rate_limit("funnel-senden:" + ip, 20, 3600)
+    schluessel = request.headers.get("x-funnel-key", "")
+    if config.FUNNEL_WEBSITE_KEY and schluessel and hmac.compare_digest(schluessel.encode(), config.FUNNEL_WEBSITE_KEY.encode()):
+        rate_limit("funnel-senden:website", 1000, 3600)   # Aufruf von markentrix.de (alle Besucher teilen eine IP); ein falscher Schlüssel gilt wie kein Schlüssel
+    else:
+        rate_limit("funnel-senden:" + ip, 20, 3600)
     if data.zweitfeld:
         return {"ok": True, "termin": False}
     email = data.email.strip().lower()

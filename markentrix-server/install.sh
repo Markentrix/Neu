@@ -130,6 +130,8 @@ chmod 600 "$BASE/.env"
 grep -q '^MK_DB_PASSWORD=' "$BASE/.env" || echo "MK_DB_PASSWORD=$(openssl rand -hex 16)" >> "$BASE/.env"
 grep -q '^MK_APP_PASSWORD=' "$BASE/.env" || echo "MK_APP_PASSWORD=$(openssl rand -hex 16)" >> "$BASE/.env"
 grep -q '^PORTAL_SECRET=' "$BASE/.env" || echo "PORTAL_SECRET=$(openssl rand -hex 32)" >> "$BASE/.env"
+# Schlüssel für die Website markentrix.de (Kopfzeile X-Funnel-Key beim Funnel, höhere Anfragegrenze)
+grep -q '^FUNNEL_WEBSITE_KEY=.' "$BASE/.env" || echo "FUNNEL_WEBSITE_KEY=$(openssl rand -hex 32)" >> "$BASE/.env"
 # Öffentliche Adresse dieses Servers (für die DNS-Prüfung im Portal), nur eintragen wenn noch nichts da ist
 if ! grep -q '^SERVER_IPV4=.' "$BASE/.env"; then
   MYIP="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -1)"

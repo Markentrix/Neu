@@ -16,6 +16,8 @@ INVITE_DAYS = 7
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 PORTAL_SECRET = os.environ.get("PORTAL_SECRET", "")
+# Schlüssel der Website markentrix.de (Kopfzeile X-Funnel-Key): höhere Anfragegrenze beim Funnel, weil alle Besucher über die Server-IP der Website kommen. Leer = aus.
+FUNNEL_WEBSITE_KEY = os.environ.get("FUNNEL_WEBSITE_KEY", "")
 ANTHROPIC_BASE_URL = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
 RESET_HOURS = 2
 PUSH_HTTP_ERLAUBT = os.environ.get("PUSH_HTTP_ERLAUBT", "0") == "1"   # nur für Tests mit lokalem Push-Server

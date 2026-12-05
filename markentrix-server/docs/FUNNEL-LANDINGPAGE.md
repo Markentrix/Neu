@@ -114,3 +114,9 @@ Knopf auf `https://portal.markentrix.de/buchen`. Bucht der Besucher mit derselbe
 1. Admin → Lead-Funnel → Karte „Website-Check“ → **Probe-Check** mit einer echten Website. Das PDF ansehen.
 2. Seite live schalten und selbst einmal mit eigener E-Mail-Adresse ausfüllen. Ampel, Mail mit PDF, Lead, Aufgabe und Push prüfen.
 3. Den Test-Lead danach löschen oder auf „verloren“ setzen.
+
+## Anfragen von markentrix.de (höhere Grenze)
+Die Website ruft `POST /api/public/funnel/<Kennung>` serverseitig auf, alle Besucher teilen sich also eine IP. Ohne Schlüssel gilt die normale Grenze (20 Anfragen pro Stunde je IP, danach 429).
+Mit der Kopfzeile `X-Funnel-Key: <Schlüssel>` gilt eine eigene Grenze von 1000 Anfragen pro Stunde. Ein falscher Schlüssel gilt wie kein Schlüssel (kein Fehler).
+Der Schlüssel (64 Zeichen, hex) steht als `FUNNEL_WEBSITE_KEY` in `/opt/markentrix/.env` (wird beim Update von `install.sh` erzeugt, falls er fehlt). Er gehört nur dort und in die Einstellung `MX_PORTAL_KEY` im php-Container der Website, nie in einen Chat oder das Repo.
+Auslesen auf dem Server: `grep FUNNEL_WEBSITE_KEY /opt/markentrix/.env`. Neu erzeugen: Zeile aus der `.env` löschen, `sudo bash install.sh`, danach die Website-Einstellung anpassen.

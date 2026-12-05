@@ -13,7 +13,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `agb` | 1 | 35 | `angebotsseiten`, `belege`, `mailer`, `routes_agb` und 2 weitere |
 | `alarme` | 1 | 24 | `cli`, `fehlerhilfe`, `jobs` |
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
-| `config` | 1 | 31 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 53 weitere |
+| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 53 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
 | `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 186 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `domaincheck`, `funnelcheck` und 53 weitere |
@@ -84,7 +84,7 @@ Kampagnenseiten, Website-Check, Funnel-Mails und Folgemails an Leads.
 | `funnelcheck` | 2 | 627 | `funnelmail`, `jobs`, `routes_funnel` |
 | `funnelmail` | 2 | 161 | `funnelcheck`, `mailer` |
 | `routes_folgemails` | 3 | 97 | `funnelcheck`, `jobs`, `main` |
-| `routes_funnel` | 3 | 578 | `main` |
+| `routes_funnel` | 3 | 583 | `main` |
 | `routes_websitecheck` | 3 | 173 | `main` |
 
 ## Vertrieb (`vertrieb`)
