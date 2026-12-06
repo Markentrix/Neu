@@ -98,8 +98,16 @@ def fehler(e: Exception, user: dict | None, meldung: str):
 
 
 
-def fragen(api_key: str, modell: str, system: str, msgs: list, max_tokens: int = 700) -> tuple[str, int, int]:
-    body = json.dumps({"model": modell or STANDARD_MODELL, "max_tokens": max_tokens, "system": system, "messages": msgs}).encode()
+AUSGABE_WERKZEUG = {"name": "ausgabe", "description": "Gib das Ergebnis genau in der im System-Prompt beschriebenen JSON-Struktur zurück.",
+                    "input_schema": {"type": "object", "additionalProperties": True}}
+
+
+def fragen(api_key: str, modell: str, system: str, msgs: list, max_tokens: int = 700, strukturiert: bool = False) -> tuple[str, int, int]:
+    """strukturiert=True: Die Antwort kommt als Werkzeug-Aufruf der API (immer gültiges JSON, kein Parsen von Freitext nötig)."""
+    nutzlast = {"model": modell or STANDARD_MODELL, "max_tokens": max_tokens, "system": system, "messages": msgs}
+    if strukturiert:
+        nutzlast.update({"tools": [AUSGABE_WERKZEUG], "tool_choice": {"type": "tool", "name": "ausgabe"}})
+    body = json.dumps(nutzlast).encode()
     req = urllib.request.Request(config.ANTHROPIC_BASE_URL + "/v1/messages", data=body, method="POST",
                                  headers={"content-type": "application/json", "x-api-key": api_key, "anthropic-version": "2023-06-01"})
     try:
@@ -114,6 +122,10 @@ def fragen(api_key: str, modell: str, system: str, msgs: list, max_tokens: int =
     except ValueError as e:
         raise KIFehler("Die Antwort des KI-Dienstes war nicht lesbar (kein gültiges JSON).") from e
     text = "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text").strip()
+    for b in d.get("content", []):
+        if b.get("type") == "tool_use" and isinstance(b.get("input"), dict) and b["input"]:
+            text = json.dumps(b["input"], ensure_ascii=False)
+            break
     if not text:
         raise KIFehler(f"Der KI-Dienst hat eine leere Antwort geschickt (Abbruchgrund: {d.get('stop_reason') or 'unbekannt'}, Modell: {d.get('model') or modell}).")
     u = d.get("usage", {})
@@ -150,9 +162,16 @@ def uebersetzen(api_key: str, modell: str, texte: dict, ziele: list) -> tuple[di
 
 def json_fragen(api_key: str, modell: str, prompt: str, nachricht: str, max_tokens: int) -> dict:
     """Fragt die KI nach einem JSON-Objekt. Kaputtes JSON wird repariert, sonst bis zu dreimal neu angefragt."""
+    struktur = True
     for versuch in range(3):
         zusatz = " WICHTIG: Gültiges JSON. Innerhalb von Texten niemals gerade Anführungszeichen (\") verwenden, sondern ‚einfache‘ oder „deutsche“ Zeichen; keine Zeilenumbrüche in Texten." if versuch else ""
-        text, _e, _a = fragen(api_key, modell, prompt + zusatz, [{"role": "user", "content": nachricht}], max_tokens)
+        try:
+            text, _e, _a = fragen(api_key, modell, prompt + zusatz, [{"role": "user", "content": nachricht}], max_tokens, strukturiert=struktur)
+        except KIFehler as e:
+            if struktur and "HTTP 400" in str(e):   # Modell oder Konto verträgt die strukturierte Ausgabe nicht: mit Freitext weiter
+                struktur = False
+                continue
+            raise
         a, b = text.find("{"), text.rfind("}")
         try:
             if a < 0 or b < a:

@@ -60,3 +60,25 @@ st=a.get("/api/admin/systemstatus").json(); chk("Warnung danach weg",not [p for 
 # Testknopf in den Einstellungen
 r=a.post("/api/admin/einstellungen/ki-test"); chk("KI-Test gegen Mock klappt",r.status_code==200 and r.json()["ok"] is True and r.json()["modell"]=="claude-sonnet-5-5",r.text)
 chk("KI-Test nur für Admins",v.post("/api/admin/einstellungen/ki-test").status_code==403)
+# Strukturierte Ausgabe: Anfrage enthält das Werkzeug, Antwort kommt als tool_use und wird ohne Freitext-Parsen übernommen
+import urllib.request as _ur
+class _R:
+    def __init__(s,d): s.d=d
+    def read(s): return json.dumps(s.d).encode()
+    def __enter__(s): return s
+    def __exit__(s,*x): return False
+gesehen={}
+def _fake(req,timeout=0):
+    b=json.loads(req.data.decode()); gesehen["b"]=b
+    return _R({"content":[{"type":"tool_use","name":"ausgabe","input":{"einordnung":'Er sagte "ja", dann "nein": ok',"schritte":["a"]}}],"usage":{"input_tokens":1,"output_tokens":1},"stop_reason":"tool_use"})
+_alt=_ur.urlopen; _ur.urlopen=_fake; ki.fragen=_orig
+try: r=ki.bericht_entwurf("k","m","F",None,{}); chk("Strukturierte Ausgabe: Werkzeug angefordert und Antwort übernommen",gesehen["b"].get("tool_choice",{}).get("name")=="ausgabe" and '"ja", dann "nein"' in r["einordnung"],(gesehen,r))
+except Exception as ex: chk("Strukturierte Ausgabe: Werkzeug angefordert und Antwort übernommen",False,repr(ex))
+def _fake400(req,timeout=0):
+    b=json.loads(req.data.decode())
+    if "tools" in b: raise urllib.error.HTTPError("http://x",400,"Bad",{},io.BytesIO(b'{"error":{"type":"invalid_request_error","message":"tools nicht erlaubt"}}'))
+    return _R({"content":[{"type":"text","text":'{"einordnung":"Freitext ok","schritte":[]}'}],"usage":{"input_tokens":1,"output_tokens":1}})
+_ur.urlopen=_fake400
+try: r=ki.bericht_entwurf("k","m","F",None,{}); chk("Strukturierte Ausgabe abgelehnt: Rückfall auf Freitext klappt",r["einordnung"]=="Freitext ok",r)
+except Exception as ex: chk("Strukturierte Ausgabe abgelehnt: Rückfall auf Freitext klappt",False,repr(ex))
+_ur.urlopen=_alt
