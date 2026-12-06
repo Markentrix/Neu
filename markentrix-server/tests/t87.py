@@ -97,7 +97,8 @@ chk("Artikel-API liefert JSON",len(v.get("/api/hilfe/artikel").json()["artikel"]
 # Einladungsmails mit PDF
 def anhang(adr):
     for m in reversed(mails()):
-        if adr in str(m["To"]): return [p.get_filename() for p in m.walk() if p.get_filename()]
+        if adr in str(m["To"]) and "ersten Schritte" not in str(m["Subject"] or ""):   # die Willkommensmail nach dem Annehmen hat keinen Anhang
+            return [p.get_filename() for p in m.walk() if p.get_filename()]
 chk("Einladung an Vertriebler enthält PDF",anhang(mv)==["Markentrix-Anleitung-vertrieb.pdf"],anhang(mv))
 chk("Einladung an Kunden enthält PDF",anhang(mk)==["Markentrix-Anleitung-kunde.pdf"],anhang(mk))
 print("fertig")
