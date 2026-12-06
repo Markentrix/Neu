@@ -13,19 +13,19 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `agb` | 1 | 35 | `angebotsseiten`, `belege`, `mailer`, `routes_agb` und 2 weitere |
 | `alarme` | 1 | 24 | `cli`, `fehlerhilfe`, `jobs` |
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
-| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 55 weitere |
+| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 56 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 194 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 195 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `domaincheck`, `funnelcheck` und 54 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 54 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
-| `mailer` | 1 | 522 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 43 weitere |
+| `mailer` | 1 | 522 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 44 weitere |
 | `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `pdf` | 1 | 271 | `angebotpdf`, `anleitung_pdf`, `avv`, `belege` und 8 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
-| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 32 weitere |
+| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 33 weitere |
 | `security` | 1 | 251 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 111 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
@@ -41,7 +41,7 @@ Einladungen, Passwort-Zurücksetzen, Zwei-Faktor, Passkeys, Anmelde-Links, Team-
 | `zugang` | 2 | 41 | `routes_admin`, `routes_mitarbeiter`, `routes_team`, `routes_verwaltung` |
 | `zweifaktor` | 2 | 70 | `routes_2fa`, `routes_auth`, `t63.py`, `t8.py` |
 | `routes_2fa` | 3 | 142 | `main` |
-| `routes_auth` | 3 | 156 | `main` |
+| `routes_auth` | 3 | 157 | `main` |
 | `routes_loginlink` | 3 | 64 | `main` |
 | `routes_loginprotokoll` | 3 | 34 | `main` |
 | `routes_mitarbeiter` | 3 | 71 | `main` |
@@ -112,6 +112,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `uebergabe` | 2 | 62 | `routes_leitfaeden`, `routes_rollen`, `routes_verwaltung`, `routes_zusammenfassung` |
 | `videolink` | 2 | 75 | `jobs`, `kalenderabo`, `main`, `routes_buchung` und 4 weitere |
 | `visitenkarte` | 2 | 186 | `main` |
+| `willkommen` | 2 | 30 | `routes_auth` |
 | `zusammenfassung` | 2 | 176 | `routes_zusammenfassung` |
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |

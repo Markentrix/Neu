@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from . import agb, config, loginlog, mailer, zweifaktor
+from . import agb, config, loginlog, mailer, willkommen, zweifaktor
 from .db import tx
 from .security import (COOKIE, EMAIL_RE, _sicherheit, _zwei_faktor_fehlt, audit, check_password_rules, client_ip, current_user, hash_password,
                        new_token, rate_limit, sitzung_stunden, token_hash, verify_password)
@@ -120,7 +120,7 @@ def einladung_annehmen(data: EinladungIn, request: Request):
     rate_limit("einl:" + client_ip(request), 20, 300)
     check_password_rules(data.password)
     with tx("system") as cur:
-        cur.execute("SELECT id, kunden_id FROM benutzer WHERE einladung_token_hash=%s AND einladung_ablauf > now() AND aktiv", (token_hash(data.token),))
+        cur.execute("SELECT id, kunden_id, passwort_hash IS NULL AS erst, rolle FROM benutzer WHERE einladung_token_hash=%s AND einladung_ablauf > now() AND aktiv", (token_hash(data.token),))
         u = cur.fetchone()
         if not u:
             raise HTTPException(404, "Der Einladungslink ist ungültig oder abgelaufen.")
@@ -128,6 +128,7 @@ def einladung_annehmen(data: EinladungIn, request: Request):
                     (hash_password(data.password), u["id"]))
         cur.execute("DELETE FROM sitzungen WHERE benutzer_id=%s", (u["id"],))  # alte Sitzungen enden
         audit(cur, {"id": u["id"]}, "passwort_gesetzt", u["kunden_id"])
+    if u["erst"] and u["rolle"] == "vertrieb": willkommen.vertriebler(u["id"])   # nur beim ersten Annehmen, nicht beim Zurücksetzen
     return {"ok": True}
 
 
