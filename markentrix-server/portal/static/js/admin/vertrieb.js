@@ -321,5 +321,5 @@ async function closerKarte(lid, l) {
   const m = h('div');
   const sel = select('closer', [['', '– noch kein Closer –'], ...partner.map(p => [p.id, p.name + (p.unterrolle === 'leiter' ? ' (Leiter)' : '')])], l.closer_id || '', { onchange: async (e) => {
     try { await api('/api/admin/leads/' + lid + '/closer', { method: 'PUT', body: { closer_id: e.target.value || null } }); melde(m, e.target.value ? 'Closer zugeteilt.' : 'Zuteilung aufgehoben.', 'ok'); } catch (x) { melde(m, x.message); } } });
-  return h('div', { class: 'card' }, h('h2', {}, 'Closer'), h('p', { class: 'small muted' }, 'Der Setter hat den Termin gesetzt. Hier teilen Sie den Closer zu. Er sieht den Lead dann bei „Meine Leads“ und kann ihn bearbeiten.'), m, sel);
+  return h('div', { class: 'card' }, h('h2', {}, 'Closer'), h('p', { class: 'small muted' }, 'Der Setter hat den Termin gesetzt. Hier teilen Sie den Closer zu. Er bekommt sofort Push und Mail und sieht den Lead dann bei „Meine Leads“.'), m, sel);
 }

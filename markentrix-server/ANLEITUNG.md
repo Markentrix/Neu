@@ -828,3 +828,9 @@ Alle Kundenseiten senden HSTS, X-Content-Type-Options, X-Frame-Options, Referrer
 - Start im Testmodus (Report-Only): nichts wird blockiert. Nach 3 bis 7 Tagen ohne Meldungen in der Browser-Konsole: `mkctl kunden-csp scharf`. Zurück: `mkctl kunden-csp testen`.
 - `mkctl selbsttest` meldet je Kundendomain, ob alle 6 Kopfzeilen ankommen. Von Hand geänderte Domain-Dateien (evtl. elbdetail.de) bekommen den Block nicht und müssen ihn von Hand erhalten.
 - Details und Prüfliste: `docs/CADDY-KUNDEN-KOPFZEILEN.md`. Test: t144.
+
+## Ansehen als, Wissen für die KI, Demo-Konten, Ablauf nach der Terminbuchung (6.12.2026, Migration 187/188)
+- **Ansehen als (Admin, nur Vollrechte):** Knopf „👁 Ansehen als Kunde/Vertriebler“ beim Kunden bzw. Vertriebler. Eigene Sitzung, 30 Minuten, nur lesend (alle Schreibzugriffe außer „Ansicht beenden“ sind gesperrt), im Protokoll (`ansicht_start`/`ansicht_ende`).
+- **Wissen für die KI:** Einstellungen → „Wissen für die KI“ (verschlüsselt gespeichert, Schlüssel `wissen`). Fließt in Gesprächsleitfaden und Closer-Leitfäden ein.
+- **Demo-Konten:** Einstellungen → „Demo-Konten“ oder `mkctl demo-daten` / `mkctl demo-daten-entfernen`. Alles „DEMO – “, ohne Zugangsdaten, Referenzkunde (nie abgerechnet).
+- **Ablauf nach der Terminbuchung:** Bestätigung und Einladung an den Interessenten, Push und Mail an den Admin, Erinnerungen 24 h und 2 h (Interessent), 60 und 5 Minuten (Setter, Closer). Neu: Zuteilung des Closers meldet ihm per Push und Mail den Lead (Setter erfährt es auch). 1 h nach dem Termin Push „Wie lief das Gespräch?“, nach 24 h ohne Ergebnis Wiedervorlage heute plus Verlaufseintrag und Push (Job `gespraech_nachlauf`, Spalte `gespraechstermine.nachlauf`). Absage durch den Interessenten meldet auch dem Closer. Ohne E-Mail im Lead zeigt die Karte „Erstgespräch buchen“ einen Hinweis.

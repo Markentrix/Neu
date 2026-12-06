@@ -73,7 +73,7 @@ r=a.get(f"/api/admin/kunden/{kid}/export.zip"); chk("Datenexport pro Kunde liefe
 import os as _os
 def cli(*arg): return subprocess.run(["python3","-m","app.cli",*arg],cwd=_os.environ["PYTHONPATH"],env=_os.environ.copy(),capture_output=True,text=True)
 r=cli("demo-daten"); chk("Demo-Daten angelegt",r.returncode==0 and "angelegt" in r.stdout,r.stdout+r.stderr)
-chk("Demo: 5 Leads, 3 Anfragen, Referenzkunde",sql("select count(*) from leads where firma like 'DEMO – %'")=="5" and sql("select count(*) from kunden where firma like 'DEMO – %' and referenzkunde")=="1" and sql("select count(*) from anfragen a join kunden k on k.id=a.kunden_id where k.firma like 'DEMO – %'")=="3")
+chk("Demo: 8 Leads, 6 Anfragen, Referenzkunde",sql("select count(*) from leads where firma like 'DEMO – %'")=="8" and sql("select count(*) from kunden where firma like 'DEMO – %' and referenzkunde")=="1" and sql("select count(*) from anfragen a join kunden k on k.id=a.kunden_id where k.firma like 'DEMO – %'")=="6")
 r=cli("demo-daten"); chk("Demo-Daten nicht doppelt",r.returncode!=0 and "gibt es schon" in (r.stdout+r.stderr))
 r=cli("demo-daten-entfernen"); chk("Demo-Daten entfernt",r.returncode==0 and sql("select count(*) from kunden where firma like 'DEMO – %'")=="0" and sql("select count(*) from leads where firma like 'DEMO – %'")=="0",r.stdout+r.stderr)
 # Famulor-Probe: nur Struktur, keine Inhalte

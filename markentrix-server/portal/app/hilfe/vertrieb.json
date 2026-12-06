@@ -417,13 +417,14 @@
       "wo": "Im Lead → Karten „Branchenhinweis“ und „Gesprächsleitfaden (KI-Entwurf)“",
       "s": [
         "Passt die Branche des Leads zu einer der hinterlegten Branchen, zeigt die Karte „Branchenhinweis“ kurze Tipps und verlinkt auf den ganzen Leitfaden.",
-        "Die Karte „Gesprächsleitfaden (KI-Entwurf)“ erstellt mit „Gesprächsleitfaden erstellen“ einen Vorschlag aus den Daten dieses Betriebs: Einstieg, Fragen, Nutzen, mögliche Einwände mit Antworten und Abschluss.",
+        "Die Karte „Gesprächsleitfaden (KI-Entwurf)“ (Reiter „Gespräch“) erstellt mit „Gesprächsleitfaden erstellen“ einen Vorschlag aus den Daten dieses Betriebs: Warum dieser Betrieb passt, Einstieg, Fragen mit dem Grund dahinter, Nutzen, mögliche Einwände (was der Kunde sagt, was du antwortest, welche Rückfrage du stellst), Abschluss mit Terminvorschlag, was du bei einem klaren Nein sagst und was du lieber nicht sagst.",
         "Mit „Neu erstellen“ bekommst du einen neuen Entwurf, zum Beispiel nachdem du Notizen ergänzt hast. Das Datum der Erstellung steht darunter."
       ],
       "n": [
         "Der Entwurf ist nur ein Vorschlag. Lies ihn nicht ab, mache keine Versprechen und nenne keine Preise.",
         "Er ist mit KI-Unterstützung entstanden und so gekennzeichnet.",
-        "Meldet das Portal, der KI-Schlüssel fehle oder der Dienst antworte nicht, sage Markentrix Bescheid oder versuche es später erneut."
+        "Meldet das Portal, der KI-Schlüssel fehle oder der Dienst antworte nicht, sage Markentrix Bescheid oder versuche es später erneut.",
+        "Der Entwurf nutzt das Wissen, das Markentrix unter „Wissen für die KI“ gepflegt hat. Was dort fehlt, kann die KI nicht wissen."
       ]
     },
     {
@@ -455,7 +456,54 @@
       "n": [
         "Gebuchte Gespräche der nächsten 3 Tage siehst du oben unter „Heute anrufen“. Wenn du es eingeschaltet hast, kommt dazu eine Mitteilung „Gespräch gebucht“.",
         "Steht dort „Aktuell keine freien Zeiten.“, sind alle Zeiten belegt. „Terminbuchung ist nicht eingerichtet.“ bedeutet: Markentrix muss sie erst einrichten. Sage dem Team Bescheid.",
-        "Buche nur mit ausdrücklicher Zustimmung des Interessenten."
+        "Buche nur mit ausdrücklicher Zustimmung des Interessenten.",
+        "Fehlt die E-Mail-Adresse des Leads, steht in der Karte ein roter Hinweis. Ergänze sie zuerst unter „Daten ergänzen“, sonst kann keine Bestätigung gehen."
+      ]
+    },
+    {
+      "t": "Nach der Terminbuchung: Was passiert automatisch?",
+      "k": "termin gebucht automatisch erinnerung ergebnis nachlauf absage nicht erschienen push wiedervorlage ablauf",
+      "wo": "Im Lead und Seite „Heute anrufen“",
+      "l": "#heute",
+      "s": [
+        "Nach dem Buchen steht der Lead auf „Termin“. Der Interessent bekommt Bestätigung, Kalendereinladung und Videolink und wird 24 und 2 Stunden vorher erinnert.",
+        "Markentrix teilt den Closer zu. Dann weißt du per Push, wer das Gespräch führt. Trag vorher die Übergabe ein (Reiter „Gespräch“), damit der Closer nichts doppelt fragt.",
+        "Du bekommst 1 Stunde und 5 Minuten vor dem Termin einen Push.",
+        "1 Stunde nach dem Termin fragt die App „Wie lief das Gespräch?“. Halte das Ergebnis fest (Kontakt festhalten oder Angebot anfragen).",
+        "Fehlt das Ergebnis, steht der Lead 24 Stunden nach dem Termin wieder auf Wiedervorlage heute, mit Eintrag im Verlauf. Dann nachfassen und neu terminieren.",
+        "Sagt der Interessent ab, bekommst du (und der Closer) einen Push „Gespräch abgesagt“, und der Lead ist heute wieder dran."
+      ],
+      "n": [
+        "Der Videolink kommt aus „Konto“ → „Mein Videolink“, sonst der allgemeine Link von Markentrix."
+      ]
+    },
+    {
+      "t": "Setter und Closer: Wer macht was?",
+      "k": "setter closer rolle übergabe leiter gespräch abschluss provision aufteilen leitfaden",
+      "wo": "Im Lead → Reiter „Gespräch“ und Menü „Meine Leads“",
+      "l": "#leads",
+      "s": [
+        "Der Setter ruft an, erfasst die Lage im Gesprächsbogen und bucht das Erstgespräch. Der Closer führt das Gespräch und schließt ab.",
+        "Als Setter trägst du die Übergabe ein: Was hast du gesehen, was hat der Kunde gesagt, welche Einwände gab es, was ist wichtig. Das sieht der Closer vor dem Gespräch.",
+        "Als Closer siehst du zugeteilte Leads unter „Meine Leads“. Du bekommst eine Meldung mit Push und Mail, liest die Übergabe und nutzt die Leitfäden für Erstgespräch und Abschluss.",
+        "Die Provision wird zwischen Setter und Closer nur aufgeteilt, wenn Markentrix das eingeschaltet hat (siehe „Meine Provision verstehen“)."
+      ],
+      "n": [
+        "Bist du Setter und Closer in einer Person, entfällt die Zuteilung."
+      ]
+    },
+    {
+      "t": "Mein Videolink hinterlegen",
+      "k": "videolink teams zoom meet link konto gespräch termin",
+      "wo": "Menü „Konto“ → Karte „Mein Videolink“",
+      "l": "#konto",
+      "s": [
+        "Trage deinen festen Videolink ein, der mit https:// beginnt (zum Beispiel einen Teams-, Meet- oder Zoom-Link) und speichere.",
+        "Der Link steht dann automatisch in Terminmail, Erinnerung und Kalender der Gespräche, die du als Closer (oder Setter) führst.",
+        "Leer lassen = der allgemeine Link von Markentrix wird genommen."
+      ],
+      "n": [
+        "Ein Teams-Link wird nicht automatisch pro Termin erzeugt. Nimm einen festen Besprechungslink."
       ]
     },
     {

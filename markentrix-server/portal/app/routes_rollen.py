@@ -4,7 +4,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import rollen, uebergabe
+from . import config, mailer, push, rollen, uebergabe
 from .db import tx
 from .routes_vertrieb import eigener_lead
 from .security import audit, require_admin, require_vertrieb
@@ -53,10 +53,10 @@ def closer_zuteilen(lid: str, data: CloserIn, user: dict = Depends(require_admin
         l = cur.fetchone()
         if not l:
             raise HTTPException(404, "Lead nicht gefunden.")
-        name = None
+        name, meldung = None, None
         if data.closer_id:
             cid = _uuid(data.closer_id)
-            cur.execute("SELECT name, status, unterrolle FROM vertriebspartner WHERE id=%s", (cid,))
+            cur.execute("SELECT name, status, unterrolle, email FROM vertriebspartner WHERE id=%s", (cid,))
             c = cur.fetchone()
             if not c or c["status"] != "aktiv":
                 raise HTTPException(400, "Der Closer muss ein aktiver Vertriebler sein.")
@@ -66,12 +66,20 @@ def closer_zuteilen(lid: str, data: CloserIn, user: dict = Depends(require_admin
                 raise HTTPException(400, "Setter und Closer sind dieselbe Person. Dann ist keine Zuteilung nötig.")
             name = c["name"]
             cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now() WHERE id=%s", (cid, lid))
+            cur.execute("SELECT firma FROM leads WHERE id=%s", (lid,))
+            firma = cur.fetchone()["firma"]
+            meldung = (push.partner(cur, cid), push.partner(cur, l["vertriebspartner_id"]) if l["vertriebspartner_id"] else [], firma, c["email"], name)
         else:
             cur.execute("UPDATE leads SET closer_id=NULL, closer_zugeteilt_am=NULL WHERE id=%s", (lid,))
         if l["kunden_id"]:
             cur.execute("UPDATE kunden SET closer_id=%s WHERE id=%s", (data.closer_id or None, l["kunden_id"]))
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Closer zugeteilt: {name}" if name else "Closer-Zuteilung aufgehoben", user["email"]))
         audit(cur, user, "lead_closer", None, {"lead": lid, "closer": data.closer_id})
+    if meldung:   # der Closer erfährt es sofort (Push und Mail), der Setter ebenfalls
+        push.senden(meldung[0], "Neuer Lead für dich", f"{meldung[2]}: Du bist als Closer zugeteilt. Übergabe und Gesprächstermin stehen im Lead.", f"/vertrieb#lead/{lid}", f"closer-{lid}")
+        push.senden(meldung[1], "Closer zugeteilt", f"{meldung[2]}: {meldung[4]} übernimmt das Gespräch.", f"/vertrieb#lead/{lid}", f"closer-{lid}")
+        if meldung[3]:
+            mailer.senden(meldung[3], f"Neuer Lead für dich: {meldung[2]}", f"Hallo {meldung[4]},\n\nDir wurde der Lead „{meldung[2]}“ als Closer zugeteilt. Die Übergabe mit allen Infos und den Gesprächstermin findest du im Portal:\n{config.BASE_URL}/vertrieb#lead/{lid}\n\nIhr Markentrix-Team")
     return {"ok": True}
 
 

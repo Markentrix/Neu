@@ -23,15 +23,15 @@ def buchungslink(user: dict = Depends(require_vertrieb)):
 @router.get("/leads/{lid}/slots")
 def slots(lid: str, user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
-        eigener_lead(cur, lid, user["vertriebspartner_id"])
+        ok = bool(EMAIL.match((eigener_lead(cur, lid, user["vertriebspartner_id"])["email"] or "").strip().lower()))   # ohne E-Mail keine Bestätigung und Einladung
         c = lesen(cur)
         if not c["aktiv"]:
-            return {"aktiv": False, "tage": []}
+            return {"aktiv": False, "tage": [], "email_ok": ok}
         tage: dict = {}
         for s in _slots(cur, c):
             lokal = s.astimezone(TZ)
             tage.setdefault(lokal.strftime("%Y-%m-%d"), []).append({"start": s.isoformat(), "uhr": lokal.strftime("%H:%M")})
-    return {"aktiv": True, "dauer": c["dauer"], "ort": c["ort"], "tage": [{"datum": d, "slots": s} for d, s in tage.items()]}
+    return {"aktiv": True, "email_ok": ok, "dauer": c["dauer"], "ort": c["ort"], "tage": [{"datum": d, "slots": s} for d, s in tage.items()]}
 
 
 class TerminIn(BaseModel):

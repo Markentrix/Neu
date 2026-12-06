@@ -154,7 +154,7 @@ def _mails(g: dict, ort: str, an_team: list):
 
 
 def _lead_partner(cur, lid):
-    cur.execute("SELECT vertriebspartner_id FROM leads WHERE id=%s AND vertriebspartner_id IS NOT NULL", (lid,))
+    cur.execute("SELECT vertriebspartner_id, closer_id FROM leads WHERE id=%s AND vertriebspartner_id IS NOT NULL", (lid,))
     return cur.fetchone()
 
 
@@ -239,7 +239,7 @@ def absagen(request: Request, bg: BackgroundTasks, t: str = Form("")):
             # Lead zurück in die Bearbeitung: nicht mehr „Termin“, Wiedervorlage heute, Zuständiger erfährt es
             cur.execute("UPDATE leads SET status=CASE WHEN status='termin' THEN 'antwort' ELSE status END, wiedervorlage_am=current_date WHERE id=%s AND kunden_id IS NULL AND status NOT IN ('verloren','tot','gesperrt')", (g["lead_id"],))
             lp = _lead_partner(cur, g["lead_id"])
-            ids = push.partner(cur, lp["vertriebspartner_id"]) if lp else []
+            ids = (push.partner(cur, lp["vertriebspartner_id"]) if lp else []) + (push.partner(cur, lp["closer_id"]) if lp and lp["closer_id"] else []) or push.admins(cur)
         an = [x for x in [admin_empfaenger(cur)] if x]
     if ids:
         push.senden(ids, "Gespräch abgesagt", f"{g['name']} hat abgesagt. Bitte neu vereinbaren.", "/vertrieb#heute", "buchung")

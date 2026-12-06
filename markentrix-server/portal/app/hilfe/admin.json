@@ -2,7 +2,7 @@
   "artikel": [
     {
       "t": "Admin-Menü im Überblick",
-      "k": "menü navigation überblick übersicht gruppen seitenleiste suche strg k neu befehlspalette server-dashboard abmelden teil-admin",
+      "k": "menü navigation überblick übersicht gruppen seitenleiste suche strg k neu befehlspalette server-dashboard abmelden teil-admin ansehen als kundenansicht vertriebsansicht demo",
       "wo": "Linke Seitenleiste im Admin (auf dem Handy die Leiste unten, „Mehr“ öffnet das ganze Menü)",
       "l": "#uebersicht",
       "s": [
@@ -12,7 +12,8 @@
         "Geld & Zahlen: „Kennzahlen“, „Angebote & Rechnungen“, „Preise & Konditionen“, „Pakete (Katalog)“.",
         "System: „Datenschutz & Qualität“ (Alarme, DSGVO-Anfragen, Stand der AVV-Zusagen), „Einstellungen“, „Protokoll“.",
         "Oben in der Leiste: „Suchen“ (Strg+K) findet Kunden, Leads, Belege, Nachrichten, Aufgaben, Anfragen, Termine und Vertriebler; der Knopf „+ Neu“ zeigt nur Anlegen-Aktionen. Daneben Glocke und Dunkelmodus (automatisch, hell, dunkel).",
-        "Ganz unten: „Server-Dashboard“ (panel.markentrix.de, nur lesend) und „Abmelden“. Oben auf jeder Seite steht das Suchfeld „Hilfe“."
+        "Ganz unten: „Server-Dashboard“ (panel.markentrix.de, nur lesend) und „Abmelden“. Oben auf jeder Seite steht das Suchfeld „Hilfe“.",
+        "Auf den Seiten „Kunden“ (Kunde öffnen) und „Vertriebler“ (Vertriebler öffnen) steht der Knopf „👁 Ansehen als Kunde“ bzw. „… als Vertriebler“: Damit siehst du das Portal genau so, wie diese Person es sieht (siehe „Kunden- und Vertriebsansicht ansehen“)."
       ],
       "n": [
         "Eine Gruppe lässt sich per Klick auf den Gruppennamen auf- und zuklappen. Ist sie zu, zeigt sie die Zahl offener Hinweise.",
@@ -169,7 +170,7 @@
     },
     {
       "t": "Server prüfen und aktualisieren",
-      "k": "server update aktualisieren selbsttest mkctl installieren git pull status backup install.sh migration migrate caddy",
+      "k": "server update aktualisieren selbsttest mkctl installieren git pull status backup install.sh migration migrate caddy update-zip zip hochladen winscp",
       "wo": "Per SSH auf dem Server (ssh root@5.75.146.212)",
       "s": [
         "Anmelden: ssh root@5.75.146.212 (besser als die Hetzner-Webkonsole, dort sind bei US-Tastatur Sonderzeichen vertauscht).",
@@ -177,7 +178,8 @@
         "install.sh hebt den bisherigen Programmstand auf (/opt/markentrix/releases, die letzten 5), baut die Container neu und führt die Datenbank-Migrationen aus. Der Selbsttest läuft am Ende automatisch. Der Hinweis „Es läuft schon ein Caddy“ ist normal.",
         "Nur Migrationen ausführen: sudo mkctl migrate. Komplettes Update mit Sicherung davor: sudo mkctl update.",
         "Danach im Portal einmal anmelden und mit Strg+F5 neu laden, damit der Browser die neuen Dateien holt.",
-        "Status: mkctl status (Container, Speicher, letzte Sicherung). Logs: docker logs mk-portal --tail 100 oder mkctl logs mk-portal."
+        "Status: mkctl status (Container, Speicher, letzte Sicherung). Logs: docker logs mk-portal --tail 100 oder mkctl logs mk-portal.",
+        "Alternative ohne Git: ZIP-Datei auf den Server laden (zum Beispiel mit WinSCP nach /root) und als root eingeben: mkctl update-zip /root/<dateiname>.zip. Das Kommando prüft die ZIP, macht eine Sicherung, spielt alles ein und startet den Selbsttest. Beim allerersten Mal gibt es es noch nicht: Einmal mit install.sh einspielen, danach geht update-zip."
       ],
       "n": [
         "Nie direkt auf dem Server Dateien ändern. Änderungen entstehen im Repo und kommen per git pull.",
@@ -1015,7 +1017,8 @@
         "API-Key aus der Anthropic-Konsole (console.anthropic.com) eintragen und speichern. Danach antwortet der Assistent im Kundenportal. Das Modell ist vorgegeben, dazu gibt es ein Tageslimit pro Kunde. Abgerechnet wird pro Nutzung direkt bei Anthropic.",
         "Dieselbe Einstellung nutzen auch die Funktionen „Aus Deutsch übersetzen“ (Wochenangebote, höchstens 40 Übersetzungen pro Kunde und Tag), der Gesprächsleitfaden im Lead und der KI-Entwurf beim Monatsbericht.",
         "Die Preise je 1 Mio. Tokens (Voreinstellung 3 € / 15 €) stehen in derselben Karte. Gleiche sie mit der aktuellen Anthropic-Preisliste ab; sie bestimmen die Kosten pro Kunde.",
-        "Ohne Key nutzt der Chat weiter den n8n-Webhook, falls eingerichtet (CHAT_WEBHOOK_URL in der .env)."
+        "Ohne Key nutzt der Chat weiter den n8n-Webhook, falls eingerichtet (CHAT_WEBHOOK_URL in der .env).",
+        "Das Wissen, das die KI über Markentrix hat (Leistungen, Ton, Tabus, Antworten auf Einwände), pflegst du unter „Einstellungen“ → „Wissen für die KI“. Siehe „Wissen für die KI pflegen“."
       ],
       "n": [
         "KI-Texte sollten als solche gekennzeichnet sein. Der Entwurf steht in docs/KI-KENNZEICHNUNG.md, die Bewertung macht der Anwalt (docs/ANWALT-CHECKLISTE.md)."
@@ -1070,15 +1073,96 @@
       ]
     },
     {
+      "t": "Kunden- und Vertriebsansicht ansehen („Ansehen als“)",
+      "k": "ansehen als kundenansicht vertriebsansicht sehen vorschau portal ansicht schauen wie kunde vertriebler nur lesen demo",
+      "wo": "Menü „Kunden“ → Kunde öffnen → „👁 Ansehen als Kunde“; Menü „Vertriebler“ → Vertriebler öffnen → „👁 Ansehen als Vertriebler“; Einstellungen → „Demo-Konten“",
+      "l": "#kunden",
+      "s": [
+        "Öffne den Kunden oder den Vertriebler und klicke oben auf „👁 Ansehen als …“. Das Portal öffnet sich im selben Browser genau so, wie die Person es sieht: gleiche Menüs, gleiche Karten, gleiche Texte.",
+        "Oben steht ein Balken „Ansicht als …“. Mit „Ansicht beenden“ bist du zurück im Admin.",
+        "Die Ansicht ist nur zum Ansehen: Speichern, Senden und Löschen sind gesperrt. Nach 30 Minuten endet sie von selbst. Jede Ansicht steht im Protokoll."
+      ],
+      "n": [
+        "Dafür brauchst du Vollrechte. Zum Ausprobieren ohne echte Daten gibt es die Demo-Konten (siehe „Demo-Konten anlegen“).",
+        "Beim Kunden öffnet sich der Inhaber-Zugang, beim Vertriebler dessen Zugang."
+      ]
+    },
+    {
+      "t": "Demo-Konten anlegen und entfernen",
+      "k": "demo konten demo-kunde demo-vertriebler beispieldaten testen üben schulung vorführen",
+      "wo": "Menü „Einstellungen“ → Karte „Demo-Konten“",
+      "l": "#einstellungen",
+      "s": [
+        "Klicke „Demo-Daten anlegen“. Es entstehen ein Demo-Kunde (alle Module, Anfragen, Termine, Aufgaben) und ein Demo-Vertriebler mit acht Leads in allen Phasen.",
+        "Mit „Demo-Kunde ansehen“ und „Demo-Vertriebler ansehen“ öffnest du beide Ansichten (nur lesen).",
+        "„Demo-Daten entfernen“ löscht alles wieder. Auf dem Server geht das auch mit mkctl demo-daten und mkctl demo-daten-entfernen."
+      ],
+      "n": [
+        "Alles trägt „DEMO –“ im Namen, hat keine Zugangsdaten und wird nie abgerechnet.",
+        "Es kann immer nur einen Satz Demo-Daten geben. Zum Neuanlegen zuerst entfernen."
+      ]
+    },
+    {
+      "t": "Wissen für die KI pflegen",
+      "k": "wissen ki firmenwissen leitfaden gespräch einwand ton tabu leistungen referenzen gesprächsleitfaden",
+      "wo": "Menü „Einstellungen“ → Karte „Wissen für die KI“",
+      "l": "#einstellungen",
+      "s": [
+        "Trage ein, wer ihr seid, welche Leistungen ihr anbietet, welche Referenzen genannt werden dürfen, wie Markentrix klingt, wie ihr einen Termin vorschlagt und was nie gesagt oder versprochen wird.",
+        "Die Gesprächsleitfäden im Lead und die Leitfäden für Setter und Closer nutzen genau diese Texte. Je genauer, desto besser passen die Antworten auf Einwände.",
+        "Speichern gilt sofort für neu erstellte Leitfäden. Bereits erstellte bleiben, bis du „Neu erstellen“ wählst."
+      ],
+      "n": [
+        "Nur Wahres eintragen: keine erfundenen Zahlen, keine Preise, keine Garantien.",
+        "Die Karte speichert nur den Text. Der KI-Schlüssel steht unter „KI-Assistent im Kunden-Chat“."
+      ]
+    },
+    {
+      "t": "Setter, Closer und Vertriebsleiter: Rollen und Zuteilung",
+      "k": "setter closer leiter rolle zuteilen übergabe provision aufteilung termin gespräch",
+      "wo": "Menü „Vertriebler“ → Vertriebler öffnen → „Rolle“; Menü „Leads“ → Lead öffnen → Karte „Closer“; Menü „Leads“ → „Steuerung“",
+      "l": "#vertrieb",
+      "s": [
+        "Setter rufen an, bauen Interesse auf und buchen das Erstgespräch. Closer führen das Gespräch und schließen ab. Die Rolle stellst du beim Vertriebler ein (Setter, Closer, Setter und Closer, Vertriebsleiter).",
+        "Hat ein Setter einen Termin gebucht, öffnest du den Lead und wählst in der Karte „Closer“ den Closer. Er bekommt sofort Push und Mail „Neuer Lead für dich“, der Setter erfährt, wer übernimmt.",
+        "Der Closer sieht den Lead unter „Meine Leads“, liest die Übergabe vom Setter (Betrieb, Zitate, Einwände, Hinweise) und bekommt die Erinnerungen vor dem Termin.",
+        "Die Provisionsaufteilung zwischen Setter und Closer und den Leiter-Aufschlag stellst du unter „Leads“ → „Steuerung“ ein. Beides ist ab Werk aus."
+      ],
+      "n": [
+        "Setter und Closer können dieselbe Person sein, dann ist keine Zuteilung nötig.",
+        "Ein reiner Setter kann nicht als Closer zugeteilt werden. Stelle zuerst die Rolle um."
+      ]
+    },
+    {
+      "t": "Ablauf nach einer Terminbuchung (was automatisch passiert)",
+      "k": "termin ablauf buchung erstgespräch bestätigung erinnerung nachlauf ergebnis absage nicht erschienen automatisch videolink",
+      "wo": "Läuft automatisch; Überblick für den Admin",
+      "l": "#leads",
+      "s": [
+        "Der Setter bucht im Lead eine freie Zeit (mit Zustimmung des Interessenten). Der Lead steht auf „Termin“, die Wiedervorlage liegt am Termintag.",
+        "Der Interessent bekommt die Bestätigung mit Kalendereinladung und Videolink. Du bekommst Push und Mail „Neues Gespräch gebucht“.",
+        "Du teilst den Closer zu (siehe „Setter, Closer und Vertriebsleiter“). Der Interessent wird 24 und 2 Stunden vorher per Mail erinnert. Setter und Closer bekommen 1 Stunde und 5 Minuten vorher einen Push.",
+        "Eine Stunde nach dem Termin fragt das Portal Setter und Closer per Push „Wie lief das Gespräch?“. Wird kein Ergebnis festgehalten, entsteht zusätzlich für dich die Aufgabe „Gespräch-Ergebnis festhalten“.",
+        "24 Stunden nach dem Termin ohne Ergebnis setzt das Portal den Lead auf Wiedervorlage heute, schreibt es in den Verlauf und meldet es Setter und Closer.",
+        "Sagt der Interessent über den Link ab, geht der Lead zurück in die Bearbeitung, und Setter und Closer bekommen eine Meldung, du eine Mail.",
+        "Danach: Mail nach dem Gespräch, Angebot anfragen oder senden, Annahme online, dann entsteht deine Aufgabe „Kunde anlegen“ und du nutzt „Zum Kunden machen“."
+      ],
+      "n": [
+        "Der Videolink kommt in dieser Reihenfolge: Link am Termin, Link des Closers, Link des Setters, allgemeiner Link unter „Einstellungen“ → „Terminbuchung“. Ein Teams-Link muss als fester Link eingetragen werden (siehe „Terminbuchung für Erstgespräche einrichten“).",
+        "Ohne E-Mail-Adresse im Lead kann kein Termin gebucht werden. Die Karte weist darauf hin."
+      ]
+    },
+    {
       "t": "Terminbuchung für Erstgespräche einrichten",
-      "k": "terminbuchung erstgespräch buchen seite buchen slots kalender einladung lead gespräche",
+      "k": "terminbuchung erstgespräch buchen seite buchen slots kalender einladung lead gespräche videolink teams zoom meet link",
       "wo": "Menü „Einstellungen“ → „Terminbuchung“",
       "l": "#einstellungen",
       "s": [
         "„Terminbuchung einschalten“ anhaken, Dauer, Tage im Voraus, Von/Bis, Wochentage, früheste Vorlaufzeit und Ort/Hinweis eintragen, „Speichern“.",
         "Die öffentliche Seite ist portal.markentrix.de/buchen. Setze den Link auf die Website.",
         "Interessenten wählen einen Slot, du bekommst eine Mail mit Kalendereinladung, der Lead steht auf „Termin“. „Kommende Gespräche“ listet sie.",
-        "Vertriebler buchen freie Zeiten auch direkt im Lead (mit Zustimmung des Interessenten), Erinnerungen gehen 24 h und 2 h vorher raus."
+        "Vertriebler buchen freie Zeiten auch direkt im Lead (mit Zustimmung des Interessenten), Erinnerungen gehen 24 h und 2 h vorher raus.",
+        "Videolink: Im Feld „Videolink“ trägst du den allgemeinen Link ein (zum Beispiel einen festen Teams-Link). Er steht in Bestätigung, Erinnerung und Kalendereinladung. Vertriebler können unter „Konto“ → „Mein Videolink“ einen eigenen Link hinterlegen, der Vorrang hat; einzelne Termine können im Kalender einen eigenen Link bekommen."
       ],
       "n": [
         "Die Buchung im Lead mit echten Einstellungen solltest du einmal durchspielen. Im automatischen Test war sie nur ohne echte Buchungseinstellungen geprüft."

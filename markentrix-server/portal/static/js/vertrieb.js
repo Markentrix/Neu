@@ -488,7 +488,7 @@ function terminKarte(lid) {
         try { await api('/api/vertrieb/leads/' + lid + '/termin', { method: 'POST', body: { start: x.start, zugestimmt: true } }); location.reload(); } catch (e) { melde(m, e.message); }
       };
       const tage = (s.tage || []).slice(0, 7);
-      box.replaceChildren(h('p', { class: 'small muted' }, 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Er bekommt eine Bestätigung per Mail.'),
+      box.replaceChildren(s.email_ok === false ? h('div', { class: 'msg err', role: 'alert' }, 'Für diesen Lead fehlt die E-Mail-Adresse. Bitte erst unter „Daten ergänzen“ eintragen, sonst kann keine Bestätigung mit Kalendereinladung gehen.') : '', h('p', { class: 'small muted' }, 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Er bekommt eine Bestätigung per Mail.'),
         h('label', { style: 'display:flex;align-items:center;gap:8px' }, zust, 'Kunde hat dem Termin zugestimmt'),
         tage.length ? tage.map(t => h('div', {}, h('div', { class: 'small muted', style: 'margin-top:8px' }, new Date(t.datum + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })),
           h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, t.slots.map(x => h('button', { class: 'btn sec small', onclick: () => buchen(x) }, x.uhr))))) : h('p', { class: 'muted' }, s.aktiv ? 'Aktuell keine freien Zeiten.' : 'Terminbuchung ist nicht eingerichtet.'),
