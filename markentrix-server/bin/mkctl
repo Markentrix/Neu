@@ -239,6 +239,27 @@ SQL
     if update_pruefen_oder_zurueck "${COMPOSE[*]}"; then echo "Update fertig."; else die "Update zurückgenommen oder Portal nicht in Ordnung (Details oben)."; fi
     ;;
 
+  update-zip)
+    # Ein Befehl für das ganze Update aus einer hochgeladenen ZIP: Prüfen, Sicherung, Entpacken, Einspielen, Selbsttest.
+    # Bei einem Fehler im Portal geht install.sh selbst auf die vorherige Version zurück (update-schutz.sh).
+    need_root
+    # shellcheck disable=SC1091
+    . "$BASE/bin/update-zip.sh"
+    zip="${1:-$(zip_finden || true)}"; [ -n "$zip" ] || die "Keine Update-ZIP gefunden. Bitte die Datei nach /root hochladen und angeben:  mkctl update-zip /root/markentrix-server-xxxx.zip"
+    echo "Update-Paket: $zip"
+    zip_pruefen "$zip" || die "Das Paket wurde nicht eingespielt. Nichts verändert."
+    echo "1/4 Sicherung ..."; "$BASE/bin/backup.sh" || die "Die Sicherung ist fehlgeschlagen. Nichts verändert."
+    ziel="/root/mk-update-$(date +%Y%m%d-%H%M%S)"
+    echo "2/4 Entpacken nach $ziel ..."; zip_entpacken "$zip" "$ziel" || die "Entpacken fehlgeschlagen. Nichts verändert."
+    echo "3/4 Einspielen (install.sh) ..."
+    ( cd "$ziel/markentrix-server" && bash install.sh ) || echo "Hinweis: install.sh meldet Probleme (Details oben)."
+    echo "4/4 Selbsttest ..."
+    if "$BASE/bin/selbsttest.sh"; then echo; echo "UPDATE FERTIG: alles in Ordnung."; rc=0
+    else echo; echo "UPDATE EINGESPIELT, ABER DER SELBSTTEST MELDET FEHLER. Bitte die Meldungen oben lesen (und mir schicken)."; rc=1; fi
+    zip_aufraeumen /root
+    exit "$rc"
+    ;;
+
   offsite-setup)
     need_root
     ziel="${1:-}"; [ -n "$ziel" ] || die "Aufruf: mkctl offsite-setup <benutzer@host> [verzeichnis]   (Beispiel: mkctl offsite-setup u123456@u123456.your-storagebox.de markentrix)"
@@ -384,6 +405,7 @@ mkctl kunden-csp [testen|scharf]       Sicherheits-Richtlinie (CSP) der Kundense
 mkctl restart <n8n|panel|portal|caddy|mk-db>
 mkctl logs <Containername>             Protokoll eines Dienstes ansehen
 mkctl update                           Sicherung, dann alle Dienste aktualisieren
+mkctl update-zip [Datei.zip]           Update aus hochgeladener ZIP: prüfen, Sicherung, entpacken, einspielen, Selbsttest (mit Rückweg bei Fehler)
 mkctl admin-add <E-Mail>               Admin fürs Portal anlegen oder Passwort (und 2FA) zurücksetzen
 mkctl psql | migrate                   Datenbank-Konsole | Datenbankstruktur aktualisieren
 mkctl offsite-setup <benutzer@host> [verzeichnis]   Sicherung zusätzlich verschlüsselt auf eine Hetzner Storage Box
