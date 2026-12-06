@@ -1,4 +1,4 @@
-import { eingangKarte } from './eingang.js';
+import { eingangKarte } from './eingang.js'; import { loeschKarte } from './partnerloeschen.js';
 import { terminKarte } from './kalender_plus.js';
 import { signaturKarteHv } from './signatur.js';
 import { listenKnopf, listenZiel, leadReiter, mehrMenue, leadDatenAnsicht } from '../common.js';
@@ -114,7 +114,7 @@ export async function partnerDetail(pid) {
     h('div', { class: 'card' }, h('h2', {}, 'Provisionen'), h('p', { class: 'small muted' }, 'Offen (berechnet/freigegeben): ' + fmtEuro(summe)), mp,
       tabelle([['Monat', z => String(z.monat).slice(0, 7)], ['Kunde', z => z.kundennummer + ' ' + z.firma], ['Art', z => ({ laufend: 'Laufend', verlaengerung: 'Verlängerung', rueckbuchung: 'Rückbuchung' })[z.art] || z.art], ['Vertragsmonat', z => z.vertragsmonat || '–'], ['Basis', z => fmtEuro(z.basis_cent)], ['%', z => z.prozent], ['Betrag', z => fmtEuro(z.betrag_cent)], ['Status', z => pill(z.status)], ['', provAktion]], d.provisionen, 'Noch keine Provisionen berechnet.'),
       abrechnungsZeile(pid, d.provisionen, mp)),
-    h('div', { class: 'card' }, h('h2', {}, 'Leads'), tabelle([['Firma', z => h('a', { href: '#lead/' + z.id }, z.firma)], ['Ort', z => z.ort], ['Status', z => pill(z.status)], ['Angelegt', z => datum(z.erstellt_am)]], d.leads, 'Keine Leads zugeordnet.')));
+    h('div', { class: 'card' }, h('h2', {}, 'Leads'), tabelle([['Firma', z => h('a', { href: '#lead/' + z.id }, z.firma)], ['Ort', z => z.ort], ['Status', z => pill(z.status)], ['Angelegt', z => datum(z.erstellt_am)]], d.leads, 'Keine Leads zugeordnet.')), await loeschKarte(pid, p));
 }
 
 // ---------------------------------------------------------------- Leads
