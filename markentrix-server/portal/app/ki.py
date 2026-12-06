@@ -356,9 +356,18 @@ def _paare(x, a, b, n, ma, mb):
 def leitfaden_erzeugen(api_key: str, modell: str, art: str, daten: dict) -> dict:
     prompt = {"setter": SETTER_PROMPT, "erst": ERST_PROMPT}.get(art, ABSCHLUSS_PROMPT)
     nachricht = "<daten>\n" + json.dumps(daten, ensure_ascii=False)[:5000] + "\n</daten>"
-    text, _e, _a = fragen(api_key, modell, prompt, [{"role": "user", "content": nachricht}], 2200)
-    a, b = text.find("{"), text.rfind("}")
-    d = json.loads(text[a:b + 1])
+    d = None
+    for versuch in range(3):
+        # Zusatz gegen den häufigsten Fehler: gerade Anführungszeichen mitten in Texten machen das JSON kaputt.
+        zusatz = " WICHTIG: Gültiges JSON. Innerhalb von Texten niemals gerade Anführungszeichen (\") verwenden, sondern ‚einfache‘ oder „deutsche“ Zeichen; keine Zeilenumbrüche in Texten." if versuch else ""
+        text, _e, _a = fragen(api_key, modell, prompt + zusatz, [{"role": "user", "content": nachricht}], 3000)
+        a, b = text.find("{"), text.rfind("}")
+        try:
+            d = json.loads(text[a:b + 1])
+            break
+        except ValueError:
+            if versuch == 2:
+                raise
     if art == "setter":
         return {"ziel": str(d.get("ziel") or "")[:400], "eroeffnung": str(d.get("eroeffnung") or "")[:800], "fragen": _paare(d.get("fragen"), "frage", "warum", 7, 300, 300),
                 "kundenfragen": _paare(d.get("kundenfragen"), "frage", "antwort", 6, 300, 700), "einwaende": _paare(d.get("einwaende"), "einwand", "antwort", 5, 250, 600),
