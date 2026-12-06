@@ -20,6 +20,14 @@ import urllib.error, io, json
 e=urllib.error.HTTPError("http://x",401,"Unauthorized",{},io.BytesIO(json.dumps({"error":{"type":"authentication_error","message":"invalid x-api-key"}}).encode()))
 g=ki._http_grund(e); chk("401 wird lesbar erklärt",("HTTP 401" in g) and ("authentication_error" in g) and ("invalid x-api-key" in g) and ("Einstellungen → KI" in g),g)
 e=urllib.error.HTTPError("http://x",404,"Not Found",{},io.BytesIO(b"kein json")); g=ki._http_grund(e); chk("404 ohne JSON: Modell-Hinweis",("Modell" in g) and ("HTTP 404" in g),g)
+_orig=ki.fragen
+ki.fragen=lambda *a,**k:('{"ziel":"Er sagte "ja" laut","eroeffnung":"Wie "läuft" es?"}',1,1)
+try: r=ki.leitfaden_erzeugen("k","m","erst",{"firma":"x"}); chk("Leitfaden: gerade Anführungszeichen in KI-Text werden repariert",r["ziel"]=="Er sagte \"ja\" laut" and "läuft" in r["eroeffnung"],r)
+except Exception as ex: chk("Leitfaden: gerade Anführungszeichen in KI-Text werden repariert",False,repr(ex))
+ki.fragen=lambda *a,**k:("Das kann ich leider nicht.",1,1)
+try: ki.leitfaden_erzeugen("k","m","erst",{"firma":"x"}); chk("Leitfaden: Text ohne JSON meldet Grund",False,"kein Fehler")
+except ki.KIFehler as ex: chk("Leitfaden: Text ohne JSON meldet Grund","Das kann ich leider nicht" in str(ex),str(ex))
+ki.fragen=_orig
 g=ki.grund(ValueError("kaputt")); chk("Anderer Fehler mit Typ",g.startswith("ValueError"),g)
 # Echter Fehlerweg: Mock-Dienst abschalten
 import subprocess

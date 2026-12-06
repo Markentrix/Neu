@@ -355,6 +355,42 @@ def _paare(x, a, b, n, ma, mb):
     return [{a: str(e.get(a) or "").strip()[:ma], b: str(e.get(b) or "").strip()[:mb]} for e in (x or []) if isinstance(e, dict)][:n]
 
 
+def _json_reparieren(t: str) -> str:
+    """Macht gerade Anführungszeichen mitten in Texten unschädlich: ein Zeichen " gilt nur dann als Ende eines Textes,
+    wenn danach , } ] : oder das Ende folgt. Sonst wird es maskiert. Zeilenumbrüche in Texten werden zu Leerzeichen."""
+    aus, im_text, i, n = [], False, 0, len(t)
+    while i < n:
+        c = t[i]
+        if not im_text:
+            if c in '"{[':
+                # fehlendes Komma: nach einem fertigen Wert beginnt direkt der nächste
+                k = len(aus) - 1
+                while k >= 0 and aus[k].isspace():
+                    k -= 1
+                if k >= 0 and aus[k][-1:] in '"}]' and not (aus[k] == '"' and k > 0 and aus[k - 1] == ":"):
+                    aus.append(",")
+            aus.append(c)
+            im_text = c == '"'
+        elif c == "\\" and i + 1 < n:
+            aus.append(t[i:i + 2])
+            i += 1
+        elif c == '"':
+            j = i + 1
+            while j < n and t[j] in " \t\r\n":
+                j += 1
+            if j >= n or t[j] in ",}]:":
+                aus.append(c)
+                im_text = False
+            else:
+                aus.append('\\"')
+        elif c in "\r\n\t":
+            aus.append(" ")
+        else:
+            aus.append(c)
+        i += 1
+    return "".join(aus)
+
+
 def leitfaden_erzeugen(api_key: str, modell: str, art: str, daten: dict) -> dict:
     prompt = {"setter": SETTER_PROMPT, "erst": ERST_PROMPT}.get(art, ABSCHLUSS_PROMPT)
     nachricht = "<daten>\n" + json.dumps(daten, ensure_ascii=False)[:5000] + "\n</daten>"
@@ -367,7 +403,10 @@ def leitfaden_erzeugen(api_key: str, modell: str, art: str, daten: dict) -> dict
         try:
             if a < 0 or b < a:
                 raise ValueError("kein JSON")
-            d = json.loads(text[a:b + 1])
+            try:
+                d = json.loads(text[a:b + 1])
+            except ValueError:
+                d = json.loads(_json_reparieren(text[a:b + 1]))
             break
         except ValueError as e:
             if versuch == 2:
