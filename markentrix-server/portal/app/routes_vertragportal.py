@@ -206,7 +206,7 @@ def partner_bestaetigen(zid: str, data: Antworten, request: Request, user: dict 
 
 # ---------------------------------------------------------------- Einarbeitung
 def einarbeitung(cur, pid) -> list:
-    cur.execute("SELECT iban_hinterlegt, vereinbarung_am, leitfaden_gelesen_am, eignung_erforderlich, einfuehrung_am FROM vertriebspartner WHERE id=%s", (pid,))
+    cur.execute("SELECT iban_hinterlegt, vereinbarung_am, leitfaden_gelesen_am, eignung_erforderlich, einfuehrung_am, spielregeln_gelesen_am, uebung_am FROM vertriebspartner WHERE id=%s", (pid,))
     p = cur.fetchone()
     cur.execute("SELECT bool_or(totp_aktiv) AS zf FROM benutzer WHERE vertriebspartner_id=%s", (pid,))
     zf = bool(cur.fetchone()["zf"])
@@ -218,7 +218,7 @@ def einarbeitung(cur, pid) -> list:
         punkte = [{"code": "eignung", "text": "Kurzen Fragebogen ausfüllen (10 Fragen, ca. 5 Minuten)", "erledigt": bool(cur.fetchone()), "link": "#eignung"},
                   {"code": "einfuehrung", "text": "Einführung ins Portal durcharbeiten", "erledigt": bool(p["einfuehrung_am"]), "link": "#einfuehrung"}]
     return punkte + [{"code": "vertrag", "text": "Handelsvertretervertrag unterschrieben", "erledigt": bool(p["vereinbarung_am"]), "link": "#vertrag"},
-            {"code": "leitfaden", "text": "Telefonleitfaden gelesen", "erledigt": bool(p["leitfaden_gelesen_am"]), "link": "#leitfaden"},
+            {"code": "leitfaden", "text": "Telefonleitfaden gelesen", "erledigt": bool(p["leitfaden_gelesen_am"]), "link": "#leitfaden"}, {"code": "spielregeln", "text": "Spielregeln gelesen", "erledigt": bool(p["spielregeln_gelesen_am"]), "link": "#spielregeln"}, {"code": "uebung", "text": "Im Übungsmodus ein Gespräch geübt", "erledigt": bool(p["uebung_am"]), "link": "#uebung"},
             {"code": "zwei_faktor", "text": "Zwei-Faktor-Anmeldung eingerichtet", "erledigt": zf, "link": "#konto"},
             {"code": "iban", "text": "Bankverbindung für die Provision hinterlegt", "erledigt": bool(p["iban_hinterlegt"]), "link": "#konto"},
             {"code": "anruf", "text": "Ersten Anruf im Portal festgehalten", "erledigt": anrufe > 0, "link": "#heute"}]

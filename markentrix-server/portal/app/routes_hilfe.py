@@ -14,18 +14,21 @@ class RueckIn(BaseModel):
     artikel: str | None = Field(default=None, max_length=200)
     geloest: bool
     text: str | None = Field(default=None, max_length=2000)
+    seite: str | None = Field(default=None, max_length=200)
+    geraet: str | None = Field(default=None, max_length=40)
 
 
 @router.post("/hilfe/rueckmeldung")
 def rueckmeldung(data: RueckIn, user: dict = Depends(current_user)):
     rolle = "admin" if user.get("rolle") == "admin" else "vertrieb" if user.get("vertriebspartner_id") else "kunde"
     with tx("system") as cur:
-        cur.execute("""INSERT INTO hilfe_rueckmeldungen (rolle, benutzer_id, kunden_id, vertriebspartner_id, name, email, frage, artikel, geloest, text)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+        cur.execute("""INSERT INTO hilfe_rueckmeldungen (rolle, benutzer_id, kunden_id, vertriebspartner_id, name, email, frage, artikel, geloest, text, seite, geraet)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
                     (rolle, user.get("id"), user.get("kunden_id"), user.get("vertriebspartner_id"), user.get("name"), user.get("email"),
-                     data.frage.strip(), data.artikel, data.geloest, (data.text or "").strip() or None))
+                     data.frage.strip(), data.artikel, data.geloest, (data.text or "").strip() or None, data.seite, data.geraet))
         rid = cur.fetchone()["id"]
         firma = einstellungen.lesen(cur, "firma")
+        erreichbar = str((einstellungen.lesen(cur, "spielregeln") or {}).get("erreichbar") or "")
         wer = user.get("name") or user.get("email") or "?"
         if rolle == "kunde" and user.get("kunden_id"):
             cur.execute("SELECT firma, kundennummer FROM kunden WHERE id=%s", (user["kunden_id"],))
@@ -35,15 +38,15 @@ def rueckmeldung(data: RueckIn, user: dict = Depends(current_user)):
     if not data.geloest and firma.get("email"):
         mailer.senden(firma["email"], f"Hilfe-Suche: Problem nicht gelöst ({rolle})",
                       f"{wer} hat in der Hilfe-Suche ({rolle}) ein Problem nicht lösen können.\n\nFrage: {data.frage}\n"
-                      f"Angezeigte Anleitung: {data.artikel or 'keine passende gefunden'}\nNachricht: {data.text or '-'}\n"
+                      f"Angezeigte Anleitung: {data.artikel or 'keine passende gefunden'}\nNachricht: {data.text or '-'}\nSeite: {data.seite or '-'}, Gerät: {data.geraet or '-'}\n"
                       f"E-Mail der Person: {user.get('email') or '-'}\n\nBitte im Admin-Bereich unter Übersicht → „Hilfe-Rückmeldungen“ ansehen und als erledigt markieren.")
-    return {"ok": True, "id": str(rid)}
+    return {"ok": True, "id": str(rid), "erreichbar": erreichbar}
 
 
 @router.get("/admin/hilfe-rueckmeldungen")
 def liste(user: dict = Depends(require_admin)):
     with tx("system") as cur:
-        cur.execute("""SELECT id, rolle, name, email, frage, artikel, text, erstellt_am FROM hilfe_rueckmeldungen
+        cur.execute("""SELECT id, rolle, name, email, frage, artikel, text, seite, geraet, erstellt_am FROM hilfe_rueckmeldungen
                        WHERE NOT geloest AND status='offen' ORDER BY erstellt_am DESC LIMIT 50""")
         offen = cur.fetchall()
         cur.execute("""SELECT count(*) FILTER (WHERE geloest) AS geloest, count(*) FILTER (WHERE NOT geloest) AS ungeloest

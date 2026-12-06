@@ -1620,6 +1620,40 @@
         "Der Knopf „📋 Leitfaden“ oben im Lead öffnet den Gesprächsleitfaden als Blatt, ohne die Seite zu verlassen.",
         "Gibt es noch keinen, erstellst du ihn dort mit einem Tipp (KI-Entwurf)."
       ]
+    },
+    {
+      "t": "Vertriebsstart vorbereiten: Startcheck, Mail-Check, Kurzbericht",
+      "k": "startcheck mail-check kurzbericht tagesbericht vertriebsstart bereit prüfen ampel",
+      "wo": "Einstellungen",
+      "l": "#einstellungen",
+      "s": [
+        "Im Bereich Einstellungen steht der „Startcheck Vertrieb“: eine reine Ansicht mit Ampel je Punkt (Mail-Versand, Empfänger-Adresse, aktive Vertriebler, Einladungen, Spielregeln, Terminbuchung, Videolink, Lead-Verteilung, Mail-Freigabe, Kurzbericht). Rot heißt: vorher erledigen. Gelb heißt: bewusst entscheiden.",
+        "Der „Mail-Check vor dem Start“ schickt dir fünf Beispielmails (Einladung, Willkommen, Closer-Zuteilung, Nachfass-Erinnerung, Gesprächserinnerung) und zeigt, ob SPF/DKIM/DMARC der Absender-Domain stimmen. Prüfe, ob sie im Spam landen.",
+        "Der „Tägliche Kurzbericht Vertrieb“ (Standard aus) schickt dir werktags zur gewählten Uhrzeit eine Mail: Anrufe, erreicht, Termine, Angebote und überfällige Wiedervorlagen je Vertriebler und wer heute keinen Anruf festgehalten hat. Mit „Probe-Bericht jetzt senden“ siehst du ihn sofort.",
+        "Nicht prüfbar vom Portal: Anwaltsprüfung, externes Backup, externer Uptime-Monitor und ein echter Probe-Termin mit echter Mail."
+      ]
+    },
+    {
+      "t": "Spielregeln, Erreichbarkeit und Einführungsvideo pflegen",
+      "k": "spielregeln erreichbarkeit einführungsvideo datenschutz was sagen regeln vertriebler texte",
+      "wo": "Einstellungen → Spielregeln für Vertriebler",
+      "l": "#einstellungen",
+      "s": [
+        "Fünf Textblöcke (Ablauf, Was du sagen darfst, Datenschutz, Nach dem Termin, Wenn du Hilfe brauchst) pflegst du unter Einstellungen → Spielregeln für Vertriebler. Leere Blöcke werden nicht angezeigt.",
+        "Der Startentwurf ist neutral. Lass besonders Datenschutz und Ansprache vom Anwalt prüfen.",
+        "„Erreichbarkeit des Teams“ steht in der Willkommensmail und im Hilfe-Dialog. Der Videolink (https) erscheint auf der Seite „Spielregeln“.",
+        "Vertriebler bestätigen die Spielregeln per Knopf. In der Einarbeitungs-Checkliste (Admin → Vertrieb, Vertriebler öffnen) siehst du „Spielregeln gelesen“ und „Im Übungsmodus ein Gespräch geübt“. Beides ist nur eine Anzeige, es sperrt nichts."
+      ]
+    },
+    {
+      "t": "Fehlermeldungen aus der Hilfe lesen (Seite und Gerät)",
+      "k": "hilfe rückmeldung fehler problem seite gerät handy meldung nicht gelöst",
+      "wo": "Übersicht → Hilfe-Rückmeldungen",
+      "l": "#start",
+      "s": [
+        "Wer in der Hilfe „Nein, noch nicht“ wählt, beschreibt kurz, was passiert ist. Seite und Gerät (Handy, Tablet, Computer) schickt das Portal automatisch mit.",
+        "Du siehst beides in der Übersicht unter „Hilfe-Rückmeldungen“ und in der Mail an das Team. So kannst du den Fehler nachstellen. Nach der Bearbeitung klickst du „Erledigt“."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

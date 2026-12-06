@@ -1015,6 +1015,18 @@
         "Der Balken auf „Heute“ und die Zeile im Anruf-Modus zeigen, wie viele Anrufe heute schon festgehalten sind.",
         "Beim Erreichen kommt einmal pro Tag eine Meldung. Das Wochenziel änderst du unter „Meine Zahlen“."
       ]
+    },
+    {
+      "t": "Spielregeln lesen und bestätigen",
+      "k": "spielregeln regeln lesen bestätigen erreichbar video einarbeitung checkliste übung",
+      "wo": "Menü → Spielregeln",
+      "l": "#spielregeln",
+      "s": [
+        "Unter „Spielregeln“ stehen die wichtigsten Regeln: Ablauf, was du sagen darfst, Datenschutz, was nach dem Termin zu tun ist und wo du Hilfe bekommst.",
+        "Mit „Habe ich gelesen“ bestätigst du es. Das erscheint in deiner Einarbeitungs-Checkliste auf „Heute“.",
+        "Dort steht auch, wann das Team erreichbar ist, und eventuell ein Einführungsvideo.",
+        "Der zweite neue Punkt der Checkliste ist „Im Übungsmodus ein Gespräch geübt“: Er wird abgehakt, sobald du im Anruf-Modus das nächste Übungsbeispiel startest."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",

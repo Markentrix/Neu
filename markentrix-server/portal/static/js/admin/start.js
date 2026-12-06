@@ -256,7 +256,7 @@ function hilfeKarte(d) {
   return h('div', { class: 'card' }, h('h2', {}, 'Hilfe-Rückmeldungen', d.offen.length ? h('span', { class: 'badge', style: 'margin-left:8px' }, d.offen.length) : ''),
     h('p', { class: 'small muted' }, 'Letzte 30 Tage: ' + d.geloest_30 + ' Mal geholfen, ' + d.ungeloest_30 + ' Mal nicht. Hier stehen Fragen, bei denen die Hilfe-Suche nicht reichte.'), m,
     d.offen.length ? h('ul', { class: 'prio' }, d.offen.map(z => h('li', {}, h('span', { class: 'pill warn' }, z.rolle),
-      h('div', { class: 'pt' }, h('b', {}, z.frage), h('span', { class: 'small muted' }, [z.name, z.email, z.artikel ? 'Anleitung: ' + z.artikel : 'keine Anleitung gefunden', z.text].filter(Boolean).join(' · '))),
+      h('div', { class: 'pt' }, h('b', {}, z.frage), h('span', { class: 'small muted' }, [z.name, z.email, z.artikel ? 'Anleitung: ' + z.artikel : 'keine Anleitung gefunden', z.text, z.seite && 'Seite: ' + z.seite, z.geraet].filter(Boolean).join(' · '))),
       h('button', { class: 'btn sec small', onclick: async (e) => { try { await api('/api/admin/hilfe-rueckmeldungen/' + z.id + '/erledigt', { method: 'POST' }); e.target.closest('li').remove(); } catch (x) { m.replaceChildren(h('div', { class: 'msg err' }, x.message)); } } }, 'Erledigt')))) : h('p', { class: 'small muted' }, '✓ Keine offenen Rückmeldungen.'));
 }
 function ablaeufeUebersicht(ab) {

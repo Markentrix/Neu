@@ -15,15 +15,15 @@ import { leitfadenKarte } from './leitfaeden.js';
 import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbogen.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
-import { eignungSeite, einfuehrungSeite } from './eignung.js';
+import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { spielregelnSeite } from './spielregeln.js';
 import { hilfeSuche } from './hilfe.js';
 
 const root = document.getElementById('app');
 let start = null;
-const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebotsanfragen'], ['leitfaden', 'Leitfaden'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['konto', 'Konto']];
+const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebotsanfragen'], ['leitfaden', 'Leitfaden'], ['spielregeln', 'Spielregeln'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['konto', 'Konto']];
 
 /** @type {[string, string[]][]} */
-const NAV_GRUPPEN = [['Mein Tag', ['heute', 'leads', 'pipeline', 'angebote']], ['Zahlen & Lernen', ['uebersicht', 'leitfaden', 'uebung']], ['Kunden & Geld', ['kunden', 'provisionen', 'vertrag', 'konto', 'willkommen']]];
+const NAV_GRUPPEN = [['Mein Tag', ['heute', 'leads', 'pipeline', 'angebote']], ['Zahlen & Lernen', ['uebersicht', 'leitfaden', 'spielregeln', 'uebung']], ['Kunden & Geld', ['kunden', 'provisionen', 'vertrag', 'konto', 'willkommen']]];
 
 function gerüst(aktiv, inhalt) {
   const gruppen = NAV_GRUPPEN.map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
@@ -195,13 +195,13 @@ V.uebung = async () => {
     u.antworten.map(([frage, antwort]) => { const box = h('div', { class: 'msg ok', hidden: true }, antwort);
       return h('div', {}, h('button', { class: 'btn sec', style: 'margin:4px 0', onclick: () => { box.hidden = !box.hidden; } }, frage), box); }),
     h('p', { class: 'small muted' }, 'Danach: Im echten Betrieb trägst du das Ergebnis unter „Heute anrufen“ ein (Nicht erreicht, Gesprochen …, Termin …, Kein Interesse). Hier wird nichts gespeichert.'),
-    h('button', { class: 'btn', onclick: () => zeigen(UEBUNG[(UEBUNG.indexOf(u) + 1) % UEBUNG.length]) }, 'Nächstes Übungsbeispiel')));
+    h('button', { class: 'btn', onclick: () => { api('/api/vertrieb/einarbeitung/uebung-gemacht', { method: 'POST', leise: true }).catch(() => {}); zeigen(UEBUNG[(UEBUNG.indexOf(u) + 1) % UEBUNG.length]); } }, 'Nächstes Übungsbeispiel')));
   zeigen(UEBUNG[0]);
   return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h2', {}, 'Übungsmodus'),
     h('p', {}, 'Hier übst du Gespräche mit erfundenen Betrieben. Es wird nichts gespeichert, niemand wird angerufen und die Zahlen in „Meine Zahlen“ bleiben unverändert.')), wahl);
 };
 V.eignung = eignungSeite;
-V.einfuehrung = einfuehrungSeite;
+V.einfuehrung = einfuehrungSeite; V.spielregeln = spielregelnSeite;
 V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung'); return h('div', { class: 'stack' }, checkKarte(e, false), await anleitungSeite('vertrieb')); };
 { const heuteOrig = V.heute;
   V.heute = async () => { const [el, e] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true }))]); return e.fertig ? el : h('div', { class: 'stack' }, checkKarte(e, true), el); }; }

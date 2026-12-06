@@ -109,25 +109,28 @@ def _senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | N
 
 
 SIGNATUR = "\n\nViele Grüße\nIhr Markentrix-Team"
+SIGNATUR_DU = "\n\nViele Grüße\nDein Markentrix-Team"   # Vertriebler duzen wir, Kunden und Leads siezen wir
 
 
 def einladung(an: str, name: str | None, link: str, rolle: str, tage: int, anhang: tuple[str, bytes, str] | None = None) -> tuple[bool, str]:
     hallo = f"Hallo {name}," if name else "Hallo,"
+    du = rolle == "vertrieb"   # Vertriebler duzen wir (wie im Vertriebsportal), Kunden siezen wir
     if rolle == "kunde":
         wofuer = "Ihr Zugang zum Markentrix-Kundenportal ist eingerichtet."
-    elif rolle == "vertrieb":
-        wofuer = ("Ihr Zugang zum Markentrix-Vertriebsportal ist eingerichtet. Dort sehen Sie Ihre Leads, halten fest, wer angerufen wurde oder einen Termin hat, "
-                  "und behalten Ihre Kunden und Provisionen im Blick.")
+    elif du:
+        wofuer = ("Dein Zugang zum Markentrix-Vertriebsportal ist eingerichtet. Dort siehst du deine Leads, hältst fest, wer angerufen wurde oder einen Termin hat, "
+                  "und behältst deine Kunden und Provisionen im Blick.")
     else:
         wofuer = "Ihr Zugang zum Markentrix-Portal ist eingerichtet."
-    text = (f"{hallo}\n\n{wofuer}\n\nBitte legen Sie über diesen Link Ihr Passwort fest "
-            f"(der Link ist {tage} Tage gültig und nur einmal nutzbar):\n\n{link}\n\n"
-            f"Danach melden Sie sich mit dieser E-Mail-Adresse unter {config.BASE_URL} an.\n\n"
-            "Tipp: Am Handy können Sie das Portal wie eine App nutzen. Öffnen Sie es dazu auf Android in Google Chrome "
-            "bzw. auf dem iPhone in Safari. Nach der Anmeldung zeigt Ihnen das Portal in wenigen Schritten mit Bildern, wie die Installation geht "
-            "(Android: Menü ⋮ → „App installieren“, iPhone: Teilen → „Zum Home-Bildschirm“)."
-            + ("\n\nIm Anhang finden Sie die Anleitung als PDF. Sie steht auch jederzeit im Portal zum Herunterladen bereit." if anhang else "") + SIGNATUR)
-    return senden(an, "Ihr Zugang zum Markentrix-Vertriebsportal" if rolle == "vertrieb" else "Ihr Zugang zum Markentrix-Portal", text, anhang=anhang)
+    text = (f"{hallo}\n\n{wofuer}\n\nBitte lege über diesen Link dein Passwort fest " if du else f"{hallo}\n\n{wofuer}\n\nBitte legen Sie über diesen Link Ihr Passwort fest ")
+    text += (f"(der Link ist {tage} Tage gültig und nur einmal nutzbar):\n\n{link}\n\n"
+             + (f"Danach meldest du dich mit dieser E-Mail-Adresse unter {config.BASE_URL} an.\n\n" if du else f"Danach melden Sie sich mit dieser E-Mail-Adresse unter {config.BASE_URL} an.\n\n")
+             + ("Tipp: Am Handy kannst du das Portal wie eine App nutzen. Öffne es dazu auf Android in Google Chrome bzw. auf dem iPhone in Safari. Nach der Anmeldung zeigt dir das Portal in wenigen Schritten mit Bildern, wie die Installation geht "
+                if du else "Tipp: Am Handy können Sie das Portal wie eine App nutzen. Öffnen Sie es dazu auf Android in Google Chrome bzw. auf dem iPhone in Safari. Nach der Anmeldung zeigt Ihnen das Portal in wenigen Schritten mit Bildern, wie die Installation geht ")
+             + "(Android: Menü ⋮ → „App installieren“, iPhone: Teilen → „Zum Home-Bildschirm“)."
+             + (("\n\nIm Anhang findest du die Anleitung als PDF. Sie steht auch jederzeit im Portal zum Herunterladen bereit." if du else "\n\nIm Anhang finden Sie die Anleitung als PDF. Sie steht auch jederzeit im Portal zum Herunterladen bereit.") if anhang else "")
+             + (SIGNATUR_DU if du else SIGNATUR))
+    return senden(an, "Dein Zugang zum Markentrix-Vertriebsportal" if du else "Ihr Zugang zum Markentrix-Portal", text, anhang=anhang)
 
 
 def passwort_zuruecksetzen(an: str, link: str) -> tuple[bool, str]:
@@ -296,7 +299,7 @@ def vertrieb_nachfassen(an: str, name: str | None, leads: list) -> tuple[bool, s
         zeilen.append(f"- {l['firma']}" + (f" ({l['ort']})" if l["ort"] else "") + f": {wann}")
     mehr = f"\n… und {len(leads) - 10} weitere" if len(leads) > 10 else ""
     text = (f"Guten Morgen {(name or '').split()[0] if name else ''},\n\nheute warten {len(leads)} Leads auf dein Nachfassen:\n\n" + "\n".join(zeilen) + mehr +
-            f"\n\nIm Portal (Heute anrufen) kannst du direkt anrufen und das Ergebnis festhalten: {config.BASE_URL}/vertrieb#heute\n\nDiese Erinnerung kannst du im Portal unter „Konto“ ausschalten." + SIGNATUR)
+            f"\n\nIm Portal (Heute anrufen) kannst du direkt anrufen und das Ergebnis festhalten: {config.BASE_URL}/vertrieb#heute\n\nDiese Erinnerung kannst du im Portal unter „Konto“ ausschalten." + SIGNATUR_DU)
     return senden(an, f"Heute nachfassen: {len(leads)} Leads", text)
 
 

@@ -42,16 +42,16 @@ const za = (sie, du) => sieAnrede ? sie : du;
 function rueckfrage(frage, artikel, direkt = false) {
   const box = h('div', { class: 'card', style: 'margin-top:12px' });
   const senden = async (geloest, text) => {
-    try { await api('/api/hilfe/rueckmeldung', { method: 'POST', body: { frage, artikel: artikel || null, geloest, text: text || null } }); return true; }
+    try { const r = await api('/api/hilfe/rueckmeldung', { method: 'POST', body: { frage, artikel: artikel || null, geloest, text: text || null, seite: (location.hash || location.pathname).slice(0, 200), geraet: innerWidth < 700 ? 'Handy' : innerWidth < 1100 ? 'Tablet' : 'Computer' } }); return r; }
     catch (x) { box.append(h('div', { class: 'msg err' }, x.message)); return false; }
   };
   const start = () => box.replaceChildren(h('b', {}, za('Ist Ihr Problem damit gelöst?', 'Ist dein Problem damit gelöst?')),
     h('p', {}, h('button', { class: 'btn', onclick: async () => { if (await senden(true)) box.replaceChildren(h('div', { class: 'msg ok' }, 'Schön, danke für die Rückmeldung.')); } }, 'Ja, gelöst'), ' ',
       h('button', { class: 'btn sec', onclick: nein }, 'Nein, noch nicht')));
   const nein = () => {
-    const t = h('textarea', { rows: 3, style: 'width:100%', 'aria-label': 'Was klappt nicht?', placeholder: 'Was klappt nicht? Bitte kurz beschreiben, dann meldet sich das Team.' });
+    const t = h('textarea', { rows: 3, style: 'width:100%', 'aria-label': 'Was klappt nicht?', placeholder: za('Was wollten Sie tun, und was ist passiert? Seite und Gerät schicken wir automatisch mit.', 'Was wolltest du tun, und was ist passiert? Seite und Gerät schicken wir automatisch mit.') });
     box.replaceChildren(h('b', {}, 'Das tut uns leid.'), h('p', { class: 'small muted' }, za('Wir geben Ihre Frage direkt an das Markentrix-Team weiter.', 'Wir geben deine Frage direkt an das Markentrix-Team weiter.')), t,
-      h('p', {}, h('button', { class: 'btn', onclick: async () => { if (await senden(false, t.value)) box.replaceChildren(h('div', { class: 'msg ok' }, za('Danke, das Team wurde informiert und meldet sich bei Ihnen.', 'Danke, das Team wurde informiert und meldet sich bei dir.'))); } }, 'An das Team senden')));
+      h('p', {}, h('button', { class: 'btn', onclick: async () => { const r = await senden(false, t.value); if (r) box.replaceChildren(h('div', { class: 'msg ok' }, za('Danke, das Team wurde informiert und meldet sich bei Ihnen.', 'Danke, das Team wurde informiert und meldet sich bei dir.') + (r.erreichbar ? ' Erreichbar: ' + r.erreichbar : ''))); } }, 'An das Team senden')));
   };
   if (direkt) nein(); else start();
   return box;

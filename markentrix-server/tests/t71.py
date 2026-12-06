@@ -122,15 +122,15 @@ chk("Vereinbarungsdatum gesetzt",sql(f"select vereinbarung_am from vertriebspart
 chk("Team-Mail",len(mail_an(ADM,"Handelsvertretervertrag bestätigt"))>=1)
 chk("Datei abrufbar, fremde nicht",v.get(f"/api/vertrieb/vertrag/{hid}/datei").content.startswith(b"%PDF") and cA.get(f"/api/vertrieb/vertrag/{hid}/datei").status_code in (401,403))
 # ---- Einarbeitung und Leitfaden
-e=v.get("/api/vertrieb/einarbeitung").json(); chk("Checkliste: Vertrag erledigt, Rest offen",len(e["punkte"])==7 and [x["code"] for x in e["punkte"] if x["erledigt"]]==["vertrag"] and not e["fertig"],e)
+e=v.get("/api/vertrieb/einarbeitung").json(); chk("Checkliste: Vertrag erledigt, Rest offen",len(e["punkte"])==9 and [x["code"] for x in e["punkte"] if x["erledigt"]]==["vertrag"] and not e["fertig"],e)
 chk("Leitfaden gelesen",v.post("/api/vertrieb/einarbeitung/leitfaden-gelesen").status_code==200 and "leitfaden" in [x["code"] for x in v.get("/api/vertrieb/einarbeitung").json()["punkte"] if x["erledigt"]])
-chk("Admin sieht die Einarbeitung",len(a.get(f"/api/admin/vertrieb/partner/{pid}/einarbeitung").json()["punkte"])==7 and a.get("/api/admin/vertrieb/partner/xyz/einarbeitung").status_code==404 and v.get(f"/api/admin/vertrieb/partner/{pid}/einarbeitung").status_code==403)
+chk("Admin sieht die Einarbeitung",len(a.get(f"/api/admin/vertrieb/partner/{pid}/einarbeitung").json()["punkte"])==9 and a.get("/api/admin/vertrieb/partner/xyz/einarbeitung").status_code==404 and v.get(f"/api/admin/vertrieb/partner/{pid}/einarbeitung").status_code==403)
 t=v.get("/api/vertrieb/telefonleitfaden-text").json(); chk("Leitfaden als Text (18 Seiten, durchsuchbar)",len(t["seiten"])==18 and sum(len(s["text"]) for s in t["seiten"])>5000)
 chk("Leitfaden-Text nur für Vertriebler",cA.get("/api/vertrieb/telefonleitfaden-text").status_code in (401,403) and httpx.get(B+"/api/vertrieb/telefonleitfaden-text",headers=H).status_code in (401,403))
 # ---- Übersicht
 u=a.get("/api/admin/vertragsdokumente/uebersicht").json(); ka={x["id"]:x for x in u["kunden"]}; pa={x["id"]:x for x in u["partner"]}
 chk("Übersicht Kunden: AVV fehlt, Referenz widerrufen / wartet",not ka[kA]["avv_ok"] and ka[kA]["referenz"]["stand"]=="widerrufen" and ka[kB]["referenz"]["stand"]=="gesendet",ka.get(kA))
-chk("Übersicht Vertriebler: Vertrag liegt vor, Einarbeitung 2 von 7",pa[pid]["vertrag"]["stand"]=="unterschrieben" and pa[pid]["einarbeitung_erledigt"]==2 and pa[pid]["einarbeitung_gesamt"]==7,pa.get(pid))
+chk("Übersicht Vertriebler: Vertrag liegt vor, Einarbeitung 2 von 9",pa[pid]["vertrag"]["stand"]=="unterschrieben" and pa[pid]["einarbeitung_erledigt"]==2 and pa[pid]["einarbeitung_gesamt"]==9,pa.get(pid))
 chk("Übersicht nur für Admins",cA.get("/api/admin/vertragsdokumente/uebersicht").status_code==403 and v.get("/api/admin/vertragsdokumente/uebersicht").status_code==403)
 # ---- Oberfläche
 import asyncio
@@ -155,7 +155,7 @@ async def main():
         pv=await seite(f"nora{sfx}@v.de","NoraPasswort123456","vertrieb",420); await pv.goto(B+"/vertrieb#vertrag"); await pv.reload(); await pv.wait_for_selector("h2:has-text('Mein Handelsvertretervertrag')",timeout=8000)
         chk("UI Vertrieb: Vertrag bestätigt, Download",await pv.get_by_text("online im Portal").count()>=1 and await pv.get_by_role("link",name="Vertrag ansehen").count()==1)
         await pv.goto(B+"/vertrieb#willkommen"); await pv.reload(); await pv.wait_for_selector("h2:has-text('Deine Startcheckliste')",timeout=8000)
-        chk("UI Vertrieb: Checkliste mit erledigten Punkten",await pv.locator("li:has-text('✅')").count()==2 and await pv.locator("li:has-text('⬜')").count()==5)
+        chk("UI Vertrieb: Checkliste mit erledigten Punkten",await pv.locator("li:has-text('✅')").count()==2 and await pv.locator("li:has-text('⬜')").count()==7)
         await pv.goto(B+"/vertrieb#leitfaden"); await pv.reload(); await pv.wait_for_selector("h2:has-text('Im Leitfaden suchen')",timeout=8000)
         await pv.fill("main .card input[type=search]","Einwand"); await pv.wait_for_timeout(400)
         chk("UI Vertrieb: Suche liefert Treffer mit Seitenangabe",await pv.get_by_text("Seite ").count()>=1)

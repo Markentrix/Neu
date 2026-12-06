@@ -79,7 +79,7 @@ def closer_zuteilen(lid: str, data: CloserIn, user: dict = Depends(require_admin
         push.senden(meldung[0], "Neuer Lead für dich", f"{meldung[2]}: Du bist als Closer zugeteilt. Übergabe und Gesprächstermin stehen im Lead.", f"/vertrieb#lead/{lid}", f"closer-{lid}")
         push.senden(meldung[1], "Closer zugeteilt", f"{meldung[2]}: {meldung[4]} übernimmt das Gespräch.", f"/vertrieb#lead/{lid}", f"closer-{lid}")
         if meldung[3]:
-            mailer.senden(meldung[3], f"Neuer Lead für dich: {meldung[2]}", f"Hallo {meldung[4]},\n\nDir wurde der Lead „{meldung[2]}“ als Closer zugeteilt. Die Übergabe mit allen Infos und den Gesprächstermin findest du im Portal:\n{config.BASE_URL}/vertrieb#lead/{lid}\n\nIhr Markentrix-Team")
+            mailer.senden(meldung[3], f"Neuer Lead für dich: {meldung[2]}", f"Hallo {meldung[4]},\n\nDir wurde der Lead „{meldung[2]}“ als Closer zugeteilt. Die Übergabe mit allen Infos und den Gesprächstermin findest du im Portal:\n{config.BASE_URL}/vertrieb#lead/{lid}\n\nViele Grüße\nDein Markentrix-Team")
     return {"ok": True}
 
 
