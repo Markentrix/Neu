@@ -317,12 +317,20 @@ export function mehrMenue(...knoepfe) {
 // Gesprächsleitfaden (KI) für einen Lead: zeigt den gespeicherten Entwurf, Knopf erzeugt oder erneuert ihn
 export function skriptKarte(skript, skriptAm, url) {
   const m = h('div'), box = h('div');
-  const zeige = (s) => box.replaceChildren(
-    h('h3', {}, 'Einstieg'), h('p', {}, s.einstieg),
-    s.fragen.length ? [h('h3', {}, 'Fragen'), h('ul', {}, s.fragen.map(f => h('li', {}, f)))] : '',
+  const zeige = (s) => box.replaceChildren(...[
+    s.aufhaenger ? [h('h3', {}, 'Warum dieser Betrieb'), h('p', {}, s.aufhaenger)] : null,
+    h('h3', {}, 'Einstieg (wörtlich)'), h('p', {}, s.einstieg),
+    (s.fragen || []).length ? [h('h3', {}, 'Fragen an den Betrieb'), h('ul', {}, s.fragen.map(f => typeof f === 'string' ? h('li', {}, f)
+      : h('li', {}, h('b', {}, f.frage), f.warum ? h('span', { class: 'muted' }, ' – ' + f.warum) : null)))] : null,
     h('h3', {}, 'Was Markentrix für den Betrieb tun kann'), h('p', {}, s.nutzen),
-    s.einwaende.length ? [h('h3', {}, 'Wenn der Kunde sagt …'), s.einwaende.map(e => h('p', {}, h('b', {}, '„' + e.einwand + '“'), h('br'), e.antwort))] : '',
-    h('h3', {}, 'Abschluss'), h('p', {}, s.abschluss));
+    (s.einwaende || []).length ? [h('h3', {}, 'Einwände und was Sie sagen'), ...s.einwaende.map(e => h('div', { class: 'card', style: 'margin:8px 0;padding:10px 12px' },
+      h('p', { style: 'margin:0 0 4px' }, h('b', {}, 'Kunde: '), '„' + e.einwand + '“'),
+      h('p', { style: 'margin:0 0 4px' }, h('b', {}, 'Sie: '), e.antwort),
+      e.rueckfrage ? h('p', { class: 'small muted', style: 'margin:0' }, 'Rückfrage: ' + e.rueckfrage) : null))] : null,
+    h('h3', {}, 'Abschluss (wörtlich)'), h('p', {}, s.abschluss),
+    s.wenn_nein ? [h('h3', {}, 'Bei einem klaren Nein'), h('p', {}, s.wenn_nein)] : null,
+    (s.nicht_sagen || []).length ? [h('h3', {}, 'Lieber nicht sagen'), h('ul', {}, s.nicht_sagen.map(x => h('li', {}, x)))] : null,
+  ].flat().filter(Boolean));
   if (skript) zeige(skript);
   const knopf = h('button', { class: 'btn sec small', onclick: async () => { knopf.disabled = true; melde(m, 'Wird erstellt …', 'info');
     try { zeige(await api(url, { method: 'POST' })); melde(m, 'Neuer Entwurf erstellt.', 'ok'); } catch (x) { melde(m, x.message); } knopf.disabled = false; } }, skript ? 'Neu erstellen' : 'Gesprächsleitfaden erstellen');

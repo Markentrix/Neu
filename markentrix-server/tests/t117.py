@@ -27,6 +27,11 @@ except Exception as ex: chk("Leitfaden: gerade Anführungszeichen in KI-Text wer
 ki.fragen=lambda *a,**k:('{"einstieg":"Guten Tag, ich rufe wegen "Ihrer" Website an","fragen":["Wie "läuft" es?"]\n"nutzen":"n","einwaende":[{"einwand":"teuer","antwort":"a"}\n{"einwand":"keine Zeit","antwort":"b"}],"abschluss":"ok"}',1,1)
 try: r=ki.skript_entwurf("k","m",{"firma":"X"}); chk("Gesprächsleitfaden (Lead): kaputtes JSON wird repariert",'"Ihrer"' in r["einstieg"] and len(r["einwaende"])==2 and r["abschluss"]=="ok",r)
 except Exception as ex: chk("Gesprächsleitfaden (Lead): kaputtes JSON wird repariert",False,repr(ex))
+ki.fragen=lambda *a,**k:(json.dumps({"aufhaenger":"4,7 Sterne bei 120 Bewertungen","einstieg":"Guten Tag, [Ihr Name] von Markentrix","fragen":[{"frage":"Wie kommen Anfragen rein?","warum":"Ist-Stand"},"Alte Frage als Text"],"nutzen":"n",
+  "einwaende":[{"einwand":"Haben schon eine Website","antwort":"Gut, dann prüfen wir nur","rueckfrage":"Wer pflegt sie?"}]*7+[{"einwand":"x"}]*3,"abschluss":"a","wenn_nein":"Alles klar, danke","nicht_sagen":["Preise"]*5}),1,1)
+r=ki.skript_entwurf("k","m",{"firma":"X"})
+chk("Gesprächsleitfaden: neue Felder (Aufhänger, Rückfrage, Ausstieg) kommen an",r["aufhaenger"] and r["wenn_nein"] and r["einwaende"][0]["rueckfrage"]=="Wer pflegt sie?" and len(r["einwaende"])==8 and len(r["nicht_sagen"])==4,r)
+chk("Gesprächsleitfaden: Fragen als Text oder Objekt werden vereinheitlicht",r["fragen"][0]["warum"]=="Ist-Stand" and r["fragen"][1]=={"frage":"Alte Frage als Text","warum":""},r["fragen"])
 ki.fragen=lambda *a,**k:('{"einordnung":"Gut "so"","schritte":["a"]}',1,1)
 try: r=ki.bericht_entwurf("k","m","F",None,{}); chk("Berichtsentwurf: kaputtes JSON wird repariert",'"so"' in r["einordnung"],r)
 except Exception as ex: chk("Berichtsentwurf: kaputtes JSON wird repariert",False,repr(ex))
