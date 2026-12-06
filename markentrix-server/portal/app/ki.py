@@ -148,6 +148,25 @@ def uebersetzen(api_key: str, modell: str, texte: dict, ziele: list) -> tuple[di
     return ergebnis, ein, aus
 
 
+def json_fragen(api_key: str, modell: str, prompt: str, nachricht: str, max_tokens: int) -> dict:
+    """Fragt die KI nach einem JSON-Objekt. Kaputtes JSON wird repariert, sonst bis zu dreimal neu angefragt."""
+    for versuch in range(3):
+        zusatz = " WICHTIG: Gültiges JSON. Innerhalb von Texten niemals gerade Anführungszeichen (\") verwenden, sondern ‚einfache‘ oder „deutsche“ Zeichen; keine Zeilenumbrüche in Texten." if versuch else ""
+        text, _e, _a = fragen(api_key, modell, prompt + zusatz, [{"role": "user", "content": nachricht}], max_tokens)
+        a, b = text.find("{"), text.rfind("}")
+        try:
+            if a < 0 or b < a:
+                raise ValueError("kein JSON")
+            try:
+                return json.loads(text[a:b + 1])
+            except ValueError:
+                return json.loads(_json_reparieren(text[a:b + 1]))
+        except ValueError as e:
+            if versuch == 2:
+                raise KIFehler(f"Die KI-Antwort war kein lesbares JSON ({e}). Anfang der Antwort: {text[:160]!r}") from e
+    raise KIFehler("Keine Antwort der KI.")  # unerreichbar
+
+
 BERICHT_PROMPT = ("Du bist Berichts-Assistent einer Marketing- und Automatisierungsagentur (Markentrix). Schreibe für den Monatsbericht eines Kunden "
                   "eine kurze, ehrliche Einordnung der Zahlen (3 bis 5 Sätze, Sie-Form, sachlich, keine Übertreibungen) und 2 bis 4 konkrete nächste Schritte der Agentur. "
                   "Nutze ausschließlich die gelieferten Zahlen. Erfinde keine Zahlen, keine Ursachen als Tatsachen und keine Versprechen. "
@@ -156,9 +175,7 @@ BERICHT_PROMPT = ("Du bist Berichts-Assistent einer Marketing- und Automatisieru
 
 def bericht_entwurf(api_key: str, modell: str, firma: str, branche: str | None, daten: dict) -> dict:
     nachricht = f"<daten>\nKunde: {firma}\nBranche: {branche or 'unbekannt'}\n{json.dumps(daten, ensure_ascii=False)}\n</daten>"
-    text, _ein, _aus = fragen(api_key, modell, BERICHT_PROMPT, [{"role": "user", "content": nachricht}], 900)
-    a, b = text.find("{"), text.rfind("}")
-    d = json.loads(text[a:b + 1])
+    d = json_fragen(api_key, modell, BERICHT_PROMPT, nachricht, 900)
     schritte = [str(x).strip()[:400] for x in d.get("schritte", []) if str(x).strip()][:5]
     return {"einordnung": str(d.get("einordnung", "")).strip()[:3000], "schritte": schritte}
 
@@ -175,9 +192,7 @@ SKRIPT_PROMPT = ("Du bist Gesprächs-Assistent für Vertriebsmitarbeiter der Mar
 def skript_entwurf(api_key: str, modell: str, lead: dict) -> dict:
     felder = {k: lead.get(k) for k in ("firma", "branche", "gruppe", "ort", "website", "notiz", "verlauf", "website_check") if lead.get(k)}
     nachricht = "<daten>\n" + json.dumps(felder, ensure_ascii=False)[:2500] + "\n</daten>"
-    text, _e, _a = fragen(api_key, modell, SKRIPT_PROMPT, [{"role": "user", "content": nachricht}], 1100)
-    a, b = text.find("{"), text.rfind("}")
-    d = json.loads(text[a:b + 1])
+    d = json_fragen(api_key, modell, SKRIPT_PROMPT, nachricht, 1600)
     kurz = lambda x, n: str(x or "").strip()[:n]
     return {"einstieg": kurz(d.get("einstieg"), 700), "fragen": [kurz(x, 300) for x in (d.get("fragen") or [])][:4], "nutzen": kurz(d.get("nutzen"), 700),
             "einwaende": [{"einwand": kurz(e.get("einwand"), 200), "antwort": kurz(e.get("antwort"), 500)} for e in (d.get("einwaende") or []) if isinstance(e, dict)][:4],
@@ -394,23 +409,7 @@ def _json_reparieren(t: str) -> str:
 def leitfaden_erzeugen(api_key: str, modell: str, art: str, daten: dict) -> dict:
     prompt = {"setter": SETTER_PROMPT, "erst": ERST_PROMPT}.get(art, ABSCHLUSS_PROMPT)
     nachricht = "<daten>\n" + json.dumps(daten, ensure_ascii=False)[:5000] + "\n</daten>"
-    d = None
-    for versuch in range(3):
-        # Zusatz gegen den häufigsten Fehler: gerade Anführungszeichen mitten in Texten machen das JSON kaputt.
-        zusatz = " WICHTIG: Gültiges JSON. Innerhalb von Texten niemals gerade Anführungszeichen (\") verwenden, sondern ‚einfache‘ oder „deutsche“ Zeichen; keine Zeilenumbrüche in Texten." if versuch else ""
-        text, _e, _a = fragen(api_key, modell, prompt + zusatz, [{"role": "user", "content": nachricht}], 3000)
-        a, b = text.find("{"), text.rfind("}")
-        try:
-            if a < 0 or b < a:
-                raise ValueError("kein JSON")
-            try:
-                d = json.loads(text[a:b + 1])
-            except ValueError:
-                d = json.loads(_json_reparieren(text[a:b + 1]))
-            break
-        except ValueError as e:
-            if versuch == 2:
-                raise KIFehler(f"Die KI-Antwort war kein lesbares JSON ({e}). Anfang der Antwort: {text[:160]!r}") from e
+    d = json_fragen(api_key, modell, prompt, nachricht, 3000)
     if art == "setter":
         return {"ziel": str(d.get("ziel") or "")[:400], "eroeffnung": str(d.get("eroeffnung") or "")[:800], "fragen": _paare(d.get("fragen"), "frage", "warum", 7, 300, 300),
                 "kundenfragen": _paare(d.get("kundenfragen"), "frage", "antwort", 6, 300, 700), "einwaende": _paare(d.get("einwaende"), "einwand", "antwort", 5, 250, 600),
