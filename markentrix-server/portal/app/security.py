@@ -98,7 +98,7 @@ def current_user(request: Request) -> dict:
         raise HTTPException(401, "Nicht angemeldet.")
     with tx("system") as cur:
         cur.execute(
-            """SELECT b.id, b.email, b.name, b.rolle, b.kunden_id, b.vertriebspartner_id, b.totp_aktiv, b.kunden_rolle, b.admin_rechte, b.website_mitarbeiter_id, s.passkey
+            """SELECT b.id, b.email, b.name, b.rolle, b.kunden_id, b.vertriebspartner_id, b.totp_aktiv, b.kunden_rolle, b.admin_rechte, b.website_mitarbeiter_id, s.passkey, s.ansicht_von, s.ablauf AS sitzung_ablauf
                FROM sitzungen s JOIN benutzer b ON b.id = s.benutzer_id
                WHERE s.token_hash = %s AND s.ablauf > now() AND b.aktiv AND (b.zugang_bis IS NULL OR b.zugang_bis >= current_date)
                  AND (b.vertriebspartner_id IS NULL OR NOT EXISTS (SELECT 1 FROM vertriebspartner p WHERE p.id = b.vertriebspartner_id AND p.status = 'beendet'))""",
@@ -107,6 +107,8 @@ def current_user(request: Request) -> dict:
         u = cur.fetchone()
     if not u:
         raise HTTPException(401, "Sitzung abgelaufen.")
+    if u.get("ansicht_von") and request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path != "/api/ansicht/beenden":
+        raise HTTPException(403, "Ansichtsmodus: Änderungen sind gesperrt. Beenden Sie die Ansicht oben im Balken.")
     return u
 
 
@@ -161,6 +163,8 @@ def kunden_2fa_pflicht(neu_laden: bool = False) -> bool:
 
 def _zwei_faktor_fehlt(user: dict) -> bool:
     from . import config
+    if user.get("ansicht_von"):   # Admin sieht nur zu, die Zwei-Faktor-Pflicht des angesehenen Kontos gilt nicht
+        return False
     if user.get("totp_aktiv") or user.get("passkey"):   # Passkey mit Gerätesperre zählt als zwei Faktoren
         return False
     if user["rolle"] == "admin":

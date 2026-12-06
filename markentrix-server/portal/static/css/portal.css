@@ -773,3 +773,6 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
   .toast{left:12px;right:12px;transform:none;max-width:none;bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;font-size:15px;line-height:1.35;pointer-events:none}
   .toast .toastaktion{margin-left:auto;flex:none;min-height:44px;padding:8px 14px;pointer-events:auto}
 }
+
+#ansichtbalken{position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0C2128;color:#F7F4EE;border-bottom:3px solid #F1A268;padding:8px 14px;font-size:.92rem}
+#ansichtbalken .btn{background:#F1A268;color:#0C2128;border:0}

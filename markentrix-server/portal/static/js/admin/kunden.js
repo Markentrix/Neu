@@ -1,4 +1,4 @@
-import { listenKnopf, h, api, csvLaden, datum, dialog, zeit, euro, melde, formular, el, rueckgaengig } from '../common.js';
+import { listenKnopf, h, api, csvLaden, datum, dialog, zeit, euro, melde, formular, el, rueckgaengig } from '../common.js'; import { ansichtKnopf } from './ansicht.js';
 import { belegeKarte } from './belege.js';
 import { V, abschnitte, auswahl, fehler, feld, filterKarte, fmtEuro, knopf, kopf, leerzu, mailHinweis, paketListe, pill, select, sicher, tabelle, zeige } from './kern.js';
 import { erklaerungBox } from './fehlerhilfe.js';
@@ -544,7 +544,7 @@ export async function kundeDetail(kid) {
   }
 
   return abschnitte(h('div', { class: 'stack' },
-    kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden')),
+    kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), ansichtKnopf({ kunden_id: kid }, '👁 Ansehen als Kunde'), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden')),
     await websiteProblemKarte(kid),
     await zeitachseKarte(kid),
     await sicher(() => kundenUebergabeKarte(kid)),

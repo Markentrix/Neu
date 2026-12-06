@@ -102,7 +102,7 @@ def me(user: dict = Depends(current_user)):
     if user["rolle"] == "kunde" and user.get("kunden_rolle") == "inhaber" and user["kunden_id"]:
         with tx("system") as cur:
             agb_offen = agb.offen(cur, user["kunden_id"])
-    return {"agb_offen": agb_offen, "id": user["id"], "email": user["email"], "name": user["name"], "rolle": user["rolle"], "kunden_id": user["kunden_id"], "vertriebspartner_id": user["vertriebspartner_id"], "zwei_faktor": user["totp_aktiv"], "zwei_faktor_pflicht": _zwei_faktor_fehlt(user), "kunden_rolle": user["kunden_rolle"], "admin_rechte": user.get("admin_rechte"), "offline_daten": bool(_sicherheit().get("offline_daten"))}
+    return {"agb_offen": agb_offen, "id": user["id"], "email": user["email"], "name": user["name"], "rolle": user["rolle"], "kunden_id": user["kunden_id"], "vertriebspartner_id": user["vertriebspartner_id"], "zwei_faktor": user["totp_aktiv"], "zwei_faktor_pflicht": _zwei_faktor_fehlt(user), "kunden_rolle": user["kunden_rolle"], "admin_rechte": user.get("admin_rechte"), "offline_daten": bool(_sicherheit().get("offline_daten")), "ansicht": ({"bis": user["sitzung_ablauf"].isoformat()} if user.get("ansicht_von") else None)}
 
 
 @router.get("/einladung/{token}")

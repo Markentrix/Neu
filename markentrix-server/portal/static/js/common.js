@@ -80,7 +80,7 @@ if (typeof window !== 'undefined') {
   setInterval(() => { if (document.visibilityState === 'visible' && /^\/(app|vertrieb|admin)/.test(location.pathname)) badgeAktualisieren(); }, 300000);
   if (/^\/(app|vertrieb|admin)/.test(location.pathname)) {
     fetch('/api/me', { headers: { 'X-MK': '1' }, credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(m => {
-      offlineErlaubt = !!(m && m.offline_daten); if (m && !offlineErlaubt) offlineLoeschen();
+      if (m && m.ansicht) import('./ansichtbalken.js').then(x => x.ansichtBalken(m)); offlineErlaubt = !!(m && m.offline_daten); if (m && !offlineErlaubt) offlineLoeschen();
       statusLeiste(); setTimeout(warteschlangeSenden, 2500); badgeAktualisieren();
     }).catch(() => { statusLeiste(); });
   }
