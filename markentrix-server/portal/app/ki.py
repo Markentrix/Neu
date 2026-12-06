@@ -114,6 +114,8 @@ def fragen(api_key: str, modell: str, system: str, msgs: list, max_tokens: int =
     except ValueError as e:
         raise KIFehler("Die Antwort des KI-Dienstes war nicht lesbar (kein gültiges JSON).") from e
     text = "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text").strip()
+    if not text:
+        raise KIFehler(f"Der KI-Dienst hat eine leere Antwort geschickt (Abbruchgrund: {d.get('stop_reason') or 'unbekannt'}, Modell: {d.get('model') or modell}).")
     u = d.get("usage", {})
     from . import betrieb
     betrieb.notieren("ki", {"ok_am": betrieb.jetzt()})
@@ -363,11 +365,13 @@ def leitfaden_erzeugen(api_key: str, modell: str, art: str, daten: dict) -> dict
         text, _e, _a = fragen(api_key, modell, prompt + zusatz, [{"role": "user", "content": nachricht}], 3000)
         a, b = text.find("{"), text.rfind("}")
         try:
+            if a < 0 or b < a:
+                raise ValueError("kein JSON")
             d = json.loads(text[a:b + 1])
             break
-        except ValueError:
+        except ValueError as e:
             if versuch == 2:
-                raise
+                raise KIFehler(f"Die KI-Antwort war kein lesbares JSON ({e}). Anfang der Antwort: {text[:160]!r}") from e
     if art == "setter":
         return {"ziel": str(d.get("ziel") or "")[:400], "eroeffnung": str(d.get("eroeffnung") or "")[:800], "fragen": _paare(d.get("fragen"), "frage", "warum", 7, 300, 300),
                 "kundenfragen": _paare(d.get("kundenfragen"), "frage", "antwort", 6, 300, 700), "einwaende": _paare(d.get("einwaende"), "einwand", "antwort", 5, 250, 600),
