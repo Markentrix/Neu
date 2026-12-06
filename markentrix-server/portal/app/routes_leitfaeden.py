@@ -29,7 +29,7 @@ def _erzeugen(cur_lead: dict, art: str, user: dict):
     lid = str(cur_lead["id"])
     rate_limit("leitfaden:" + str(user["id"]), 30, 3600)
     with tx("system") as cur:
-        cfg = einstellungen.lesen(cur, "ki") or {}
+        from . import ki_wissen as _kw; cfg = einstellungen.lesen(cur, "ki") or {}; cfg["_wissen"] = _kw.block(_kw.lesen(cur))
         u = uebergabe.uebersicht(cur, lid)
         cur.execute("SELECT antworten FROM lead_gespraechsbogen WHERE lead_id=%s", (lid,))
         r = cur.fetchone()
@@ -51,7 +51,7 @@ def _erzeugen(cur_lead: dict, art: str, user: dict):
         daten["website_check"] = f"Score {c['score']}/100. " + json.dumps(c["ergebnis"], ensure_ascii=False)[:600]
     daten = {k: v for k, v in daten.items() if v}
     try:
-        inhalt = ki.leitfaden_erzeugen(cfg["api_key"], cfg.get("modell") or ki.STANDARD_MODELL, art, daten)
+        inhalt = ki.leitfaden_erzeugen(cfg["api_key"], cfg.get("modell") or ki.STANDARD_MODELL, art, daten, cfg.get("_wissen", ""))
     except Exception as e:
         raise ki.fehler(e, user, "Der KI-Dienst hat nicht geantwortet. Bitte später erneut versuchen.")
     with tx("system") as cur:

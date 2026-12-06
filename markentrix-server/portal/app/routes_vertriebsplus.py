@@ -50,7 +50,7 @@ def vertrieb_heute(user: dict = Depends(require_vertrieb)):
 
 
 def _skript(cur, lid: str, pid: str | None):
-    cfg = einstellungen.lesen(cur, "ki") or {}
+    from . import ki_wissen as _kw; cfg = einstellungen.lesen(cur, "ki") or {}; cfg["_wissen"] = _kw.block(_kw.lesen(cur))
     try:
         if pid:
             cur.execute("SELECT * FROM leads WHERE id=%s AND vertriebspartner_id=%s", (lid, pid))
@@ -78,7 +78,7 @@ def _skript_erzeugen(lid: str, pid: str | None, user: dict):
     if not cfg.get("api_key"):
         raise HTTPException(400, "Für den Gesprächsleitfaden fehlt der KI-Schlüssel (Einstellungen → KI). Bitte beim Team melden.")
     try:
-        s = ki.skript_entwurf(cfg["api_key"], cfg.get("modell") or ki.STANDARD_MODELL, l)
+        s = ki.skript_entwurf(cfg["api_key"], cfg.get("modell") or ki.STANDARD_MODELL, l, cfg.get("_wissen", ""))
     except Exception as e:
         raise ki.fehler(e, user, "Der KI-Dienst hat nicht geantwortet. Bitte später erneut versuchen.")
     with tx("system") as cur:

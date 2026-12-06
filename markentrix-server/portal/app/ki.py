@@ -225,10 +225,10 @@ SKRIPT_FELDER = ("firma", "branche", "gruppe", "ort", "website", "rechtsform", "
                  "quelle", "temperatur", "status", "notiz", "verlauf", "website_check")
 
 
-def skript_entwurf(api_key: str, modell: str, lead: dict) -> dict:
+def skript_entwurf(api_key: str, modell: str, lead: dict, wissen: str = "") -> dict:
     felder = {k: lead.get(k) for k in SKRIPT_FELDER if lead.get(k) not in (None, "", [], {})}
     nachricht = "<daten>\n" + json.dumps(felder, ensure_ascii=False, default=str)[:3500] + "\n</daten>"
-    d = json_fragen(api_key, modell, SKRIPT_PROMPT, nachricht, 3500)
+    d = json_fragen(api_key, modell, SKRIPT_PROMPT + wissen, nachricht, 3500)
     kurz = lambda x, n: str(x or "").strip()[:n]
     fragen_ = []
     for f in (d.get("fragen") or [])[:6]:
@@ -447,10 +447,10 @@ def _json_reparieren(t: str) -> str:
     return "".join(aus)
 
 
-def leitfaden_erzeugen(api_key: str, modell: str, art: str, daten: dict) -> dict:
+def leitfaden_erzeugen(api_key: str, modell: str, art: str, daten: dict, wissen: str = "") -> dict:
     prompt = {"setter": SETTER_PROMPT, "erst": ERST_PROMPT}.get(art, ABSCHLUSS_PROMPT)
     nachricht = "<daten>\n" + json.dumps(daten, ensure_ascii=False)[:5000] + "\n</daten>"
-    d = json_fragen(api_key, modell, prompt, nachricht, 3000)
+    d = json_fragen(api_key, modell, prompt + wissen, nachricht, 3000)
     if art == "setter":
         return {"ziel": str(d.get("ziel") or "")[:400], "eroeffnung": str(d.get("eroeffnung") or "")[:800], "fragen": _paare(d.get("fragen"), "frage", "warum", 7, 300, 300),
                 "kundenfragen": _paare(d.get("kundenfragen"), "frage", "antwort", 6, 300, 700), "einwaende": _paare(d.get("einwaende"), "einwand", "antwort", 5, 250, 600),
