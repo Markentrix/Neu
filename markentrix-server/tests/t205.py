@@ -38,5 +38,12 @@ async def ui():
         o=[x for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"] if sfx in (x["text"] or "") and x["art"]=="fehler" and x["geraet"]=="Handy"]
         chk("UI: Meldung mit Gerät Handy gespeichert",len(o)==1,o)
         chk("UI: keine JavaScript-Fehler",not fehler,fehler)
+        for w,hh in ((1440,900),(390,800)):
+            await pg.set_viewport_size({"width":w,"height":hh}); await pg.reload(); await pg.wait_for_selector(".glocke",timeout=10000); await pg.wait_for_timeout(800)
+            await pg.locator(".glocke").first.click(); await pg.wait_for_timeout(600)
+            ok=await pg.evaluate("""()=>{const p=document.querySelector('.glockepanel');if(!p||getComputedStyle(p).display==='none')return 'zu';const r=p.getBoundingClientRect();
+              for(const [x,y] of [[r.left+r.width/2,r.top+20],[r.left+r.width/2,r.top+r.height/2],[r.left+r.width/2,r.bottom-8],[r.right-6,r.bottom-8]]){const e=document.elementFromPoint(x,y);if(!e||!p.contains(e))return 'verdeckt bei '+x+','+y+' von '+(e&&e.className)}return 'ok'}""")
+            chk(f"UI: Benachrichtigungen liegen ganz oben ({w}px)",ok=="ok",ok)
+            await pg.keyboard.press("Escape"); await pg.mouse.click(w//2,hh//2); await pg.wait_for_timeout(300)
         await br.close()
 asyncio.run(ui())

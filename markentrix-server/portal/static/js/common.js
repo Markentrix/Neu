@@ -598,7 +598,7 @@ export function anpassenKnopf(liste, standard = []) {
 export function glocke() {
   const zahl = h('span', { class: 'badge', style: 'display:none' }), liste = h('div', { class: 'glockeliste' });
   const panel = h('div', { class: 'glockepanel', style: 'display:none' });
-  const knopf = h('button', { class: 'glocke', title: 'Benachrichtigungen', 'aria-label': 'Benachrichtigungen', onclick: async (e) => { e.stopPropagation(); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; if (panel.style.display === 'block') await laden(); } }, '🔔', zahl);
+  const knopf = h('button', { class: 'glocke', title: 'Benachrichtigungen', 'aria-label': 'Benachrichtigungen', onclick: async (e) => { e.stopPropagation(); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; if (panel.style.display === 'block') { document.body.append(panel); await laden(); } } }, '🔔', zahl);
   const aktualisieren = (n) => { zahl.textContent = n; zahl.style.display = n ? '' : 'none'; };
   async function laden() {
     try {
@@ -610,7 +610,7 @@ export function glocke() {
   panel.append(h('div', { class: 'row', style: 'padding:8px 10px;border-bottom:1px solid var(--line)' }, h('b', { class: 'grow' }, 'Benachrichtigungen'),
     h('button', { class: 'btn sec small', onclick: async () => { try { await api('/api/benachrichtigungen/gelesen', { method: 'POST', body: { alle: true } }); await laden(); } catch (x) { /* egal */ } } }, 'Alle gelesen')), liste);
   const wrap = h('div', { class: 'glockewrap' }, knopf, panel);
-  const zu = (e) => { if (!wrap.isConnected) document.removeEventListener('click', zu); else if (!panel.contains(e.target)) panel.style.display = 'none'; };
+  const zu = (e) => { if (!wrap.isConnected) { document.removeEventListener('click', zu); panel.remove(); } else if (!panel.contains(e.target)) panel.style.display = 'none'; };
   document.addEventListener('click', zu);
   laden();
   const takt = setInterval(() => { if (!wrap.isConnected) { clearInterval(takt); return; } if (!document.hidden) api('/api/benachrichtigungen', { leise: true }).then(d => aktualisieren(d.ungelesen)).catch(() => {}); }, 60000);

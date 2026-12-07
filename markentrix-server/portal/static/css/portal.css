@@ -116,7 +116,7 @@ details.hilfe summary{cursor:pointer;list-style:none}details.hilfe summary::-web
 .glockewrap{position:relative}
 .glocke{background:rgba(247,244,238,.1);border:0;color:#fff;border-radius:9px;padding:5px 9px;cursor:pointer;font-size:14px;position:relative}
 .glocke .badge{position:absolute;top:-5px;right:-5px;margin:0}
-.glockepanel{position:fixed;left:8px;top:54px;width:340px;max-width:calc(100vw - 16px);max-height:70vh;overflow:auto;background:var(--surface);color:var(--txt);border-radius:14px;box-shadow:0 12px 40px #0006;z-index:60}
+.glockepanel{position:fixed;left:8px;top:54px;width:340px;max-width:calc(100vw - 16px);max-height:70vh;overflow:auto;background:var(--surface);color:var(--txt);border-radius:14px;box-shadow:0 12px 40px #0006;z-index:200}
 .glockeeintrag{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .glockeeintrag.neu{background:var(--tint)}.glockeeintrag:hover{background:var(--tint2)}
 .suchknopf{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(247,244,238,.1);border:0;color:#EAE2D3;border-radius:9px;padding:6px 8px;cursor:pointer;font:500 12.5px inherit}
