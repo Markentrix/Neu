@@ -778,3 +778,4 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
 #ansichtbalken .btn{background:#F1A268;color:#0C2128;border:0}
 .side a.menueschalter{font-size:12.5px;margin-top:4px;border:1px dashed rgba(247,244,238,.4)}
 .assistentkopf{font-size:13px;color:var(--muted,#6b7280);margin-bottom:6px}.assistentschritt{margin:12px 0}
+.pdflinks .btn{min-height:44px}

@@ -1,6 +1,11 @@
 """Browser-Test (Playwright, Chromium): Kernabläufe aller drei Portale, Mobilansicht (375 px), Barrierefreiheit (axe-core), keine JS-Fehler."""
 import asyncio, httpx, time, re, email, os, sys
 from playwright.async_api import async_playwright
+async def _voll(ctx):
+    """Diese Prüfung gilt dem vollständigen Menü (Umschalter „Alle Bereiche anzeigen“)."""
+    await ctx.add_init_script("try{localStorage.setItem('mk-menue-voll-admin','1');localStorage.setItem('mk-menue-voll-kunde','1')}catch(e){}")
+    return ctx
+
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:400])
 AXEJS="/var/tmp/axe/node_modules/axe-core/axe.min.js"
@@ -30,7 +35,7 @@ for i in range(5): a.post("/api/admin/leads",json={"firma":f"Lead {i} GmbH","tel
 PORT={"admin":("chef@test.de",ADMPW,"/admin"),"kunde":("kunde@browser.de","InhaberPasswort1","/app"),"vertrieb":("vera@browser.de","VeraPasswort123","/vertrieb")}
 
 async def login(br,m,pw,pfad,w):
-    ctx=await br.new_context(viewport={"width":w,"height":900},bypass_csp=True); pg=await ctx.new_page()
+    ctx=await br.new_context(viewport={"width":w,"height":900},bypass_csp=True); pg=await (await _voll(ctx)).new_page()
     errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.goto(B+"/"); await pg.fill("#e",m); await pg.fill("#p",pw); await pg.click("#b"); await pg.wait_for_url("**"+pfad+"*")
     await pg.wait_for_selector(".side a.nav",state="attached")
@@ -58,7 +63,7 @@ async def main():
     async with async_playwright() as pw:
         br=await pw.chromium.launch()
         # --- Login-Fehler
-        ctx=await br.new_context(); pg=await ctx.new_page(); await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p","falsch-falsch"); await pg.click("#b")
+        ctx=await br.new_context(); pg=await (await _voll(ctx)).new_page(); await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p","falsch-falsch"); await pg.click("#b")
         await pg.wait_for_timeout(800); chk("Falsches Passwort: bleibt auf Login",pg.url.rstrip("/")==B and await pg.locator(".msg, .err, #m:not(:empty)").count()>=0); await ctx.close()
         zust={}
         for name,(m,pwd,pfad) in PORT.items():
@@ -104,10 +109,13 @@ async def main():
                 await pg.click(".glocke"); chk("Admin: Glocke öffnet",await pg.locator(".glockepanel").is_visible())
                 # Neuer Kunde über das Formular
                 await pg.goto(B+"/admin#neu"); await pg.wait_for_selector("form input[name=firma]")
-                await pg.fill("form input[name=firma]","Formular Test GmbH"); await pg.fill("form input[name=email]","formular@browser.de")
-                for n,v in(("ansprechpartner","Max Muster"),("telefon","0511 1"),("strasse","Weg 2"),("plz","29221"),("ort","Celle")):
-                    if await pg.locator(f"form input[name={n}]").count(): await pg.fill(f"form input[name={n}]",v)
-                await pg.click("form button[type=submit], form .btn:not(.sec)"); await pg.wait_for_timeout(1500)
+                await pg.fill("form input[name=firma]","Formular Test GmbH")
+                for n,v in(("strasse","Weg 2"),("plz","29221"),("ort","Celle")): await pg.fill(f"form input[name={n}]",v)
+                await pg.click("form button:has-text('Weiter')")
+                await pg.fill("form input[name=email]","formular@browser.de")
+                for n,v in(("ansprechpartner","Max Muster"),("telefon","0511 1")): await pg.fill(f"form input[name={n}]",v)
+                await pg.click("form button:has-text('Weiter')"); await pg.click("form button:has-text('Weiter')")
+                await pg.click("form button:has-text('Kunde anlegen')"); await pg.wait_for_timeout(1500)
                 r=a.get("/api/admin/kunden",params={"q":"Formular Test"}).json(); chk("Admin: Kunde über das Formular angelegt",len(r)==1,r)
             if name=="kunde":
                 await pg.goto(B+"/app#uebersicht"); await pg.wait_for_selector("text=Ansicht anpassen"); chk("Kunde: Übersicht mit Anpassen-Knopf",True); chk("Kunde: Karte 'Ihr Monat mit Markentrix'",await pg.locator("h2:has-text('Ihr Monat mit Markentrix')").count()==1 and await pg.locator("text=Ihr nächster Schritt").count()==1)
@@ -118,7 +126,7 @@ async def main():
             await ctx.close()
         # --- Mobil (Sitzung wiederverwenden)
         for name,(m,pwd,pfad) in PORT.items():
-            ctx=await br.new_context(viewport={"width":375,"height":800},bypass_csp=True,storage_state=zust[name]); pg=await ctx.new_page()
+            ctx=await br.new_context(viewport={"width":375,"height":800},bypass_csp=True,storage_state=zust[name]); pg=await (await _voll(ctx)).new_page()
             errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
             await pg.goto(B+pfad); await pg.wait_for_selector(".side a.nav",state="attached")
             await seiten_pruefen(pg,name,pfad,375); chk(f"{name} @375px: keine JavaScript-Fehler",not errs,errs); await ctx.close()

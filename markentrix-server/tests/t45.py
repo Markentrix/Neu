@@ -1,4 +1,9 @@
 import httpx, time, re, email, subprocess, io
+async def _voll(ctx):
+    """Diese Prüfung gilt dem vollständigen Menü (Umschalter „Alle Bereiche anzeigen“)."""
+    await ctx.add_init_script("try{localStorage.setItem('mk-menue-voll-admin','1');localStorage.setItem('mk-menue-voll-kunde','1')}catch(e){}")
+    return ctx
+
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:300])
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
@@ -44,7 +49,7 @@ async def main():
     async with async_playwright() as pw:
         br=await pw.chromium.launch()
         async def neu(ua):
-            ctx=await br.new_context(viewport={"width":390,"height":844},device_scale_factor=2,user_agent=ua,has_touch=True,is_mobile=True,bypass_csp=True); return ctx, await ctx.new_page()
+            ctx=await br.new_context(viewport={"width":390,"height":844},device_scale_factor=2,user_agent=ua,has_touch=True,is_mobile=True,bypass_csp=True); return ctx, await (await _voll(ctx)).new_page()
         async def login(pg,mail,pw_,ziel):
             await pg.goto(B+"/"); await pg.fill("#e",mail); await pg.fill("#p",pw_); await pg.click("#b"); await pg.wait_for_url("**/"+ziel+"*")
         # Kunde, Android
@@ -61,7 +66,7 @@ async def main():
         chk("Kunde: Menüpunkt „So geht’s“ erreichbar",await pg.locator(".tabbar").is_visible())
         await pg.screenshot(path="/var/tmp/pt/shots/anleitung_kunde.png",full_page=True)
         chk("Kunde: Banner nicht auf der Anleitung selbst",await pg.locator(".appbanner").count()==0)
-        await pg.click("text=Los geht’s"); await pg.wait_for_function("location.hash==='#heute'"); await pg.wait_for_selector(".appbanner",timeout=4000)
+        await pg.click("button.btn:has-text('Los geht’s')"); await pg.wait_for_function("location.hash==='#heute'"); await pg.wait_for_selector(".appbanner",timeout=4000)
         chk("Kunde: danach Banner „App aufs Handy legen“",await pg.locator(".appbanner").count()==1)
         await pg.click(".appbanner a"); await pg.wait_for_function("location.hash==='#willkommen'")
         await pg.goto(B+"/app#heute"); await pg.wait_for_selector(".appbanner"); await pg.click(".appbanner .zu"); await pg.reload(); await pg.wait_for_selector(".tabbar"); await pg.wait_for_timeout(500)
@@ -76,18 +81,19 @@ async def main():
         chk("Vertrieb: acht Schritte (Anrufe, Ergebnis, Lead, Pipeline, Angebot, Zahlen, Provision, Leitfaden) mit Bild",n==8 and all(w in txt for w in ("Heute anrufen","Pipeline","Provisionen","Leitfaden","Angebot anfragen")) and await pg.locator(".card:has-text('So arbeitest du als Vertriebspartner') .schritt svg").count()==8,txt[:200])
         await pg.screenshot(path="/var/tmp/pt/shots/anleitung_vertrieb.png",full_page=True)
         chk("Vertrieb: Menüleiste mit Anleitung im Menü",await pg.locator(".tabbar").is_visible())
-        await pg.click("text=Los geht’s"); await pg.wait_for_function("location.hash==='#heute'"); chk("Vertrieb: danach Heute-Seite",await pg.locator("h1").first.inner_text()!="")
+        await pg.click("button.btn:has-text('Los geht’s')"); await pg.wait_for_function("location.hash==='#heute'"); chk("Vertrieb: danach Heute-Seite",await pg.locator("h1").first.inner_text()!="")
         chk("Keine JS-Fehler Vertrieb",not errs,errs); await ctx.close()
         # Samsung-Browser: Warnhinweis
         ctx,pg=await neu(SAMSUNG); await login(pg,mA,"InhaberPasswort1","app"); await pg.goto(B+"/app#einstellungen"); await pg.wait_for_selector("text=App & Benachrichtigungen")
         chk("Samsung Internet: Hinweis auf Chrome in der App-Karte",await pg.locator("text=Bitte öffnen Sie das Portal zum Installieren in Google Chrome").count()==1); await ctx.close()
         # Desktop: kein Banner
-        ctx=await br.new_context(viewport={"width":1280,"height":900},bypass_csp=True); pg=await ctx.new_page(); await login(pg,mA,"InhaberPasswort1","app"); await pg.goto(B+"/app#heute"); await pg.wait_for_selector("h1")
+        ctx=await br.new_context(viewport={"width":1280,"height":900},bypass_csp=True); pg=await (await _voll(ctx)).new_page(); await login(pg,mA,"InhaberPasswort1","app"); await pg.goto(B+"/app#heute"); await pg.wait_for_selector("h1")
         chk("Desktop: kein Handy-Banner",await pg.locator(".appbanner").count()==0); await ctx.close()
         # Admin-Kundenblatt: QR-Karte
-        ctx=await br.new_context(viewport={"width":1280,"height":900},bypass_csp=True); pg=await ctx.new_page(); await login(pg,"chef@test.de",PW,"admin")
+        ctx=await br.new_context(viewport={"width":1280,"height":900},bypass_csp=True); pg=await (await _voll(ctx)).new_page(); await login(pg,"chef@test.de",PW,"admin")
         await pg.goto(B+"/admin#kunde/"+kA); await pg.wait_for_selector("text=Portal aufs Handy des Kunden",timeout=8000)
         chk("Admin: QR-Karte im Kundenblatt mit WhatsApp",await pg.locator("img[alt='QR-Code zum Portal']").count()==1 and await pg.locator("a:has-text('Per WhatsApp senden')").get_attribute("href").__await__().__next__ is not None if False else await pg.locator("a:has-text('Per WhatsApp senden')").count()==1)
         await pg.goto(B+"/admin#vertrieb"); 
         await br.close()
-asyncio.run(main())
+try: asyncio.run(main())
+except Exception as ex: chk("UI",False,str(ex).replace("\n"," | ")[:700])

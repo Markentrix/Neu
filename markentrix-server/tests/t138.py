@@ -1,6 +1,11 @@
 """Admin-Menü am Desktop: Favoriten per Stern, Betriebs-Ampel neben der Glocke, Zähler an Gruppen, Barrierefreiheit."""
 import asyncio, httpx, time, re, email, subprocess, os, sys
 from playwright.async_api import async_playwright
+async def _voll(ctx):
+    """Diese Prüfung gilt dem vollständigen Menü (Umschalter „Alle Bereiche anzeigen“)."""
+    await ctx.add_init_script("try{localStorage.setItem('mk-menue-voll-admin','1');localStorage.setItem('mk-menue-voll-kunde','1')}catch(e){}")
+    return ctx
+
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:300])
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
@@ -32,7 +37,7 @@ async def main():
         for dunkel in (False,True):
             n="dunkel" if dunkel else "hell"
             ctx=await br.new_context(viewport={"width":1280,"height":900},bypass_csp=True,color_scheme="dark" if dunkel else "light")
-            pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+            pg=await (await _voll(ctx)).new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
             await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",open("/var/tmp/pt/adminpw").read().strip()); await pg.click("#b"); await pg.wait_for_url("**/admin*")
             await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})}); localStorage.removeItem('mk-admin-favoriten')")
             await pg.goto(B+"/admin#uebersicht"); await pg.wait_for_selector(".navkopf"); await pg.wait_for_timeout(600)
@@ -55,7 +60,7 @@ async def main():
             await ctx.close()
         # Handy: Favoriten verdoppeln die Kacheln nicht
         ctx=await br.new_context(viewport={"width":390,"height":800},bypass_csp=True,is_mobile=True,has_touch=True)
-        pg=await ctx.new_page()
+        pg=await (await _voll(ctx)).new_page()
         await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",open("/var/tmp/pt/adminpw").read().strip()); await pg.click("#b"); await pg.wait_for_url("**/admin*")
         await pg.evaluate("localStorage.setItem('mk-admin-favoriten','[\"kalender\"]')")
         await pg.goto(B+"/admin#meintag"); await pg.wait_for_selector(".tabbar"); await pg.click(".tabbar button"); await pg.wait_for_selector(".mehrblatt.kachel")
