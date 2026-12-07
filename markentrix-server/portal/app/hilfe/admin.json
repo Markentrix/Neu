@@ -1838,6 +1838,27 @@
         "Neben Vertriebler, Liste, Branche und Quelle zeigt die Auswertung jetzt „Je Ansprache-Grundlage“ und „Je Erstkontakt“ (erst per Anruf oder erst per Mail).",
         "Damit siehst du, welche Art der Ansprache zu Terminen und Abschlüssen führt. Bei wenigen Leads sind die Zahlen nicht aussagekräftig."
       ]
+    },
+    {
+      "t": "Einfaches Menü und „Alle Bereiche anzeigen“",
+      "k": "menü einfach kürzen alle bereiche anzeigen navigation weniger",
+      "wo": "Menü links, unten",
+      "s": [
+        "Das Menü zeigt standardmäßig nur die wichtigsten Punkte (Übersicht, Mein Tag, Nachrichten, Freigaben, Kunden, Leads, Angebote & Rechnungen, Einstellungen), deine Favoriten und die Seite, auf der du gerade bist.",
+        "Unten im Menü zeigt „Alle Bereiche anzeigen“ den Rest. Offene Zähler der versteckten Punkte stehen als Zahl am Knopf, nichts geht verloren.",
+        "Die Wahl wird je Gerät gemerkt. Jeder Bereich ist auch über die Suche (Strg+K) erreichbar."
+      ]
+    },
+    {
+      "t": "Neuer Kunde als Assistent",
+      "k": "neuer kunde anlegen assistent schritte schritt für schritt",
+      "wo": "Neuer Kunde",
+      "l": "#neu",
+      "s": [
+        "Das Anlegen läuft in vier Schritten: Betrieb, Ansprechpartner, Paket und Optionen, Prüfen und anlegen.",
+        "Pflicht ist nur die Firma. Mit „Zurück“ gehst du ohne Datenverlust zurück. Die Enter-Taste geht zum nächsten Schritt.",
+        "Im letzten Schritt siehst du alles auf einen Blick, bevor der Kunde angelegt wird."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

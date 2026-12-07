@@ -889,3 +889,8 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - **Mail-Zustellung:** Die Prüfung von SPF, DKIM und DMARC gibt es schon: Einstellungen → Zustellbarkeit → „Prüfen“ (oder `mkctl mail-check markentrix.de`). Ob die DNS-Einträge für markentrix.de gesetzt sind, muss dort einmal geprüft werden.
 - **Monatsbericht:** Der Kunden-Monatsbericht als PDF mit Kennzahlen und Empfehlung existiert und wird automatisch zu Monatsbeginn versendet.
 - **Notfallhandbuch:** `docs/NOTFALLHANDBUCH.md` und Hilfeartikel „Notfallhandbuch: Übersicht“.
+
+## Einfacheres Menü und Assistenten (Dezember 2026)
+- **Einfaches Menü** (Admin und Kundenportal, `static/js/menue.js`): zeigt standardmäßig nur die wichtigsten Punkte, dazu Favoriten und die aktuelle Seite. „Alle Bereiche anzeigen“ unten im Menü zeigt den Rest; die Wahl wird je Gerät gemerkt. Zähler versteckter Punkte stehen am Umschalter. Am Handy bleibt „Mehr“ unverändert. Im Vertriebsportal gab es schon ein Einsteiger-Menü. Welche Seiten wirklich genutzt werden, zeigt Admin → Nutzung; danach lässt sich die Auswahl in `admin/kern.js` bzw. `kunde/kern.js` anpassen.
+- **Startkarten je Rolle** gab es schon: Admin „Was braucht heute mich?“, Vertrieb „Dein nächster Schritt“, Kunde „Ihr nächster Schritt“.
+- **Assistent „Neuer Kunde“** (`static/js/assistent.js`, wiederverwendbar): vier Schritte mit Fortschritt, Zurück/Weiter und Zusammenfassung. Weitere Abläufe (Angebot bis Rechnung, Shop-Bestellung) sind noch Formulare und können denselben Baustein nutzen.

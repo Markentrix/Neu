@@ -1,3 +1,4 @@
+import { assistent } from '../assistent.js';
 import { listenKnopf, h, api, csvLaden, datum, dialog, zeit, euro, melde, formular, el, rueckgaengig } from '../common.js'; import { ansichtKnopf } from './ansicht.js';
 import { belegeKarte } from './belege.js';
 import { V, abschnitte, auswahl, fehler, feld, filterKarte, fmtEuro, knopf, kopf, leerzu, mailHinweis, paketListe, pill, select, sicher, tabelle, zeige } from './kern.js';
@@ -109,30 +110,34 @@ V.neu = async () => {
   const paket = h('select', { name: 'paket_code' }, h('option', { value: '' }, '– kein Paket –'), paketListe.map(p => h('option', { value: p.code }, p.name)));
   const einl = h('input', { type: 'checkbox', name: 'einladen', checked: true, style: 'width:auto' });
   const ref = h('input', { type: 'checkbox', style: 'width:auto' }), refd = h('input', { type: 'checkbox', style: 'width:auto' });
-  const f = h('form', { onsubmit: async (e) => {
-    e.preventDefault();
-    const d = leerzu(formular(e.target)); d.einladen = einl.checked; d.referenzkunde = ref.checked; d.referenz_nennen_erlaubt = ref.checked && refd.checked;
-    if (!ref.checked) delete d.referenz_leistung;
-    try {
-      const r = await api('/api/admin/kunden', { method: 'POST', body: d });
-      m.replaceChildren(h('div', { class: 'msg ok' }, 'Kunde ' + r.kundennummer + ' angelegt.'),
-        r.einladungslink ? h('div', { class: 'msg info' }, 'Einladungslink (7 Tage gültig): ', h('br'), r.einladungslink) : '', mailHinweis(r.mail),
-        h('p', {}, h('a', { class: 'btn', href: '#kunde/' + r.id }, 'Zum Kunden')));
-      e.target.reset();
-    } catch (x) { melde(m, x.message); }
-  } },
-    h('div', { class: 'form2' },
-      feld('Firma *', 'firma', '', { required: true }), feld('Rechtsform', 'rechtsform'), feld('Ansprechpartner', 'ansprechpartner'),
-      feld('E-Mail (zugleich Login)', 'email', '', { type: 'email' }), feld('Telefon', 'telefon'), feld('Branche', 'branche'),
-      feld('Straße', 'strasse'), feld('PLZ', 'plz'), feld('Ort', 'ort'), feld('Website-Domain (z. B. firma.de)', 'domain'),
-      h('div', {}, h('label', {}, 'Paket'), paket)),
-    h('label', {}, 'Notizen'), h('textarea', { name: 'notizen', rows: 3 }),
-    h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, einl, 'Einladungslink für das Portal erzeugen'),
-    h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, ref, 'Referenzkunde (zahlt nichts, wird aber normal betreut)'),
-    h('div', { id: 'refbox' }, h('label', {}, 'Was bekommt der Referenzkunde? (z. B. Website, KI-Telefonassistent)'), h('textarea', { name: 'referenz_leistung', rows: 2 }),
-      h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, refd, 'Darf als Referenz genannt werden (schriftliches Einverständnis liegt vor)')),
-    h('p', {}, h('button', { class: 'btn' }, 'Kunde anlegen')));
-  const refbox = f.querySelector('#refbox'); refbox.hidden = true; ref.addEventListener('change', () => { refbox.hidden = !ref.checked; });
+  const refbox = h('div', {}, h('label', {}, 'Was bekommt der Referenzkunde? (z. B. Website, KI-Telefonassistent)'), h('textarea', { name: 'referenz_leistung', rows: 2 }),
+    h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, refd, 'Darf als Referenz genannt werden (schriftliches Einverständnis liegt vor)'));
+  const jn = (b) => b ? 'ja' : 'nein';
+  const f = assistent([
+    { titel: 'Der Betrieb', hinweis: 'Nur die Firma ist Pflicht. Alles andere kannst du später ergänzen.', inhalt: [h('div', { class: 'form2' }, feld('Firma *', 'firma', '', { required: true }), feld('Rechtsform', 'rechtsform'), feld('Branche', 'branche'), feld('Website-Domain (z. B. firma.de)', 'domain'), feld('Straße', 'strasse'), feld('PLZ', 'plz'), feld('Ort', 'ort'))] },
+    { titel: 'Ansprechpartner', hinweis: 'Die E-Mail-Adresse ist zugleich der Login. Ohne sie kann keine Einladung gesendet werden.', inhalt: [h('div', { class: 'form2' }, feld('Ansprechpartner', 'ansprechpartner'), feld('E-Mail (zugleich Login)', 'email', '', { type: 'email' }), feld('Telefon', 'telefon'))] },
+    { titel: 'Paket und Optionen', inhalt: [h('div', {}, h('label', {}, 'Paket'), paket), h('label', {}, 'Notizen'), h('textarea', { name: 'notizen', rows: 3 }),
+      h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, einl, 'Einladungslink für das Portal erzeugen'),
+      h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, ref, 'Referenzkunde (zahlt nichts, wird aber normal betreut)'), refbox] },
+  ], { knopf: 'Kunde anlegen',
+    zusammenfassung: (form) => { const v = formular(form), p = paketListe.find(x => x.code === v.paket_code);
+      return h('div', {}, h('p', {}, h('b', {}, v.firma || '–'), [v.rechtsform, v.branche].filter(Boolean).length ? ' · ' + [v.rechtsform, v.branche].filter(Boolean).join(' · ') : ''),
+        h('p', { class: 'small muted' }, [v.strasse, [v.plz, v.ort].filter(Boolean).join(' '), v.domain].filter(Boolean).join(', ') || 'Keine Adresse angegeben'),
+        h('p', {}, 'Ansprechpartner: ' + (v.ansprechpartner || '–') + ' · ' + (v.email || 'keine E-Mail') + (v.telefon ? ' · ' + v.telefon : '')),
+        h('p', {}, 'Paket: ' + (p ? p.name : 'kein Paket') + ' · Einladung: ' + jn(einl.checked) + ' · Referenzkunde: ' + jn(ref.checked)),
+        einl.checked && !v.email ? h('div', { class: 'msg info' }, 'Für die Einladung fehlt die E-Mail-Adresse. Geh zurück und trag sie ein, oder schalte die Einladung aus.') : ''); },
+    onSubmit: async (e) => {
+      const d = leerzu(formular(e.target)); d.einladen = einl.checked; d.referenzkunde = ref.checked; d.referenz_nennen_erlaubt = ref.checked && refd.checked;
+      if (!ref.checked) delete d.referenz_leistung;
+      try {
+        const r = await api('/api/admin/kunden', { method: 'POST', body: d });
+        m.replaceChildren(h('div', { class: 'msg ok' }, 'Kunde ' + r.kundennummer + ' angelegt.'),
+          r.einladungslink ? h('div', { class: 'msg info' }, 'Einladungslink (7 Tage gültig): ', h('br'), r.einladungslink) : '', mailHinweis(r.mail),
+          h('p', {}, h('a', { class: 'btn', href: '#kunde/' + r.id }, 'Zum Kunden')));
+        f.hidden = true; m.append(h('p', {}, h('a', { class: 'btn sec', href: '#neu', onclick: () => setTimeout(() => location.reload(), 0) }, 'Noch einen Kunden anlegen')));
+      } catch (x) { melde(m, x.message); }
+    } });
+  refbox.hidden = true; ref.addEventListener('change', () => { refbox.hidden = !ref.checked; });
   const zone = bildZone(f, m);
   return h('div', {}, kopf('Neuer Kunde'), zone, h('div', { class: 'card' }, m, f));
 };

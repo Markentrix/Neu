@@ -1,3 +1,4 @@
+import { einfachesMenue } from '../menue.js';
 import { h, api, datum, toast, nutzung, leerZustand, themeKnopf, dichteKnopf, spracheKnopf, navGruppen, dialog, abmelden, sparkline, rechtFuss, glocke, abschnitte } from '../common.js';
 export { abschnitte };
 import { hilfeSuche } from '../hilfe.js';
@@ -107,11 +108,12 @@ function tabbar(aktiv) {
 
 export function gerüst(aktiv, inhalt) {
   const k = start.kunde;
+  const menue = einfachesMenue(GRUPPEN.map(([titel, ids, offen]) => [titel, sichtbar().filter(s => ids.includes(s[0])).map(s => [s[0], s[1], zaehler(s[0])]), offen]), aktiv, 'kunde', ['heute', 'anfragen', 'termine', 'nachrichten', 'freigaben', 'uebersicht', 'hilfe']);
   return h('div', { class: 'shell mobilleiste kundeapp' },
     h('aside', { class: 'side' },
       h('div', { class: 'brand' }, k.logo_vorhanden ? h('img', { class: 'kundenlogo', src: '/api/kunde/logo', alt: '' }) : h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), k.logo_vorhanden ? k.firma : ''),
       h('div', { class: 'brandzeile' }, glocke(), themeKnopf()),
-      navGruppen(GRUPPEN.map(([titel, ids, offen]) => [titel, sichtbar().filter(s => ids.includes(s[0])).map(s => [s[0], s[1], zaehler(s[0])]), offen]), aktiv, 'kunde'),
+      navGruppen(menue.gruppen, aktiv, 'kunde'), menue.umschalter,
       h('div', { class: 'grow' }),
       h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
     h('main', { class: 'main' },

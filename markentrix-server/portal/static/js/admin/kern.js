@@ -1,3 +1,4 @@
+import { einfachesMenue } from '../menue.js';
 import { h, leerZustand, themeKnopf, navGruppen, api, euro, melde, abmelden, rechtFuss, glocke, sucheKnopf, neuKnopf, mobilLeiste, abschnitte } from '../common.js';
 export { abschnitte };
 import { hilfeSuche } from '../hilfe.js';
@@ -49,12 +50,13 @@ export function gerüst(aktiv, inhalt) {
   const fav = favoriten().filter(id => NAV.some(n => n[0] === id) && erlaubt(id));
   const gruppen = fav.length ? [['Favoriten', fav.map(id => [id, NAV.find(n => n[0] === id)[1], zaehlerAdmin[id] || 0]), true], ...gruppen0] : gruppen0;
   const stern = { ist: (id) => favoriten().includes(id), umschalten: (id) => { const l = favoriten(); favSetzen(l.includes(id) ? l.filter(x => x !== id) : [...l, id]); zeige(); } };
+  const menue = einfachesMenue(gruppen, aktiv, 'admin', ['uebersicht', 'meintag', 'postfach', 'freigaben', 'kunden', 'leads', 'belege', 'einstellungen']);
   return h('div', { class: 'shell mobilleiste kompakt kundeapp adminapp' },
     h('aside', { class: 'side' },
       h('div', { class: 'brand' }, h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), 'Admin'),
       h('div', { class: 'brandzeile' }, sucheKnopf(befehle()), glocke(), ampelPunkt(), themeKnopf()),
       h('div', { class: 'neuzeile' }, neuKnopf()),
-      navGruppen(gruppen, aktiv, 'admin', stern),
+      navGruppen(menue.gruppen, aktiv, 'admin', stern), menue.umschalter,
       h('a', { class: 'nav', href: location.origin.replace('//portal.', '//panel.'), target: '_blank', rel: 'noopener' }, 'Server-Dashboard ↗'),
       h('div', { class: 'grow' }),
       h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),

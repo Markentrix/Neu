@@ -1561,6 +1561,15 @@
         "Sobald eine Bestellung als bezahlt vermerkt ist, erscheinen an der Bestellung die Knöpfe „Quittung (PDF)“ und „Quittung senden“.",
         "Die Quittung bestätigt den Zahlungserhalt. Es ist keine Rechnung mit Umsatzsteuerausweis."
       ]
+    },
+    {
+      "t": "Einfaches Menü",
+      "k": "menü einfach alle bereiche anzeigen navigation",
+      "wo": "Menü links, unten",
+      "s": [
+        "Das Menü zeigt nur das Wichtigste: Heute, Anfragen, Termine, Nachrichten, Freigaben, Übersicht und Hilfe.",
+        "Mit „Alle Bereiche anzeigen“ unten im Menü sehen Sie alles. Am Handy finden Sie alles unter „Mehr“."
+      ]
     }
   ],
   "titel": "Anleitung Kundenportal",
