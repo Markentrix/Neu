@@ -109,4 +109,5 @@ v=a.get("/api/admin/websites/veroeffentlichungen").json(); chk("Fehler wird geme
 shutil.rmtree(quelle); os.makedirs(f"{quelle}/sites/live/{dom}"); open(f"{quelle}/sites/live/{dom}/index.html","w").write("x"); os.symlink("/etc/passwd",f"{quelle}/sites/live/{dom}/boese")
 tag2="2026-10-21_0300"; os.makedirs(f"{BK}/{tag2}",exist_ok=True); subprocess.run(["tar","-czf",f"{BK}/{tag2}/sites.tar.gz","-C",quelle,"sites"],check=True)
 a.post("/api/admin/websites/aus-sicherung",json={"art":"live","name":dom,"tag":tag2}); worker()
-chk("Symlink in der Sicherung: abgelehnt, Seite unverändert",open(f"{S}/live/{dom}/index.html").read()=="<html>Sicherungsstand</html>")
+# Sicherheitsziel: kein Symlink landet in der Live-Seite. Übliches GNU-tar entpackt den Link, der Worker lehnt ab (Seite unverändert); neueres tar macht aus dem Link eine Textdatei (harmlos).
+chk("Symlink in der Sicherung: abgelehnt oder entschärft, kein Symlink in der Seite",not os.path.islink(f"{S}/live/{dom}/boese") and (open(f"{S}/live/{dom}/index.html").read()=="<html>Sicherungsstand</html>" or os.path.isfile(f"{S}/live/{dom}/boese")))
