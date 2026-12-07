@@ -2546,3 +2546,7 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .page-home .flow-steps li{position:relative;padding-bottom:26px}
 .page-home .flow-steps li:not(:last-child)::before{content:"";position:absolute;left:19px;top:44px;bottom:2px;width:2px;background:var(--leinen)}
 .page-home .flow-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+
+/* Social-Media-Betreuung: zwei Stufen nebeneinander (07.12.2026) */
+.tiers--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){.tiers--2{grid-template-columns:minmax(0,1fr)}}
