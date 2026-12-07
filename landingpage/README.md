@@ -7,6 +7,9 @@ Vorschlag für den Pfad: `markentrix.de/erstgespraech/`. Die Seite ist auf `noin
 
 - **Anfragen:** `POST /api/anfrage.php` (JSON), derselbe Endpunkt wie das Kontaktformular. Feldnamen wie dort: `quelle`, `name`, `firma`, `email`, `tel`, `website`, `thema`, `stufe`, `kanal`, `unternehmer`, `einwilligung`, `nachricht_text`. Die Antworten aus dem Formular und die Lead-Qualität stehen lesbar in `nachricht_text`. Zusätzlich gehen `lead_score`, `lead_qualitaet`, `stufe_empfohlen`, `variante`, `gclid`, `gbraid`, `wbraid`, `utm_*` mit.
 - **Einwilligung und Messung:** Die Seite lädt `/assets/consent.js` der Hauptseite: gleiches Cookie-Banner, Google Analytics 4 (`G-E1VP4SYQ7K`) und Metricool erst nach Zustimmung. Events werden wie in `site.js` mit `gtag('event', …)` gesendet.
+- **Google-Bewertungen:** live aus dem Portal (`https://portal.markentrix.de/site/mk_6xb7iXYlvoTa/bewertungen`, gleiche Site-ID wie die Startseite). Ohne Antwort bleibt der feste Text „11 Google-Bewertungen (Stand November 2026)“ stehen.
+- **Logo:** echte Datei von markentrix.de (`assets/img/markentrix-logo.svg`), ohne Link zur Startseite, damit Besucher auf der Landingpage bleiben.
+- **Schriften:** dieselben Dateien wie markentrix.de (`/fonts/…`), eigene Kopie als Rückfall.
 - **Terminbuchung:** Widget aus dem Portal (`https://portal.markentrix.de/static/js/erstgespraech.js`) im Abschnitt `#termin`. Die Portal-Schnittstelle erlaubt nur den Ursprung `https://markentrix.de`. Die Seite muss deshalb genau dort liegen, nicht unter `www.` oder einer Testdomain. Sonst erscheint der Hinweis mit Telefonnummer.
 
 **Voraussetzung:** Die Seite muss auf `https://markentrix.de/…` liegen, sonst greifen `/api/anfrage.php`, `/assets/consent.js` und die Terminbuchung nicht. Vorschlag: `https://markentrix.de/erstgespraech/`.
@@ -18,9 +21,7 @@ Vorschlag für den Pfad: `markentrix.de/erstgespraech/`. Die Seite ist auf `noin
    - Banner um eine Kategorie „Marketing“ erweitern (`ad_storage`, `ad_user_data`) und das Google-Ads-Tag laden. Das ändert Banner und Datenschutzerklärung und braucht deine Freigabe.
    - Ohne Cookies: Abschlüsse per `gclid` aus den Anfragen als Offline-Conversion in Google Ads hochladen.
 2. **`/api/anfrage.php` prüfen:** Ob der Server die Zusatzfelder (`lead_score`, `gclid` …) speichert oder nur bekannte Felder übernimmt, ist von außen nicht sichtbar. `nachricht_text` kommt in jedem Fall an. Bitte eine als Test gekennzeichnete Anfrage nach dem Hochladen absenden.
-3. **Logo:** `assets/img/logo-platzhalter.svg` ist nachgezeichnet. Durch die echte Logodatei ersetzen (z. B. aus dem Code von markentrix.de).
-4. **Zu bestätigen:** Wer die Bewertungsanfrage auslöst (automatisch oder von Hand).
-5. **Nikolaus-Special** endet automatisch am 6.12.2026 um 23:59 (`MK.dealEnd`).
+3. **Social Media** wird inzwischen als eigenes Angebot verkauft, ist aber nicht Teil der drei Stufen. Die Landingpage nennt es nur unter „nicht im Festpreis“.
 
 ## Conversions für Google Ads
 
@@ -36,13 +37,13 @@ Events gehen per `gtag` an GA4, sobald eingewilligt wurde. Mit dem Wert pro Lead
 ## Positionierung: System statt Website
 
 Die Seite verkauft das „Markentrix-System“ mit fünf Stationen: Gefunden werden → Anfrage annehmen → Im Portal ordnen → Termin eintragen → Bewertung erhalten (und wieder von vorn).
-Jede Station besteht nur aus Leistungen, die laut Preisseite in den Stufen enthalten sind. Das Formular zeigt nach Schritt 2 eine persönliche Stufen-Empfehlung mit Preis.
+Jede Station besteht nur aus Leistungen, die laut Preisseite in den Stufen enthalten sind. Das Formular zeigt nach Schritt 2 eine persönliche Empfehlung mit Preis: eine der drei Stufen oder, wer seine Website behalten will, ein Agent-Paket (ONE, BUSINESS, KOMPLETT).
 
 ## Lead-Bewertung
 
 Mit der `gclid` lassen sich abgeschlossene Aufträge später als Offline-Conversion an Google Ads zurückmelden. Das ist das stärkste Signal für gute Leads.
 
-Lead-Score: Mitarbeiter (0–3) + Start (0–3) + Budget (−3 bis 3) + Ziel (0–1). Ab 7 Punkten „heiss“, ab 4 „warm“.
+Lead-Score: Mitarbeiter (0–3) + Start (0–3) + Budget (−3 bis 3) + Ziel (0–1) + Website (0–1). Ab 7 Punkten „heiss“, ab 4 „warm“.
 
 ## Text passend zur Anzeigengruppe
 
