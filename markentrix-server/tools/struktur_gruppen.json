@@ -64,6 +64,8 @@
     "routes_shop",
     "routes_shopquittung",
     "routes_bewerbung",
+    "routes_pruefung",
+    "pruefung",
     "routes_siteapi",
     "routes_sitedienste",
     "routes_status",

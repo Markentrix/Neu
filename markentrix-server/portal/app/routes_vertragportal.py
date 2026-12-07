@@ -11,7 +11,7 @@ from psycopg import errors
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
-from . import mailer, rechtstexte, startfreigabe, vertraege
+from . import mailer, pruefung, rechtstexte, startfreigabe, vertraege
 from .db import tx
 from .routes_vertraege import SPALTEN, _basis, _pdf
 from .routes_zusammenarbeit import admin_empfaenger
@@ -228,7 +228,7 @@ def einarbeitung(cur, pid) -> list:
 @vertrieb.get("/einarbeitung")
 def meine_einarbeitung(user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
-        punkte = einarbeitung(cur, user["vertriebspartner_id"])
+        punkte = pruefung.ergaenze(cur, user["vertriebspartner_id"], einarbeitung(cur, user["vertriebspartner_id"]))
         gesperrt = startfreigabe.offen(cur, user["vertriebspartner_id"]) if startfreigabe.pflicht_aktiv(cur) else []
     return {"punkte": punkte, "fertig": all(x["erledigt"] for x in punkte), "gesperrt": gesperrt}
 

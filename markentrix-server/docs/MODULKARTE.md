@@ -15,8 +15,8 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 57 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 213 weitere |
-| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 64 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 214 weitere |
+| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 66 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 54 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
@@ -26,7 +26,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `pdf` | 1 | 271 | `angebotpdf`, `anleitung_pdf`, `avv`, `belege` und 9 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 41 weitere |
-| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 128 weitere |
+| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 129 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `mailtest`, `routes_betriebplus` und 2 weitere |
@@ -58,6 +58,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `domaincheck` | 2 | 244 | `jobs`, `routes_websites` |
 | `fotos` | 2 | 212 | `jobs`, `offboarding`, `routes_kunde`, `routes_shop` und 2 weitere |
 | `livecheck` | 2 | 187 | `routes_webupload`, `webbetrieb` |
+| `pruefung` | 2 | 74 | `routes_pruefung`, `routes_vertragportal`, `startfreigabe` |
 | `publish` | 2 | 221 | `routes_admin`, `routes_angebotsinhalte`, `routes_domains`, `routes_eigeneseite` und 1 weitere |
 | `shop` | 2 | 132 | `routes_shop` |
 | `sitedienste` | 2 | 889 | `funnelcheck`, `routes_betriebplus`, `routes_buchungsvorlagen`, `routes_eigeneseite` und 12 weitere |
@@ -68,6 +69,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `routes_buchungsvorlagen` | 3 | 47 | `main` |
 | `routes_domains` | 3 | 124 | `main` |
 | `routes_eigeneseite` | 3 | 63 | `main` |
+| `routes_pruefung` | 3 | 85 | `main` |
 | `routes_referenzseite` | 3 | 91 | `main` |
 | `routes_shop` | 3 | 744 | `main`, `routes_shopquittung`, `routes_siteapi` |
 | `routes_shopquittung` | 3 | 78 | `main`, `t215.py` |
@@ -153,7 +155,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_vertrieb` | 3 | 239 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
 | `routes_vertriebfluss` | 3 | 135 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
-| `routes_vertriebsplus` | 3 | 158 | `main` |
+| `routes_vertriebsplus` | 3 | 160 | `main` |
 | `routes_vertriebsteam` | 3 | 92 | `main`, `routes_braucht_mich` |
 | `routes_vertriebwerkzeuge` | 3 | 232 | `main` |
 | `routes_zusammenfassung` | 3 | 160 | `main` |
@@ -282,5 +284,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
 | `jobs` | 4 | 1367 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 381 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 383 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

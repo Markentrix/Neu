@@ -882,3 +882,10 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 ## Shop-Quittung und Vertriebs-Bewerbungen (Dezember 2026)
 - **Shop-Quittung:** An bezahlten Bestellungen (Status bezahlt, im Druck, versendet, abholbereit, abgeholt) gibt es „Quittung (PDF)“ und „Quittung senden“ (Mail mit PDF an die Käuferin/den Käufer). Keine Rechnung mit Umsatzsteuerausweis. Eine automatische Zahlungsprüfung ist mit PayPal.Me-Links nicht möglich; „bezahlt“ setzt der Inhaber selbst.
 - **Bewerbungsseite:** `/bewerbung` (Standard aus; Schalter in Admin → Vertriebler → Bewerbungen). Einwilligung, Honigtopf, Begrenzung 10 pro Stunde und IP. Migration 198. Einladen legt den Vertriebler an. Rechtlich (Einwilligungstext, Datenschutz, Aufbewahrung 180 Tage) vom Anwalt prüfen lassen.
+
+## Einarbeitungs-Prüfung, Auswertung nach Ansprache, Notfallhandbuch (Dezember 2026)
+- **Einarbeitungs-Prüfung:** Admin → Vertrieb → „Einarbeitungs-Prüfung“ (Standard aus, Migration 199). Wissenstest (10 Fragen, Auswertung auf dem Server, Grenze einstellbar) und optional Probeanruf mit Abnahme. Wirkt nur zusammen mit der Startsperre unter Einstellungen → Spielregeln. Die Fragen stehen in `portal/app/pruefung.py` und sind ein Vorschlag, bitte lesen und anpassen.
+- **Auswertung:** Admin → Vertrieb → Auswertung hat neue Reiter „Je Ansprache-Grundlage“ und „Je Erstkontakt“.
+- **Mail-Zustellung:** Die Prüfung von SPF, DKIM und DMARC gibt es schon: Einstellungen → Zustellbarkeit → „Prüfen“ (oder `mkctl mail-check markentrix.de`). Ob die DNS-Einträge für markentrix.de gesetzt sind, muss dort einmal geprüft werden.
+- **Monatsbericht:** Der Kunden-Monatsbericht als PDF mit Kennzahlen und Empfehlung existiert und wird automatisch zu Monatsbeginn versendet.
+- **Notfallhandbuch:** `docs/NOTFALLHANDBUCH.md` und Hilfeartikel „Notfallhandbuch: Übersicht“.

@@ -139,6 +139,8 @@ def auswertung(user: dict = Depends(require_admin)):
         je_liste = _trichter(cur, "coalesce(l.liste, 'Ohne Liste')")
         je_gruppe = _trichter(cur, "coalesce(l.gruppe, l.branche, 'Ohne Branche')")
         je_quelle = _trichter(cur, "l.quelle")
+        je_grundlage = _trichter(cur, "coalesce(l.ansprache_grundlage, 'Nicht angegeben')")
+        je_erstkontakt = _trichter(cur, "coalesce((SELECT CASE a.art WHEN 'anruf' THEN 'Erst per Anruf' ELSE 'Erst per Mail' END FROM lead_aktivitaeten a WHERE a.lead_id = l.id AND a.art IN ('anruf','mail_gesendet') ORDER BY a.zeit LIMIT 1), 'Noch kein Kontakt')")
         cur.execute("""SELECT coalesce(v.name,'Nicht zugeordnet') AS name,
                               count(*) FILTER (WHERE a.zeit >= now() - interval '7 days') AS anrufe_7t,
                               count(*) FILTER (WHERE a.zeit::date = current_date) AS anrufe_heute
@@ -155,4 +157,4 @@ def auswertung(user: dict = Depends(require_admin)):
         a = anrufe.get(r["name"]) or {}
         r["anrufe_7t"] = a.get("anrufe_7t", 0)
         r["anrufe_heute"] = a.get("anrufe_heute", 0)
-    return {"gesamt": gesamt[0] if gesamt else None, "je_vertriebler": je_vertriebler, "je_liste": je_liste, "je_gruppe": je_gruppe, "je_quelle": je_quelle, "gebuchte_gespraeche": gebucht, "verlustgruende": verlustgruende, "ohne_grundlage": ohne_grundlage}
+    return {"gesamt": gesamt[0] if gesamt else None, "je_vertriebler": je_vertriebler, "je_liste": je_liste, "je_gruppe": je_gruppe, "je_quelle": je_quelle, "je_grundlage": je_grundlage, "je_erstkontakt": je_erstkontakt, "gebuchte_gespraeche": gebucht, "verlustgruende": verlustgruende, "ohne_grundlage": ohne_grundlage}

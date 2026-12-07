@@ -1093,6 +1093,17 @@
         "Der Knopf erscheint nur für Setter und nur, wenn das Team die Übergabe eingeschaltet hat. Wähle den Closer und schreibe kurz, was er wissen muss.",
         "Der Closer bekommt eine Meldung, die Zusammenfassung steht im Verlauf des Leads. Der Lead bleibt in deiner Liste."
       ]
+    },
+    {
+      "t": "Wissenstest",
+      "k": "wissenstest prüfung probeanruf start",
+      "wo": "So geht’s → Wissenstest",
+      "l": "#pruefung",
+      "s": [
+        "Wenn das Team den Wissenstest eingeschaltet hat, gehört er zu deinen Startschritten.",
+        "Zehn Fragen, du brauchst die angezeigte Prozentzahl. Du kannst beliebig oft wiederholen.",
+        "Falls ein Probeanruf verlangt wird: erst im Übungsmodus üben, dann beim Team melden. Das Team nimmt ihn ab."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",

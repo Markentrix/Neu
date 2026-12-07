@@ -1802,6 +1802,42 @@
         "Vor dem Einschalten Einwilligungstext und Datenschutzerklärung vom Anwalt prüfen lassen.",
         "„Einladen“ legt die Person als Vertriebler an und sendet die Einladung. Nicht eingeladene Bewerbungen werden nach 180 Tagen gelöscht."
       ]
+    },
+    {
+      "t": "Notfallhandbuch: Übersicht",
+      "k": "notfall übersicht ausfall passwort löschung datenpanne server weg",
+      "wo": "Hilfe",
+      "s": [
+        "Portal nicht erreichbar: Hilfeartikel „Notfall: Portal nicht erreichbar“.",
+        "Server komplett weg: Wiederherstellung aus der Sicherung (docs/WIEDERHERSTELLUNG.md). Das externe Backup ist noch einzurichten.",
+        "Mails kommen nicht an: „Notfall: Mails kommen nicht an“, dazu Einstellungen → Zustellbarkeit → Prüfen.",
+        "Admin-Passwort oder Zwei-Faktor-Gerät verloren: die gleichnamigen Notfall-Artikel.",
+        "Kunde oder Vertriebler hat sein Passwort verloren: auf der Anmeldeseite „Passwort vergessen“, sonst Einladung erneut senden.",
+        "Löschwunsch oder Auskunft: Datenschutz-Anfrage erfassen, Frist beachten, Auskunft erzeugen, Daten löschen.",
+        "Verdacht auf Datenpanne: Zugänge sperren, Protokoll sichern, ohne Verzug den Anwalt informieren.",
+        "Die ganze Seite als Datei: docs/NOTFALLHANDBUCH.md."
+      ]
+    },
+    {
+      "t": "Einarbeitungs-Prüfung für Vertriebler",
+      "k": "prüfung wissenstest probeanruf abnahme einarbeitung startsperre",
+      "wo": "Vertrieb → Einarbeitungs-Prüfung",
+      "s": [
+        "Standardmäßig aus. Einschalten unter Vertrieb → „Einarbeitungs-Prüfung“.",
+        "Sie wirkt nur, wenn zusätzlich unter Einstellungen → Spielregeln „Leads erst nach den Startschritten“ an ist.",
+        "Der Wissenstest hat 10 Fragen; die Auswertung macht der Server. Bestehensgrenze einstellbar (Standard 80 %).",
+        "Optional: Probeanruf. Der Vertriebler übt im Übungsmodus, du nimmst den Probeanruf in der Liste mit „Probeanruf abnehmen“ ab.",
+        "Die Fragen sind ein Vorschlag und sollten vom Team gelesen und bei Bedarf angepasst werden."
+      ]
+    },
+    {
+      "t": "Auswertung nach Ansprache",
+      "k": "auswertung ansprache grundlage erstkontakt quelle branche",
+      "wo": "Vertrieb → Auswertung",
+      "s": [
+        "Neben Vertriebler, Liste, Branche und Quelle zeigt die Auswertung jetzt „Je Ansprache-Grundlage“ und „Je Erstkontakt“ (erst per Anruf oder erst per Mail).",
+        "Damit siehst du, welche Art der Ansprache zu Terminen und Abschlüssen führt. Bei wenigen Leads sind die Zahlen nicht aussagekräftig."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",
