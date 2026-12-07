@@ -16,23 +16,21 @@ Vorschlag für den Pfad: `markentrix.de/erstgespraech/`. Die Seite ist auf `noin
 
 ## Noch offen
 
-1. **Google Ads misst noch nicht.** Auf markentrix.de gibt es weder Google Tag Manager noch ein Google-Ads-Tag, nur Google Analytics 4. Das Cookie-Banner fragt nur nach Statistik, nicht nach Werbung. Möglichkeiten:
-   - GA4 mit Google Ads verknüpfen und `generate_lead` als Conversion importieren. Ohne Einwilligung in Werbezwecke ist das nur eingeschränkt zulässig und messbar.
-   - Banner um eine Kategorie „Marketing“ erweitern (`ad_storage`, `ad_user_data`) und das Google-Ads-Tag laden. Das ändert Banner und Datenschutzerklärung und braucht deine Freigabe.
-   - Ohne Cookies: Abschlüsse per `gclid` aus den Anfragen als Offline-Conversion in Google Ads hochladen.
+1. **Google-Ads-Conversion:** Die Landingpage ist vorbereitet (`MK.adsConversion`). Gesendet wird erst, wenn der Banner von markentrix.de die Kategorie „Marketing“ kennt. Die fertige `consent.js`, die Schritte in Google Ads und der Entwurf für die Datenschutzerklärung liegen in `../markentrix-de-aenderungen/`.
 2. **`/api/anfrage.php` prüfen:** Ob der Server die Zusatzfelder (`lead_score`, `gclid` …) speichert oder nur bekannte Felder übernimmt, ist von außen nicht sichtbar. `nachricht_text` kommt in jedem Fall an. Bitte eine als Test gekennzeichnete Anfrage nach dem Hochladen absenden.
 3. **Social Media** wird inzwischen als eigenes Angebot verkauft, ist aber nicht Teil der drei Stufen. Die Landingpage nennt es nur unter „nicht im Festpreis“.
 
 ## Conversions für Google Ads
 
-| Event (dataLayer) | Auslöser | In Google Ads anlegen als |
+| Event (gtag) | Auslöser | In Google Ads anlegen als |
 |---|---|---|
-| `generate_lead` | Formular gesendet (`lead_type: kontaktformular`, `value` 100/40/5 € nach Lead-Qualität) oder Termin im Portal gebucht (`lead_type: terminbuchung`, `value` 100 €) | **Primäre Conversion**, Wert aus `value` übernehmen |
+| `conversion` (Google Ads) | wie `generate_lead`, nur mit Marketing-Einwilligung und eingetragenem `MK.adsConversion` | **Primäre Conversion** in Google Ads |
+| `generate_lead` | Formular gesendet (`lead_type: kontaktformular`, `value` 100/40/5 € nach Lead-Qualität) oder Termin im Portal gebucht (`lead_type: terminbuchung`, `value` 100 €) | GA4-Schlüsselereignis; in Google Ads nur sekundär importieren, sonst doppelt gezählt |
 | `click_phone` | Klick auf eine Telefonnummer | Sekundär (oder primär, wenn Anrufe wichtig sind) |
 | `click_whatsapp` | WhatsApp-Knopf nach dem Senden | Sekundär |
 | `form_start`, `form_step`, `calc_used` | Formular begonnen, Schritt geschafft, Rechner benutzt | Nur Beobachtung, keine Gebotsgrundlage |
 
-Events gehen per `gtag` an GA4, sobald eingewilligt wurde. Mit dem Wert pro Lead lernt die Gebotsstrategie „Conversion-Wert maximieren" heiße Leads höher zu gewichten als kalte.
+Events gehen per `gtag` an GA4, sobald eingewilligt wurde. `gclid` und UTM-Werte gehen nur mit Einwilligung (Statistik oder Marketing) mit der Anfrage mit, so wie es die Datenschutzerklärung beschreibt. Mit dem Wert pro Lead lernt die Gebotsstrategie „Conversion-Wert maximieren" heiße Leads höher zu gewichten als kalte.
 
 ## Positionierung: System statt Website
 

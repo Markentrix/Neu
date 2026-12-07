@@ -816,6 +816,9 @@ const MK = {
   // Google-Bewertungen live aus dem Portal (gleiche Site-ID wie die Startseite; Portal erlaubt nur markentrix.de)
   reviewsUrl: "https://portal.markentrix.de/site/mk_6xb7iXYlvoTa/bewertungen",
   mailFallback: "info@markentrix.de",
+  // Google-Ads-Conversion „Lead“: aus Google Ads › Ziele › Conversions › Tag einrichten, Format "AW-123456789/AbCdEfGh".
+  // Leer lassen, solange es fehlt. Gesendet wird nur, wenn der Besucher „Marketing“ zugestimmt hat (consent.js).
+  adsConversion: "",
 };
 
 const TIERS = {
@@ -830,8 +833,16 @@ const TIERS = {
 
 /* --- Messung wie auf markentrix.de: gtag-Events; consent.js sendet sie erst nach Einwilligung --- */
 const track = (event, data = {}) => { try { if (typeof window.gtag === "function") window.gtag("event", event, data); } catch (e) {} };
+/* Einwilligung aus dem Banner von markentrix.de (window.mxConsent) */
+const consent = k => { try { return !!(window.mxConsent && window.mxConsent[k] && window.mxConsent[k]()); } catch (e) { return false; } };
+/* Lead melden: GA4-Event und, mit Marketing-Einwilligung, Google-Ads-Conversion */
+const reportLead = (data) => {
+  track("generate_lead", { location: "Google-Ads-Landingpage", currency: "EUR", ...data });
+  if (MK.adsConversion && consent("marketing")) track("conversion", { send_to: MK.adsConversion, value: data.value, currency: "EUR" });
+};
 
-/* --- Anzeigen-Parameter (gclid, UTM) nur im Speicher dieses Seitenaufrufs, gehen mit der Anfrage mit --- */
+/* --- Anzeigen-Parameter (gclid, UTM) nur im Speicher dieses Seitenaufrufs.
+   Sie gehen nur mit der Anfrage mit, wenn Statistik oder Marketing erlaubt ist (wie Datenschutzerklärung Abschnitt 5 und 11). --- */
 const params = new URLSearchParams(location.search);
 const attribution = {};
 ["gclid","gbraid","wbraid","utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(k => {
@@ -983,7 +994,7 @@ if (variant) {
       ].join("\n"),
       seite: location.pathname, zeit: new Date().toISOString(),
       lead_score: q.punkte, lead_qualitaet: q.stufe, stufe_empfohlen: f.dataset.reco || "", variante: params.get("b") || "standard",
-      ...attribution
+      ...(consent("analytics") || consent("marketing") ? attribution : {})
     };
 
     next.disabled = true; next.textContent = "Wird gesendet …";
@@ -1006,7 +1017,7 @@ if (variant) {
       next.disabled = false; next.textContent = "Erneut senden"; return;
     }
 
-    track("generate_lead", { location: "Google-Ads-Landingpage", lead_type: "kontaktformular", lead_qualitaet: q.stufe, value: q.stufe === "heiss" ? 100 : q.stufe === "warm" ? 40 : 5, currency: "EUR" });
+    reportLead({ lead_type: "kontaktformular", lead_qualitaet: q.stufe, value: q.stufe === "heiss" ? 100 : q.stufe === "warm" ? 40 : 5 });
 
     f.hidden = true; document.getElementById("form-head").hidden = true;
     document.getElementById("done-name").textContent = (d.name || "").split(" ")[0];
@@ -1036,7 +1047,7 @@ if (variant) {
     setTimeout(fallback, 10000);
   };
   document.addEventListener("mk-erstgespraech-gebucht", () => {
-    track("generate_lead", { location: "Google-Ads-Landingpage", lead_type: "terminbuchung", value: 100, currency: "EUR" });
+    reportLead({ lead_type: "terminbuchung", value: 100 });
   });
   document.querySelectorAll('a[href="#termin"]').forEach(a => a.addEventListener("click", load));
   if ("IntersectionObserver" in window) {
