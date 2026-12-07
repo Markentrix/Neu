@@ -1,5 +1,5 @@
 """Geführter Start für Vertriebler: Optionale Sperre („Leads erst nach den Startschritten“, Standard aus, Schalter unter Einstellungen → Spielregeln).
-Pflicht sind: Fragebogen und Einführung (nur wo verlangt), Handelsvertretervertrag und Spielregeln gelesen. Alles andere bleibt nur Hinweis."""
+Pflicht sind: Fragebogen und Einführung (nur wo verlangt), Handelsvertretervertrag (außer bei Praktikanten/Testvertrieblern) und Spielregeln gelesen. Alles andere bleibt nur Hinweis."""
 from fastapi import Depends, HTTPException
 
 from . import einstellungen
@@ -13,7 +13,7 @@ def pflicht_aktiv(cur) -> bool:
 
 def offen(cur, pid) -> list[str]:
     """Namen der noch offenen Pflichtschritte."""
-    cur.execute("SELECT vereinbarung_am, spielregeln_gelesen_am, eignung_erforderlich, einfuehrung_am FROM vertriebspartner WHERE id=%s", (pid,))
+    cur.execute("SELECT vereinbarung_am, spielregeln_gelesen_am, eignung_erforderlich, einfuehrung_am, vertrag_erforderlich FROM vertriebspartner WHERE id=%s", (pid,))
     p = cur.fetchone()
     if not p:
         return []
@@ -24,7 +24,7 @@ def offen(cur, pid) -> list[str]:
             fehlt.append("Kurzen Fragebogen ausfüllen")
         if not p["einfuehrung_am"]:
             fehlt.append("Einführung durcharbeiten")
-    if not p["vereinbarung_am"]:
+    if p["vertrag_erforderlich"] and not p["vereinbarung_am"]:
         fehlt.append("Handelsvertretervertrag unterschreiben")
     if not p["spielregeln_gelesen_am"]:
         fehlt.append("Spielregeln lesen")

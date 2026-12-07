@@ -71,9 +71,9 @@ V.vertraege = async () => {
   const [u, r, rs] = await Promise.all([api('/api/admin/vertragsdokumente/uebersicht'), api('/api/admin/vertragsdokumente/referenzen'), api('/api/admin/referenzseite')]), m = h('div');
   const nurOffen = h('input', { type: 'checkbox', style: 'width:auto' }), kunden = h('div'), partner = h('div');
   const zeichne = () => {
-    const k = u.kunden.filter(x => !nurOffen.checked || !x.avv_ok || x.referenz.stand === 'gesendet'), p = u.partner.filter(x => !nurOffen.checked || x.vertrag.stand !== 'unterschrieben' && !x.vereinbarung_am || x.einarbeitung_erledigt < x.einarbeitung_gesamt);
+    const k = u.kunden.filter(x => !nurOffen.checked || !x.avv_ok || x.referenz.stand === 'gesendet'), p = u.partner.filter(x => !nurOffen.checked || x.vertrag_erforderlich && x.vertrag.stand !== 'unterschrieben' && !x.vereinbarung_am || x.einarbeitung_erledigt < x.einarbeitung_gesamt);
     kunden.replaceChildren(tabelle([['Kunde', x => h('a', { href: '#kunde/' + x.id }, x.firma)], ['AVV', x => x.avv_ok ? h('span', { class: 'pill ok' }, 'liegt vor') : x.avv_im_portal ? h('span', { class: 'pill warn' }, 'im Portal, wartet') : h('span', { class: 'pill bad' }, 'fehlt')], ['Referenzvertrag (freiwillig)', x => standPill(x.referenz)]], k, 'Nichts offen.'));
-    partner.replaceChildren(tabelle([['Vertriebler', x => h('a', { href: '#partner/' + x.id }, x.name)], ['Handelsvertretervertrag', x => x.vereinbarung_am ? h('span', { class: 'pill ok' }, 'liegt vor ' + datum(x.vereinbarung_am)) : standPill(x.vertrag)],
+    partner.replaceChildren(tabelle([['Vertriebler', x => h('a', { href: '#partner/' + x.id }, x.name)], ['Handelsvertretervertrag', x => x.vereinbarung_am ? h('span', { class: 'pill ok' }, 'liegt vor ' + datum(x.vereinbarung_am)) : !x.vertrag_erforderlich ? h('span', { class: 'pill' }, 'nicht nötig (Praktikant/Test)') : standPill(x.vertrag)],
       ['Einarbeitung', x => h('span', { class: 'pill ' + (x.einarbeitung_erledigt === x.einarbeitung_gesamt ? 'ok' : 'warn'), title: x.einarbeitung_offen.join(', ') }, x.einarbeitung_erledigt + ' von ' + x.einarbeitung_gesamt)]], p, 'Nichts offen.'));
   };
   nurOffen.addEventListener('change', zeichne); zeichne();

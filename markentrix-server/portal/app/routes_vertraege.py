@@ -306,14 +306,14 @@ def uebersicht(user: dict = Depends(require_admin)):
                               EXISTS (SELECT 1 FROM avv a WHERE a.kunden_id=k.id AND a.datei IS NULL AND a.portal_freigabe_am IS NOT NULL) AS avv_im_portal
                        FROM kunden k WHERE k.status IN ('onboarding','aktiv','pausiert') ORDER BY k.firma LIMIT 500""")
         kunden = [{**k, "referenz": _stand(ref.get(str(k["id"])))} for k in cur.fetchall()]
-        cur.execute("SELECT id, name, status, vereinbarung_am FROM vertriebspartner WHERE status IN ('anfrage','aktiv','pausiert') ORDER BY name LIMIT 500")
+        cur.execute("SELECT id, name, status, vereinbarung_am, vertrag_erforderlich FROM vertriebspartner WHERE status IN ('anfrage','aktiv','pausiert') ORDER BY name LIMIT 500")
         partner = []
         for p in cur.fetchall():
             e = einarbeitung(cur, p["id"])
-            partner.append({"id": p["id"], "name": p["name"], "status": p["status"], "vertrag": _stand(hv.get(str(p["id"]))), "vereinbarung_am": p["vereinbarung_am"],
+            partner.append({"id": p["id"], "name": p["name"], "status": p["status"], "vertrag": _stand(hv.get(str(p["id"]))), "vereinbarung_am": p["vereinbarung_am"], "vertrag_erforderlich": p["vertrag_erforderlich"],
                             "einarbeitung_erledigt": sum(1 for x in e if x["erledigt"]), "einarbeitung_gesamt": len(e), "einarbeitung_offen": [x["text"] for x in e if not x["erledigt"]]})
     offen = {"avv": sum(1 for k in kunden if not k["avv_ok"]), "referenz_gesendet": sum(1 for k in kunden if k["referenz"]["stand"] == "gesendet"),
-             "vertrag": sum(1 for p in partner if p["vertrag"]["stand"] != "unterschrieben" and not p["vereinbarung_am"]), "einarbeitung": sum(1 for p in partner if p["einarbeitung_erledigt"] < p["einarbeitung_gesamt"])}
+             "vertrag": sum(1 for p in partner if p["vertrag_erforderlich"] and p["vertrag"]["stand"] != "unterschrieben" and not p["vereinbarung_am"]), "einarbeitung": sum(1 for p in partner if p["einarbeitung_erledigt"] < p["einarbeitung_gesamt"])}
     return {"kunden": kunden, "partner": partner, "offen": offen}
 
 

@@ -853,3 +853,6 @@ Alle Kundenseiten senden HSTS, X-Content-Type-Options, X-Frame-Options, Referrer
 - **Textbausteine:** Admin → Einstellungen → „Textbausteine für Vertriebler“ (verschlüsselt, Schlüssel `textbausteine`, Standardtexte in Sie-Form, bis 20 Stück). Im Lead „💬 Nachricht“: Platzhalter werden eingesetzt, Versand per WhatsApp (wa.me), mailto oder Kopieren aus der eigenen App des Vertrieblers; im Verlauf steht ein Hinweis. Die Texte sollte der Anwalt prüfen.
 - **Einsteiger-Menü:** Solange die Startschritte offen sind, zeigt das Vertriebsmenü nur Heute, Leads, Pipeline, Zahlen und „So geht’s“; alles andere unter „Mehr“.
 - **Zwei-Faktor:** Einrichtung in vier beschrifteten Schritten (App, QR-Code, Code, Notfallcodes); „Fertig“ erst nach Bestätigung, dass die Notfallcodes gesichert sind.
+
+## Praktikanten und Testvertriebler (Dezember 2026)
+Im Vertriebler-Datensatz (Admin → Vertrieb → Name) gibt es das Häkchen „Praktikant / Test: kein Handelsvertretervertrag nötig“ (auch beim Anlegen per API: `vertrag_erforderlich=false`). Dann fehlt der Vertrag in der Startcheckliste, zählt nicht für die Startfreigabe-Sperre und nicht bei „HV-Vertrag offen“ in Admin → Verträge. Standard bleibt: Vertrag nötig. Hinweis: Provisionen und Auszahlung hängen weiter an Status und Bankverbindung, nicht am Vertrag; bei Praktikanten bitte selbst entscheiden, ob Provisionen anfallen sollen.

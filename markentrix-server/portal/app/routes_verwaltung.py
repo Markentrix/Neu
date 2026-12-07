@@ -48,6 +48,7 @@ class PartnerIn(BaseModel):
     telefon: str | None = Field(default=None, max_length=60)
     status: str = "aktiv"
     notiz: str | None = Field(default=None, max_length=2000)
+    vertrag_erforderlich: bool = True   # False = Praktikant/Test: kein Handelsvertretervertrag nötig
     einladen: bool = False   # Portal-Einladung gleich per E-Mail senden (braucht E-Mail-Adresse)
 
 
@@ -61,6 +62,7 @@ class PartnerPatch(BaseModel):
     iban_hinterlegt: bool | None = None
     vereinbarung_am: date | None = None
     unterrolle: str | None = None
+    vertrag_erforderlich: bool | None = None
     angeworben_von: str | None = None   # leer = niemand
 
 
@@ -84,8 +86,8 @@ def partner_neu(data: PartnerIn, user: dict = Depends(require_admin)):
     if data.email and not EMAIL_RE.match(data.email.strip()):
         raise HTTPException(400, "Die E-Mail-Adresse ist ungültig.")
     with tx("admin") as cur:
-        cur.execute("INSERT INTO vertriebspartner (name, firma, email, telefon, status, notiz) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
-                    (data.name.strip(), data.firma, data.email, data.telefon, data.status, data.notiz))
+        cur.execute("INSERT INTO vertriebspartner (name, firma, email, telefon, status, notiz, vertrag_erforderlich) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                    (data.name.strip(), data.firma, data.email, data.telefon, data.status, data.notiz, data.vertrag_erforderlich))
         r = cur.fetchone()
         audit(cur, user, "partner_angelegt", None, {"name": data.name})
         link = None
