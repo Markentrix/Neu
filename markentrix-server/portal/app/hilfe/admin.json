@@ -1654,6 +1654,17 @@
         "Wer in der Hilfe „Nein, noch nicht“ wählt, beschreibt kurz, was passiert ist. Seite und Gerät (Handy, Tablet, Computer) schickt das Portal automatisch mit.",
         "Du siehst beides in der Übersicht unter „Hilfe-Rückmeldungen“ und in der Mail an das Team. So kannst du den Fehler nachstellen. Nach der Bearbeitung klickst du „Erledigt“."
       ]
+    },
+    {
+      "t": "Problem-Meldungen der Nutzer lesen",
+      "k": "problem melden fehler melder bug fehlermeldung browser-fehler hilfe",
+      "wo": "Übersicht → Hilfe-Rückmeldungen",
+      "l": "#start",
+      "s": [
+        "Vertriebler und Kunden haben im Hilfe-Fenster („?“) den Knopf „🐞 Problem melden“. Du bekommst sofort Glocke und Push „Fehler gemeldet“ und eine Mail.",
+        "In der Übersicht unter „Hilfe-Rückmeldungen“ steht die Meldung mit rotem Hinweis „Fehler“, Seite, Gerät und (wenn die Person es erlaubt hat) den letzten Browser-Fehlern. Es werden keine Eingaben oder Passwörter übertragen.",
+        "Nach der Bearbeitung klickst du „Erledigt“."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

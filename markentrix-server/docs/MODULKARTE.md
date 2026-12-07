@@ -25,7 +25,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `pdf` | 1 | 271 | `angebotpdf`, `anleitung_pdf`, `avv`, `belege` und 8 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
-| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 33 weitere |
+| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 34 weitere |
 | `security` | 1 | 251 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 115 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
@@ -226,7 +226,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_diagramme` | 3 | 131 | `main` |
 | `routes_freigabelink` | 3 | 78 | `main` |
 | `routes_fruehwarnung` | 3 | 101 | `jobs`, `main`, `routes_dashboard`, `t67.py` |
-| `routes_hilfe` | 3 | 86 | `main` |
+| `routes_hilfe` | 3 | 93 | `main` |
 | `routes_kunde` | 3 | 592 | `main` |
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
 | `routes_kundengesundheit` | 3 | 76 | `main` |

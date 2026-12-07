@@ -1027,6 +1027,17 @@
         "Dort steht auch, wann das Team erreichbar ist, und eventuell ein Einführungsvideo.",
         "Der zweite neue Punkt der Checkliste ist „Im Übungsmodus ein Gespräch geübt“: Er wird abgehakt, sobald du im Anruf-Modus das nächste Übungsbeispiel startest."
       ]
+    },
+    {
+      "t": "Ein Problem melden",
+      "k": "problem melden fehler funktioniert nicht bug kaputt hilfe team",
+      "wo": "Hilfe („?“) → Problem melden",
+      "l": "",
+      "s": [
+        "Öffne das „?“ unten rechts und tippe auf „🐞 Problem melden“.",
+        "Beschreibe kurz, was du tun wolltest und was passiert ist.",
+        "Seite und Gerät schickt das Portal automatisch mit. Technische Fehlerangaben kannst du abwählen. Das Team bekommt die Meldung sofort."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",

@@ -1529,6 +1529,17 @@
         "Zahlungen per PayPal prüfen Sie in Ihrem PayPal-Konto. Das Portal merkt nicht von selbst, dass bezahlt wurde. Stellen Sie die Bestellung danach auf „Bezahlt“.",
         "Gutscheine: Unter „Website-Dienste“ → „Gutschein-Anfragen“ schicken Sie den Code. Mit „Code erzeugen“ bekommen Sie einen Code, den niemand erraten kann. Wer den Code an der Kasse Ihres Shops eingibt, bekommt den Betrag abgezogen. Ein Restbetrag bleibt stehen. Dort sehen Sie auch das Restguthaben."
       ]
+    },
+    {
+      "t": "Ein Problem melden",
+      "k": "problem melden fehler funktioniert nicht bug kaputt hilfe team",
+      "wo": "Hilfe („?“) → Problem melden",
+      "l": "",
+      "s": [
+        "Öffnen Sie das „?“ unten rechts und tippen Sie auf „🐞 Problem melden“.",
+        "Beschreiben Sie kurz, was Sie tun wollten und was passiert ist.",
+        "Seite und Gerät schickt das Portal automatisch mit. Technische Fehlerangaben können Sie abwählen. Das Team bekommt die Meldung sofort."
+      ]
     }
   ],
   "titel": "Anleitung Kundenportal",

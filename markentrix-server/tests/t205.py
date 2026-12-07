@@ -17,3 +17,26 @@ r=a.post("/api/hilfe/rueckmeldung",json={"frage":f"Test {sfx}","artikel":None,"g
 chk("Rückmeldung nimmt Seite und Gerät an, gibt Erreichbarkeit zurück",r["ok"] and r["erreichbar"]=="Mo bis Fr",r)
 o=[x for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"] if x["frage"]==f"Test {sfx}"]
 chk("Admin sieht Seite und Gerät",len(o)==1 and o[0]["seite"]=="/vertrieb#leads" and o[0]["geraet"]=="Handy",o)
+# Fehlermelder
+r=a.post("/api/hilfe/rueckmeldung",json={"frage":f"Fehlermeldung: Knopf {sfx}","geloest":False,"text":f"Knopf tut nichts {sfx}","art":"fehler","fehler":"12:00:00 TypeError: x is undefined (kern.js:5)","seite":"/admin#start","geraet":"Computer"})
+chk("Fehlermeldung wird angenommen",r.status_code==200 and r.json()["ok"],r.text)
+o=[x for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"] if sfx in x["frage"] and x["art"]=="fehler"]
+chk("Admin sieht Art und Browser-Fehler",len(o)==1 and o[0]["art"]=="fehler" and "TypeError" in o[0]["fehler"],o)
+chk("Ungültige Art abgelehnt",a.post("/api/hilfe/rueckmeldung",json={"frage":"x","geloest":False,"art":"hack"}).status_code==422)
+time.sleep(1); chk("Glocke beim Admin: Fehler gemeldet","Fehler gemeldet" in a.get("/api/benachrichtigungen").text)
+
+import asyncio
+from playwright.async_api import async_playwright
+async def ui():
+    async with async_playwright() as pw:
+        br=await pw.chromium.launch(); ctx=await br.new_context(viewport={"width":390,"height":800},bypass_csp=True); pg=await ctx.new_page(); fehler=[]
+        pg.on("pageerror",lambda e: fehler.append(str(e)))
+        await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*"); await pg.wait_for_selector("#hilfeknopf",timeout=10000)
+        await pg.click("#hilfeknopf"); await pg.click(".dlg button:has-text('Problem melden')"); await pg.wait_for_timeout(900)
+        await pg.wait_for_timeout(500); print(await pg.locator(".dlg").count(), await pg.locator("textarea").count()); await pg.fill(".dlg textarea",f"Browsertest Fehlermelder {sfx}"); await pg.click(".dlg >> text=Meldung senden"); await pg.wait_for_timeout(1500)
+        chk("UI: Problem melden zeigt Bestätigung",await pg.locator("text=Team wurde informiert").count()>=1)
+        o=[x for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"] if sfx in (x["text"] or "") and x["art"]=="fehler" and x["geraet"]=="Handy"]
+        chk("UI: Meldung mit Gerät Handy gespeichert",len(o)==1,o)
+        chk("UI: keine JavaScript-Fehler",not fehler,fehler)
+        await br.close()
+asyncio.run(ui())

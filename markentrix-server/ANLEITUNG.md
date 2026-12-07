@@ -843,3 +843,4 @@ Alle Kundenseiten senden HSTS, X-Content-Type-Options, X-Frame-Options, Referrer
 - **Hilfe-Rückmeldung mit Kontext:** Seite und Gerät werden mitgeschickt (Spalten `seite`, `geraet`), erscheinen in der Admin-Übersicht und in der Mail.
 - **Startcheck:** Einstellungen → „Startcheck Vertrieb“, lesend, Ampel je Punkt (`/api/admin/startcheck`). Nicht prüfbar: Anwalt, externes Backup, Uptime-Monitor, echter Probe-Termin.
 - Tests: t200 bis t205.
+- **Problem melden (Fehlermelder, Migration 191):** Im Hilfe-Fenster („?“) und unter dem Hilfe-Suchfeld gibt es „🐞 Problem melden“ (Vertrieb, Kunden, Admin). Die Meldung geht an `/api/hilfe/rueckmeldung` mit `art="fehler"`, Seite, Gerät und auf Wunsch den letzten 5 Browser-Fehlern (`static/js/fehlermelder.js`, keine Eingaben). Admin: Glocke/Push „Fehler gemeldet“, Mail an die Firmen-Adresse, Anzeige in Übersicht → Hilfe-Rückmeldungen. Test t205.
