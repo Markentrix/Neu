@@ -1062,6 +1062,17 @@
         "Passe den Text bei Bedarf an und tippe auf WhatsApp, E-Mail oder Kopieren. Gesendet wird aus deiner eigenen App.",
         "Schreibe nur Leads an, bei denen die Ansprache zulässig ist (siehe Spielregeln)."
       ]
+    },
+    {
+      "t": "Deine erste Woche und dein Fokus",
+      "k": "erste woche wochenplan fokus feedback rolle setter closer",
+      "wo": "Heute",
+      "l": "#heute",
+      "s": [
+        "Sobald Markentrix deine Rolle bestätigt hat, bekommst du eine Meldung. Unter „Heute“ steht dann „Du startest als …“ mit kleinen Schritten für die ersten Tage.",
+        "Die Haken setzt das Portal selbst, sobald du etwas erledigt hast, zum Beispiel deine ersten 10 Anrufe.",
+        "Schreibt dir Markentrix Feedback, steht es als „Dein Fokus diese Woche“ oben auf „Heute“. Mit „Verstanden“ blendest du es aus."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",

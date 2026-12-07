@@ -16,7 +16,7 @@ import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbo
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { spielregelnSeite } from './spielregeln.js';
-import { hilfeSuche } from './hilfe.js'; import { naechsterSchritt } from './gefuehrt.js'; import { nachrichtKnopf } from './textbausteine.js'; import { provisionsKopf } from './provisionskopf.js';
+import { hilfeSuche } from './hilfe.js'; import { naechsterSchritt } from './gefuehrt.js'; import { nachrichtKnopf } from './textbausteine.js'; import { startKarten } from './startwoche.js'; import { provisionsKopf } from './provisionskopf.js';
 
 const root = document.getElementById('app');
 let start = null;
@@ -29,14 +29,14 @@ const NAV_GRUPPEN = [['Mein Tag', ['heute', 'leads', 'pipeline', 'angebote']], [
 
 function gerüst(aktiv, inhalt) {
   const gruppen = NAV_GRUPPEN.map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
-  const einfach = einsteiger ? [['Los geht’s', ['heute', 'leads', 'pipeline', 'uebersicht', 'willkommen'].map(i => NAV.find(n => n[0] === i)).filter(Boolean), true], ['Mehr', NAV.filter(n => !['heute', 'leads', 'pipeline', 'uebersicht', 'willkommen'].includes(n[0])), false]] : null;
+  const einfach = einsteiger ? [['Los geht’s', ['heute', 'leads', 'pipeline', start.partner.unterrolle === 'closer' ? 'angebote' : 'uebersicht', 'willkommen'].map(i => NAV.find(n => n[0] === i)).filter(Boolean), true], ['Mehr', NAV.filter(n => !['heute', 'leads', 'pipeline', start.partner.unterrolle === 'closer' ? 'angebote' : 'uebersicht', 'willkommen'].includes(n[0])), false]] : null;
   return h('div', { class: 'shell mobilleiste kompakt' },
     h('aside', { class: 'side' }, h('div', { class: 'brand' }, h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), 'Partnerportal'),
       h('div', { class: 'brandzeile' }, glocke(), themeKnopf()),
       navGruppen(einfach || gruppen, aktiv, 'vertrieb'),
       h('div', { class: 'grow' }), h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
     h('main', { class: 'main' }, h('div', { class: 'top' }, h('h1', {}, start.partner.name), h('span', { class: 'pill ' + (start.partner.status === 'aktiv' ? 'ok' : 'warn') }, start.partner.status)), hilfeSuche('vertrieb'), naechsterSchritt(), installBanner(), inhalt, rechtFuss()),
-    mobilLeiste({ aktiv, gruppen: einfach || gruppen, feste: ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: '☎', leads: '☰', pipeline: '▦', uebersicht: '▥' }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
+    mobilLeiste({ aktiv, gruppen: einfach || gruppen, feste: einsteiger && start.partner.unterrolle === 'closer' ? ['heute', 'leads', 'pipeline', 'angebote'] : ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: '☎', leads: '☰', pipeline: '▦', uebersicht: '▥' }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
 }
 function tabelle(spalten, zeilen, leer) {
   if (!zeilen.length) return leerZustand(leer);
@@ -207,7 +207,7 @@ V.eignung = eignungSeite;
 V.einfuehrung = einfuehrungSeite; V.spielregeln = spielregelnSeite;
 V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung'); return h('div', { class: 'stack' }, checkKarte(e, false), await anleitungSeite('vertrieb')); };
 { const heuteOrig = V.heute;
-  V.heute = async () => { const [el, e] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true }))]); return e.fertig ? el : h('div', { class: 'stack' }, el, checkKarte(e, true)); }; }
+  V.heute = async () => { const [el, e, k] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true })), startKarten().catch(() => ({ oben: '', unten: '' }))]); return h('div', { class: 'stack' }, k.oben, el, e.fertig ? '' : checkKarte(e, true), k.unten); }; }
 const leitfadenSuche = async () => {
   const t = await api('/api/vertrieb/telefonleitfaden-text'), erg = h('div'), q = h('input', { type: 'search', placeholder: 'Im Leitfaden suchen, z. B. „Einwand“ oder „Preis“', 'aria-label': 'Im Leitfaden suchen', maxlength: 80 });
   const suche = () => { const w = q.value.trim().toLowerCase(); if (w.length < 3) { erg.replaceChildren(h('p', { class: 'small muted' }, 'Mindestens drei Buchstaben eingeben.')); return; }

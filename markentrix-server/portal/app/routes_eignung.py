@@ -6,6 +6,7 @@ import random
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from . import rollenstart
 from .db import tx
 from .eignung_fragen import ANZAHL, FRAGEN, INTRO, MAX, MAX_V1, NEIGUNG, VERSION, VORSCHLAG_TEXT, WUNSCH, bewerten, vorschlag
 from .routes_zusammenarbeit import admin_empfaenger
@@ -160,6 +161,7 @@ def bestaetigen(pid: str, d: RolleIn, user: dict = Depends(require_admin)):
         cur.execute("UPDATE vertriebspartner SET unterrolle=%s WHERE id=%s", (d.rolle, pid))
         cur.execute("UPDATE vertrieb_eignung SET bestaetigt_rolle=%s, bestaetigt_am=now() WHERE partner_id=%s", (d.rolle, pid))
         audit(cur, user, "eignung_rolle", None, {"partner": pid, "rolle": d.rolle})
+        rollenstart.nachricht(cur, pid, d.rolle)
     return {"ok": True}
 
 

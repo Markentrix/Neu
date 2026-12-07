@@ -1688,6 +1688,29 @@
         "Schreibe in der Sie-Form. Platzhalter: {anrede}, {ansprechpartner}, {firma}, {mein_name}, {videolink}.",
         "Mit „Speichern“ sehen alle Vertriebler die neuen Texte sofort."
       ]
+    },
+    {
+      "t": "Team-Übersicht: Wer steht wo?",
+      "k": "team ampel erinnern vertriebler einarbeitung rolle bestätigen",
+      "wo": "Vertrieb, oben die Karte „Team“",
+      "l": "#vertrieb",
+      "s": [
+        "Öffne „Vertrieb“. Oben zeigt die Karte „Team“ jeden Vertriebler mit Ampel, Startfortschritt und letzter Aktivität.",
+        "Rot heißt: jetzt kümmern, zum Beispiel Einladung seit Tagen offen. Gelb: im Start oder wartet auf dich. Grün: läuft.",
+        "Hat jemand den Fragebogen abgegeben, bestätigst du die vorgeschlagene Rolle mit einem Klick. Der Vertriebler bekommt dann eine Meldung und seinen Wochenplan.",
+        "„Erinnern“ schickt Push und Glocke, auf Wunsch auch eine Mail. Höchstens einmal am Tag pro Person."
+      ]
+    },
+    {
+      "t": "Feedback und Wochenübersicht für Vertriebler",
+      "k": "feedback fokus woche wochenübersicht vertriebler push",
+      "wo": "Vertriebler öffnen, Karte „Feedback und Fokus“; Einstellungen, „Wochenübersicht“",
+      "l": "#vertrieb",
+      "s": [
+        "Öffne einen Vertriebler und schreibe in „Feedback und Fokus“ einen kurzen, konkreten Satz. Optional verlinkst du ein Thema, zum Beispiel den Telefonleitfaden.",
+        "Der Vertriebler sieht den Satz auf „Heute“ als „Dein Fokus diese Woche“ und bekommt einen Push. Mit „Verstanden“ bestätigt er ihn.",
+        "Unter Einstellungen kannst du die Wochenübersicht einschalten (Standard: aus). Jeden Montag früh bekommt dann jeder Vertriebler seine eigenen Zahlen der Vorwoche."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

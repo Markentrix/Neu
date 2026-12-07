@@ -11,7 +11,7 @@ import { dublettenDialog, terminDialog } from './leadmerge.js';
 import { schrittKarte } from '../leadschritt.js';
 import { mailKarte } from '../mailverlauf.js';
 import { zeitleisteKarte } from '../zeitleiste.js';
-import { eignungKarte } from './eignung.js';
+import { eignungKarte } from './eignung.js'; import { teamKarte } from './team.js'; import { feedbackKarte } from './feedback.js';
 import { leitfadenKarte } from '../leitfaeden.js';
 import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from '../gespraechsbogen.js';
 import { visitenkarteKnopf } from '../visitenkarte.js';
@@ -48,6 +48,7 @@ V.vertrieb = async () => {
   const berechnen = h('div', { class: 'card' }, h('h2', {}, 'Provisionen berechnen'), h('p', { class: 'small muted' }, 'Rechnet für alle aktiven Vertriebler die laufende Provision des gewählten Monats nach den freigegebenen Regeln. Erst Vorschau ansehen, dann anlegen. Die Vertriebler sehen ihre Beträge sofort im Partnerportal.'), mb,
     h('div', { class: 'row' }, mon, knopf('Vorschau', () => rechne(true)), knopf('Anlegen', () => confirm('Provisionen für ' + mon.value + ' jetzt anlegen?') && rechne(false), 'btn')), erg);
   return h('div', { class: 'stack' }, kopf('Vertriebler', h('span', { class: 'pill ok' }, aktiv + ' aktiv')),
+    await teamKarte(),
     h('div', { class: 'card' }, tabelle([['Name', z => h('a', { href: '#partner/' + z.id }, z.name)], ['Firma', z => z.firma], ['Status', z => pill(z.status)], ['Rolle', z => ({ setter: 'Setter', closer: 'Closer', beides: 'Setter und Closer', leiter: 'Leiter' })[z.unterrolle] || z.unterrolle], ['Portal-Zugang', zugangZelle], ['Kunden', z => z.kunden], ['Offene Leads', z => z.offene_leads], ['Provision offen', z => fmtEuro(z.offen_cent)], ['IBAN', z => z.iban_hinterlegt ? 'ja' : 'nein']], d, 'Noch keine Vertriebler.')),
     berechnen, h('div', { class: 'card' }, h('h2', {}, 'Neuer Vertriebler'), m, f));
 };
@@ -110,7 +111,7 @@ export async function partnerDetail(pid) {
       knopf('Einladung erzeugen', async () => { try { const r = await api('/api/admin/vertrieb/partner/' + pid + '/einladung', { method: 'POST', body: { email: mail.value, per_mail: perMail.checked } });
         mz.replaceChildren(h('div', { class: 'msg info' }, 'Einladungslink (' + r.gueltig_tage + ' Tage gültig): ', h('br'), r.einladungslink), mailHinweis(r.mail)); } catch (x) { fehler(mz, x); } }, 'btn')));
   return h('div', { class: 'stack' }, kopf(p.name, pill(p.status), ansichtKnopf({ vertriebspartner_id: pid }, '👁 Ansehen als Vertriebler'), h('a', { class: 'btn sec small', href: '#vertrieb' }, '← Liste')),
-    h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), m, stamm), await aktivitaetKarte(pid), await eignungKarte(pid), await handelsvertreterKarte(pid, p), await signaturKarteHv(pid), await einarbeitungKarte(pid), zugang, await qrKarte('vertrieb', (p.name || '').split(' ')[0]),
+    h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), m, stamm), await aktivitaetKarte(pid), await eignungKarte(pid), await feedbackKarte(pid), await handelsvertreterKarte(pid, p), await signaturKarteHv(pid), await einarbeitungKarte(pid), zugang, await qrKarte('vertrieb', (p.name || '').split(' ')[0]),
     h('div', { class: 'card' }, h('h2', {}, 'Zugeordnete Kunden (' + d.kunden.length + ')'), tabelle([['Nr.', z => h('a', { href: '#kunde/' + z.id }, z.kundennummer)], ['Firma', z => z.firma], ['Paket', z => z.paket || '–'], ['Status', z => pill(z.status)], ['Monatlich', z => fmtEuro(z.monatlich_cent)]], d.kunden, 'Noch keine Kunden. Zuordnung im Kunden unter Stammdaten (Feld Vertriebler).')),
     h('div', { class: 'card' }, h('h2', {}, 'Provisionen'), h('p', { class: 'small muted' }, 'Offen (berechnet/freigegeben): ' + fmtEuro(summe)), mp,
       tabelle([['Monat', z => String(z.monat).slice(0, 7)], ['Kunde', z => z.kundennummer + ' ' + z.firma], ['Art', z => ({ laufend: 'Laufend', verlaengerung: 'Verlängerung', rueckbuchung: 'Rückbuchung' })[z.art] || z.art], ['Vertragsmonat', z => z.vertragsmonat || '–'], ['Basis', z => fmtEuro(z.basis_cent)], ['%', z => z.prozent], ['Betrag', z => fmtEuro(z.betrag_cent)], ['Status', z => pill(z.status)], ['', provAktion]], d.provisionen, 'Noch keine Provisionen berechnet.'),

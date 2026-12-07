@@ -22,7 +22,7 @@ AKT_ART = ("notiz", "anruf", "mail_gesendet", "antwort", "termin")
 def start(user: dict = Depends(require_vertrieb)):
     pid = user["vertriebspartner_id"]
     with tx("system") as cur:
-        cur.execute("SELECT name, firma, status FROM vertriebspartner WHERE id=%s", (pid,))
+        cur.execute("SELECT name, firma, status, unterrolle FROM vertriebspartner WHERE id=%s", (pid,))
         partner = cur.fetchone()
         cur.execute("""SELECT k.id, k.kundennummer, k.firma, k.status, p.name AS paket, k.erstellt_am, k.vertriebspartner_id, k.closer_id, k.referenzkunde
                        FROM kunden k LEFT JOIN produkte p ON p.code=k.paket_code WHERE k.vertriebspartner_id=%s OR k.closer_id=%s ORDER BY k.kundennummer DESC""", (pid, pid))
