@@ -62,6 +62,8 @@
     "routes_referenzseite",
     "routes_aktuelles",
     "routes_shop",
+    "routes_shopquittung",
+    "routes_bewerbung",
     "routes_siteapi",
     "routes_sitedienste",
     "routes_status",

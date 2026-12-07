@@ -1791,6 +1791,17 @@
         "Die Rolle „Büro“ sieht Rechnungen, Angebote und die Dokumente von Markentrix und kann Nachrichten schreiben. Sie kann nichts annehmen, nichts ändern und keine Zahlen oder Verträge sehen.",
         "Verträge (Datenschutz-Vertrag, Referenzvertrag) bleiben beim Inhaber, weil sie unterschrieben werden."
       ]
+    },
+    {
+      "t": "Bewerbungen von Vertrieblern",
+      "k": "bewerbung vertrieb einladen",
+      "wo": "Vertrieb",
+      "l": "#vertrieb",
+      "s": [
+        "Unter Vertrieb gibt es die Karte „Bewerbungen“. Die öffentliche Seite /bewerbung ist standardmäßig aus.",
+        "Vor dem Einschalten Einwilligungstext und Datenschutzerklärung vom Anwalt prüfen lassen.",
+        "„Einladen“ legt die Person als Vertriebler an und sendet die Einladung. Nicht eingeladene Bewerbungen werden nach 180 Tagen gelöscht."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

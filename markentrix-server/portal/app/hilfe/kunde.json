@@ -1551,6 +1551,16 @@
         "Für Ihre Buchhaltung oder das Büro gibt es die Rolle „Büro“: Sie sieht Rechnungen, Angebote und Dokumente von Markentrix und kann Nachrichten schreiben.",
         "Angebote annehmen, Einstellungen, Zahlen und Verträge bleiben bei Ihnen als Inhaber."
       ]
+    },
+    {
+      "t": "Quittung zu einer Shop-Bestellung",
+      "k": "quittung bestellung shop pdf",
+      "wo": "Online-Shop",
+      "l": "#shop",
+      "s": [
+        "Sobald eine Bestellung als bezahlt vermerkt ist, erscheinen an der Bestellung die Knöpfe „Quittung (PDF)“ und „Quittung senden“.",
+        "Die Quittung bestätigt den Zahlungserhalt. Es ist keine Rechnung mit Umsatzsteuerausweis."
+      ]
     }
   ],
   "titel": "Anleitung Kundenportal",

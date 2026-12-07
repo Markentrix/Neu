@@ -55,7 +55,7 @@ from .routes_passkey import router as passkey_router
 from .ersteswoche import router as ersteswoche_router
 from .routes_zahlung import router as zahlung_router
 from .routes_fruehwarnung import router as fruehwarnung_router
-from . import demo, ki_wissen, mailtest, spielregeln, tagesbericht, startcheck, textbausteine, vertriebsfeedback, wochenuebersicht, erinnerungsautomat, routes_vertriebsteam, routes_braucht_mich, routes_monatsabschluss, leadsbulk_plus, naechsterschritt, closeruebergabe, routes_ansicht, routes_partnerloeschen, routes_eignung, videolink, preisaenderung, routes_aktuelles, routes_gespraechsbogen, routes_leitfaeden, routes_rollen, routes_zusammenfassung, routes_betriebplus, routes_shop, routes_plattformstatus, routes_status, routes_leadsteuerung, routes_leadtermin, routes_rangliste, routes_referenzseite, routes_umfrage, routes_vertragportal, routes_vertraege
+from . import demo, ki_wissen, mailtest, spielregeln, tagesbericht, startcheck, textbausteine, vertriebsfeedback, wochenuebersicht, erinnerungsautomat, routes_vertriebsteam, routes_braucht_mich, routes_monatsabschluss, leadsbulk_plus, naechsterschritt, closeruebergabe, routes_shopquittung, routes_bewerbung, routes_ansicht, routes_partnerloeschen, routes_eignung, videolink, preisaenderung, routes_aktuelles, routes_gespraechsbogen, routes_leitfaeden, routes_rollen, routes_zusammenfassung, routes_betriebplus, routes_shop, routes_plattformstatus, routes_status, routes_leadsteuerung, routes_leadtermin, routes_rangliste, routes_referenzseite, routes_umfrage, routes_vertragportal, routes_vertraege
 from .routes_push import router as push_router
 from .routes_dashboard import router as dashboard_router
 from .routes_telefon import router as telefon_router
@@ -273,6 +273,9 @@ app.include_router(leadsbulk_plus.admin)
 app.include_router(naechsterschritt.router)
 app.include_router(closeruebergabe.router)
 app.include_router(closeruebergabe.admin)
+app.include_router(routes_shopquittung.kunde)
+app.include_router(routes_bewerbung.public)
+app.include_router(routes_bewerbung.admin)
 app.include_router(videolink.admin)
 app.include_router(videolink.vertrieb)
 app.include_router(routes_rollen.admin)
@@ -344,6 +347,7 @@ app.get("/signatur", include_in_schema=False)(seite("signatur.html"))
 app.get("/termin", include_in_schema=False)(seite("termin.html"))
 app.get("/freigabe", include_in_schema=False)(seite("freigabe.html"))
 app.get("/anmelden", include_in_schema=False)(seite("anmelden.html"))
+app.get("/bewerbung", include_in_schema=False)(seite("bewerbung.html"))
 @app.get("/f/{slug}", include_in_schema=False)
 def funnel_seite(slug: str):
     return routes_funnel.seite_antwort(slug)

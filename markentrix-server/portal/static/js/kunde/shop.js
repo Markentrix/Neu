@@ -1,3 +1,4 @@
+import { quittungKnoepfe } from './shopquittung.js';
 import { h, api, melde, zeit, toast, groesse, leerZustand } from '../common.js';
 import { V, zeige, abschnitte } from './kern.js';
 
@@ -75,7 +76,7 @@ V.shop = async () => {
         b.anmerkung ? h('p', { class: 'small' }, 'Anmerkung der Kundschaft: ' + b.anmerkung) : '',
         h('div', { class: 'form2' }, feld('Status', st), b.lieferart === 'versand' ? feld('Sendungsnummer', sendung) : feld('Abholtermin', abholung)), notiz, mail.el, m,
         h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn', onclick: speichern }, 'Speichern'),
-          h('a', { class: 'btn sec', href: 'mailto:' + b.email + '?subject=' + encodeURIComponent('Ihre Bestellung ' + b.ref) }, 'Mail schreiben'))));
+          h('a', { class: 'btn sec', href: 'mailto:' + b.email + '?subject=' + encodeURIComponent('Ihre Bestellung ' + b.ref) }, 'Mail schreiben'), ...quittungKnoepfe(b, m))));
   };
   const bestellungen = h('div', { class: 'card' }, h('h2', {}, 'Bestellungen' + (offen ? ' (' + offen + ' offen)' : '')),
     d.bestellungen.length ? d.bestellungen.map(bestellung) : h('p', { class: 'muted' }, 'Noch keine Bestellung. Sobald jemand im Shop bestellt, erscheint sie hier und Sie bekommen eine E-Mail.'),
