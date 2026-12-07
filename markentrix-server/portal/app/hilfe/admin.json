@@ -1676,6 +1676,18 @@
         "Ist er an, sehen Vertriebler ihre Leads, Heute-Liste und den Anruf-Modus erst, wenn Vertrag und Spielregeln (und bei neuen Vertrieblern Fragebogen und Einführung) erledigt sind. Mit der Meldung sehen sie, was fehlt.",
         "Alles Übrige (So geht’s, Vertrag, Spielregeln, Konto) bleibt immer erreichbar. Du kannst die Sperre jederzeit wieder ausschalten."
       ]
+    },
+    {
+      "t": "Textbausteine für Vertriebler pflegen",
+      "k": "textbausteine nachricht whatsapp vertrieb vorlagen",
+      "wo": "Einstellungen, Karte „Textbausteine für Vertriebler“",
+      "l": "#einstellungen",
+      "s": [
+        "Öffne Einstellungen und suche die Karte „Textbausteine für Vertriebler“.",
+        "Ändere Titel und Text, füge mit „+ Baustein“ neue hinzu oder lade die Standardtexte.",
+        "Schreibe in der Sie-Form. Platzhalter: {anrede}, {ansprechpartner}, {firma}, {mein_name}, {videolink}.",
+        "Mit „Speichern“ sehen alle Vertriebler die neuen Texte sofort."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

@@ -167,16 +167,16 @@ export function zweiFaktorKarte() {
           h('div', {}, h('label', {}, ' '), h('button', { class: 'btn sec', onclick: async () => {
             try { await api('/api/2fa/deaktivieren', { method: 'POST', body: { passwort: pw.value, code: code.value } }); melde(m, 'Zwei-Faktor-Anmeldung ausgeschaltet.', 'ok'); laden(); } catch (x) { melde(m, x.message); } } }, 'Ausschalten'))));
     } else {
-      box.replaceChildren(h('p', {}, h('span', { class: 'pill' }, 'aus'), ' '), h('button', { class: 'btn', onclick: async () => {
+      box.replaceChildren(h('p', {}, h('span', { class: 'pill' }, 'aus'), ' So geht’s in 4 Schritten: 1. Authenticator-App installieren, 2. QR-Code scannen, 3. Code eingeben, 4. Notfallcodes sichern.'), h('button', { class: 'btn', onclick: async () => {
         try {
           const r = await api('/api/2fa/start', { method: 'POST' });
           const code = h('input', { inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: '6-stelliger Code' });
-          box.replaceChildren(h('p', {}, '1. Code mit der Authenticator-App scannen:'), h('img', { src: r.qr, alt: 'QR-Code', style: 'width:200px;height:200px;background:#fff;border-radius:12px;padding:6px' }),
+          box.replaceChildren(h('p', { class: 'small muted' }, 'Schritt 1: Noch keine App? Installiere „Google Authenticator“ oder „Microsoft Authenticator“ aus dem App-Store deines Handys.'), h('p', {}, 'Schritt 2: Öffne die App, tippe auf „+“ und scanne diesen QR-Code:'), h('img', { src: r.qr, alt: 'QR-Code', style: 'width:200px;height:200px;background:#fff;border-radius:12px;padding:6px' }),
             h('p', { class: 'small muted' }, 'Oder Schlüssel von Hand eingeben: ', h('code', {}, r.geheimnis)),
-            h('p', {}, '2. Den angezeigten 6-stelligen Code hier eingeben:'), h('div', { class: 'row' }, code, h('button', { class: 'btn', onclick: async () => {
+            h('p', {}, 'Schritt 3: Gib den 6-stelligen Code ein, den die App jetzt anzeigt:'), h('div', { class: 'row' }, code, h('button', { class: 'btn', onclick: async () => {
               try { const a = await api('/api/2fa/aktivieren', { method: 'POST', body: { code: code.value } });
                 box.replaceChildren(h('div', { class: 'msg ok' }, 'Zwei-Faktor-Anmeldung ist aktiv. Bitte die Notfallcodes jetzt sicher aufbewahren – sie werden nur einmal angezeigt und ersetzen den App-Code, falls das Handy verloren geht.'),
-                  h('pre', { style: 'background:rgba(127,127,127,.12);padding:12px;border-radius:10px;user-select:all' }, a.notfallcodes.join('\n')), h('button', { class: 'btn sec', onclick: laden }, 'Fertig'));
+                  h('p', {}, 'Schritt 4: Schreibe die Notfallcodes auf oder mache einen Screenshot.'), h('pre', { style: 'background:rgba(127,127,127,.12);padding:12px;border-radius:10px;user-select:all' }, a.notfallcodes.join('\n')), (() => { const ok = h('input', { type: 'checkbox', id: 'nfok' }), fertig = h('button', { class: 'btn sec', disabled: true, onclick: laden }, 'Fertig'); ok.onchange = () => { fertig.disabled = !ok.checked; }; return h('div', {}, h('label', { for: 'nfok', style: 'display:flex;gap:8px;align-items:center' }, ok, 'Ich habe die Notfallcodes gesichert.'), h('p', {}, fertig)); })());
               } catch (x) { melde(m, x.message); } } }, 'Bestätigen')));
         } catch (x) { melde(m, x.message); } } }, 'Einrichten'));
     }
@@ -191,6 +191,8 @@ export const rechtFuss = () => h('div', { class: 'rechtfuss small muted' }, h('a
 
 // Kontaktergebnis zu einem Lead festhalten (Admin und Vertriebler): Schnellauswahl, Notiz, Wiedervorlage
 const WV_SCHNELL = [['Morgen', 1], ['In 3 Tagen', 3], ['Nächste Woche', 7], ['In 2 Wochen', 14], ['Keine', 0]];
+/** Die drei Ergebnisse, die fast jeder Anruf braucht: stehen groß oben, der Rest unter „Weitere Ergebnisse“. */
+const HAEUFIG = ['anruf_nicht_erreicht', 'anruf_erreicht', 'termin'];
 const tagIn = (n) => n ? new Date(Date.now() + n * 864e5).toISOString().slice(0, 10) : '';
 
 /** Wiedervorlage-Feld mit Schnellwahl (Morgen, in 3 Tagen, nächste Woche …). Gibt { el, tag } zurück. */
@@ -234,9 +236,9 @@ export function kontaktKarte(optionen, url, wiedervorlage, extra = {}) {
   let wahl = null; const knoepfe = [];
   const speichern = h('button', { class: 'btn', disabled: true }, 'Speichern'), weiter = extra.naechster ? h('button', { class: 'btn sec', disabled: true }, 'Speichern & nächster Lead') : '';
   const grund = h('select', { 'aria-label': 'Grund für die Absage', style: 'display:none;width:auto' }, h('option', { value: '' }, 'Grund wählen …'), Object.entries(extra.verlustgruende || {}).map(([c, t]) => h('option', { value: c }, t)));
-  const waehle = (o, b) => { wahl = o; knoepfe.forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt'); speichern.disabled = false; if (weiter) weiter.disabled = false;
+  const waehle = (o, b) => { wahl = o; knoepfe.forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt'); const mehr = b.closest('details'); if (mehr) mehr.open = true; speichern.disabled = false; if (weiter) weiter.disabled = false;
     wv.tag.value = tagIn(o.wiedervorlage_tage); grund.style.display = o.code === 'kein_interesse' && extra.verlustgruende ? '' : 'none'; };
-  optionen.forEach((o, i) => { const b = h('button', { type: 'button', class: 'btn sec small', onclick: () => waehle(o, b) }, extra.kurzwahl && i < 9 ? h('span', { class: 'muted', style: 'margin-right:4px' }, (i + 1) + ' ·') : '', o.text); knoepfe.push(b); });
+  optionen.forEach((o, i) => { const b = h('button', { type: 'button', class: 'btn sec' + (HAEUFIG.includes(o.code) ? '' : ' small'), 'data-code': o.code, onclick: () => waehle(o, b) }, extra.kurzwahl && i < 9 ? h('span', { class: 'muted', style: 'margin-right:4px' }, (i + 1) + ' ·') : '', o.text); knoepfe.push(b); });
   const los = async (danach) => { if (!wahl) return;
     if (wv.zeit.value && !wv.tag.value) { melde(m, 'Für die Uhrzeit bitte auch ein Datum wählen.'); return; }
     if (wahl.code === 'kein_interesse' && extra.verlustgruende && !grund.value) { melde(m, 'Bitte den Grund der Absage wählen. Das hilft bei der Auswertung.'); return; }
@@ -248,7 +250,8 @@ export function kontaktKarte(optionen, url, wiedervorlage, extra = {}) {
   if (weiter) /** @type {any} */ (weiter).onclick = () => los(extra.naechster);
   const box = h('div', { class: 'card kontaktkarte' }, h('h2', {}, 'Kontakt festhalten'),
     h('p', { class: 'small muted' }, 'Was ist passiert? Der Verlauf und, wo es passt, der Status werden automatisch gesetzt.'), m,
-    h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, knoepfe),
+    h('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' }, knoepfe.filter(b => HAEUFIG.includes(b.dataset.code))),
+    knoepfe.some(b => !HAEUFIG.includes(b.dataset.code)) ? h('details', { style: 'margin-top:8px' }, h('summary', { style: 'cursor:pointer' }, 'Weitere Ergebnisse'), h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' }, knoepfe.filter(b => !HAEUFIG.includes(b.dataset.code)))) : '',
     h('div', { style: 'margin-top:10px' }, notiz, notizWerkzeug(notiz, m)),
     h('div', { class: 'row', style: 'margin-top:6px;align-items:flex-end;flex-wrap:wrap' }, grund, wv.el, h('div', { class: 'aktionsleiste' }, speichern, weiter)),
     wiedervorlage ? h('p', { class: 'small muted' }, 'Aktuelle Wiedervorlage: ' + datum(wiedervorlage)) : '');

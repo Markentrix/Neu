@@ -16,10 +16,12 @@ import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbo
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { spielregelnSeite } from './spielregeln.js';
-import { hilfeSuche } from './hilfe.js'; import { naechsterSchritt } from './gefuehrt.js'; import { provisionsKopf } from './provisionskopf.js';
+import { hilfeSuche } from './hilfe.js'; import { naechsterSchritt } from './gefuehrt.js'; import { nachrichtKnopf } from './textbausteine.js'; import { provisionsKopf } from './provisionskopf.js';
 
 const root = document.getElementById('app');
 let start = null;
+/** Solange die Startschritte offen sind, zeigt das Menü nur das Wichtigste (Heute, Leads, Pipeline, Zahlen, So geht’s); der Rest steht unter „Mehr“. */
+let einsteiger = false;
 const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebotsanfragen'], ['leitfaden', 'Leitfaden'], ['spielregeln', 'Spielregeln'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['konto', 'Konto']];
 
 /** @type {[string, string[]][]} */
@@ -27,13 +29,14 @@ const NAV_GRUPPEN = [['Mein Tag', ['heute', 'leads', 'pipeline', 'angebote']], [
 
 function gerüst(aktiv, inhalt) {
   const gruppen = NAV_GRUPPEN.map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
+  const einfach = einsteiger ? [['Los geht’s', ['heute', 'leads', 'pipeline', 'uebersicht', 'willkommen'].map(i => NAV.find(n => n[0] === i)).filter(Boolean), true], ['Mehr', NAV.filter(n => !['heute', 'leads', 'pipeline', 'uebersicht', 'willkommen'].includes(n[0])), false]] : null;
   return h('div', { class: 'shell mobilleiste kompakt' },
     h('aside', { class: 'side' }, h('div', { class: 'brand' }, h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), 'Partnerportal'),
       h('div', { class: 'brandzeile' }, glocke(), themeKnopf()),
-      navGruppen(gruppen, aktiv, 'vertrieb'),
+      navGruppen(einfach || gruppen, aktiv, 'vertrieb'),
       h('div', { class: 'grow' }), h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
     h('main', { class: 'main' }, h('div', { class: 'top' }, h('h1', {}, start.partner.name), h('span', { class: 'pill ' + (start.partner.status === 'aktiv' ? 'ok' : 'warn') }, start.partner.status)), hilfeSuche('vertrieb'), naechsterSchritt(), installBanner(), inhalt, rechtFuss()),
-    mobilLeiste({ aktiv, gruppen, feste: ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: '☎', leads: '☰', pipeline: '▦', uebersicht: '▥' }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
+    mobilLeiste({ aktiv, gruppen: einfach || gruppen, feste: ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: '☎', leads: '☰', pipeline: '▦', uebersicht: '▥' }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
 }
 function tabelle(spalten, zeilen, leer) {
   if (!zeilen.length) return leerZustand(leer);
@@ -168,8 +171,8 @@ V.pipeline = async () => {
   return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h2', {}, 'Meine Pipeline'), h('p', { class: 'small muted' }, 'Alle deine Leads nach Stand. „Gewonnen“ setzt Markentrix, sobald der Kunde angelegt ist.')), board);
 };
 
-const checkKarte = (e, kompakt) => h('div', { class: 'card' }, h('h2', {}, kompakt ? 'Dein Start: noch ' + e.punkte.filter(x => !x.erledigt).length + ' Schritte' : 'Deine Startcheckliste'),
-  h('ul', { style: 'list-style:none;padding:0;margin:0' }, e.punkte.map(x => h('li', { style: 'margin:6px 0' }, x.erledigt ? '✅ ' : '⬜ ', x.erledigt ? x.text : h('a', { href: x.link }, x.text)))));
+const checkKarte = (e, kompakt) => { const liste = h('ul', { style: 'list-style:none;padding:0;margin:0' }, e.punkte.map(x => h('li', { style: 'margin:6px 0' }, x.erledigt ? '✅ ' : '⬜ ', x.erledigt ? x.text : h('a', { href: x.link }, x.text))));
+  return kompakt ? h('details', { class: 'card' }, h('summary', { style: 'cursor:pointer;font-weight:600' }, 'Dein Start: noch ' + e.punkte.filter(x => !x.erledigt).length + ' Schritte (antippen zum Anzeigen)'), liste) : h('div', { class: 'card' }, h('h2', {}, 'Deine Startcheckliste'), liste); };
 /* Übungsmodus: erfundene Beispiel-Leads, es wird nichts gespeichert und nichts angerufen. */
 const UEBUNG = [
   { firma: 'Autohaus Beispiel GmbH (Übung)', ansprechpartner: 'Herr Muster', branche: 'Kfz-Werkstatt', ort: 'Celle', tel: '05141 000000',
@@ -204,7 +207,7 @@ V.eignung = eignungSeite;
 V.einfuehrung = einfuehrungSeite; V.spielregeln = spielregelnSeite;
 V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung'); return h('div', { class: 'stack' }, checkKarte(e, false), await anleitungSeite('vertrieb')); };
 { const heuteOrig = V.heute;
-  V.heute = async () => { const [el, e] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true }))]); return e.fertig ? el : h('div', { class: 'stack' }, checkKarte(e, true), el); }; }
+  V.heute = async () => { const [el, e] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true }))]); return e.fertig ? el : h('div', { class: 'stack' }, el, checkKarte(e, true)); }; }
 const leitfadenSuche = async () => {
   const t = await api('/api/vertrieb/telefonleitfaden-text'), erg = h('div'), q = h('input', { type: 'search', placeholder: 'Im Leitfaden suchen, z. B. „Einwand“ oder „Preis“', 'aria-label': 'Im Leitfaden suchen', maxlength: 80 });
   const suche = () => { const w = q.value.trim().toLowerCase(); if (w.length < 3) { erg.replaceChildren(h('p', { class: 'small muted' }, 'Mindestens drei Buchstaben eingeben.')); return; }
@@ -513,7 +516,7 @@ async function leadDetail(lid) {
     h('div', { class: 'row' }, h('div', { style: 'width:170px' }, h('select', { name: 'art' }, ['notiz', 'anruf', 'mail_gesendet', 'antwort', 'termin'].map(a => h('option', { value: a }, a.replace(/_/g, ' '))))),
       h('div', { class: 'grow' }, h('input', { name: 'inhalt', placeholder: 'Was ist passiert?', required: true })), h('button', { class: 'btn' }, 'Eintragen')));
   const mehr = mehrMenue(['gesperrt', 'consent_ausstehend', 'tot', 'verloren'].includes(l.status) ? '' : visitenkarteKnopf('/api/vertrieb', lid, l));
-  return h('div', { class: 'stack' }, modusLeiste(lid), h('div', { class: 'top' }, h('h1', {}, l.firma), l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, '📞 Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/vertrieb', lid, l, '#leitfaden'), st, mehr, listenKnopf(['leads', 'heute', 'pipeline'])), m,
+  return h('div', { class: 'stack' }, modusLeiste(lid), h('div', { class: 'top' }, h('h1', {}, l.firma), l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, '📞 Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/vertrieb', lid, l, '#leitfaden'), gesperrt || !(l.telefon || l.email) ? '' : nachrichtKnopf(lid, l), st, mehr, listenKnopf(['leads', 'heute', 'pipeline'])), m,
     leadReiter(lid, [
       ['anrufen', 'Anrufen', h('div', { class: 'stack' }, schrittKarte(d.schritt, { anrufen: l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : undefined, terminvorschlag: gesperrt ? undefined : async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }), gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine vorschlagen')), await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'), datenKarte(lid, l, d, m),
         kontaktKarte(d.kontakt_optionen, '/api/vertrieb/leads/' + lid + '/kontakt', l.wiedervorlage_am, { naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv() }))],
@@ -584,6 +587,6 @@ anrufNachfrage({ leadApi: '/api/vertrieb/leads/', leadHash: '#lead/', angebot: t
   const startP = api('/api/vertrieb/start'); startP.catch(() => {});
   try { const me = await api('/api/me'); if (me.rolle !== 'vertrieb') { location.href = zielFuerRolle(me.rolle); return; }
     if (me.zwei_faktor_pflicht) { root.replaceChildren(h('div', { class: 'card', style: 'max-width:560px;margin:40px auto' }, h('h1', {}, 'Zwei-Faktor-Anmeldung einrichten'), h('p', {}, 'Für Vertriebs-Zugänge ist die Zwei-Faktor-Anmeldung Pflicht. Bitte jetzt mit einer Authenticator-App einrichten, danach geht es direkt weiter.'), zweiFaktorKarte(), h('p', {}, h('button', { class: 'btn', onclick: () => location.reload() }, 'Weiter zum Portal')))); return; }
-    start = await startP; } catch (e) { startFehler(root, e); return; }
+    start = await startP; einsteiger = !(await api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true }))).fertig; } catch (e) { startFehler(root, e); return; }
   window.addEventListener('hashchange', zeige); zeige(); erstStart().then(() => setTimeout(pushNachfrage, 2500)).catch(() => {});
 })();

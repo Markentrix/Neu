@@ -1050,6 +1050,18 @@
         "Je nach Einstellung des Teams sind deine Leads erst freigeschaltet, wenn Vertrag und Spielregeln (und ggf. Fragebogen und Einführung) erledigt sind. Dann steht im Hinweis, was noch fehlt.",
         "Sobald alles erledigt ist, verschwindet der Hinweis."
       ]
+    },
+    {
+      "t": "Nachricht per WhatsApp oder Mail schicken",
+      "k": "nachricht textbaustein whatsapp mail danke rückruf termin bestätigen",
+      "wo": "Lead öffnen, Knopf „💬 Nachricht“",
+      "l": "#leads",
+      "s": [
+        "Öffne den Lead und tippe auf „💬 Nachricht“.",
+        "Wähle einen fertigen Text, zum Beispiel „Danke für das Gespräch“. Name, Firma und dein Videolink werden automatisch eingesetzt.",
+        "Passe den Text bei Bedarf an und tippe auf WhatsApp, E-Mail oder Kopieren. Gesendet wird aus deiner eigenen App.",
+        "Schreibe nur Leads an, bei denen die Ansprache zulässig ist (siehe Spielregeln)."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",

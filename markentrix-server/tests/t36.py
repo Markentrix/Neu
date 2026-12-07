@@ -110,7 +110,8 @@ async def main():
         await pg.goto(B+"/vertrieb#leads"); await pg.wait_for_selector("table a",timeout=8000); await pg.locator("table a").first.click()
         await pg.wait_for_selector("button[role=tab]:text('Angebot')",timeout=8000); await pg.click("button[role=tab]:text('Angebot')"); await pg.wait_for_selector("button:text('Angebot anfragen')",timeout=8000); await pg.click("button:text('Angebot anfragen')"); await pg.wait_for_timeout(800); await pg.click("button[role=tab]:text('Gespräch')"); await pg.wait_for_selector("button:text('Mail-Entwurf öffnen')",timeout=8000)
         chk("Vertrieb: Angebotsanfrage mit Mail-Entwurf",True)
-        chk("Vertrieb: Menü in 3 Gruppen, Mein Tag zuerst",await pg.locator(".navgruppe").count()==3 and (await pg.locator("a.nav").first.get_attribute("href"))=="#heute")
+
+        chk("Vertrieb: Menü in 2 (Einsteiger) oder 3 Gruppen, Mein Tag zuerst",await pg.locator(".navgruppe").count() in (2, 3) and (await pg.locator("a.nav").first.get_attribute("href"))=="#heute")
         chk("Vertrieb: keine JavaScript-Fehler in den Abläufen",not errs,errs); await ctx.close()
         # ---- Admin: Angebot an einen Lead senden (Dialog) und Annahme auf der öffentlichen Seite
         lid=[x for x in a.get("/api/admin/leads",params={"q":"WLead 1"}).json()][0]["id"] if isinstance(a.get("/api/admin/leads",params={"q":"WLead 1"}).json(),list) else a.get("/api/admin/leads",params={"q":"WLead 1"}).json()["leads"][0]["id"]
