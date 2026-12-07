@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from psycopg import errors
 
-from . import einstellungen, heissleads, ki, leadkontakt
+from . import einstellungen, heissleads, ki, leadkontakt, startfreigabe
 from .db import tx
 from .security import audit, rate_limit, require_admin, require_vertrieb
 
@@ -14,7 +14,7 @@ OFFEN = "('verloren','gewonnen','gesperrt','tot','consent_ausstehend')"
 
 
 @router.get("/vertrieb/heute")
-def vertrieb_heute(user: dict = Depends(require_vertrieb)):
+def vertrieb_heute(user: dict = Depends(startfreigabe.frei)):
     """Arbeitsliste für heute: fällige Wiedervorlagen, HOT-Leads ohne Kontakt, neu zugewiesene Leads."""
     pid = user["vertriebspartner_id"]
     felder = "l.id, l.firma, l.ansprechpartner, l.telefon, l.ort, l.gruppe, l.branche, l.temperatur, l.status, l.wiedervorlage_am, l.rueckruf_am, l.letzter_kontakt_am"

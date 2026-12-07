@@ -9,8 +9,9 @@ export async function spielregelnKarte() {
     h('p', { class: 'small muted' }, 'Das sehen Vertriebler im Menü „Spielregeln“ und bestätigen es. Der Startentwurf ist neutral gehalten; lass Datenschutz und Ansprache vom Anwalt prüfen und passe die Texte an. Was du leer lässt, wird nicht angezeigt.'),
     m, ['ablauf', 'sagen', 'datenschutz', 'nach_termin', 'hilfe'].map(block),
     kurz('erreichbar', 'Erreichbarkeit des Teams', 'z. B. Mo bis Fr 9 bis 17 Uhr, Antwort innerhalb von 2 Stunden'),
+    h('p', {}, h('label', {}, felder.pflicht_start = h('input', { type: 'checkbox', checked: !!d.pflicht_start }), ' Leads erst nach den Startschritten freischalten (Fragebogen/Einführung, Vertrag, Spielregeln). Standard: aus.')),
     kurz('video_link', 'Link zum Einführungsvideo (https://…)', 'https://…'),
     h('p', {}, h('button', { type: 'button', class: 'btn', onclick: async () => {
-      try { await api('/api/admin/einstellungen/spielregeln', { method: 'PUT', body: Object.fromEntries(Object.entries(felder).map(([k, f]) => [k, f.value])) }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { melde(m, x.message); }
+      try { await api('/api/admin/einstellungen/spielregeln', { method: 'PUT', body: Object.fromEntries(Object.entries(felder).map(([k, f]) => [k, f.type === 'checkbox' ? f.checked : f.value])) }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { melde(m, x.message); }
     } }, 'Speichern')));
 }

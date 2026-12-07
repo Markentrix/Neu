@@ -5,7 +5,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import anrufzeiten, einstellungen, ki
+from . import anrufzeiten, einstellungen, ki, startfreigabe
 from .db import tx
 from .security import rate_limit, require_admin, require_vertrieb
 
@@ -83,7 +83,7 @@ def _naechster_lead(modus: str, ausser: str, wo: str, par: list) -> dict:
 
 
 @router.get("/naechster")
-def naechster(modus: str = "heiss", ausser: str = "", user: dict = Depends(require_vertrieb)):
+def naechster(modus: str = "heiss", ausser: str = "", user: dict = Depends(startfreigabe.frei)):
     """Anruf-Modus: der nächste Lead. Zuerst heiße Leads (fällige Wiedervorlage, dann ohne Kontakt, dann am längsten nicht angerufen) oder zufällig aus den heißen;
     gibt es keinen heißen mehr, folgen fällige Wiedervorlagen und neue Leads. Bereits abgearbeitete Leads (`ausser`) kommen nicht noch einmal."""
     return _naechster_lead(modus, ausser, "l.vertriebspartner_id=%s", [user["vertriebspartner_id"]])

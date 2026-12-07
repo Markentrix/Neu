@@ -29,7 +29,7 @@ BLOECKE = (
      "Fragen: Hilfe-Suche oben auf jeder Seite, der runde „?“-Knopf unten rechts und „Frage an das Team“. Bei technischen Fehlern beschreibe, was du gemacht hast und auf welcher Seite es passiert ist. "
      "Melde sofort bei Markentrix: Beschwerden von Angerufenen, Verdacht auf eine Datenpanne, jede Drohung."),
 )
-STANDARD = {k: t for k, _, t in BLOECKE} | {"erreichbar": "", "video_link": ""}
+STANDARD = {k: t for k, _, t in BLOECKE} | {"erreichbar": "", "video_link": "", "pflicht_start": False}
 _URL = re.compile(r"^https://[^\s<>\"']{4,290}$")
 
 
@@ -41,6 +41,7 @@ class SpielregelnIn(BaseModel):
     hilfe: str = Field(default="", max_length=3000)
     erreichbar: str = Field(default="", max_length=300)
     video_link: str = Field(default="", max_length=300)
+    pflicht_start: bool = False   # Leads erst nach Fragebogen/Einführung, Vertrag und Spielregeln
 
 
 def lesen(cur) -> dict:
@@ -57,7 +58,7 @@ def admin_lesen(user: dict = Depends(require_admin)):
 @admin.put("/spielregeln")
 def admin_speichern(data: SpielregelnIn, user: dict = Depends(require_admin)):
     from fastapi import HTTPException
-    d = {k: v.strip() for k, v in data.model_dump().items()}
+    d = {k: (v.strip() if isinstance(v, str) else v) for k, v in data.model_dump().items()}
     if d["video_link"] and not _URL.match(d["video_link"]):
         raise HTTPException(400, "Der Videolink muss mit https:// beginnen und darf keine Leerzeichen enthalten.")
     with tx("admin") as cur:

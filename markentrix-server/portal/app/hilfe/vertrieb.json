@@ -1039,6 +1039,17 @@
         "Seite und Gerät schickt das Portal automatisch mit. Technische Fehlerangaben kannst du abwählen. Das Team bekommt die Meldung sofort.",
         "Du kannst ein Foto oder einen Screenshot anhängen (freiwillig). Bitte nur, wenn keine fremden Personendaten zu sehen sind."
       ]
+    },
+    {
+      "t": "Mein Start: Schritt für Schritt",
+      "k": "start nächster schritt einarbeitung freigeschaltet gesperrt leads checkliste los geht",
+      "wo": "Oben auf jeder Seite",
+      "l": "",
+      "s": [
+        "Solange Startschritte offen sind, steht oben auf jeder Seite „Als Nächstes“ mit einem Knopf „Los geht’s“. Er führt dich zum nächsten Schritt.",
+        "Je nach Einstellung des Teams sind deine Leads erst freigeschaltet, wenn Vertrag und Spielregeln (und ggf. Fragebogen und Einführung) erledigt sind. Dann steht im Hinweis, was noch fehlt.",
+        "Sobald alles erledigt ist, verschwindet der Hinweis."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",

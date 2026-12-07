@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from datetime import date
 
-from . import anrufzeiten, leadkontakt, leadpruefung, leadschritt, rollen
+from . import anrufzeiten, leadkontakt, leadpruefung, leadschritt, rollen, startfreigabe
 from .db import tx
 from .security import audit, check_password_rules, hash_password, require_vertrieb, verify_password
 
@@ -61,7 +61,7 @@ def provisionsregeln(user: dict = Depends(require_vertrieb)):
 
 
 @router.get("/leads")
-def leads(user: dict = Depends(require_vertrieb)):
+def leads(user: dict = Depends(startfreigabe.frei)):
     with tx("system") as cur:
         cur.execute("""SELECT id, firma, ansprechpartner, ort, branche, status, wiedervorlage_am, letzter_kontakt_am, temperatur, erstellt_am FROM leads
                        WHERE vertriebspartner_id=%s OR closer_id=%s ORDER BY erstellt_am DESC LIMIT 300""", (user["vertriebspartner_id"], user["vertriebspartner_id"]))
@@ -86,7 +86,7 @@ GRUNDLAGEN = ("einwilligung", "b2b_mutmasslich", "empfehlung", "bestandskontakt"
 
 
 @router.post("/leads")
-def lead_neu(data: LeadIn, user: dict = Depends(require_vertrieb)):
+def lead_neu(data: LeadIn, user: dict = Depends(startfreigabe.frei)):
     d = data.model_dump()
     if d["ansprache_grundlage"] not in (None, "") + GRUNDLAGEN:
         raise HTTPException(400, "Ungültige Grundlage der Ansprache.")
@@ -113,7 +113,7 @@ def eigener_lead(cur, lid, pid):
 
 
 @router.get("/leads/{lid}")
-def lead_detail(lid: str, user: dict = Depends(require_vertrieb)):
+def lead_detail(lid: str, user: dict = Depends(startfreigabe.frei)):
     with tx("system") as cur:
         l = eigener_lead(cur, lid, user["vertriebspartner_id"])
         cur.execute("SELECT art, inhalt, zeit, von FROM lead_aktivitaeten WHERE lead_id=%s ORDER BY zeit DESC LIMIT 200", (lid,))
@@ -139,7 +139,7 @@ class LeadPatchIn(BaseModel):
 
 
 @router.patch("/leads/{lid}")
-def lead_aendern(lid: str, data: LeadPatchIn, user: dict = Depends(require_vertrieb)):
+def lead_aendern(lid: str, data: LeadPatchIn, user: dict = Depends(startfreigabe.frei)):
     """Kontaktdaten ergänzen oder korrigieren (z. B. richtige Mail oder Ansprechpartner aus dem Gespräch). Wird im Verlauf festgehalten."""
     felder = {k: (v.strip() or None) for k, v in data.model_dump().items() if v is not None}
     if not felder:
@@ -171,7 +171,7 @@ class StatusIn(BaseModel):
 
 
 @router.post("/leads/{lid}/status")
-def lead_status(lid: str, data: StatusIn, user: dict = Depends(require_vertrieb)):
+def lead_status(lid: str, data: StatusIn, user: dict = Depends(startfreigabe.frei)):
     if data.status not in LEAD_STATUS_ERLAUBT:
         raise HTTPException(400, "Dieser Status kann nur Markentrix setzen.")
     with tx("system") as cur:
@@ -192,7 +192,7 @@ class AktIn(BaseModel):
 
 
 @router.post("/leads/{lid}/aktivitaet")
-def lead_aktivitaet(lid: str, data: AktIn, user: dict = Depends(require_vertrieb)):
+def lead_aktivitaet(lid: str, data: AktIn, user: dict = Depends(startfreigabe.frei)):
     if data.art not in AKT_ART:
         raise HTTPException(400, "Unbekannte Art.")
     with tx("system") as cur:
@@ -210,7 +210,7 @@ class KontaktIn(BaseModel):
 
 
 @router.post("/leads/{lid}/kontakt")
-def lead_kontakt(lid: str, data: KontaktIn, user: dict = Depends(require_vertrieb)):
+def lead_kontakt(lid: str, data: KontaktIn, user: dict = Depends(startfreigabe.frei)):
     with tx("system") as cur:
         l = eigener_lead(cur, lid, user["vertriebspartner_id"])
         r = leadkontakt.erfassen(cur, lid, data.ergebnis, data.notiz, data.wiedervorlage, user["email"], darf_status=l["status"] not in leadkontakt.GESPERRT, verlust_grund=data.verlust_grund, zeit=data.wiedervorlage_zeit)

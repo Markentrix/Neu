@@ -16,7 +16,7 @@ import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbo
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { spielregelnSeite } from './spielregeln.js';
-import { hilfeSuche } from './hilfe.js'; import { provisionsKopf } from './provisionskopf.js';
+import { hilfeSuche } from './hilfe.js'; import { naechsterSchritt } from './gefuehrt.js'; import { provisionsKopf } from './provisionskopf.js';
 
 const root = document.getElementById('app');
 let start = null;
@@ -32,7 +32,7 @@ function gerüst(aktiv, inhalt) {
       h('div', { class: 'brandzeile' }, glocke(), themeKnopf()),
       navGruppen(gruppen, aktiv, 'vertrieb'),
       h('div', { class: 'grow' }), h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
-    h('main', { class: 'main' }, h('div', { class: 'top' }, h('h1', {}, start.partner.name), h('span', { class: 'pill ' + (start.partner.status === 'aktiv' ? 'ok' : 'warn') }, start.partner.status)), hilfeSuche('vertrieb'), installBanner(), inhalt, rechtFuss()),
+    h('main', { class: 'main' }, h('div', { class: 'top' }, h('h1', {}, start.partner.name), h('span', { class: 'pill ' + (start.partner.status === 'aktiv' ? 'ok' : 'warn') }, start.partner.status)), hilfeSuche('vertrieb'), naechsterSchritt(), installBanner(), inhalt, rechtFuss()),
     mobilLeiste({ aktiv, gruppen, feste: ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: '☎', leads: '☰', pipeline: '▦', uebersicht: '▥' }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
 }
 function tabelle(spalten, zeilen, leer) {

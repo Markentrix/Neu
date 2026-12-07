@@ -1665,6 +1665,17 @@
         "In der Übersicht unter „Hilfe-Rückmeldungen“ steht die Meldung mit rotem Hinweis „Fehler“, Seite, Gerät und (wenn die Person es erlaubt hat) den letzten Browser-Fehlern. Es werden keine Eingaben oder Passwörter übertragen.",
         "Nach der Bearbeitung klickst du „Erledigt“."
       ]
+    },
+    {
+      "t": "Leads erst nach den Startschritten freischalten",
+      "k": "sperre freischalten startschritte pflicht vertrag spielregeln einarbeitung leads gesperrt",
+      "wo": "Einstellungen → Spielregeln für Vertriebler",
+      "l": "#einstellungen",
+      "s": [
+        "Der Schalter „Leads erst nach den Startschritten freischalten“ steht unter Einstellungen → Spielregeln für Vertriebler. Standard: aus.",
+        "Ist er an, sehen Vertriebler ihre Leads, Heute-Liste und den Anruf-Modus erst, wenn Vertrag und Spielregeln (und bei neuen Vertrieblern Fragebogen und Einführung) erledigt sind. Mit der Meldung sehen sie, was fehlt.",
+        "Alles Übrige (So geht’s, Vertrag, Spielregeln, Konto) bleibt immer erreichbar. Du kannst die Sperre jederzeit wieder ausschalten."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",
