@@ -18,6 +18,18 @@ chk("Rückmeldung nimmt Seite und Gerät an, gibt Erreichbarkeit zurück",r["ok"
 o=[x for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"] if x["frage"]==f"Test {sfx}"]
 chk("Admin sieht Seite und Gerät",len(o)==1 and o[0]["seite"]=="/vertrieb#leads" and o[0]["geraet"]=="Handy",o)
 # Fehlermelder
+import base64
+JPG=base64.b64encode(b"\xff\xd8\xff\xe0"+b"0"*200).decode()
+rf=a.post("/api/hilfe/rueckmeldung",json={"frage":f"Foto {sfx}","geloest":False,"text":f"mit Foto {sfx}","art":"fehler","foto":JPG})
+chk("Meldung mit Foto angenommen",rf.status_code==200,rf.text)
+fid=rf.json()["id"]; ft=a.get(f"/api/admin/hilfe-rueckmeldungen/{fid}/foto")
+chk("Admin kann das Foto abrufen (JPEG, no-store)",ft.status_code==200 and ft.headers["content-type"]=="image/jpeg" and "no-store" in ft.headers["cache-control"])
+chk("Liste zeigt hat_foto",any(x["id"]==fid and x["hat_foto"] for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"]))
+chk("Kein JPEG abgelehnt",a.post("/api/hilfe/rueckmeldung",json={"frage":"x","geloest":False,"foto":base64.b64encode(b"GIF89a....").decode()}).status_code==400)
+chk("Kaputtes Base64 abgelehnt",a.post("/api/hilfe/rueckmeldung",json={"frage":"x","geloest":False,"foto":"%%%"}).status_code==400)
+chk("Foto ohne Login gesperrt",httpx.Client(base_url=B,headers=H).get(f"/api/admin/hilfe-rueckmeldungen/{fid}/foto").status_code==401)
+a.post(f"/api/admin/hilfe-rueckmeldungen/{fid}/erledigt")
+chk("Foto nach Erledigt gelöscht",a.get(f"/api/admin/hilfe-rueckmeldungen/{fid}/foto").status_code==404)
 r=a.post("/api/hilfe/rueckmeldung",json={"frage":f"Fehlermeldung: Knopf {sfx}","geloest":False,"text":f"Knopf tut nichts {sfx}","art":"fehler","fehler":"12:00:00 TypeError: x is undefined (kern.js:5)","seite":"/admin#start","geraet":"Computer"})
 chk("Fehlermeldung wird angenommen",r.status_code==200 and r.json()["ok"],r.text)
 o=[x for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"] if sfx in x["frage"] and x["art"]=="fehler"]

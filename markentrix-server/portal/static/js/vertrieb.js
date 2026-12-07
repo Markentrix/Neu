@@ -16,7 +16,7 @@ import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbo
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { spielregelnSeite } from './spielregeln.js';
-import { hilfeSuche } from './hilfe.js';
+import { hilfeSuche } from './hilfe.js'; import { provisionsKopf } from './provisionskopf.js';
 
 const root = document.getElementById('app');
 let start = null;
@@ -282,7 +282,7 @@ V.provisionen = async () => {
   const regelKarte = regeln.length ? h('div', { class: 'card' }, h('h2', {}, 'So wird deine Provision berechnet'),
     h('p', { class: 'small muted' }, 'Nur zur Information. Die Sätze legt Markentrix fest; maßgeblich ist dein Vertrag.'),
     tabelle([['Regel', r => r.name], ['Art', r => ARTEN[r.art] || r.art], ['Vertragsmonat', r => r.bis_monat ? r.von_monat + ' bis ' + r.bis_monat : 'ab ' + r.von_monat], ['Satz', r => String(Number(r.prozent)).replace('.', ',') + ' %']], regeln, '')) : '';
-  return h('div', { class: 'stack' }, teamKarte, regelKarte,
+  return h('div', { class: 'stack' }, provisionsKopf(d), teamKarte, regelKarte,
     h('div', { class: 'card' }, h('h2', {}, 'Pro Monat'), tabelle([['Monat', z => z[0]], ['Summe', z => euro(z[1])], ['Abrechnung', z => freiMonate.has(z[0]) ? h('a', { href: '/api/vertrieb/abrechnung/' + z[0], target: '_blank', rel: 'noopener' }, 'PDF') : h('span', { class: 'small muted' }, 'in Prüfung')]], Object.entries(nachMonat), 'Noch keine Provisionen.')),
     h('div', { class: 'card' }, h('h2', {}, 'Einzelposten'), tabelle([['Monat', z => String(z.monat).slice(0, 7)], ['Kunde', z => z.kundennummer + ' ' + z.firma], ['Art', z => ({ laufend: 'Laufend', verlaengerung: 'Verlängerung', rueckbuchung: 'Rückbuchung', leiter: 'Leiter-Aufschlag' })[z.art] || z.art], ['Vertragsmonat', z => z.vertragsmonat || '–'], ['Basis', z => euro(z.basis_cent)], ['%', z => z.prozent], ['Betrag', z => euro(z.betrag_cent)], ['Status', z => pill(z.status)]], d, 'Noch keine Provisionen.')));
 };

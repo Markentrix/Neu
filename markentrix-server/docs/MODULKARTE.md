@@ -226,7 +226,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_diagramme` | 3 | 131 | `main` |
 | `routes_freigabelink` | 3 | 78 | `main` |
 | `routes_fruehwarnung` | 3 | 101 | `jobs`, `main`, `routes_dashboard`, `t67.py` |
-| `routes_hilfe` | 3 | 93 | `main` |
+| `routes_hilfe` | 3 | 114 | `main` |
 | `routes_kunde` | 3 | 592 | `main` |
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
 | `routes_kundengesundheit` | 3 | 76 | `main` |
