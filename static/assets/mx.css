@@ -375,6 +375,7 @@ body.menu-open{overflow:hidden}
 .price{font-family:var(--f-head);font-weight:700;font-size:clamp(1.75rem,1.4rem + 1vw,2.25rem);color:var(--navy);letter-spacing:-.03em;line-height:1.05;margin-top:6px}
 .price small{font-family:var(--f-body);font-size:0.9375rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:3px}
 .price-setup{font-size:0.9375rem;color:var(--text)}
+.price-setup a{text-decoration:underline;text-underline-offset:3px}
 .price-limit{font-size:0.9375rem;color:var(--muted);padding-top:10px;border-top:1px solid var(--border);margin-top:4px}
 .price-card .btn{margin-top:auto}
 .price-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
@@ -2141,6 +2142,7 @@ html:root .stmt .accent{color:#F1A268;background-image:none}
 .stmt-facts>div{border-top:1px solid rgba(255,255,255,.28);padding:14px 0 18px}
 .stmt-facts span{display:block;margin:0 0 6px;font-weight:700;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pfau-hell)}
 .stmt-facts b{display:block;font-weight:600;font-size:1.05rem;line-height:1.4;color:#FFFFFF}
+.stmt-facts b a{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
 
 .price-card .price{display:none}
 
