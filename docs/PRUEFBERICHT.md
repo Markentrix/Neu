@@ -956,3 +956,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Geprüft:** Build; Gate unverändert 1 Fehler (Nikolaus-Rest `/preise` → `/#aktion`, siehe oben), sonst 0; Bildschirmfotos des Abschnitts auf `/preise` (1440 und 390 px) angesehen, kein seitliches Scrollen; axe über 91 Seiten bei 390 und 1440 px 0 auffällig, keine JS-Fehler.
 - **Nicht geprüft:** Formulare, Einwilligung, Tracking (nur Texte und Karten); Safari, Firefox; ob Preise und Leistungsbeschreibung so zulässig sind (keine Rechtsprüfung).
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 07.12.2026: Reste der abgelaufenen Nikolaus-Aktion entfernt (auf Anweisung)
+
+- **Anlass:** Die Aktion endete am 06.12.2026. Der Build entfernt Banner und Aktionsblock nach Fristende selbst (Regel „Befristete Angebote“); übrig blieben der Hinweis auf `/preise` („Nikolaus-Special bis 6.12.2026 … Zum Angebot“, Verweis auf den entfernten Anker `/#aktion`, daher Gate-Fehler) und die Zeile in `static/llms.txt`. Der Inhaber hat das Entfernen am 07.12.2026 freigegeben.
+- **Geändert:** `src/pages/preise.html` (Hinweiszeile), `static/llms.txt` (Zeile). Die Quelltexte `src/partials/deals.html`, `deals-lp.html` und der Bannerverweis in `index.html` bleiben unverändert; der Build lässt sie wegfallen, in `dist/` stehen nur noch drei HTML-Kommentare „Nikolaus-Special bis 6.12.2026“.
+- **Geprüft:** Build; Gate 0 Fehler; Browser-Tests Formulare, Website-Check, Tracking ohne Fehlermeldung.
+- **Nicht geprüft:** Ob die Preise der Stufe Auftritt nach der Aktion überall wieder 4.490 € zeigen (Suche nach „2.245“ in `src` und `static`: nur noch in den ausgeblendeten Quelltexten der Aktion); Live-Seite.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
