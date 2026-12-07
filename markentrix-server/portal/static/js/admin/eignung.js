@@ -10,12 +10,13 @@ export async function eignungKarte(pid) {
     box.replaceChildren(h('h2', {}, 'Eignung und Einführung'), m,
       h('p', { class: 'small' }, 'Einführung: ', d.einfuehrung_am ? 'abgeschlossen am ' + datum(d.einfuehrung_am) : 'noch offen'),
       !d.abgegeben ? h('p', { class: 'muted' }, 'Der Fragebogen ist noch nicht abgegeben.') : h('div', {},
-        h('p', {}, h('b', {}, 'Vorschlag: ' + d.vorschlag_text), '  ·  Setter ' + d.setter + '/' + d.max.setter + '  ·  Closer ' + d.closer + '/' + d.max.closer + '  ·  Grundlagen ' + d.grundlagen + '/' + d.max.grundlagen),
+        h('p', {}, h('b', {}, 'Vorschlag: ' + d.vorschlag_text), d.sicherheit ? h('span', { class: 'pill ' + (d.sicherheit === 'eindeutig' ? 'ok' : 'warn'), style: 'margin-left:8px' }, d.sicherheit) : '', '  ·  Setter ' + d.setter + '/' + d.max.setter + '  ·  Closer ' + d.closer + '/' + d.max.closer + '  ·  Grundlagen ' + d.grundlagen + '/' + d.max.grundlagen + (d.version > 1 ? '  ·  Neigung ' + d.neigung_setter + ' Setter / ' + d.neigung_closer + ' Closer  ·  Wunsch: ' + ({ setter: 'Setter', closer: 'Closer', beides: 'beides', offen: 'offen' }[d.wunsch] || '–') : '  ·  (alter Fragebogen)')),
+        d.begruendung ? h('p', { class: 'small' }, d.begruendung) : '',
         h('p', { class: 'small muted' }, 'Abgegeben am ' + datum(d.abgegeben_am) + '. Aktuelle Rolle: ' + ({ setter: 'Setter', closer: 'Closer', beides: 'Setter und Closer', leiter: 'Vertriebsleiter' }[d.unterrolle] || d.unterrolle) + (d.bestaetigt_rolle ? ' (bestätigt)' : ' (noch nicht bestätigt)')),
         h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, [['setter', 'Als Setter bestätigen'], ['closer', 'Als Closer bestätigen'], ['beides', 'Als Setter und Closer bestätigen']].map(([r, t]) =>
           h('button', { class: r === d.vorschlag ? 'btn' : 'btn sec', onclick: () => aktion('bestaetigen', { rolle: r }) }, t)),
           h('button', { class: 'btn sec', onclick: () => { if (confirm('Fragebogen löschen, damit er noch einmal ausgefüllt werden kann?')) aktion('zuruecksetzen'); } }, 'Zurücksetzen')),
-        h('details', { style: 'margin-top:10px' }, h('summary', {}, 'Einzelne Antworten ansehen'), d.antworten.map(a => h('p', { class: 'small' }, h('b', {}, a.frage), h('br'), (a.punkte === 2 ? '✅ ' : a.punkte === 1 ? '🟡 ' : '⚠ ') + a.gewaehlt + ' (' + ({ setter: 'Setter', closer: 'Closer', grundlagen: 'Grundlagen' }[a.achse]) + ', ' + a.punkte + ' von 2)')))));
+        h('details', { style: 'margin-top:10px' }, h('summary', {}, 'Einzelne Antworten ansehen'), (d.neigung || []).map(a => h('p', { class: 'small' }, h('b', {}, a.frage), h('br'), '➡ ' + a.gewaehlt + ' (Neigung: ' + ({ setter: 'Setter', closer: 'Closer' }[a.rolle]) + ')')), d.antworten.map(a => h('p', { class: 'small' }, h('b', {}, a.frage), h('br'), (a.punkte === 2 ? '✅ ' : a.punkte === 1 ? '🟡 ' : '⚠ ') + a.gewaehlt + ' (' + ({ setter: 'Setter', closer: 'Closer', grundlagen: 'Grundlagen' }[a.achse]) + ', ' + a.punkte + ' von 2)')))));
   };
   try { await laden(); } catch (x) { box.replaceChildren(h('h2', {}, 'Eignung und Einführung'), h('div', { class: 'msg err' }, x.message)); }
   return box;

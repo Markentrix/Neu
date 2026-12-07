@@ -95,6 +95,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung`, `t120.py` |
 | `demo` | 2 | 92 | `cli`, `main` |
+| `eignung_fragen` | 2 | 153 | `routes_eignung` |
 | `gespraechsbogen` | 2 | 105 | `routes_gespraechsbogen` |
 | `gespraechsnachlauf` | 2 | 37 | `jobs`, `t200.py` |
 | `heissleads` | 2 | 46 | `routes_vertriebsplus` |
@@ -123,7 +124,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_buchung` | 3 | 249 | `jobs`, `main`, `routes_angebottermin`, `routes_kalender` und 3 weitere |
-| `routes_eignung` | 3 | 236 | `main`, `t187.py` |
+| `routes_eignung` | 3 | 172 | `main`, `t187.py` |
 | `routes_gespraechsbogen` | 3 | 61 | `main` |
 | `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
 | `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |

@@ -215,7 +215,7 @@ def einarbeitung(cur, pid) -> list:
     punkte = []
     if p["eignung_erforderlich"]:   # nur neu angelegte Vertriebler: Fragebogen und Einführung zuerst
         cur.execute("SELECT 1 FROM vertrieb_eignung WHERE partner_id=%s", (pid,))
-        punkte = [{"code": "eignung", "text": "Kurzen Fragebogen ausfüllen (10 Fragen, ca. 5 Minuten)", "erledigt": bool(cur.fetchone()), "link": "#eignung"},
+        punkte = [{"code": "eignung", "text": "Kurzen Fragebogen ausfüllen (21 Fragen, ca. 7 Minuten)", "erledigt": bool(cur.fetchone()), "link": "#eignung"},
                   {"code": "einfuehrung", "text": "Einführung ins Portal durcharbeiten", "erledigt": bool(p["einfuehrung_am"]), "link": "#einfuehrung"}]
     if p["vertrag_erforderlich"]:
         punkte.append({"code": "vertrag", "text": "Handelsvertretervertrag unterschrieben", "erledigt": bool(p["vereinbarung_am"]), "link": "#vertrag"})
