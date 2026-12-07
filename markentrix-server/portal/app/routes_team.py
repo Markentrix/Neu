@@ -15,7 +15,7 @@ from .security import EMAIL_RE, audit, rate_limit, require_admin, require_inhabe
 router = APIRouter(prefix="/api/kunde")
 admin_router = APIRouter(prefix="/api/admin")
 
-ROLLEN = ("inhaber", "mitarbeiter", "nur_lesen", "empfang")
+ROLLEN = ("inhaber", "mitarbeiter", "nur_lesen", "empfang", "buero")
 MAX_LOGO = 400 * 1024
 
 

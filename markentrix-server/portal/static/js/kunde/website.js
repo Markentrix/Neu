@@ -9,7 +9,7 @@ V.website = async () => {
     h('p', {}, h('a', { class: 'btn', href: '#nachrichten' }, 'Anleitung anfordern oder Hilfe holen')), h('p', { class: 'small muted' }, 'Sie können sich auch einfach melden, dann übernehmen wir das gemeinsam am Telefon.'));
   return h('div', { class: 'stack' }, domainKarte,
     h('div', { class: 'card' }, h('h2', {}, 'Websites'), tabelle([['Domain', z => h('a', { href: 'https://' + z.domain, target: '_blank', rel: 'noopener' }, z.domain)], ['Art', z => z.art], ['Status', z => statusPill(z.status)], ['Zuletzt aktualisiert', z => zeit(z.letzte_veroeffentlichung)]], d.websites, 'Noch keine Website verknüpft. Ihr Team richtet sie mit Ihnen ein, schreiben Sie uns einfach über „Nachrichten“.')),
-    h('div', { class: 'card' }, h('h2', {}, 'Projekte'), tabelle([['Titel', z => z.titel], ['Art', z => z.art], ['Status', z => statusPill(z.status)], ['Link', z => z.url && h('a', { href: z.url, target: '_blank', rel: 'noopener' }, 'Öffnen')]], d.projekte, 'Keine Projekte.')));
+    h('div', { class: 'card' }, h('h2', {}, 'Projekte'), tabelle([['Titel', z => z.titel], ['Art', z => z.art], ['Status', z => statusPill(z.status)], ['Link', z => z.url && h('a', { href: z.url, target: '_blank', rel: 'noopener' }, 'Öffnen')]], d.projekte, 'Noch keine Projekte. Sobald wir an Ihrer Website oder an Werbung arbeiten, sehen Sie hier den Stand.')));
 };
 
 const IART = { angebot: 'Angebot', event: 'Event', hinweis: 'Hinweis', geschlossen: 'Heute geschlossen' };
@@ -74,7 +74,7 @@ V.wochenangebote = async () => {
     h('div', { class: 'card' }, h('h2', {}, 'Wochenangebote hochladen'),
       h('p', { class: 'muted small' }, d.website ? 'Die Datei erscheint sofort auf ' + d.website + '/angebote/. Das alte Angebot wandert ins Archiv.' : 'Noch keine Website verknüpft – Dateien werden gespeichert und vom Team veröffentlicht.'), m, f),
     await inhalteKarte(),
-    h('div', { class: 'card' }, h('h2', {}, 'Bisherige Uploads'), tabelle([['Datum', z => zeit(z.erstellt_am)], ['Datei', z => z.dateiname], ['Größe', z => groesse(z.groesse)], ['Gültig', z => [datum(z.gueltig_von), z.gueltig_bis ? ' – ' + datum(z.gueltig_bis) : ''].join('')], ['Status', z => [statusPill(z.status), z.fehlertext && h('div', { class: 'small muted' }, z.fehlertext)]]], d.uploads, 'Noch keine Uploads.')));
+    h('div', { class: 'card' }, h('h2', {}, 'Bisherige Uploads'), tabelle([['Datum', z => zeit(z.erstellt_am)], ['Datei', z => z.dateiname], ['Größe', z => groesse(z.groesse)], ['Gültig', z => [datum(z.gueltig_von), z.gueltig_bis ? ' – ' + datum(z.gueltig_bis) : ''].join('')], ['Status', z => [statusPill(z.status), z.fehlertext && h('div', { class: 'small muted' }, z.fehlertext)]]], d.uploads, 'Noch keine Uploads. Dateien, die Sie unter „Angebote auf der Website“ hochladen, erscheinen hier mit Stand.')));
 };
 
 V.werbung = async () => {

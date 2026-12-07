@@ -1541,6 +1541,16 @@
         "Seite und Gerät schickt das Portal automatisch mit. Technische Fehlerangaben können Sie abwählen. Das Team bekommt die Meldung sofort.",
         "Sie können ein Foto oder einen Screenshot anhängen (freiwillig). Bitte nur, wenn keine fremden Personendaten zu sehen sind."
       ]
+    },
+    {
+      "t": "Zugang für Ihr Büro",
+      "k": "büro zugang rolle buchhaltung rechnungen team",
+      "wo": "Team, „Mitarbeiter einladen“",
+      "l": "#team",
+      "s": [
+        "Für Ihre Buchhaltung oder das Büro gibt es die Rolle „Büro“: Sie sieht Rechnungen, Angebote und Dokumente von Markentrix und kann Nachrichten schreiben.",
+        "Angebote annehmen, Einstellungen, Zahlen und Verträge bleiben bei Ihnen als Inhaber."
+      ]
     }
   ],
   "titel": "Anleitung Kundenportal",

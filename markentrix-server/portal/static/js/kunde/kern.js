@@ -87,8 +87,9 @@ const HINWEISE = {
   einstellungen: 'Ihr Passwort, Benachrichtigungen und Sicherheit.',
 };
 export const inhaber = () => start.kunden_rolle === 'inhaber';
+const BUERO = ['willkommen', 'belege', 'ablage', 'nachrichten', 'hilfe', 'einstellungen'];
 const EMPFANG = ['heute', 'anfragen', 'termine', 'kalender', 'stamm', 'nachrichten', 'hilfe', 'einstellungen'];
-export const sichtbar = () => SEITEN.filter(s => (!s[2] || hat(s[2])) && (!['belege', 'ablage', 'beratung', 'team', 'avv', 'einrichten', 'dienste', 'shop', 'vertraege', 'wissen', 'pakete'].includes(s[0]) || inhaber()) && (s[0] !== 'vertraege' || (start.badges && start.badges.vertraege_da > 0)) && (start.kunden_rolle !== 'empfang' || EMPFANG.includes(s[0])) && (s[0] !== 'stamm' || !start.personengebunden));
+export const sichtbar = () => SEITEN.filter(s => (!s[2] || hat(s[2])) && (!['belege', 'ablage', 'beratung', 'team', 'avv', 'einrichten', 'dienste', 'shop', 'vertraege', 'wissen', 'pakete'].includes(s[0]) || inhaber() || (start.kunden_rolle === 'buero' && ['belege', 'ablage'].includes(s[0]))) && (start.kunden_rolle !== 'buero' || BUERO.includes(s[0])) && (s[0] !== 'vertraege' || (start.badges && start.badges.vertraege_da > 0)) && (start.kunden_rolle !== 'empfang' || EMPFANG.includes(s[0])) && (s[0] !== 'stamm' || !start.personengebunden));
 
 const zaehler = (id) => (start.badges && (id === 'nachrichten' ? start.badges.nachrichten : id === 'freigaben' ? start.badges.freigaben : id === 'briefing' ? start.badges.briefing : id === 'avv' ? start.badges.avv : id === 'vertraege' ? start.badges.vertraege : 0)) || 0;
 
@@ -170,7 +171,7 @@ export async function zeige() {
   const dieser = ++aufruf;
   const [id, param] = (location.hash || '#').slice(1).split('/');
   const erlaubt = sichtbar().map(s => s[0]);
-  const seite = erlaubt.includes(id) ? id : 'heute';
+  const seite = erlaubt.includes(id) ? id : (start.kunden_rolle === 'buero' ? 'belege' : 'heute');
   nutzung(seite);
   let inhalt;
   try { inhalt = await V[seite](param); } catch (e) { inhalt = h('div', { class: 'msg err' }, e.message); }

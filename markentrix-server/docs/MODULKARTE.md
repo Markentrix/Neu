@@ -15,8 +15,8 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 57 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 208 weitere |
-| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `domaincheck`, `erinnerungsautomat` und 62 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 211 weitere |
+| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 63 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 54 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
@@ -25,8 +25,8 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `pdf` | 1 | 271 | `angebotpdf`, `anleitung_pdf`, `avv`, `belege` und 8 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
-| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `domaincheck` und 39 weitere |
-| `security` | 1 | 251 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 123 weitere |
+| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 40 weitere |
+| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 126 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `mailtest`, `routes_betriebplus` und 2 weitere |
@@ -94,6 +94,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `erinnerungsautomat`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung` und 1 weitere |
+| `closeruebergabe` | 2 | 80 | `main` |
 | `demo` | 2 | 92 | `cli`, `main` |
 | `eignung_fragen` | 2 | 153 | `routes_eignung`, `routes_vertriebsteam` |
 | `erinnerungsautomat` | 2 | 112 | `jobs`, `main`, `t212.py` |
@@ -106,9 +107,11 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `leadeingang` | 2 | 24 | `routes_buchung`, `routes_funnel`, `routes_websitecheck` |
 | `leadkontakt` | 2 | 85 | `jobs`, `routes_vertrieb`, `routes_vertriebsplus`, `routes_verwaltung` und 3 weitere |
 | `leadpruefung` | 2 | 51 | `routes_vertrieb`, `routes_verwaltung` |
+| `leadsbulk_plus` | 2 | 44 | `main` |
 | `leadschritt` | 2 | 60 | `routes_leadmerge`, `routes_vertrieb` |
 | `leitfaden` | 2 | 173 | `routes_vertriebwerkzeuge` |
 | `mailtest` | 2 | 47 | `main` |
+| `naechsterschritt` | 2 | 30 | `main` |
 | `rollen` | 2 | 63 | `routes_rollen`, `routes_vertrieb`, `routes_verwaltung` |
 | `rollenstart` | 2 | 48 | `routes_eignung`, `vertriebsfeedback` |
 | `sperre` | 2 | 64 | `funnelcheck`, `jobs`, `leadkontakt`, `leadpruefung` und 6 weitere |
@@ -277,5 +280,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
 | `jobs` | 4 | 1367 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 373 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 377 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

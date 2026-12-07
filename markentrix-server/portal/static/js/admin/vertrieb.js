@@ -1,3 +1,4 @@
+import { bulkPlus } from './leadbulkplus.js';
 import { eingangKarte } from './eingang.js'; import { loeschKarte } from './partnerloeschen.js'; import { ansichtKnopf } from './ansicht.js';
 import { terminKarte } from './kalender_plus.js';
 import { signaturKarteHv } from './signatur.js';
@@ -171,7 +172,7 @@ V.leads = async () => {
       !alleTreffer && d.gesamt > d.leads.length ? knopf('Alle ' + d.gesamt + ' Treffer des Filters auswählen', () => { alleTreffer = true; aktualisiere(); }, 'sec small') : '',
       wahl('b_t', [['', 'ohne Einstufung'], ['kalt', '❄ Cold'], ['warm', '☀ Warm'], ['heiss', '🔥 HOT']], 'temperatur', 'Einstufung setzen'),
       wahl('b_v', [['', 'niemand'], ...partner.map(p => [p.id, p.name])], 'vertriebler', 'Vertriebler zuordnen'),
-      wahl('b_s', ['neu', 'kontaktiert', 'antwort', 'termin', 'angebot', 'verloren', 'tot'].map(x => [x, x]), 'status', 'Status setzen'),
+      wahl('b_s', ['neu', 'kontaktiert', 'antwort', 'termin', 'angebot', 'verloren', 'tot'].map(x => [x, x]), 'status', 'Status setzen'), ...bulkPlus(gewaehlt, partner, m),
       knopf('Löschen', () => bulk('loeschen', null, 'endgültig löschen (inkl. Verlauf; bereits angelegte Kunden bleiben)'), 'bad small'),
       knopf('Auswahl aufheben', () => { gewaehlt.clear(); alleTreffer = false; document.querySelectorAll('.leadtab input[type=checkbox]').forEach((/** @type {any} */ c) => { c.checked = false; }); aktualisiere(); }, 'sec small'));
   };

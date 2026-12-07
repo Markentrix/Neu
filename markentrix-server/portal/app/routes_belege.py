@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from . import angebotsfluss, angebotsgrund, angebotsseiten, angebotsvorlagen, routes_angebottermin, belege, mailer, rechnungspruefung, rechtstexte, zahlungsabgleich
 from .db import tx
-from .security import audit, require_admin, require_inhaber
+from .security import audit, require_admin, require_inhaber, require_inhaber_oder_buero
 
 router = APIRouter(prefix="/api/admin")
 kunde_router = APIRouter(prefix="/api/kunde")
@@ -492,7 +492,7 @@ def pdf_admin(bid: str, user: dict = Depends(require_admin)):
 
 # ---------------------------------------------------------------- Kundenportal
 @kunde_router.get("/belege")
-def kunde_liste(user: dict = Depends(require_inhaber)):
+def kunde_liste(user: dict = Depends(require_inhaber_oder_buero)):
     with tx("kunde", user["kunden_id"]) as cur:
         cur.execute(f"""SELECT id, art, nummer, status, betreff, datum, faellig_am, brutto_cent, storno_von, angesehen_am, {UEBERFAELLIG} AS ueberfaellig
                         FROM belege WHERE status <> 'entwurf' ORDER BY datum DESC, erstellt_am DESC LIMIT 200""")
@@ -500,7 +500,7 @@ def kunde_liste(user: dict = Depends(require_inhaber)):
 
 
 @kunde_router.get("/belege/{bid}/pdf")
-def kunde_pdf(bid: str, user: dict = Depends(require_inhaber)):
+def kunde_pdf(bid: str, user: dict = Depends(require_inhaber_oder_buero)):
     try:
         f = rechtstexte.firma_system()
         with tx("kunde", user["kunden_id"]) as cur:

@@ -371,7 +371,7 @@ async function buchungenKarte(d, neu) {
       h('p', { class: 'small' }, 'Diese Termine wurden rechtzeitig abgesagt. Bitte zahle die Anzahlung per PayPal zurück und klicken Sie danach „Erstattet“.'),
       erst.map(e => h('div', { class: 'row', style: 'gap:8px;align-items:center;margin:4px 0' }, h('span', {}, ZEIT(e.start) + ' · ' + e.name + ' · ' + e.betrag.replace('.', ',') + ' €'),
         h('button', { class: 'btn sec', onclick: async () => { try { await api('/api/kunde/website-dienste/buchungen/' + e.id + '/erstattet', { method: 'POST', body: {} }); neu(); } catch (x) { melde(m, x.message); } } }, 'Erstattet')))) : '',
-    r.buchungen.length ? r.buchungen.map(zeile) : h('p', { class: 'small muted' }, 'Keine kommenden Buchungen.'),
+    r.buchungen.length ? r.buchungen.map(zeile) : h('p', { class: 'small muted' }, 'Keine kommenden Buchungen. Neue Termine von Ihrer Website erscheinen hier automatisch, und Sie bekommen eine Benachrichtigung.'),
     r.vergangen.length ? h('div', {}, h('h3', {}, 'Vergangene Termine – hat es geklappt?'),
       h('p', { class: 'small muted' }, 'Ein Klick genügt. So sehen Sie, wer öfter nicht kommt, und die Statistik zeigt Ihre Nichterschienen-Quote.'),
       r.vergangen.map(b => {

@@ -1751,6 +1751,46 @@
         "Tippe einen Namen, eine Rechnungsnummer oder einen Vertriebler ein: Kunden, Leads, Rechnungen, Aufgaben und Vertriebler erscheinen mit Direktsprung.",
         "Ohne Eingabe bietet die Suche Schnellaktionen wie „Neuer Kunde“, „Lead anlegen“, „Provisionen: Monatsabschluss“."
       ]
+    },
+    {
+      "t": "Kennzahlen anklicken und Rechte-Vorlagen",
+      "k": "kennzahlen anklicken übersicht rechte vorlage buchhaltung mitarbeiter",
+      "wo": "Übersicht; Einstellungen, „Mitarbeiter & Rechte“",
+      "l": "#uebersicht",
+      "s": [
+        "Auf der Übersicht sind die Zahlenkarten anklickbar: Sie führen direkt in die passende, schon gefilterte Liste (zum Beispiel „Aktiv“ in die aktiven Kunden).",
+        "Bei Mitarbeitern und Rechten setzt ein Klick auf eine Vorlage (Buchhaltung, Vertriebsleitung, Support, Alles außer Einstellungen) die passenden Häkchen. Danach kannst du sie noch ändern und speicherst wie gewohnt."
+      ]
+    },
+    {
+      "t": "Sammelaktionen für Leads: Wiedervorlage und Closer",
+      "k": "leads sammelaktion wiedervorlage closer zuordnen auswahl",
+      "wo": "Leads, Haken setzen, Leiste oben",
+      "l": "#leads",
+      "s": [
+        "Hake mehrere Leads an. In der Leiste stehen jetzt auch „Wiedervorlage setzen“ (Morgen bis in 2 Wochen) und „Closer zuordnen“.",
+        "Als Closer sind nur Vertriebler mit der Rolle Closer oder „beides“ wählbar. Abgeschlossene oder gesperrte Leads werden nicht verändert."
+      ]
+    },
+    {
+      "t": "Übergabe an Closer einschalten",
+      "k": "übergabe closer setter einstellung provision",
+      "wo": "Einstellungen, „Übergabe an Closer“",
+      "l": "#einstellungen",
+      "s": [
+        "Standardmäßig aus, weil die Zuordnung die Provisionsaufteilung berührt. Eingeschaltet können Setter einen eigenen Lead mit Zusammenfassung an einen Closer übergeben.",
+        "Der Closer steht danach im Lead und bekommt eine Meldung. Der Vorgang steht im Protokoll."
+      ]
+    },
+    {
+      "t": "Kundenrolle „Büro“",
+      "k": "büro rolle kunde rechnungen buchhaltung zugang",
+      "wo": "Kunde öffnen, Zugänge; im Kundenportal unter Team",
+      "l": "#kunden",
+      "s": [
+        "Die Rolle „Büro“ sieht Rechnungen, Angebote und die Dokumente von Markentrix und kann Nachrichten schreiben. Sie kann nichts annehmen, nichts ändern und keine Zahlen oder Verträge sehen.",
+        "Verträge (Datenschutz-Vertrag, Referenzvertrag) bleiben beim Inhaber, weil sie unterschrieben werden."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

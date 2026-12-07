@@ -1073,6 +1073,26 @@
         "Die Haken setzt das Portal selbst, sobald du etwas erledigt hast, zum Beispiel deine ersten 10 Anrufe.",
         "Schreibt dir Markentrix Feedback, steht es als „Dein Fokus diese Woche“ oben auf „Heute“. Mit „Verstanden“ blendest du es aus."
       ]
+    },
+    {
+      "t": "Dein nächster Schritt",
+      "k": "nächster schritt gespräch angebot nachfassen heute",
+      "wo": "Heute, ganz oben",
+      "l": "#heute",
+      "s": [
+        "Neben „Dein nächster Anruf“ zeigt eine Karte, was als Nächstes Wirkung hat: ein Gespräch in den nächsten Stunden (vorbereiten) oder ein Angebot, das seit 3 Tagen ohne Antwort ist (nachfassen).",
+        "Ist nichts davon dran, erscheint die Karte nicht."
+      ]
+    },
+    {
+      "t": "Lead an einen Closer übergeben",
+      "k": "übergabe closer setter zusammenfassung",
+      "wo": "Lead öffnen, Knopf „An Closer übergeben“",
+      "l": "#leads",
+      "s": [
+        "Der Knopf erscheint nur für Setter und nur, wenn das Team die Übergabe eingeschaltet hat. Wähle den Closer und schreibe kurz, was er wissen muss.",
+        "Der Closer bekommt eine Meldung, die Zusammenfassung steht im Verlauf des Leads. Der Lead bleibt in deiner Liste."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",

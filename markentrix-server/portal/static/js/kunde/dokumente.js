@@ -45,5 +45,5 @@ V.dokumente = async () => {
   const d = await api('/api/kunde/dokumente');
   return h('div', { class: 'stack' },
     h('div', { class: 'card' }, h('h2', {}, 'Angebote'), tabelle([['Nummer', z => z.nummer], ['Titel', z => z.titel], ['Betrag', z => euro(z.betrag_cent)], ['Gültig bis', z => datum(z.gueltig_bis)], ['Status', z => statusPill(z.status)]], d.angebote, 'Noch keine Angebote. Angebote, die Sie an Ihre Kunden schicken, sehen Sie hier mit Status.')),
-    h('div', { class: 'card' }, h('h2', {}, 'Verträge'), tabelle([['Titel', z => z.titel], ['Beginn', z => datum(z.beginn)], ['Ende', z => datum(z.ende)], ['Status', z => statusPill(z.status)]], d.vertraege, 'Keine Verträge hinterlegt.')));
+    h('div', { class: 'card' }, h('h2', {}, 'Verträge'), tabelle([['Titel', z => z.titel], ['Beginn', z => datum(z.beginn)], ['Ende', z => datum(z.ende)], ['Status', z => statusPill(z.status)]], d.vertraege, 'Noch keine Verträge hinterlegt. Ihren Datenschutz-Vertrag (AVV) und weitere Verträge legt das Markentrix-Team hier für Sie ab. Fehlt etwas, schreiben Sie uns über „Nachrichten“.')));
 };

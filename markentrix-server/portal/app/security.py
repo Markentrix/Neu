@@ -200,6 +200,8 @@ def require_voll(user: dict = Depends(current_user)) -> dict:
 
 
 # Rolle „Empfang“: nur das Tagesgeschäft (Anfragen, Termine, Nachrichten, Kontakte), kein Geld, keine Verträge, keine Einstellungen
+BUERO_ERLAUBT = {"start", "status", "startliste", "heute", "belege", "ablage", "tickets", "profil", "passwort", "logo"}
+BUERO_SCHREIBEN = {"tickets", "profil", "passwort", "logo"}
 EMPFANG_ERLAUBT = {"start", "status", "startliste", "heute", "anfragen", "termine", "kontakte", "tickets", "profil", "passwort", "logo"}
 
 
@@ -215,6 +217,20 @@ def require_kunde(request: Request, user: dict = Depends(current_user)) -> dict:
             raise HTTPException(403, "Ihr Zugang (Empfang) ist nur für Anfragen, Termine und Nachrichten freigegeben.")
     if user["kunden_rolle"] == "nur_lesen" and request.method not in ("GET", "HEAD"):
         raise HTTPException(403, "Ihr Zugang ist nur zum Ansehen freigegeben.")
+    if user["kunden_rolle"] == "buero":
+        teile = request.url.path.split("/")
+        bereich = teile[3] if len(teile) > 3 else ""
+        if bereich not in BUERO_ERLAUBT:
+            raise HTTPException(403, "Ihr Zugang (Büro) ist für Rechnungen, Dokumente und Nachrichten freigegeben.")
+        if request.method not in ("GET", "HEAD") and bereich not in BUERO_SCHREIBEN:
+            raise HTTPException(403, "Ihr Zugang (Büro) ist zum Ansehen freigegeben. Nachrichten dürfen Sie schreiben.")
+    return user
+
+
+def require_inhaber_oder_buero(user: dict = Depends(require_kunde)) -> dict:
+    """Rechnungen und Dokumente ansehen: Inhaber und Büro (Büro nur lesend, das erzwingt require_kunde)."""
+    if user["kunden_rolle"] not in ("inhaber", "buero"):
+        raise HTTPException(403, "Dafür brauchen Sie einen Inhaber- oder Büro-Zugang.")
     return user
 
 

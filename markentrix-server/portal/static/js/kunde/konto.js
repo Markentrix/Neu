@@ -118,7 +118,7 @@ V.einstellungen = async () => {
         h('div', {}, h('label', {}, ' '), h('button', { class: 'btn' }, 'Speichern')))) : '',
     h('div', { class: 'card' }, h('h2', {}, 'E-Mail-Benachrichtigungen'), h('p', { class: 'small muted' }, 'Wir schreiben Ihnen, wenn etwas Wichtiges passiert.'), m3, f3),
     h('div', { class: 'card' }, h('h2', {}, 'Passwort'), m2, f2), pushKarte('kunde'), passkeyKarte(), zweiFaktorKarte(), inhaber() ? await anmeldungenKarte('/api/kunde/anmeldungen', 'Anmeldungen in Ihrer Firma') : await anmeldungenKarte('/api/konto/anmeldungen', 'Ihre letzten Anmeldungen', false), inhaber() ? await statusKarte() : '', inhaber() ? await einwilligungenKarte() : '', inhaber() ? datenKarte() : '',
-    h('div', { class: 'card' }, h('h2', {}, 'Gebuchte Leistungen'), tabelle([['Leistung', z => z.name], ['Status', z => statusPill(z.status)], ['Beginn', z => datum(z.beginn)], ['Mindestlaufzeit bis', z => datum(z.mindestlaufzeit_ende)]], p.buchungen, 'Noch nichts gebucht.'))), SCHNELL_KONTO, /^Dein Konto/);
+    h('div', { class: 'card' }, h('h2', {}, 'Gebuchte Leistungen'), tabelle([['Leistung', z => z.name], ['Status', z => statusPill(z.status)], ['Beginn', z => datum(z.beginn)], ['Mindestlaufzeit bis', z => datum(z.mindestlaufzeit_ende)]], p.buchungen, 'Noch keine Leistungen gebucht. Welche Module es gibt, sehen Sie unter „Pakete“, oder fragen Sie uns über „Nachrichten“.'))), SCHNELL_KONTO, /^Dein Konto/);
 };
 
 V.status = async () => {
@@ -128,7 +128,7 @@ V.status = async () => {
     h('div', { class: 'card' }, h('h2', {}, 'Wartet auf Sie'),
       d.wartet_auf_dich.length ? d.wartet_auf_dich.map(w => h('div', { class: 'row', style: 'padding:6px 0;border-bottom:1px solid var(--line)' }, h('span', { class: 'grow' }, w.text), h('a', { class: 'btn small', href: '#' + w.seite }, 'Ansehen'))) : h('p', { class: 'muted' }, 'Nichts offen. Alles läuft bei uns.')),
     h('div', { class: 'card' }, h('h2', {}, 'Ihre Aufträge'),
-      tabelle([['Nr.', z => z.nummer], ['Betreff', z => h('a', { href: '#nachrichten/' + z.id }, z.betreff)], ['Stand', z => h('span', { class: 'pill ' + farbe(z.status) }, z.status_text)], ['Zuletzt', z => zeit(z.geaendert_am)], ['Fällig', z => z.faellig_am ? datum(z.faellig_am) : '']], d.auftraege, 'Noch keine Aufträge.')),
+      tabelle([['Nr.', z => z.nummer], ['Betreff', z => h('a', { href: '#nachrichten/' + z.id }, z.betreff)], ['Stand', z => h('span', { class: 'pill ' + farbe(z.status) }, z.status_text)], ['Zuletzt', z => zeit(z.geaendert_am)], ['Fällig', z => z.faellig_am ? datum(z.faellig_am) : '']], d.auftraege, 'Noch keine Aufträge. Was wir gerade für Sie erledigen, erscheint hier mit Fälligkeit und Stand.')),
     h('div', { class: 'card' }, h('h2', {}, 'Website'),
       tabelle([['Domain', z => z.domain], ['Status', z => h('span', { class: 'pill ' + (z.status === 'live' ? 'ok' : 'warn') }, z.status)], ['Erreichbar', z => z.erreichbar ? (z.erreichbar.ok ? '✅ ja' : '⚠ gerade nicht') : '–'], ['Zuletzt veröffentlicht', z => z.letzte_veroeffentlichung ? datum(z.letzte_veroeffentlichung) : '–']], d.websites, 'Noch keine Website verknüpft.')),
     h('div', { class: 'card' }, h('h2', {}, 'Ihre Module'), d.module.length ? h('p', {}, d.module.join(' · ')) : h('p', { class: 'muted' }, 'Noch keine Module aktiv.')));
@@ -195,7 +195,7 @@ V.vertraege = async () => {
 V.team = async () => {
   const d = await api('/api/kunde/team'), m = h('div');
   let personen = []; try { personen = (await api('/api/kunde/website-dienste/kalender-optionen')).mitarbeiter; } catch { /* ohne Terminbuchung keine Personen */ }
-  const ROLLE = { inhaber: 'Inhaber (alles)', mitarbeiter: 'Mitarbeiter (ohne Team und Rechnungen)', nur_lesen: 'Nur ansehen', empfang: 'Empfang (Anfragen, Termine, Kalender, Nachrichten)' };
+  const ROLLE = { inhaber: 'Inhaber (alles)', mitarbeiter: 'Mitarbeiter (ohne Team und Rechnungen)', nur_lesen: 'Nur ansehen', empfang: 'Empfang (Anfragen, Termine, Kalender, Nachrichten)', buero: 'Büro (Rechnungen und Dokumente ansehen, Nachrichten)' };
   const neu = h('form', { class: 'form2', onsubmit: async (e) => { e.preventDefault(); const o = formular(e.target); if (!o.zugang_bis) delete o.zugang_bis;
     try { const r = await api('/api/kunde/team/einladen', { method: 'POST', body: o }); melde(m, r.gemailt ? 'Einladung wurde per E-Mail versendet.' : 'Einladung erstellt. Bitte diesen Link weitergeben: ' + r.einladungslink, 'ok'); setTimeout(zeige, r.gemailt ? 900 : 8000); } catch (x) { melde(m, x.message); } } },
     h('div', {}, h('label', {}, 'E-Mail'), h('input', { name: 'email', type: 'email', required: true })),

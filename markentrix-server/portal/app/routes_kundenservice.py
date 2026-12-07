@@ -9,7 +9,7 @@ from . import config, push
 from .db import tx
 from .routes_buchung import TZ, _mails, _slots, lesen
 from .routes_zusammenarbeit import admin_empfaenger
-from .security import audit, rate_limit, require_inhaber
+from .security import audit, rate_limit, require_inhaber, require_inhaber_oder_buero
 
 router = APIRouter(prefix="/api/kunde")
 
@@ -71,7 +71,7 @@ def buchen(data: BeratungIn, bg: BackgroundTasks, user: dict = Depends(require_i
 
 
 @router.get("/ablage")
-def ablage(user: dict = Depends(require_inhaber)):
+def ablage(user: dict = Depends(require_inhaber_oder_buero)):
     """Alles, was Markentrix dem Kunden schickt oder von ihm hat: Rechnungen, Angebote, Datenschutz-Vertrag, Monatsberichte, AGB. Durchsucht wird im Browser."""
     kid = user["kunden_id"]
     out = []
