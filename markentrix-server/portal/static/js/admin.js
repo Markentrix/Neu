@@ -7,6 +7,7 @@ import {V, gerüst, zaehlerAdmin, systemAmpel, setzeIch, setzePakete, setzeZeige
 import { kundeDetail } from './admin/kunden.js';
 import { leadDetail, partnerDetail, modus as anrufmodus } from './admin/vertrieb.js';
 import './admin/start.js';
+import './admin/monatsabschluss.js';
 import './admin/kunden.js';
 import './admin/verwaltung.js';
 import './admin/einstellungen.js';
@@ -42,7 +43,7 @@ async function seiteZeigen() {
     else { seite = 'uebersicht'; inhalt = await V.uebersicht(); }
   } catch (e) { inhalt = h('div', { class: 'msg err' }, e.message); }
   if (nr !== aufruf) return;
-  root.replaceChildren(gerüst(seite === 'kunde' ? 'kunden' : seite === 'partner' ? 'vertrieb' : seite === 'lead' ? 'leads' : (seite === 'beleg' || seite === 'neubeleg') ? 'belege' : seite, inhalt));
+  root.replaceChildren(gerüst(seite === 'kunde' ? 'kunden' : (seite === 'partner' || seite === 'monatsabschluss') ? 'vertrieb' : seite === 'lead' ? 'leads' : (seite === 'beleg' || seite === 'neubeleg') ? 'belege' : seite, inhalt));
 }
 
 setzeZeige(seiteZeigen);

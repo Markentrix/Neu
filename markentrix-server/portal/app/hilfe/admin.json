@@ -1711,6 +1711,46 @@
         "Der Vertriebler sieht den Satz auf „Heute“ als „Dein Fokus diese Woche“ und bekommt einen Push. Mit „Verstanden“ bestätigt er ihn.",
         "Unter Einstellungen kannst du die Wochenübersicht einschalten (Standard: aus). Jeden Montag früh bekommt dann jeder Vertriebler seine eigenen Zahlen der Vorwoche."
       ]
+    },
+    {
+      "t": "„Was braucht heute mich?“ auf der Übersicht",
+      "k": "cockpit heute entscheidung übersicht braucht mich alles erledigt",
+      "wo": "Übersicht, oberste Karte",
+      "l": "#uebersicht",
+      "s": [
+        "Die Karte zeigt nur, was auf deine Entscheidung oder deinen Anstoß wartet: Vertriebler mit roter Ampel, neue Leads, überfällige Rechnungen und Aufgaben, hängende Kundenfreigaben, Provisionen zur Freigabe, Fehlermeldungen von Nutzern.",
+        "Jede Zeile hat einen Knopf, zum Beispiel „Erinnern“, „Erledigt“ oder „Anrufen“. Ist nichts offen, steht dort „Alles erledigt“."
+      ]
+    },
+    {
+      "t": "Erinnerungen an Vertriebler automatisch senden",
+      "k": "erinnerung automatik vertriebler start stufen erinnern",
+      "wo": "Einstellungen, „Erinnerungen an Vertriebler“",
+      "l": "#einstellungen",
+      "s": [
+        "Schalte die Erinnerungen ein (Standard: aus), lege die Stufen fest (zum Beispiel nach 2 und 5 Tagen ohne Aktivität) und passe die Texte an. Platzhalter: {vorname}, {offen}.",
+        "Es gibt höchstens eine Erinnerung pro Person und Tag, nur werktags vormittags. Wird jemand wieder aktiv, beginnt die Zählung von vorn. Nach der letzten Stufe bekommst du eine Meldung, damit du persönlich anrufst."
+      ]
+    },
+    {
+      "t": "Monatsabschluss für Provisionen",
+      "k": "monatsabschluss provisionen freigeben auszahlungsliste csv überweisung steuerberater",
+      "wo": "Vertrieb, „Monatsabschluss starten“",
+      "l": "#monatsabschluss",
+      "s": [
+        "Schritt 1 zeigt die Summen je Vertriebler, Schritt 2 markiert Auffälliges (Praktikant, keine Bankverbindung, ungewöhnlich hoch, Rückbuchungen). Wen du anhakst, wird noch nicht freigegeben.",
+        "Schritt 3 gibt alles andere frei. Schritt 4 liefert die Auszahlungsliste als CSV oder zum Drucken. Das Portal überweist nichts: „Als ausgezahlt vermerken“ setzt du erst, wenn du selbst überwiesen hast."
+      ]
+    },
+    {
+      "t": "Suche und Schnellaktionen (Strg+K)",
+      "k": "suche strg k befehlspalette schnellaktion kunde lead rechnung",
+      "wo": "Seitenleiste „Suchen“ oder Tastenkürzel Strg+K (am Handy das Suchfeld oben)",
+      "l": "#uebersicht",
+      "s": [
+        "Tippe einen Namen, eine Rechnungsnummer oder einen Vertriebler ein: Kunden, Leads, Rechnungen, Aufgaben und Vertriebler erscheinen mit Direktsprung.",
+        "Ohne Eingabe bietet die Suche Schnellaktionen wie „Neuer Kunde“, „Lead anlegen“, „Provisionen: Monatsabschluss“."
+      ]
     }
   ],
   "titel": "Anleitung Admin-Bereich",

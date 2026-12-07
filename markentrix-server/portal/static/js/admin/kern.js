@@ -34,7 +34,7 @@ export const erlaubt = (seite) => !ich || !ich.admin_rechte || !NAV_RECHT[seite]
 /** Aktionen für die Befehlspalette, nur für Bereiche, für die das Konto Rechte hat. */
 function befehle() {
   const ziele = [['Neuer Kunde', 'neu', true], ['Neue Rechnung oder neues Angebot', 'belege', true], ['Lead anlegen oder importieren', 'leads', true], ['Aufgabe anlegen', 'aufgaben', true], ['Vertriebler einladen', 'vertrieb', true],
-    ['Zur Übersicht', 'uebersicht', false], ['Mein Tag', 'meintag', false], ['Zahlungserinnerungen prüfen', 'belege?erinnerung=1', false], ['Nachrichten', 'postfach', false], ['Kennzahlen', 'kennzahlen', false], ['Einstellungen', 'einstellungen', false], ['Protokoll', 'protokoll', false]];
+    ['Zur Übersicht', 'uebersicht', false], ['Mein Tag', 'meintag', false], ['Zahlungserinnerungen prüfen', 'belege?erinnerung=1', false], ['Provisionen: Monatsabschluss', 'monatsabschluss', false], ['Vertriebsteam: Wer braucht Hilfe?', 'vertrieb', false], ['Nachrichten', 'postfach', false], ['Kennzahlen', 'kennzahlen', false], ['Einstellungen', 'einstellungen', false], ['Protokoll', 'protokoll', false]];
   return [...ziele.filter(([, s]) => erlaubt(String(s).split('?')[0])).map(([titel, s, neu]) => ({ titel: String(titel), text: neu ? 'Anlegen' : 'Öffnen', link: '#' + s, neu: !!neu })), { titel: 'Abmelden', text: 'Sitzung beenden', aktion: () => abmelden() }];
 }
 

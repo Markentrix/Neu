@@ -1,5 +1,5 @@
 // Team-Übersicht „Wer steht wo?“: Ampel, Fortschritt, Rolle bestätigen und Erinnern je Vertriebler.
-import { h, api, melde, datum, toast } from '../common.js';
+import { h, api, melde, toast } from '../common.js';
 
 const ROLLE = { setter: 'Setter', closer: 'Closer', beides: 'Setter und Closer', leiter: 'Leiter' };
 const AMPEL = { rot: ['bad', '● Jetzt kümmern'], gelb: ['warn', '● Im Blick'], gruen: ['ok', '● Läuft'] };
