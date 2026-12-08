@@ -901,3 +901,9 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - **Wartungsvertrag:** `planvertrag.py`: Laufzeit mit optionaler automatischer Verlängerung (Standard aus), Meldung 60 Tage vor Ende; Preisänderung in Prozent ab Stichtag, wirkt erst nach Freigabe. Kein automatischer Kundenbrief.
 - **Offen für Steuerberater/Anwalt:** steuerliche Darstellung der Anzahlung, Preisanpassungsklausel im Vertrag, Verlängerungsklausel.
 - Tests: t218 (API), t219 (Oberfläche).
+
+## Kundenportal: Zahlen und E-Rechnung (Dezember 2026)
+- Kundenportal → Angebote & Rechnungen: Knopf „Zahlen“ je Rechnung (`routes_kundenrechnung.py`, `static/js/kunde/rechnungzahlen.js`): offener Rest, bisherige Zahlungen, IBAN/Verwendungszweck zum Kopieren, PDF mit eingebetteter E-Rechnung, XML-Download.
+- E-Rechnung: Jede ausgestellte Rechnung bekommt das ZUGFeRD-XML im PDF. Ausstellen ist ohne vollständige Kundenanschrift gesperrt, fehlen Firmendaten für die E-Rechnung, steht eine Warnung im Hinweis. Abzüge (Anzahlung, Rabatt) gehen als negative Menge mit positivem Einzelpreis (EN 16931, BR-27).
+- **Nicht geprüft:** Ein externer Validator (KoSIT/Mustang) lief hier nicht. Bitte einmal eine echte Schlussrechnung als XML durch einen Validator laufen lassen, bevor sie an Kunden geht.
+- Tests: t220.

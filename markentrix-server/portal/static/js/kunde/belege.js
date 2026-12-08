@@ -1,14 +1,15 @@
 import { h, api, datum, zeit, euro, melde, toast } from '../common.js';
 import { inhaber, tabelle, V } from './kern.js';
+import { zahlenDialog } from './rechnungzahlen.js';
 
 V.belege = async () => {
   const d = await api('/api/kunde/belege'), m = h('div');
-  const art = (z) => z.storno_von ? 'Storno' : z.art === 'rechnung' ? 'Rechnung' : 'Angebot';
+  const art = (z) => z.storno_von ? 'Storno' : z.art === 'rechnung' ? ({ anzahlung: 'Anzahlungsrechnung', teil: 'Teilrechnung', schluss: 'Schlussrechnung' }[z.rechnungsart] || 'Rechnung') : 'Angebot';
   const st = (z) => h('span', { class: 'pill ' + (z.ueberfaellig ? 'bad' : ['bezahlt', 'angenommen'].includes(z.status) ? 'ok' : ['abgelehnt', 'storniert'].includes(z.status) ? 'bad' : 'warn') }, z.ueberfaellig ? 'überfällig' : z.status === 'gestellt' || z.status === 'versendet' ? (z.art === 'rechnung' ? 'offen' : 'wartet auf Annahme') : z.status);
-  const aktion = (z) => h('span', { class: 'row' }, h('a', { class: 'btn sec small', href: '/api/kunde/belege/' + z.id + '/pdf' }, 'PDF'),
+  const aktion = (z) => h('span', { class: 'row' }, h('a', { class: 'btn sec small', href: '/api/kunde/belege/' + z.id + '/pdf' }, 'PDF'), z.art === 'rechnung' ? h('button', { class: 'btn sec small', onclick: () => zahlenDialog(z) }, z.status === 'bezahlt' ? 'Zahlungen' : 'Zahlen') : '',
     z.art === 'angebot' && ['gestellt', 'versendet'].includes(z.status) ? h('button', { class: 'btn small', onclick: async () => { if (!confirm('Angebot ' + z.nummer + ' verbindlich annehmen?\n\nUnser Angebot richtet sich ausschließlich an Unternehmer (§ 14 BGB). Es gelten die AGB von Markentrix.')) return; try { await api('/api/kunde/belege/' + z.id + '/annehmen', { method: 'POST' }); melde(m, 'Danke! Das Angebot ist angenommen.', 'ok'); setTimeout(() => location.reload(), 900); } catch (x) { melde(m, x.message); } } }, 'Annehmen') : '');
   const mandat = inhaber() ? await mandatKarte() : '';
-  return h('div', { class: 'stack' }, mandat, h('div', { class: 'card' }, h('h2', {}, 'Angebote & Rechnungen'), m, tabelle([['Nummer', z => z.nummer], ['Art', art], ['Betreff', z => z.betreff], ['Datum', z => datum(z.datum)], ['Fällig/gültig bis', z => datum(z.faellig_am)], ['Betrag', z => euro(z.brutto_cent)], ['Status', st], ['', aktion]], d, 'Noch keine Rechnungen oder Angebote von Markentrix. Neue Belege erscheinen hier und kommen auch per E-Mail.')));
+  return h('div', { class: 'stack' }, mandat, h('div', { class: 'card' }, h('h2', {}, 'Angebote & Rechnungen'), m, tabelle([['Nummer', z => z.nummer], ['Art', art], ['Betreff', z => z.betreff], ['Datum', z => datum(z.datum)], ['Fällig/gültig bis', z => datum(z.faellig_am)], ['Betrag', z => euro(z.brutto_cent) + (z.art === 'rechnung' && !z.storno_von && z.bezahlt_cent && z.status !== 'bezahlt' ? ' (offen ' + euro(z.brutto_cent - z.bezahlt_cent) + ')' : '')], ['Status', st], ['', aktion]], d, 'Noch keine Rechnungen oder Angebote von Markentrix. Neue Belege erscheinen hier und kommen auch per E-Mail.')));
 };
 
 async function mandatKarte() {

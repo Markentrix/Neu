@@ -164,6 +164,7 @@
    "module": [
     "abo",
     "planvertrag",
+    "routes_kundenrechnung",
     "routes_planvertrag",
     "routes_teilrechnung",
     "teilrechnung",

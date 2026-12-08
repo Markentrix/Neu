@@ -81,7 +81,7 @@ def kunde_belege(kid: str, user: dict = Depends(require_admin)):
             raise HTTPException(404, "Kunde nicht gefunden.")
         if not cur.fetchone():
             raise HTTPException(404, "Kunde nicht gefunden.")
-        cur.execute(f"SELECT id, art, nummer, status, betreff, datum, faellig_am, brutto_cent, storno_von, angesehen_am, {UEBERFAELLIG} AS ueberfaellig FROM belege WHERE kunden_id=%s ORDER BY erstellt_am DESC LIMIT 100", (kid,))
+        cur.execute(f"SELECT id, art, nummer, status, betreff, datum, faellig_am, brutto_cent, storno_von, angesehen_am, rechnungsart, coalesce(bezahlt_cent, 0) AS bezahlt_cent, {UEBERFAELLIG} AS ueberfaellig FROM belege WHERE kunden_id=%s ORDER BY erstellt_am DESC LIMIT 100", (kid,))
         return cur.fetchall()
 
 
@@ -282,7 +282,10 @@ def ausstellen(bid: str, data: AusstellenIn | None = None, user: dict = Depends(
         if agb_aktiv:
             angebotsseiten.agb_vermerken(cur, bid, agb_aktiv)
         audit(cur, user, "beleg_ausgestellt", b["kunden_id"], {"nummer": nummer})
+        e_fehlt = belege.e_rechnung_xml(cur, bid)[1] if b["art"] == "rechnung" else []
     hinweis = belege.firmendaten_hinweis(f) if b["art"] == "rechnung" else None
+    if e_fehlt:
+        hinweis = ((hinweis + " ") if hinweis else "") + "Keine E-Rechnung (ZUGFeRD) möglich, es fehlt: " + "; ".join(e_fehlt) + "."
     return {"nummer": nummer, **({"hinweis": hinweis} if hinweis else {})}
 
 
@@ -499,7 +502,7 @@ def pdf_admin(bid: str, user: dict = Depends(require_admin)):
 @kunde_router.get("/belege")
 def kunde_liste(user: dict = Depends(require_inhaber_oder_buero)):
     with tx("kunde", user["kunden_id"]) as cur:
-        cur.execute(f"""SELECT id, art, nummer, status, betreff, datum, faellig_am, brutto_cent, storno_von, angesehen_am, {UEBERFAELLIG} AS ueberfaellig
+        cur.execute(f"""SELECT id, art, nummer, status, betreff, datum, faellig_am, brutto_cent, storno_von, angesehen_am, rechnungsart, coalesce(bezahlt_cent, 0) AS bezahlt_cent, {UEBERFAELLIG} AS ueberfaellig
                         FROM belege WHERE status <> 'entwurf' ORDER BY datum DESC, erstellt_am DESC LIMIT 200""")
         return cur.fetchall()
 

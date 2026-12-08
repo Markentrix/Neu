@@ -96,6 +96,8 @@ def xml_erzeugen(b: dict, f: dict, emp: dict, storno_nr: str | None = None, stor
         preis = p["preis_cent"] * vz
         gesamt = int((menge * preis).quantize(Decimal("1"), rounding="ROUND_HALF_UP"))
         summe += gesamt
+        if preis < 0:      # EN 16931 (BR-27): der Einzelpreis darf nicht negativ sein, Abzüge (Anzahlung, Rabatt) gehen über eine negative Menge
+            preis, menge = -preis, -menge
         zeilen += (f"<ram:IncludedSupplyChainTradeLineItem><ram:AssociatedDocumentLineDocument><ram:LineID>{i}</ram:LineID></ram:AssociatedDocumentLineDocument>"
                    f"<ram:SpecifiedTradeProduct><ram:Name>{_e(p['text'])[:200]}</ram:Name></ram:SpecifiedTradeProduct>"
                    f"<ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>{_eur(preis)}</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>"
