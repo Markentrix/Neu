@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from . import abo, alarme, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
+from . import abo, alarme, projektumfrage, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger, kunden_empfaenger
 
@@ -218,6 +218,7 @@ def umfragen_anlegen(cfg):
     jetzt = datetime.now(timezone.utc)
     if jetzt.hour < 7 or not _marker("umfragen-" + jetzt.strftime("%Y-%m-%d")):
         return
+    projektumfrage.lauf()
     umfragen_erzeugen()
 
 

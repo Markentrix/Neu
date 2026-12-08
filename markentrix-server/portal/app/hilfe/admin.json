@@ -1916,6 +1916,16 @@
     "Text einer Werbe-, Nachfass- oder Erstmail einfügen und prüfen lassen: Link-Verkürzer, fremde Links, Anhang in Erstmails, Werbewörter, fehlender Abmeldelink.",
     "Mails an Leads mit Abmeldelink bekommen automatisch die technische Abmelde-Kopfzeile (Ein-Klick-Abmeldung). Das gilt nicht für normale Systemmails."
    ]
+  },
+  {
+   "t": "Umfrage nach dem Projekt",
+   "k": "umfrage projekt zufriedenheit schlussrechnung bewertung google link nps",
+   "wo": "Kunden → Zufriedenheit",
+   "s": [
+    "Einige Tage nach der Schlussrechnung liegt beim Kunden im Portal eine kurze Umfrage (0 bis 10) bereit. Standard: aus. Einschalten unter Kunden → Zufriedenheit → „Bewertungslink und Projekt-Umfrage“.",
+    "Eine Mail dazu bekommt nur, wer der Umfrage per Mail zugestimmt hat. Wer 0 bis 6 gibt, löst sofort eine Meldung an dich aus.",
+    "Bewertungslink: Standard nur bei 9 oder 10 Punkten. Neutraler und nach den Google-Richtlinien sicherer ist „allen zeigen“."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",

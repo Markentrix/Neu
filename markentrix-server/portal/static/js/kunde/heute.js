@@ -60,8 +60,8 @@ async function umfrageKarte() {
   if (!o.offen) return '';
   const karte = h('div', { class: 'card' }), m = h('div'), kommentar = h('textarea', { rows: 2, maxlength: 1500, placeholder: 'Was läuft gut, was sollten wir besser machen? (freiwillig)', 'aria-label': 'Kommentar' });
   const senden = async (p) => { try { const r = await api('/api/kunde/umfrage/' + o.offen.id, { method: 'POST', body: { punkte: p, kommentar: kommentar.value } });
-    karte.replaceChildren(h('h2', {}, 'Danke für Ihre Rückmeldung!'), p >= 9 && r.bewertungslink ? h('p', {}, 'Das freut uns sehr. Wenn Sie mögen, hilft uns eine kurze öffentliche Bewertung: ', h('a', { href: r.bewertungslink, target: '_blank', rel: 'noopener' }, 'Bewertung schreiben')) : h('p', { class: 'muted' }, p <= 6 ? 'Wir melden uns persönlich bei Ihnen, um es besser zu machen.' : 'Wir arbeiten weiter daran, noch besser zu werden.')); } catch (x) { melde(m, x.message); } };
-  karte.append(h('h2', {}, 'Wie zufrieden sind Sie mit Markentrix?'), h('p', { class: 'small muted' }, 'Ein Klick genügt: 0 = gar nicht, 10 = sehr. Das dauert zehn Sekunden.'), m,
+    karte.replaceChildren(h('h2', {}, 'Danke für Ihre Rückmeldung!'), r.bewertungslink ? h('p', {}, 'Das freut uns sehr. Wenn Sie mögen, hilft uns eine kurze öffentliche Bewertung: ', h('a', { href: r.bewertungslink, target: '_blank', rel: 'noopener' }, 'Bewertung schreiben')) : h('p', { class: 'muted' }, p <= 6 ? 'Wir melden uns persönlich bei Ihnen, um es besser zu machen.' : 'Wir arbeiten weiter daran, noch besser zu werden.')); } catch (x) { melde(m, x.message); } };
+  karte.append(h('h2', {}, o.offen.art === 'projekt' ? 'Wie zufrieden sind Sie mit Ihrem Projekt?' : 'Wie zufrieden sind Sie mit Markentrix?'), h('p', { class: 'small muted' }, 'Ein Klick genügt: 0 = gar nicht, 10 = sehr. Das dauert zehn Sekunden.'), m,
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0' }, Array.from({ length: 11 }, (_, i) => h('button', { class: 'btn sec small', style: 'min-width:40px', 'aria-label': i + ' von 10', onclick: () => senden(i) }, String(i)))), kommentar);
   return karte;
 }

@@ -915,3 +915,8 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - **Start aus dem Angebot:** `angebotsstart.py`, Knopf am angenommenen Angebot. Anzahlung als Entwurf, Wartungsplan inaktiv (Monatspreis mal Intervall, optional Laufzeit), Aufgaben. Alles oder nichts.
 - **Geld im Blick:** `geldblick.py`, Seite `#geldimblick` (Recht „finanzen“). Nur Lesen.
 - Tests: t221, t222, t223.
+
+## Umfrage nach dem Projekt (Dezember 2026, Migration 201)
+- `projektumfrage.py`: Täglich (im Job `umfragen_anlegen`) legt das Portal einige Tage nach einer ausgestellten Schlussrechnung eine Umfrage `art='projekt'` an (Spalte `beleg_id`, je Schlussrechnung nur einmal, nicht bei offener oder jüngster Umfrage, nicht bei Referenzkunden). Antwort im Kundenportal wie bei den anderen Umfragen; Mail nur mit Einwilligung (`umfrage_mail`).
+- Einstellungen (Kunden → Zufriedenheit): `projekt_aktiv` (Standard aus), `projekt_tage` (Standard 5), `link_allen` (Standard aus = Bewertungslink nur bei 9/10). **Offen für den Anwalt:** Bewertungslink nur für Zufriedene ist „Review Gating“ (Google-Richtlinien, UWG); empfohlen ist „allen zeigen“.
+- Test: t224.

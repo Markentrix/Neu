@@ -294,6 +294,13 @@ def umfrage_einladung(an: str, name: str | None) -> tuple[bool, str]:
     return senden(an, "Wie zufrieden sind Sie mit Markentrix?", text)
 
 
+def umfrage_projekt_einladung(an: str, name: str | None) -> tuple[bool, str]:
+    hallo = f"Hallo {name}," if name else "Hallo,"
+    text = (f"{hallo}\n\nIhr Projekt ist abgeschlossen. Sie haben zugestimmt, dass wir Sie gelegentlich per Mail um Ihre Meinung bitten. Wie zufrieden sind Sie mit dem Ergebnis und der Zusammenarbeit? "
+            f"Die Antwort dauert zehn Sekunden: {config.BASE_URL}/app\n\nDie Zustimmung können Sie jederzeit in den Einstellungen des Portals widerrufen." + SIGNATUR)
+    return senden(an, "Wie zufrieden sind Sie mit Ihrem Projekt?", text)
+
+
 def vertrieb_nachfassen(an: str, name: str | None, leads: list) -> tuple[bool, str]:
     zeilen = []
     for l in leads[:10]:

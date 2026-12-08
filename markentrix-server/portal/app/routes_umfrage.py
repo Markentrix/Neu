@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import einstellungen, mailer
+from . import einstellungen, mailer, projektumfrage
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, client_ip, rate_limit, require_admin, require_inhaber, require_kunde
@@ -47,7 +47,7 @@ def beantworten(uid: str, data: UmfrageIn, user: dict = Depends(require_kunde)):
                 raise HTTPException(404, "Nicht gefunden.")
             cur.execute("SELECT firma, kundennummer FROM kunden WHERE id=%s", (user["kunden_id"],))
             k = cur.fetchone()
-            link = bewertungslink(cur) if data.punkte >= 9 else ""
+            link = bewertungslink(cur) if (data.punkte >= 9 or projektumfrage.einst(cur)["link_allen"]) else ""
             an = admin_empfaenger(cur) if data.punkte <= 6 else None
             audit(cur, user, "umfrage_beantwortet", user["kunden_id"], {"punkte": data.punkte})
     except errors.InvalidTextRepresentation:
@@ -98,20 +98,24 @@ def auswertung(user: dict = Depends(require_admin)):
                        FROM kunden_umfragen WHERE beantwortet_am IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 8""")
         quartale = [{**q, "nps": round(100 * (q["foerderer"] - q["kritiker"]) / q["n"])} for q in cur.fetchall()]
         link = bewertungslink(cur)
+        e = projektumfrage.einst(cur)
         cur.execute("SELECT count(DISTINCT kunden_id) AS n FROM kunden_einwilligungen e WHERE erteilt AND zeit = (SELECT max(zeit) FROM kunden_einwilligungen x WHERE x.kunden_id=e.kunden_id AND x.art=e.art)")
         mit_einw = cur.fetchone()["n"]
     n = len(antworten)
     nps = round(100 * (sum(1 for a in antworten if a["punkte"] >= 9) - sum(1 for a in antworten if a["punkte"] <= 6)) / n) if n else None
-    return {"nps": nps, "antworten": antworten, "anzahl": n, "offen": offen, "quartale": quartale, "bewertungslink": link, "mit_einwilligung": mit_einw}
+    return {"nps": nps, "antworten": antworten, "anzahl": n, "offen": offen, "quartale": quartale, "bewertungslink": link, "mit_einwilligung": mit_einw, "projekt": {k: v for k, v in e.items() if k != "bewertungslink"}}
 
 
 class UmfrageEinst(BaseModel):
     bewertungslink: str = Field(default="", max_length=400, pattern=r"^(https://\S+)?$")
+    projekt_aktiv: bool = False
+    projekt_tage: int = Field(default=5, ge=1, le=60)
+    link_allen: bool = False
 
 
 @admin.put("/umfragen/einstellungen")
 def einst(data: UmfrageEinst, user: dict = Depends(require_admin)):
     with tx("admin") as cur:
-        einstellungen.schreiben(cur, "umfrage", {"bewertungslink": data.bewertungslink})
-        audit(cur, user, "einstellungen_umfrage", None, {})
+        einstellungen.schreiben(cur, "umfrage", {"bewertungslink": data.bewertungslink, "projekt_aktiv": data.projekt_aktiv, "projekt_tage": data.projekt_tage, "link_allen": data.link_allen})
+        audit(cur, user, "einstellungen_umfrage", None, {"projekt_aktiv": data.projekt_aktiv, "link_allen": data.link_allen})
     return {"ok": True}
