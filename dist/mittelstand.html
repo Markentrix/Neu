@@ -30,12 +30,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/mx.css?v=202612081147">
+<link rel="stylesheet" href="/assets/mx.css?v=202612081201">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://markentrix.de/mittelstand#webpage","url":"https://markentrix.de/mittelstand","name":"Webdesign für den Mittelstand in Celle | Markentrix","description":"Website, Agent und Portal-Login für Unternehmen mit mehreren Teams oder Abteilungen: Festpreis, Ziel live in 15 Werktagen, Monatsrate erst ab Livegang.","isPartOf":{"@id":"https://markentrix.de/#website"},"inLanguage":"de-DE","dateModified":"2026-12-02","breadcrumb":{"@id":"https://markentrix.de/mittelstand#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://markentrix.de/mittelstand#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://markentrix.de/"},{"@type":"ListItem","position":2,"name":"Für den Mittelstand","item":"https://markentrix.de/mittelstand"}]},{"@type":"FAQPage","@id":"https://markentrix.de/mittelstand#faq","mainEntity":[{"@type":"Question","name":"Gilt der Festpreis auch für mehrere Standorte?","acceptedAnswer":{"@type":"Answer","text":"Die Preise der drei Stufen gelten für eine Website mit bis zu sieben Seiten. Mehrere Standorte gehören nicht zum Festpreis. Umfang und Preis halten wir dafür vorab schriftlich in einem eigenen Angebot fest."}},{"@type":"Question","name":"Kann der Agent Anfragen an verschiedene Mitarbeiter weitergeben?","acceptedAnswer":{"@type":"Answer","text":"Wenn der Agent nicht weiterweiß oder ein Anliegen sensibel ist, übergibt er an Ihr Team, per Weiterleitung oder Rückruf-Anfrage. Die Regeln dafür legen wir gemeinsam vor dem Livegang fest."}},{"@type":"Question","name":"Wer hat Zugriff auf das Portal?","acceptedAnswer":{"@type":"Answer","text":"Jeder Kunde erhält einen Login für das Kundenportal. Die Anmeldung läuft mit E-Mail-Adresse und Passwort, auf Wunsch zusätzlich mit Zwei-Faktor-Code oder Passkey. Der Zugriff ist nach Rollen und Rechten beschränkt. Bis zu 5 Zugänge sind enthalten, weitere auf Anfrage. Wer was sehen soll, legen wir im Erstgespräch fest."}},{"@type":"Question","name":"Sieht jeder Mitarbeiter alle Anfragen?","acceptedAnswer":{"@type":"Answer","text":"Nicht zwingend. Der Zugriff ist nach Rollen und Rechten beschränkt. Als Beispiel: Die Geschäftsführung sieht alles, der Vertrieb sieht Anfragen, das Büro sieht Termine. Das ist nur ein Beispiel, Ihre Rollen legen wir im Erstgespräch fest."}},{"@type":"Question","name":"Binden Sie CRM-Systeme oder Telefonanlagen an?","acceptedAnswer":{"@type":"Answer","text":"Ob sich Ihre Rufnummer an den Agenten umleiten lässt, hängt von Ihrem Telefonanbieter ab. Wie das bei Ihrem Anbieter geht, klären wir im Erstgespräch. Weitergehende Anbindungen sind ein eigenes Projekt nach Angebot."}},{"@type":"Question","name":"Reichen 1.500 Nachrichten oder 600 Minuten im Monat?","acceptedAnswer":{"@type":"Answer","text":"Das hängt von Ihrem Aufkommen ab. Der Rechner zeigt, wie viele Anrufe Sie heute verpassen. Die Sätze für den Mehrverbrauch stehen im Leistungsumfang (markentrix.de/leistungsumfang), Mehrverbrauch nur nach vorheriger Zustimmung."}}]}]}</script>
-<script src="/assets/consent.js?v=202612081147" defer></script>
-<script src="/assets/site.js?v=202612081147" defer></script>
-<script src="/assets/motion.js?v=202612081147" defer></script>
+<script src="/assets/consent.js?v=202612081201" defer></script>
+<script src="/assets/site.js?v=202612081201" defer></script>
+<script src="/assets/motion.js?v=202612081201" defer></script>
 </head>
 <body class="">
 <!-- Markentrix Icon-Set · Linienlogik der Wortmarke: 24er-Raster, Strich 2, runde Enden, genau ein gefüllter Datenpunkt je Icon.
@@ -136,10 +136,32 @@
 <section class="sec sec--white" aria-labelledby="page-title">
   <div class="wrap">
     <ol class="breadcrumb"><li><a href="/">Startseite</a></li><li>Für den Mittelstand</li></ol>
-    <div class="sec-head">
+    <div class="grid grid--split">
+      <div>
+        <div class="sec-head">
       <h1 id="page-title" class="h1--md">Webdesign für den Mittelstand: Anfragen klar zugeordnet</h1>
       <p class="lead">Im Mittelstand arbeiten oft mehrere Mitarbeiter und Abteilungen an denselben Anfragen, und jede Anfrage braucht einen klaren Weg. Website, Agent und Kundenportal sorgen dafür, dass eine Anfrage nachvollziehbar bei der zuständigen Stelle liegt, statt zwischen Zentrale, Vertrieb und Postfach zu bleiben. Jeder Kunde erhält einen Login für das Portal. Wer welche Anfrage bekommt und wer was sehen darf, legen wir im Erstgespräch gemeinsam fest.</p>
       <div class="row mt-3"><a class="btn btn--primary btn--lg" href="/kontakt" data-open-modal>Erstgespräch buchen</a><a class="btn btn--secondary btn--lg" href="/preise#stufen">Preise ansehen</a></div>
+    </div>
+      </div>
+      <div class="card hero-rr reveal" data-delay="1" id="schnellanfrage">
+  <h2 class="h3">Kostenlos anfragen</h2>
+  <p class="muted small">Name und Telefonnummer genügen. Wir rufen Sie werktags zur gewünschten Zeit zurück, ohne Verkaufsdruck.</p>
+  <form class="form" name="rueckruf" data-lead="Rückruf" novalidate>
+    <input type="hidden" name="aktion" value="">
+    <div class="field"><label for="hr-name">Name</label><input id="hr-name" name="name" type="text" autocomplete="name" required></div>
+    <div class="field"><label for="hr-tel">Telefon</label><input id="hr-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="hr-zeit">Wann passt es Ihnen?</label>
+      <select id="hr-zeit" name="wunschzeit"><option>So bald wie möglich</option><option>Vormittags</option><option>Nachmittags</option></select>
+    </div>
+    <div class="hp" aria-hidden="true"><label for="hr-web">Website (bitte leer lassen)</label><input id="hr-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich willige ein, dass Markentrix meine Angaben zur Bearbeitung des Rückrufs verarbeitet. Details in der <a href="/datenschutz#s5">Datenschutzerklärung</a>. Die Einwilligung ist jederzeit widerrufbar.</span></label>
+    <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>
+    <div class="form-msg" role="alert" aria-live="polite"></div>
+    <button type="submit" class="btn btn--primary btn--lg btn--block">Rückruf anfordern</button>
+  </form>
+  <p class="small muted mt-2">Lieber selbst wählen? <a href="/kontakt" data-open-modal>Termin im Kalender buchen</a> oder anrufen: <a href="tel:+4917620370429">0176&nbsp;20370429</a>.</p>
+</div>
     </div>
   </div>
 </section>
@@ -176,9 +198,9 @@
             <caption class="sr-only">Beispiel für Rollen und Rechte im Portal</caption>
             <thead><tr><th scope="col">Beispiel-Rolle</th><th scope="col">Sieht im Portal</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Geschäftsführung</th><td data-label="Sieht im Portal">Alles</td></tr>
-              <tr><th scope="row">Vertrieb</th><td data-label="Sieht im Portal">Anfragen</td></tr>
-              <tr><th scope="row">Büro</th><td data-label="Sieht im Portal">Termine</td></tr>
+              <tr><th scope="row">Geschäftsführung</th><td data-label="Sieht im Portal" data-col="1">Alles</td></tr>
+              <tr><th scope="row">Vertrieb</th><td data-label="Sieht im Portal" data-col="1">Anfragen</td></tr>
+              <tr><th scope="row">Büro</th><td data-label="Sieht im Portal" data-col="1">Termine</td></tr>
             </tbody>
           </table>
         </div>

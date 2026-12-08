@@ -30,12 +30,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/mx.css?v=202612081147">
+<link rel="stylesheet" href="/assets/mx.css?v=202612081201">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://markentrix.de/leistungen/marketing/social-media-lokal#webpage","url":"https://markentrix.de/leistungen/marketing/social-media-lokal","name":"Social Media für lokale Unternehmen | Markentrix","isPartOf":{"@id":"https://markentrix.de/#website"},"about":{"@id":"https://markentrix.de/#organization"},"inLanguage":"de-DE","dateModified":"2026-12-02","breadcrumb":{"@id":"https://markentrix.de/leistungen/marketing/social-media-lokal#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://markentrix.de/leistungen/marketing/social-media-lokal#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://markentrix.de/"},{"@type":"ListItem","position":2,"name":"Marketing","item":"https://markentrix.de/leistungen/marketing"},{"@type":"ListItem","position":3,"name":"Social Media für lokale Unternehmen","item":"https://markentrix.de/leistungen/marketing/social-media-lokal"}]},{"@type":"Organization","@id":"https://markentrix.de/#organization","name":"Markentrix","url":"https://markentrix.de"},{"@type":"FAQPage","@id":"https://markentrix.de/leistungen/marketing/social-media-lokal#faq","mainEntity":[{"@type":"Question","name":"Betreut Markentrix Social Media?","acceptedAnswer":{"@type":"Answer","text":"Ja, als eigenes Angebot in zwei Stufen (netto, nur für Unternehmer): Social Start für 399 € im Monat mit Redaktionsplan, Bildern mit KI und Veröffentlichung auf Instagram und Facebook, zehn Beiträge im Monat; Social Plus für 599 € im Monat mit Redaktionsplan und 30 Beiträgen im Monat auf Facebook, Instagram, TikTok, YouTube und LinkedIn. In den drei Stufen für Website und Agent ist die Betreuung nicht enthalten. Website, Google-Profil und Agent, auf die Ihre Beiträge verweisen können, bauen wir in jedem Fall."}},{"@type":"Question","name":"Welche Kanäle lohnen sich?","acceptedAnswer":{"@type":"Answer","text":"Das hängt davon ab, wo Ihre Kunden sind. Typisch sind Instagram und Facebook."}},{"@type":"Question","name":"Wer erstellt die Inhalte?","acceptedAnswer":{"@type":"Answer","text":"Auf Wunsch Markentrix im Rahmen der Social-Media-Betreuung, sonst Sie selbst oder ein Dienstleister Ihrer Wahl. Fachwissen und Bildmaterial kommen aus Ihrem Unternehmen, dazu braucht es Redaktion, Gestaltung und Veröffentlichung."}},{"@type":"Question","name":"Bringt Social Media direkt Anfragen?","acceptedAnswer":{"@type":"Answer","text":"Das ist im Einzelfall nicht seriös vorhersagbar. Social Media stärkt Bekanntheit und Vertrauen, Anfragen kommen häufig zusätzlich über Suche und Profil."}},{"@type":"Question","name":"Sollte ich Beiträge vorab prüfen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Beiträge sollten vor der Veröffentlichung freigegeben werden, auch wenn ein Dienstleister sie erstellt. Das gilt besonders bei Bildern von Personen."}},{"@type":"Question","name":"Was kostet die Grundlage bei Markentrix?","acceptedAnswer":{"@type":"Answer","text":"Die Stufe Auftritt kostet 4.490 € einmalig und 89 € im Monat. Die Stufen mit Agent kosten 5.490 € einmalig und 400 € im Monat sowie 6.480 € einmalig und 750 € im Monat. Alle Preise netto, nur für Unternehmer."}}]}]}</script>
-<script src="/assets/consent.js?v=202612081147" defer></script>
-<script src="/assets/site.js?v=202612081147" defer></script>
-<script src="/assets/motion.js?v=202612081147" defer></script>
+<script src="/assets/consent.js?v=202612081201" defer></script>
+<script src="/assets/site.js?v=202612081201" defer></script>
+<script src="/assets/motion.js?v=202612081201" defer></script>
 </head>
 <body class="">
 <!-- Markentrix Icon-Set · Linienlogik der Wortmarke: 24er-Raster, Strich 2, runde Enden, genau ein gefüllter Datenpunkt je Icon.
@@ -146,7 +146,26 @@
           <a class="btn btn--ghost btn--lg" href="/leistungen/marketing">Zur Übersicht</a>
         </div>
       </div>
-      <div class="card reveal" data-delay="1">
+      <div class="hero-side">
+        <div class="card hero-rr reveal" data-delay="1" id="schnellanfrage">
+  <h2 class="h3">Kostenlos anfragen</h2>
+  <p class="muted small">Name und Telefonnummer genügen. Wir rufen Sie werktags zur gewünschten Zeit zurück, ohne Verkaufsdruck.</p>
+  <form class="form" name="rueckruf" data-lead="Rückruf" novalidate>
+    <input type="hidden" name="aktion" value="">
+    <div class="field"><label for="hr-name">Name</label><input id="hr-name" name="name" type="text" autocomplete="name" required></div>
+    <div class="field"><label for="hr-tel">Telefon</label><input id="hr-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="hr-zeit">Wann passt es Ihnen?</label>
+      <select id="hr-zeit" name="wunschzeit"><option>So bald wie möglich</option><option>Vormittags</option><option>Nachmittags</option></select>
+    </div>
+    <div class="hp" aria-hidden="true"><label for="hr-web">Website (bitte leer lassen)</label><input id="hr-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich willige ein, dass Markentrix meine Angaben zur Bearbeitung des Rückrufs verarbeitet. Details in der <a href="/datenschutz#s5">Datenschutzerklärung</a>. Die Einwilligung ist jederzeit widerrufbar.</span></label>
+    <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>
+    <div class="form-msg" role="alert" aria-live="polite"></div>
+    <button type="submit" class="btn btn--primary btn--lg btn--block">Rückruf anfordern</button>
+  </form>
+  <p class="small muted mt-2">Lieber selbst wählen? <a href="/kontakt" data-open-modal>Termin im Kalender buchen</a> oder anrufen: <a href="tel:+4917620370429">0176&nbsp;20370429</a>.</p>
+</div>
+        <div class="card reveal" data-delay="1">
         <span class="card-step">Kurz gesagt</span>
         <p class="mt-1">Social Media bringt Bekanntheit und Vertrauen vor Ort. Markentrix betreut Social Media als eigenes Angebot und baut die Grundlage, auf die Ihre Beiträge verweisen: Website, Google-Profil und Agent.</p>
         <dl class="dl dl--lined mt-2">
@@ -155,6 +174,7 @@
           <dt>Preis bei Markentrix</dt><dd>Social Start 399 €, Social Plus 599 € im Monat, netto</dd>
           <dt>Grundlage</dt><dd>Website, Google-Profil und Agent, siehe <a href="/preise#stufen">drei Stufen</a></dd>
         </dl>
+      </div>
       </div>
     </div>
   </div>
@@ -211,10 +231,10 @@
         <caption class="sr-only">Muster-Redaktionsplan für vier Wochen mit zehn Beiträgen</caption>
         <thead><tr><th scope="col">Woche</th><th scope="col">Beiträge</th><th scope="col">Mögliche Themen</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Woche 1</th><td data-label="Beiträge">3</td><td data-label="Mögliche Themen">Das Unternehmen und das Team vorstellen; eine Leistung in einfachen Worten erklären; eine Frage von Kunden beantworten.</td></tr>
-          <tr><th scope="row">Woche 2</th><td data-label="Beiträge">3</td><td data-label="Mögliche Themen">Ein Blick in die Arbeit mit Bildern aus dem Alltag; ein Tipp aus der Praxis; Hinweis, wie und wann Sie erreichbar sind.</td></tr>
-          <tr><th scope="row">Woche 3</th><td data-label="Beiträge">2</td><td data-label="Mögliche Themen">Ein fertiges Ergebnis oder Projekt (nur mit Zustimmung der Beteiligten); die nächste häufige Frage beantwortet.</td></tr>
-          <tr><th scope="row">Woche 4</th><td data-label="Beiträge">2</td><td data-label="Mögliche Themen">Ein Thema aus der Jahreszeit oder der Region; Rückblick auf den Monat mit Hinweis, wie man anfragt.</td></tr>
+          <tr><th scope="row">Woche 1</th><td data-label="Beiträge" data-col="1">3</td><td data-label="Mögliche Themen" data-col="2">Das Unternehmen und das Team vorstellen; eine Leistung in einfachen Worten erklären; eine Frage von Kunden beantworten.</td></tr>
+          <tr><th scope="row">Woche 2</th><td data-label="Beiträge" data-col="1">3</td><td data-label="Mögliche Themen" data-col="2">Ein Blick in die Arbeit mit Bildern aus dem Alltag; ein Tipp aus der Praxis; Hinweis, wie und wann Sie erreichbar sind.</td></tr>
+          <tr><th scope="row">Woche 3</th><td data-label="Beiträge" data-col="1">2</td><td data-label="Mögliche Themen" data-col="2">Ein fertiges Ergebnis oder Projekt (nur mit Zustimmung der Beteiligten); die nächste häufige Frage beantwortet.</td></tr>
+          <tr><th scope="row">Woche 4</th><td data-label="Beiträge" data-col="1">2</td><td data-label="Mögliche Themen" data-col="2">Ein Thema aus der Jahreszeit oder der Region; Rückblick auf den Monat mit Hinweis, wie man anfragt.</td></tr>
         </tbody>
       </table>
     </div>

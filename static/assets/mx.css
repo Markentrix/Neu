@@ -2587,3 +2587,29 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .modal-rr .check{font-size:.875rem}
 @media (max-width:720px){h1{hyphens:auto;-webkit-hyphens:auto}}
 .modal-box .eyebrow{display:block;padding-right:48px}
+
+/* Seitenkopf: Schnellanfrage neben bzw. unter dem Einleitungstext */
+.hero-side{display:grid;gap:20px;align-content:start;min-width:0}
+.hero-side>.card{margin:0}
+
+/* Stufenwahl am Handy (Umschalter aus site.js): nur die gewählte Stufe zeigen */
+.pick{display:none;gap:8px;margin:0 0 14px}
+.pick button{flex:1 1 0;min-width:0;min-height:44px;padding:8px 6px;border:1px solid var(--border-strong);border-radius:6px;background:#FFFFFF;color:var(--navy);font:600 .875rem/1.2 var(--f-body);cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--tiefsee);border-color:var(--tiefsee);color:#FFFFFF}
+.pick button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (max-width:900px){.pick--tiers{display:flex}.tiers.pick-on>.tier:not(.is-picked){display:none}}
+@media (max-width:720px){
+  .pick--cmp{display:flex}
+  .cmp.pick-on[data-pick="1"] td[data-col]:not([data-col="1"]),
+  .cmp.pick-on[data-pick="2"] td[data-col]:not([data-col="2"]),
+  .cmp.pick-on[data-pick="3"] td[data-col]:not([data-col="3"]){display:none}
+}
+
+/* Hero-Schnellanfrage: Spalten oben ausrichten, Karte kompakter */
+.grid--split:has(>.hero-rr),.grid--split:has(>.hero-side){align-items:start}
+.hero-rr{padding:22px 24px}
+.hero-rr .field{margin-bottom:6px}
+.hero-rr .field label{margin-bottom:4px}
+.hero-rr .form{margin-top:8px}
+.hero-rr .btn--block{margin-top:6px}
+@media (max-width:720px){.hero-rr{padding:18px 16px}}

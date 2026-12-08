@@ -73,7 +73,7 @@ def cmp_labels(s):
                 i = col[0]; col[0] += n
                 if c.group(1) == 'th' or n != 1 or i >= len(labels) or not labels[i]: return c.group(0)
                 lab = labels[i].replace('"', '&quot;')
-                return f'<td data-label="{lab}"{attrs}>{text}</td>'
+                return f'<td data-label="{lab}" data-col="{i}"{attrs}>{text}</td>'
             return re.sub(r'<(td|th)\b([^>]*)>(.*?)</\1>', cell, r.group(0), flags=re.S)
         body = re.sub(r'<tr\b.*?</tr>', row, inner[th.end():], flags=re.S)
         return head + inner[:th.end()] + body + tail

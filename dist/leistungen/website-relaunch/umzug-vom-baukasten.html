@@ -30,12 +30,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/mx.css?v=202612081147">
+<link rel="stylesheet" href="/assets/mx.css?v=202612081201">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten#webpage","url":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten","name":"Website vom Baukasten umziehen | Markentrix","isPartOf":{"@id":"https://markentrix.de/#website"},"about":{"@id":"https://markentrix.de/#organization"},"inLanguage":"de-DE","dateModified":"2026-12-02","breadcrumb":{"@id":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://markentrix.de/"},{"@type":"ListItem","position":2,"name":"Website-Relaunch","item":"https://markentrix.de/leistungen/website-relaunch"},{"@type":"ListItem","position":3,"name":"Website vom Baukasten umziehen","item":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten"}]},{"@type":"Organization","@id":"https://markentrix.de/#organization","name":"Markentrix","url":"https://markentrix.de"},{"@type":"Service","@id":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten#service","name":"Website vom Baukasten umziehen","serviceType":"Website-Relaunch","provider":{"@id":"https://markentrix.de/#organization"},"areaServed":{"@type":"Place","name":"Celle und Umgebung"},"url":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten","description":"Von der Baukasten-Website zur eigenen Seite: Was sich mitnehmen lässt, worauf Sie bei Domain und E-Mail achten müssen und wie der Umzug ohne Ausfall abläuft."},{"@type":"FAQPage","@id":"https://markentrix.de/leistungen/website-relaunch/umzug-vom-baukasten#faq","mainEntity":[{"@type":"Question","name":"Verliere ich meine Domain beim Umzug?","acceptedAnswer":{"@type":"Answer","text":"Nein. Die Domain gehört Ihnen. Je nach Anbieter ist ein Umzug der Domain oder eine Änderung der DNS-Einträge nötig, das klären wir vorher mit Ihnen."}},{"@type":"Question","name":"Was passiert mit meinen E-Mail-Adressen?","acceptedAnswer":{"@type":"Answer","text":"Sie bleiben erhalten. Liegen die Postfächer beim Baukasten-Anbieter, stimmen wir den Zeitpunkt des Umschaltens mit Ihnen ab, damit Ihre Mails erreichbar bleiben."}},{"@type":"Question","name":"Kann ich Texte und Bilder von der alten Seite übernehmen?","acceptedAnswer":{"@type":"Answer","text":"Ja, soweit sie brauchbar sind und Sie die Rechte daran haben. Wir prüfen, was sich übernehmen lässt, und verbessern es bei Bedarf."}},{"@type":"Question","name":"Wie lange ist die Seite beim Umzug nicht erreichbar?","acceptedAnswer":{"@type":"Answer","text":"Die bisherige Seite bleibt bis zum Livegang online. Das Umschalten der Domain ist ein kurzer Vorgang, den wir mit Ihnen abstimmen."}}]}]}</script>
-<script src="/assets/consent.js?v=202612081147" defer></script>
-<script src="/assets/site.js?v=202612081147" defer></script>
-<script src="/assets/motion.js?v=202612081147" defer></script>
+<script src="/assets/consent.js?v=202612081201" defer></script>
+<script src="/assets/site.js?v=202612081201" defer></script>
+<script src="/assets/motion.js?v=202612081201" defer></script>
 </head>
 <body class="">
 <!-- Markentrix Icon-Set · Linienlogik der Wortmarke: 24er-Raster, Strich 2, runde Enden, genau ein gefüllter Datenpunkt je Icon.
@@ -146,7 +146,26 @@
           <a class="btn btn--ghost btn--lg" href="/leistungen/website-relaunch">Zur Übersicht</a>
         </div>
       </div>
-      <div class="card reveal" data-delay="1">
+      <div class="hero-side">
+        <div class="card hero-rr reveal" data-delay="1" id="schnellanfrage">
+  <h2 class="h3">Kostenlos anfragen</h2>
+  <p class="muted small">Name und Telefonnummer genügen. Wir rufen Sie werktags zur gewünschten Zeit zurück, ohne Verkaufsdruck.</p>
+  <form class="form" name="rueckruf" data-lead="Rückruf" novalidate>
+    <input type="hidden" name="aktion" value="">
+    <div class="field"><label for="hr-name">Name</label><input id="hr-name" name="name" type="text" autocomplete="name" required></div>
+    <div class="field"><label for="hr-tel">Telefon</label><input id="hr-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="hr-zeit">Wann passt es Ihnen?</label>
+      <select id="hr-zeit" name="wunschzeit"><option>So bald wie möglich</option><option>Vormittags</option><option>Nachmittags</option></select>
+    </div>
+    <div class="hp" aria-hidden="true"><label for="hr-web">Website (bitte leer lassen)</label><input id="hr-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich willige ein, dass Markentrix meine Angaben zur Bearbeitung des Rückrufs verarbeitet. Details in der <a href="/datenschutz#s5">Datenschutzerklärung</a>. Die Einwilligung ist jederzeit widerrufbar.</span></label>
+    <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>
+    <div class="form-msg" role="alert" aria-live="polite"></div>
+    <button type="submit" class="btn btn--primary btn--lg btn--block">Rückruf anfordern</button>
+  </form>
+  <p class="small muted mt-2">Lieber selbst wählen? <a href="/kontakt" data-open-modal>Termin im Kalender buchen</a> oder anrufen: <a href="tel:+4917620370429">0176&nbsp;20370429</a>.</p>
+</div>
+        <div class="card reveal" data-delay="1">
         <span class="card-step">Kurz gesagt</span>
         <p class="mt-1">Beim Umzug vom Baukasten bleibt Ihre Domain Ihre Domain, brauchbare Inhalte werden übernommen, und alte Adressen werden auf die neuen weitergeleitet.</p>
         <dl class="dl dl--lined mt-2">
@@ -154,6 +173,7 @@
           <dt>Inhalte</dt><dd>Brauchbares wird übernommen</dd>
           <dt>Alte Seite</dt><dd>Bleibt bis zum Livegang online</dd>
         </dl>
+      </div>
       </div>
     </div>
   </div>

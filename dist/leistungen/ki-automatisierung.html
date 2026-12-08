@@ -30,12 +30,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/mx.css?v=202612081147">
+<link rel="stylesheet" href="/assets/mx.css?v=202612081201">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://markentrix.de/leistungen/ki-automatisierung#webpage","url":"https://markentrix.de/leistungen/ki-automatisierung","name":"Agent für Telefon, WhatsApp und E-Mail | Markentrix","isPartOf":{"@id":"https://markentrix.de/#website"},"about":{"@id":"https://markentrix.de/#organization"},"inLanguage":"de-DE","dateModified":"2026-12-02","breadcrumb":{"@id":"https://markentrix.de/leistungen/ki-automatisierung#breadcrumb"},"description":"Agent für Telefon, WhatsApp und E-Mail für Unternehmen: nimmt Anfragen an, übergibt an Ihr Team. Die Preise stehen auf markentrix.de/preise."},{"@type":"BreadcrumbList","@id":"https://markentrix.de/leistungen/ki-automatisierung#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://markentrix.de/"},{"@type":"ListItem","position":2,"name":"KI-Automatisierung","item":"https://markentrix.de/leistungen/ki-automatisierung"}]},{"@type":"Organization","@id":"https://markentrix.de/#organization","name":"Markentrix","url":"https://markentrix.de"},{"@type":"Service","@id":"https://markentrix.de/leistungen/ki-automatisierung#service","name":"KI-Automatisierung für Telefon, WhatsApp und E-Mail","serviceType":"KI-Automatisierung für Telefon, WhatsApp und E-Mail","description":"Agenten für Telefon, WhatsApp und E-Mail, die Anfragen annehmen, beantworten, Termine eintragen und nach vereinbarten Regeln an Ihr Team übergeben. Login für das Kundenportal inklusive.","provider":{"@id":"https://markentrix.de/#organization"},"areaServed":{"@type":"Country","name":"Deutschland"},"url":"https://markentrix.de/leistungen/ki-automatisierung","offers":[{"@type":"Offer","name":"Agent ONE","description":"WhatsApp oder E-Mail, 1.500 Nachrichten, ohne Telefonagent. Die Preise stehen auf markentrix.de/preise."},{"@type":"Offer","name":"Agent BUSINESS","description":"Telefon und WhatsApp, 600 Minuten, 3.000 Nachrichten. Die Preise stehen auf markentrix.de/preise."},{"@type":"Offer","name":"Agent KOMPLETT","description":"Telefon, WhatsApp und E-Mail, 1.000 Minuten, 5.000 Nachrichten. Die Preise stehen auf markentrix.de/preise."}]}]}</script>
-<script src="/assets/consent.js?v=202612081147" defer></script>
-<script src="/assets/site.js?v=202612081147" defer></script>
-<script src="/assets/motion.js?v=202612081147" defer></script>
+<script src="/assets/consent.js?v=202612081201" defer></script>
+<script src="/assets/site.js?v=202612081201" defer></script>
+<script src="/assets/motion.js?v=202612081201" defer></script>
 </head>
 <body class="">
 <!-- Markentrix Icon-Set · Linienlogik der Wortmarke: 24er-Raster, Strich 2, runde Enden, genau ein gefüllter Datenpunkt je Icon.
@@ -149,7 +149,26 @@
           <a class="btn btn--ghost btn--lg" href="/preise#stufen">Preise ansehen <svg class="arrow"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
-      <div class="card reveal" data-delay="1">
+      <div class="hero-side">
+        <div class="card hero-rr reveal" data-delay="1" id="schnellanfrage">
+  <h2 class="h3">Kostenlos anfragen</h2>
+  <p class="muted small">Name und Telefonnummer genügen. Wir rufen Sie werktags zur gewünschten Zeit zurück, ohne Verkaufsdruck.</p>
+  <form class="form" name="rueckruf" data-lead="Rückruf" novalidate>
+    <input type="hidden" name="aktion" value="">
+    <div class="field"><label for="hr-name">Name</label><input id="hr-name" name="name" type="text" autocomplete="name" required></div>
+    <div class="field"><label for="hr-tel">Telefon</label><input id="hr-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="hr-zeit">Wann passt es Ihnen?</label>
+      <select id="hr-zeit" name="wunschzeit"><option>So bald wie möglich</option><option>Vormittags</option><option>Nachmittags</option></select>
+    </div>
+    <div class="hp" aria-hidden="true"><label for="hr-web">Website (bitte leer lassen)</label><input id="hr-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich willige ein, dass Markentrix meine Angaben zur Bearbeitung des Rückrufs verarbeitet. Details in der <a href="/datenschutz#s5">Datenschutzerklärung</a>. Die Einwilligung ist jederzeit widerrufbar.</span></label>
+    <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>
+    <div class="form-msg" role="alert" aria-live="polite"></div>
+    <button type="submit" class="btn btn--primary btn--lg btn--block">Rückruf anfordern</button>
+  </form>
+  <p class="small muted mt-2">Lieber selbst wählen? <a href="/kontakt" data-open-modal>Termin im Kalender buchen</a> oder anrufen: <a href="tel:+4917620370429">0176&nbsp;20370429</a>.</p>
+</div>
+        <div class="card reveal" data-delay="1">
         <span class="card-step">Beispiel</span>
         <h2 class="h3">Anfrage um 21:47 Uhr. Termin um 21:48 Uhr.</h2>
         <div class="demo" role="group" aria-label="Beispieldarstellung eines WhatsApp-Verlaufs">
@@ -160,6 +179,7 @@
           <div class="bubble bubble--ai"><div class="who">Agent · 21:49 Uhr</div>Eingetragen. Sie erhalten eine Bestätigung und eine Erinnerung am Vortag.</div>
         </div>
         <p class="tiny">Nachgestellter Ablauf mit fiktiven Daten, keine echten Screenshots.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -294,9 +314,9 @@
             <caption class="sr-only">Beispiel für Rollen und Rechte im Portal</caption>
             <thead><tr><th scope="col">Beispiel-Rolle</th><th scope="col">Sieht im Portal</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Geschäftsführung</th><td data-label="Sieht im Portal">Alles</td></tr>
-              <tr><th scope="row">Vertrieb</th><td data-label="Sieht im Portal">Anfragen</td></tr>
-              <tr><th scope="row">Büro</th><td data-label="Sieht im Portal">Termine</td></tr>
+              <tr><th scope="row">Geschäftsführung</th><td data-label="Sieht im Portal" data-col="1">Alles</td></tr>
+              <tr><th scope="row">Vertrieb</th><td data-label="Sieht im Portal" data-col="1">Anfragen</td></tr>
+              <tr><th scope="row">Büro</th><td data-label="Sieht im Portal" data-col="1">Termine</td></tr>
             </tbody>
           </table>
         </div>
@@ -340,11 +360,11 @@
         <thead><tr><th scope="col">Merkmal</th><th scope="col">Agent ONE</th><th scope="col">Agent BUSINESS</th><th scope="col">Agent KOMPLETT</th></tr></thead>
         <tbody>
           <tr><th scope="row">Einmalig und monatlich</th><td colspan="3">Die Preise der drei Agent-Pakete stehen auf der Seite <a href="/preise#einzeln">Preise der Agenten</a>.</td></tr>
-          <tr><th scope="row">Kanäle</th><td data-label="Agent ONE">WhatsApp oder E-Mail</td><td data-label="Agent BUSINESS">Telefon und WhatsApp</td><td data-label="Agent KOMPLETT">Telefon, WhatsApp und E-Mail</td></tr>
-          <tr><th scope="row">Im Monat enthalten</th><td data-label="Agent ONE">1.500 Nachrichten</td><td data-label="Agent BUSINESS">600 Minuten, 3.000 Nachrichten</td><td data-label="Agent KOMPLETT">1.000 Minuten, 5.000 Nachrichten</td></tr>
+          <tr><th scope="row">Kanäle</th><td data-label="Agent ONE" data-col="1">WhatsApp oder E-Mail</td><td data-label="Agent BUSINESS" data-col="2">Telefon und WhatsApp</td><td data-label="Agent KOMPLETT" data-col="3">Telefon, WhatsApp und E-Mail</td></tr>
+          <tr><th scope="row">Im Monat enthalten</th><td data-label="Agent ONE" data-col="1">1.500 Nachrichten</td><td data-label="Agent BUSINESS" data-col="2">600 Minuten, 3.000 Nachrichten</td><td data-label="Agent KOMPLETT" data-col="3">1.000 Minuten, 5.000 Nachrichten</td></tr>
           <tr><th scope="row">Mehrverbrauch<small class="th-note">nur nach vorheriger Zustimmung</small></th><td colspan="3">Die Sätze für den Mehrverbrauch stehen im <a href="/leistungsumfang">Leistungsumfang</a>.</td></tr>
           <tr><th scope="row">In jedem Paket enthalten</th><td colspan="3">Einrichtung, Gesprächsleitfäden, Wissensbasis, Kalenderanbindung, Test vor dem Livegang, Datenschutzdokumentation, Login für das Kundenportal, Vertrag zur Auftragsverarbeitung, ein fester Ansprechpartner</td></tr>
-          <tr><th scope="row">Nicht enthalten</th><td data-label="Agent ONE">Agent am Telefon, zweiter Kanal, Website</td><td data-label="Agent BUSINESS">Agent für E-Mail, Website</td><td data-label="Agent KOMPLETT">Website</td></tr>
+          <tr><th scope="row">Nicht enthalten</th><td data-label="Agent ONE" data-col="1">Agent am Telefon, zweiter Kanal, Website</td><td data-label="Agent BUSINESS" data-col="2">Agent für E-Mail, Website</td><td data-label="Agent KOMPLETT" data-col="3">Website</td></tr>
           <tr><th scope="row">Nicht im Angebot</th><td colspan="3">Anbindung an CRM-Systeme oder Telefonanlagen (nur als eigenes Projekt nach Angebot), laufende Pflege des Google-Profils, Social-Media-Betreuung (eigenes Angebot, nicht im Festpreis), Anzeigenbetreuung</td></tr>
           <tr><th scope="row">Das brauchen wir von Ihnen</th><td colspan="3">Angaben für die Wissensbasis (Leistungen, Zeiten, Preise, häufige Fragen), Regeln für die Übergabe an Ihr Team, Ihren Kalender, Test und Freigabe vor dem Livegang. Bei Telefon klären wir im Erstgespräch, wie Anrufe bei Ihrem Anschluss zum Agenten gelangen.</td></tr>
           <tr><th scope="row">So läuft es ab</th><td colspan="3"><b>1.</b> Erstgespräch, 30 Minuten, kostenlos. <b>2.</b> Schriftliches Angebot. <b>3.</b> Einrichtung mit Wissensbasis und Gesprächsleitfäden. <b>4.</b> Test und Freigabe durch Sie. <b>5.</b> Livegang. Zahlung bei Projekten: 50 % bei Auftragserteilung, 50 % bei Abnahme.</td></tr>

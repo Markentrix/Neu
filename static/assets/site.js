@@ -708,6 +708,34 @@
     on(s, 'error', check); on(s, 'load', function () { setTimeout(check, 3000); });
     d.head.appendChild(s);
   }
+
+  /* ── Stufenwahl am Handy: Vergleichstabellen und Stufenkarten zeigen nur die gewählte Stufe (Umschalter), ohne Skript alle untereinander ── */
+  function initPicker() {
+    function build(kind, anchor, labels, rec, apply) {
+      var box = d.createElement('div'); box.className = 'pick pick--' + kind; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Stufe wählen');
+      var btns = labels.map(function (t, i) {
+        var b = d.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', 'false');
+        on(b, 'click', function () { select(i); }); box.appendChild(b); return b;
+      });
+      function select(i) { btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); }); apply(i); }
+      anchor.parentNode.insertBefore(box, anchor); select(rec);
+    }
+    $$('.tiers').forEach(function (box) {
+      var items = Array.prototype.filter.call(box.children, function (c) { return c.classList.contains('tier'); });
+      if (items.length < 3) return;
+      var rec = 0; items.forEach(function (it, k) { if (it.classList.contains('tier--rec')) rec = k; });
+      box.classList.add('pick-on');
+      build('tiers', box, items.map(function (it) { var h = $('h3', it); return h ? h.textContent.trim() : 'Stufe'; }), rec, function (i) { items.forEach(function (it, k) { it.classList.toggle('is-picked', k === i); }); });
+    });
+    $$('table.cmp').forEach(function (t) {
+      if (t.classList.contains('cmp--einzeln')) return;
+      var ths = $$('thead th', t); if (ths.length < 4) return;
+      var wrap = t.closest('.table-wrap') || t; var labels = [], rec = 0;
+      ths.slice(1).forEach(function (th, k) { var x = th.textContent.trim(); if (/Empfehlung/.test(x)) rec = k; labels.push(x.split(' · ')[0]); });
+      t.classList.add('pick-on');
+      build('cmp', wrap, labels, rec, function (i) { t.setAttribute('data-pick', String(i + 1)); });
+    });
+  }
   /* Danke-Seite: je nach Formular andere Texte, nicht passende Bereiche entfallen (z. B. Terminangebot bei Bewerbung) */
   function initDanke() {
     if (!/\/danke(\.html)?$/.test(w.location.pathname)) return;
@@ -820,6 +848,6 @@
     io.observe(f);
   }
 
-  function init() { initKarte(); initDanke(); initDeal(); initAktion(); initStufe(); initNav(); initChecklist(); initGlow(); initTransitions(); initMore(); initSwipe(); initReveal(); initCampaign(); initForms(); initCheck(); initPartner(); initCalendar(); initModal(); initQuickCheck(); initRoi(); initBlogFilter(); initA11y(); initTabbar(); initYear(); initCountUp(); initSysmaps(); initSequence(); initDeviceToggle(); initSeoProof(); initAccordion(); initScroll(); initReviews(); initBooking(); initReal(); }
+  function init() { initKarte(); initDanke(); initDeal(); initAktion(); initStufe(); initNav(); initChecklist(); initGlow(); initTransitions(); initMore(); initSwipe(); initReveal(); initCampaign(); initForms(); initCheck(); initPartner(); initCalendar(); initPicker(); initModal(); initQuickCheck(); initRoi(); initBlogFilter(); initA11y(); initTabbar(); initYear(); initCountUp(); initSysmaps(); initSequence(); initDeviceToggle(); initSeoProof(); initAccordion(); initScroll(); initReviews(); initBooking(); initReal(); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();
