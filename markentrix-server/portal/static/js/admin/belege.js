@@ -8,6 +8,7 @@ import { rechnungenJahrKarte } from './rechnungsjahr.js';
 import { ausgabenKarte } from './ausgaben.js';
 import { ustvaKarte } from './ustva.js';
 import { rentabilitaetKarte } from './zeit.js';
+import { angebotsstartDialog } from './angebotsstart.js';
 import { rechnungsartName, teilHinweis, teilrechnungDialog, zahlungenDialog } from './teilrechnung.js';
 import { V, auswahl, fehler, filterKarte, fmtEuro, knopf, kopf, sicher, tabelle } from './kern.js';
 
@@ -282,7 +283,7 @@ export async function belegEditor(id, kid, art) {
     if (b.art === 'angebot' && ['gestellt', 'versendet'].includes(b.status)) knoepfe.push(knopf('Gültigkeit verlängern', () => angebotVerlaengernDialog(id), 'sec'));
     if (b.art === 'angebot' && b.status === 'versendet') knoepfe.push(knopf('Erinnerung senden' + (b.erinnerungen ? ' (' + b.erinnerungen + '× erinnert)' : ''), () => angebotErinnerungDialog(id), 'sec'));
     if (b.art === 'angebot' && ['gestellt', 'versendet'].includes(b.status)) knoepfe.push(aktion('Angenommen', '/api/admin/belege/' + id + '/angebot-status', { status: 'angenommen' }, neu), aktion('Abgelehnt', '/api/admin/belege/' + id + '/angebot-status', { status: 'abgelehnt' }, neu, 'sec'));
-    if (b.art === 'angebot' && b.status === 'angenommen' && b.kunden_id) knoepfe.push(knopf('Anzahlung / Teilrechnung', () => teilrechnungDialog(id), 'sec'));
+    if (b.art === 'angebot' && b.status === 'angenommen' && b.kunden_id) knoepfe.push(knopf('Start aus dem Angebot', () => angebotsstartDialog(id), 'sec'), knopf('Anzahlung / Teilrechnung', () => teilrechnungDialog(id), 'sec'));
     if (b.art === 'rechnung' && !b.storno_von && ['gestellt', 'versendet', 'bezahlt'].includes(b.status)) knoepfe.push(knopf('Zahlungen' + (b.bezahlt_cent && b.status !== 'bezahlt' ? ' (Teilzahlung)' : ''), () => zahlungenDialog(id), 'sec'));
     if (b.art === 'angebot' && ['gestellt', 'versendet', 'angenommen'].includes(b.status)) knoepfe.push(aktion('Rechnung daraus erstellen', '/api/admin/belege/' + id + '/rechnung', {}, (r) => { location.hash = '#beleg/' + r.id; }, 'sec'));
   } else knoepfe.push(speichern);

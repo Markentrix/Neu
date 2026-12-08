@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import teilrechnung, zahlungen
+from . import angebotsstart, teilrechnung, zahlungen
 from .db import tx
 from .routes_belege import _laden
 from .security import audit, require_admin
@@ -77,4 +77,41 @@ def zahlung_loeschen(bid: str, zid: str, user: dict = Depends(require_admin)):
             raise HTTPException(404, "Zahlung nicht gefunden.")
         r = zahlungen.neu_berechnen(cur, bid)
         audit(cur, user, "rechnung_zahlung_entfernt", b["kunden_id"], {"nummer": b["nummer"], "betrag_cent": z["betrag_cent"]})
+    return r
+
+
+class StartPlanIn(BaseModel):
+    titel: str = Field(default="Wartung und Betreuung", max_length=200)
+    intervall_monate: int = Field(default=1)
+    beginn: date
+    laufzeit_monate: int | None = Field(default=None, ge=1, le=60)
+    verlaengerung: bool = False
+
+
+class StartAufgabeIn(BaseModel):
+    titel: str = Field(min_length=1, max_length=200)
+    faellig_am: date | None = None
+
+
+class StartIn(BaseModel):
+    anzahlung_prozent: float | None = Field(default=None, gt=0, le=100)
+    plan: StartPlanIn | None = None
+    aufgaben: list[StartAufgabeIn] = Field(default_factory=list, max_length=5)
+
+
+@router.get("/belege/{bid}/start")
+def start_vorschau(bid: str, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        b = _laden(cur, bid)
+        if b["art"] != "angebot":
+            raise HTTPException(400, "Das ist kein Angebot.")
+        return angebotsstart.vorschau(cur, b)
+
+
+@router.post("/belege/{bid}/start")
+def start(bid: str, data: StartIn, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        b = _laden(cur, bid)
+        r = angebotsstart.starten(cur, b, user["email"], data.anzahlung_prozent, data.plan.model_dump() if data.plan else None, [a.model_dump() for a in data.aufgaben])
+        audit(cur, user, "angebot_start", b["kunden_id"], {"angebot": b["nummer"], "anzahlung": bool(r["anzahlung_id"]), "plan": bool(r["plan_id"]), "aufgaben": r["aufgaben"]})
     return r

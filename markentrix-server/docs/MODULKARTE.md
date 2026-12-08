@@ -174,15 +174,16 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `angebotsfluss` | 2 | 38 | `routes_belege`, `routes_leadangebot` |
 | `angebotsgrund` | 2 | 51 | `main`, `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
+| `angebotsstart` | 2 | 53 | `routes_teilrechnung` |
 | `angebotsvorlagen` | 2 | 98 | `routes_belege` |
-| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `offboarding` und 8 weitere |
+| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 9 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
-| `planvertrag` | 2 | 101 | `abo`, `routes_planvertrag` |
+| `planvertrag` | 2 | 101 | `abo`, `angebotsstart`, `routes_planvertrag` |
 | `preisaenderung` | 2 | 258 | `jobs`, `main` |
 | `quittung` | 2 | 26 | `routes_sitedienste` |
 | `rechnungspruefung` | 2 | 30 | `routes_belege` |
 | `staffel` | 2 | 53 | `abo`, `preisaenderung`, `routes_pakete`, `routes_paketverwaltung` und 1 weitere |
-| `teilrechnung` | 2 | 87 | `routes_belege`, `routes_teilrechnung` |
+| `teilrechnung` | 2 | 87 | `angebotsstart`, `routes_belege`, `routes_teilrechnung` |
 | `vertriebangebot` | 2 | 282 | `main` |
 | `zahlungen` | 2 | 38 | `routes_belege`, `routes_teilrechnung` |
 | `zahlungsabgleich` | 2 | 99 | `routes_belege` |
@@ -203,7 +204,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_provision` | 3 | 248 | `main` |
 | `routes_signatur` | 3 | 375 | `jobs`, `main` |
 | `routes_suche` | 3 | 57 | `main` |
-| `routes_teilrechnung` | 3 | 80 | `main` |
+| `routes_teilrechnung` | 3 | 117 | `main` |
 | `routes_terminvorschlag` | 3 | 238 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
 | `routes_zahlung` | 3 | 312 | `jobs`, `main`, `t25.py` |

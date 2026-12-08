@@ -170,6 +170,7 @@
     "routes_planvertrag",
     "routes_teilrechnung",
     "teilrechnung",
+    "angebotsstart",
     "zahlungen",
     "angebotpdf",
     "angebotserinnerung",
