@@ -6,7 +6,7 @@ from pathlib import Path
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 
-from . import agb, betrieb, config, einstellungen, mailvorlage, verlauf, zustellung
+from . import agb, betrieb, config, einstellungen, mailqualitaet, mailvorlage, verlauf, zustellung
 from .db import tx
 
 
@@ -77,6 +77,8 @@ def _senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | N
         msg["Subject"] = re.sub(r"[\r\n]+", " ", betreff)   # Zeilenumbrüche (z. B. in Namen) dürfen den Versand nie verhindern
         msg["Date"] = formatdate(localtime=True)
         msg["Message-ID"] = make_msgid(domain=c["absender"].split("@")[-1])
+        for k, v in mailqualitaet.kopfzeilen(text).items():   # Lead-Mails mit Abmeldelink: List-Unsubscribe + One-Click
+            msg[k] = v
         if html:   # eigenes Layout (z. B. Funnel-Mails im Markentrix-CI)
             msg.set_content(text)
             msg.add_alternative(html[0], subtype="html")

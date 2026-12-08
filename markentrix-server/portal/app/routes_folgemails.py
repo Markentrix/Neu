@@ -84,8 +84,9 @@ def abmelden_frage(t: str):
 
 @router.post("/public/abmelden")
 def abmelden(request: Request, t: str = Form("")):
-    """Abmeldung von weiteren Nachrichten nach Bestätigung."""
+    """Abmeldung von weiteren Nachrichten nach Bestätigung. Auch der One-Click-Aufruf des Mailprogramms (RFC 8058) kommt hier an: Token in der Adresse."""
     rate_limit("abmelden:" + client_ip(request), 20, 600)
+    t = t or request.query_params.get("t", "")
     if len(t) < 10 or len(t) > 100:
         return _seite("Dieser Link ist ungültig.")
     with tx("system") as cur:
