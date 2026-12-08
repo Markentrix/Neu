@@ -148,7 +148,7 @@ def beleg_pdf(cur, bid, f: dict | None = None, empfaenger: dict | None = None, e
         if tage is not None:
             b = dict(b); b["zahlungsziel_tage"] = tage; b["faellig_am"] = (b["datum"] or date.today()) + timedelta(days=int(tage))
     storno = b["storno_von"] is not None
-    titel = ("Stornorechnung" if storno else "Rechnung") if ist_re else "Angebot"
+    titel = ("Stornorechnung" if storno else {"anzahlung": "Anzahlungsrechnung", "teil": "Teilrechnung", "schluss": "Schlussrechnung"}.get(b.get("rechnungsart"), "Rechnung")) if ist_re else "Angebot"
     nr = b["nummer"] or "Entwurf"
     inhalt = []
     absender = " · ".join(x for x in [f["name"] + (" · " + f["inhaber"] if f.get("inhaber") else ""), f["strasse"], f"{f['plz']} {f['ort']}".strip()] if x)

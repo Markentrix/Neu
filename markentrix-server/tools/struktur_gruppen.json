@@ -163,6 +163,11 @@
    "grundlage": false,
    "module": [
     "abo",
+    "planvertrag",
+    "routes_planvertrag",
+    "routes_teilrechnung",
+    "teilrechnung",
+    "zahlungen",
     "angebotpdf",
     "angebotserinnerung",
     "angebotsfluss",

@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from fastapi import HTTPException
 
-from . import belege, mailer, push, rechtstexte, staffel
+from . import belege, mailer, planvertrag, push, rechtstexte, staffel
 
 log = logging.getLogger("abo")
 
@@ -65,7 +65,7 @@ def erzeugen(cur, plan: dict, jetzt: bool = False) -> dict | None:
     if cur.fetchone():          # dieser Zeitraum wurde schon abgerechnet (z. B. Datum von Hand zurückgesetzt): nur weiterrücken
         cur.execute("UPDATE abrechnungsplaene SET naechste_am=%s WHERE id=%s", (monate_addieren(start, plan["intervall_monate"]), plan["id"]))
         return None
-    pos = _positionen(cur, plan)
+    pos = planvertrag.preis_anwenden(plan, _positionen(cur, plan))
     if not pos:
         return None
     f = rechtstexte.firma(cur)
@@ -133,4 +133,8 @@ def lauf(cfg=None) -> int:
                 gesendet, _ = senden(r["id"])
             if admins:
                 push.senden(admins, "Wartungsrechnung", f"{r['nummer']} für {plan['firma']} ({r['zeitraum']}) " + ("wurde versendet." if gesendet else "liegt zum Versand bereit."), "/admin#kunden", "abo")
+    try:
+        planvertrag.lauf()
+    except Exception:  # noqa: BLE001
+        log.exception("Vertragslaufzeiten")
     return n

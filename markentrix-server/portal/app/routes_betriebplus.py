@@ -450,7 +450,9 @@ class PlanPut(BaseModel):
 
 def _plan_zeile(r: dict) -> dict:
     return {"id": str(r["id"]), "titel": r["titel"], "intervall_monate": r["intervall_monate"], "aus_buchungen": r["aus_buchungen"], "positionen": r["positionen"],
-            "naechste_am": r["naechste_am"], "enddatum": r["enddatum"], "aktiv": r["aktiv"], "auto_senden": r["auto_senden"], "zuletzt_am": r["zuletzt_am"]}
+            "naechste_am": r["naechste_am"], "enddatum": r["enddatum"], "aktiv": r["aktiv"], "auto_senden": r["auto_senden"], "zuletzt_am": r["zuletzt_am"],
+            "vertrag_beginn": r.get("vertrag_beginn"), "laufzeit_monate": r.get("laufzeit_monate"), "verlaengerung": r.get("verlaengerung"), "preis_ab": r.get("preis_ab"),
+            "preis_prozent": r.get("preis_prozent"), "preis_freigegeben_am": r.get("preis_freigegeben_am")}
 
 
 @admin.get("/kunden/{kid}/abrechnungsplaene")

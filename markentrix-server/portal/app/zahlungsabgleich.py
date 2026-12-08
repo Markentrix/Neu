@@ -73,7 +73,7 @@ def zeilen_lesen(text: str) -> list:
 
 
 def abgleichen(cur, zeilen: list) -> dict:
-    cur.execute("""SELECT b.id, b.nummer, b.brutto_cent, k.firma FROM belege b JOIN kunden k ON k.id=b.kunden_id
+    cur.execute("""SELECT b.id, b.nummer, b.brutto_cent - coalesce(b.bezahlt_cent,0) AS brutto_cent, k.firma FROM belege b JOIN kunden k ON k.id=b.kunden_id
                    WHERE b.art='rechnung' AND b.status IN ('gestellt','versendet') AND b.nummer IS NOT NULL""")
     offen = cur.fetchall()
     sicher, abweichend, unbekannt = [], [], []
@@ -89,7 +89,8 @@ def abgleichen(cur, zeilen: list) -> dict:
             if o["brutto_cent"] == z["betrag_cent"]:
                 sicher.append(eintrag); benutzt.add(o["id"])
             else:
-                abweichend.append(eintrag)
+                abweichend.append({**eintrag, "teil": z["betrag_cent"] < o["brutto_cent"]})
+                benutzt.add(o["id"])
         elif len(treffer) > 1:
             abweichend.append({"beleg_id": None, "nummer": ", ".join(t["nummer"] for t in treffer), "firma": "mehrere Rechnungen", "rechnung_cent": None,
                                "eingang_cent": z["betrag_cent"], "datum": z["datum"], "text": z["text"][:160]})

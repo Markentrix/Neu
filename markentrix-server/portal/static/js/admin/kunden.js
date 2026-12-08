@@ -1,6 +1,7 @@
 import { assistent } from '../assistent.js';
 import { listenKnopf, h, api, csvLaden, datum, dialog, zeit, euro, melde, formular, el, rueckgaengig } from '../common.js'; import { ansichtKnopf } from './ansicht.js';
 import { belegeKarte } from './belege.js';
+import { planVertragKnoepfe, vertragText } from './planvertrag.js';
 import { V, abschnitte, auswahl, fehler, feld, filterKarte, fmtEuro, knopf, kopf, leerzu, mailHinweis, paketListe, pill, select, sicher, tabelle, zeige } from './kern.js';
 import { erklaerungBox } from './fehlerhilfe.js';
 import { DATEN_TABS, STATI, freigabenKundeKarte, nachrichtenKundeKarte, unterlagenKarte } from './postfach.js';
@@ -333,8 +334,8 @@ export async function abrechnungKarte(kid) {
   const laden = async () => {
     const d = await api('/api/admin/kunden/' + kid + '/abrechnungsplaene');
     box.replaceChildren(tabelle([['Titel', p => p.titel], ['Turnus', p => INT[p.intervall_monate]], ['Inhalt', p => p.aus_buchungen ? 'aus den Buchungen' : p.positionen.map(x => x.text + ' ' + fmtEuro(x.preis_cent)).join('; ')],
-      ['Nächste Rechnung', p => datum(p.naechste_am) + (p.enddatum ? ' (bis ' + datum(p.enddatum) + ')' : '')], ['Versand', p => p.auto_senden ? 'automatisch' : 'von Hand'], ['Status', p => p.aktiv ? 'aktiv' : 'pausiert'],
-      ['', p => h('span', { class: 'row' },
+      ['Nächste Rechnung', p => datum(p.naechste_am) + (p.enddatum ? ' (bis ' + datum(p.enddatum) + ')' : '')], ['Versand', p => p.auto_senden ? 'automatisch' : 'von Hand'], ['Vertrag', vertragText], ['Status', p => p.aktiv ? 'aktiv' : 'pausiert'],
+      ['', p => h('span', { class: 'row' }, planVertragKnoepfe(p, m, laden),
         knopf('Jetzt erzeugen', async () => { if (!confirm('Die nächste Rechnung jetzt erzeugen und ausstellen?')) return; try { const r = await api('/api/admin/abrechnungsplaene/' + p.id + '/jetzt', { method: 'POST', body: {} }); melde(m, 'Rechnung ' + r.nummer + ' (' + r.zeitraum + ') ausgestellt. Sie liegt unter Belege zum Versand bereit.', 'ok'); laden(); } catch (x) { fehler(m, x); } }, 'sec small'),
         knopf(p.aktiv ? 'Pausieren' : 'Fortsetzen', async () => { try { await api('/api/admin/abrechnungsplaene/' + p.id, { method: 'PUT', body: { aktiv: !p.aktiv } }); laden(); } catch (x) { fehler(m, x); } }, 'sec small'),
         knopf('Löschen', async () => { if (!confirm('Plan löschen? Bereits erzeugte Rechnungen bleiben.')) return; try { await api('/api/admin/abrechnungsplaene/' + p.id, { method: 'DELETE' }); laden(); } catch (x) { fehler(m, x); } }, 'bad small'))]], d.plaene, 'Noch kein Wartungsvertrag.'));

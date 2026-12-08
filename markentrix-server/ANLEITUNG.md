@@ -894,3 +894,10 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - **Einfaches Menü** (Admin und Kundenportal, `static/js/menue.js`): zeigt standardmäßig nur die wichtigsten Punkte, dazu Favoriten und die aktuelle Seite. „Alle Bereiche anzeigen“ unten im Menü zeigt den Rest; die Wahl wird je Gerät gemerkt. Zähler versteckter Punkte stehen am Umschalter. Am Handy bleibt „Mehr“ unverändert. Im Vertriebsportal gab es schon ein Einsteiger-Menü. Welche Seiten wirklich genutzt werden, zeigt Admin → Nutzung; danach lässt sich die Auswahl in `admin/kern.js` bzw. `kunde/kern.js` anpassen.
 - **Startkarten je Rolle** gab es schon: Admin „Was braucht heute mich?“, Vertrieb „Dein nächster Schritt“, Kunde „Ihr nächster Schritt“.
 - **Assistent „Neuer Kunde“** (`static/js/assistent.js`, wiederverwendbar): vier Schritte mit Fortschritt, Zurück/Weiter und Zusammenfassung. Weitere Abläufe (Angebot bis Rechnung, Shop-Bestellung) sind noch Formulare und können denselben Baustein nutzen.
+
+## Teilrechnungen, Teilzahlungen, Vertragslaufzeit (Dezember 2026, Migration 200)
+- **Anzahlung/Teil-/Schlussrechnung:** beim angenommenen Angebot „Anzahlung / Teilrechnung“ (`teilrechnung.py`, `routes_teilrechnung.py`). Nur Entwürfe; Schlussrechnung zieht Bisheriges netto ab. „Rechnung daraus erstellen“ ist danach gesperrt.
+- **Teilzahlungen:** Tabelle `beleg_zahlungen`, in der Rechnung „Zahlungen“. Die Rechnung gilt erst bei voller Summe als bezahlt. Kontoabgleich: Haken „Teilbeträge buchen“ (Standard aus).
+- **Wartungsvertrag:** `planvertrag.py`: Laufzeit mit optionaler automatischer Verlängerung (Standard aus), Meldung 60 Tage vor Ende; Preisänderung in Prozent ab Stichtag, wirkt erst nach Freigabe. Kein automatischer Kundenbrief.
+- **Offen für Steuerberater/Anwalt:** steuerliche Darstellung der Anzahlung, Preisanpassungsklausel im Vertrag, Verlängerungsklausel.
+- Tests: t218 (API), t219 (Oberfläche).

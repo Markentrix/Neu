@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 57 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 214 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 218 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 66 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -25,8 +25,8 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `pdf` | 1 | 271 | `angebotpdf`, `anleitung_pdf`, `avv`, `belege` und 9 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
-| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 41 weitere |
-| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 129 weitere |
+| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 42 weitere |
+| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 131 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `mailtest`, `routes_betriebplus` und 2 weitere |
@@ -166,36 +166,41 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
-| `abo` | 2 | 136 | `jobs`, `routes_betriebplus`, `t146.py`, `t57.py` |
+| `abo` | 2 | 140 | `jobs`, `planvertrag`, `routes_betriebplus`, `t146.py` und 1 weitere |
 | `angebotpdf` | 2 | 175 | `belege` |
 | `angebotserinnerung` | 2 | 253 | `jobs`, `main`, `routes_belege`, `routes_leadangebot` |
 | `angebotsfluss` | 2 | 38 | `routes_belege`, `routes_leadangebot` |
 | `angebotsgrund` | 2 | 51 | `main`, `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsvorlagen` | 2 | 98 | `routes_belege` |
-| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `offboarding` und 5 weitere |
+| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `offboarding` und 7 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
+| `planvertrag` | 2 | 101 | `abo`, `routes_planvertrag` |
 | `preisaenderung` | 2 | 258 | `jobs`, `main` |
 | `quittung` | 2 | 26 | `routes_sitedienste` |
 | `rechnungspruefung` | 2 | 30 | `routes_belege` |
 | `staffel` | 2 | 53 | `abo`, `preisaenderung`, `routes_pakete`, `routes_paketverwaltung` und 1 weitere |
+| `teilrechnung` | 2 | 87 | `routes_belege`, `routes_teilrechnung` |
 | `vertriebangebot` | 2 | 282 | `main` |
-| `zahlungsabgleich` | 2 | 98 | `routes_belege` |
+| `zahlungen` | 2 | 38 | `routes_belege`, `routes_teilrechnung` |
+| `zahlungsabgleich` | 2 | 99 | `routes_belege` |
 | `zugferd` | 2 | 256 | `belege` |
 | `routes_agb` | 3 | 126 | `main` |
 | `routes_angebotsplus` | 3 | 125 | `main` |
 | `routes_angebottermin` | 3 | 129 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
 | `routes_ausgaben` | 3 | 181 | `main` |
-| `routes_belege` | 3 | 532 | `main`, `routes_werkzeuge` |
+| `routes_belege` | 3 | 537 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
 | `routes_belegexport` | 3 | 182 | `main` |
 | `routes_kontakte` | 3 | 78 | `main` |
 | `routes_leadangebot` | 3 | 359 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 3 weitere |
 | `routes_pakete` | 3 | 214 | `main`, `tipps` |
 | `routes_paketverwaltung` | 3 | 189 | `main` |
+| `routes_planvertrag` | 3 | 69 | `main` |
 | `routes_postfach` | 3 | 177 | `jobs`, `main` |
 | `routes_provision` | 3 | 248 | `main` |
 | `routes_signatur` | 3 | 375 | `jobs`, `main` |
 | `routes_suche` | 3 | 57 | `main` |
+| `routes_teilrechnung` | 3 | 80 | `main` |
 | `routes_terminvorschlag` | 3 | 238 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
 | `routes_zahlung` | 3 | 312 | `jobs`, `main`, `t25.py` |
@@ -209,8 +214,8 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 |---|---|---|---|
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv` |
-| `offboarding` | 2 | 183 | `routes_betriebplus`, `routes_offboarding` |
-| `rechtstexte` | 2 | 75 | `abo`, `angebotserinnerung`, `belege`, `berichte` und 14 weitere |
+| `offboarding` | 2 | 184 | `routes_betriebplus`, `routes_offboarding` |
+| `rechtstexte` | 2 | 75 | `abo`, `angebotserinnerung`, `belege`, `berichte` und 15 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_signatur` und 1 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |
@@ -265,7 +270,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `routes_admin` | 3 | 544 | `main`, `routes_verwaltung` |
-| `routes_betriebplus` | 3 | 541 | `main` |
+| `routes_betriebplus` | 3 | 543 | `main` |
 | `routes_dashboard` | 3 | 291 | `jobs`, `main` |
 | `routes_einstellungen` | 3 | 195 | `main` |
 | `routes_leistungsfreigabe` | 3 | 89 | `main` |
@@ -284,5 +289,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
 | `jobs` | 4 | 1367 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 383 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 386 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

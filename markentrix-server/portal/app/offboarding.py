@@ -31,6 +31,7 @@ LOESCH_TABELLEN = ["kunden_uebergabe", "aktuelles", "mail_ausgang", "kalender_ei
 # oder hier steht, damit neue Tabellen beim Vertragsende nicht vergessen werden. Neue Tabelle: hier mit Begründung eintragen oder in LOESCH_TABELLEN aufnehmen.
 AUFBEWAHREN = {
     "agb_zustimmungen": "Nachweis der Bestätigung der AGB (Rechenschaftspflicht, Frist vom Anwalt bestätigen lassen)",
+    "beleg_zahlungen": "Zahlungseingänge zu Rechnungen: gesetzliche Aufbewahrung (mit den Rechnungen)",
     "belege": "Rechnungen und Angebote: gesetzliche Aufbewahrungsfrist (Frist vom Steuerberater/Anwalt bestätigen lassen)",
     "avv": "Auftragsverarbeitungsvertrag: Nachweis",
     "vertragsdokumente": "Verträge: gesetzliche Aufbewahrung und Nachweis",

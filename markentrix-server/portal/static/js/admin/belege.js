@@ -8,6 +8,7 @@ import { rechnungenJahrKarte } from './rechnungsjahr.js';
 import { ausgabenKarte } from './ausgaben.js';
 import { ustvaKarte } from './ustva.js';
 import { rentabilitaetKarte } from './zeit.js';
+import { rechnungsartName, teilHinweis, teilrechnungDialog, zahlungenDialog } from './teilrechnung.js';
 import { V, auswahl, fehler, filterKarte, fmtEuro, knopf, kopf, sicher, tabelle } from './kern.js';
 
 // ---------------------------------------------------------------- Angebote und Rechnungen
@@ -120,15 +121,16 @@ export async function abgleichKarte() {
       h('p', {}, j.zeilen + ' Zeilen gelesen. ', gebucht ? h('b', {}, j.gebucht + ' Rechnung(en) als bezahlt gebucht.') : 'Das ist erst eine Vorschau, es wurde noch nichts gebucht.'),
       h('h3', {}, 'Passt genau (' + j.sicher.length + ')'), tabelle([['Rechnung', z => z.nummer], ['Kunde', z => z.firma], ['Betrag', z => fmtEuro(z.eingang_cent)], ['Datum', z => z.datum ? datum(z.datum) : '']], j.sicher, 'Keine eindeutigen Treffer.'),
       h('h3', {}, 'Bitte prüfen: Betrag weicht ab (' + j.abweichend.length + ')'), tabelle([['Rechnung', z => z.nummer], ['Kunde', z => z.firma], ['Rechnung', z => z.rechnung_cent == null ? '–' : fmtEuro(z.rechnung_cent)], ['Eingang', z => fmtEuro(z.eingang_cent)]], j.abweichend, 'Keine.'),
-      h('p', { class: 'small muted' }, 'Diese werden nie automatisch gebucht – bitte in der Rechnung selbst als bezahlt eintragen, wenn es stimmt.'),
+      h('p', { class: 'small muted' }, 'Abweichende Beträge werden nur gebucht, wenn der Haken „Teilbeträge“ gesetzt ist und der Betrag unter dem offenen Betrag liegt. Alles andere bitte in der Rechnung unter „Zahlungen“ eintragen.'),
       h('h3', {}, 'Nicht zugeordnet (' + j.unbekannt.length + ')'), tabelle([['Datum', z => z.datum ? datum(z.datum) : ''], ['Betrag', z => fmtEuro(z.eingang_cent)], ['Verwendungszweck', z => z.text]], j.unbekannt, 'Keine.'));
     if (!gebucht && j.sicher.length) erg.append(h('p', {}, knopf(j.sicher.length + ' Treffer als bezahlt buchen', () => los(true), 'btn')));
   };
+  const teil = h('input', { type: 'checkbox', style: 'width:auto' });
   const los = async (anwenden) => { if (!csvText) { fehler(m, new Error('Bitte zuerst die CSV-Datei auswählen.')); return; }
-    try { const j = await api('/api/admin/belege/zahlungsabgleich', { method: 'POST', body: { csv: csvText, anwenden } }); m.replaceChildren(); zeige(j, anwenden); } catch (x) { fehler(m, x); } };
+    try { const j = await api('/api/admin/belege/zahlungsabgleich', { method: 'POST', body: { csv: csvText, anwenden, teilzahlungen: teil.checked } }); m.replaceChildren(); zeige(j, anwenden); } catch (x) { fehler(m, x); } };
   return h('div', { class: 'card' }, h('h2', {}, 'Zahlungseingänge abgleichen'),
     h('p', { class: 'small muted' }, 'Kontoauszug als CSV-Datei aus dem Online-Banking exportieren und hier auswählen. Gebucht wird nur, wenn Rechnungsnummer im Verwendungszweck steht und der Betrag genau stimmt. Zuerst siehst du eine Vorschau.'),
-    m, h('div', { class: 'row' }, datei, knopf('Vorschau', () => los(false))), erg);
+    m, h('div', { class: 'row' }, datei, knopf('Vorschau', () => los(false))), h('label', { class: 'row small' }, teil, ' Eindeutige Teilbeträge als Teilzahlung buchen (die Rechnung bleibt offen, bis alles da ist)'), erg);
 }
 
 V.belege = async () => {
@@ -280,11 +282,13 @@ export async function belegEditor(id, kid, art) {
     if (b.art === 'angebot' && ['gestellt', 'versendet'].includes(b.status)) knoepfe.push(knopf('Gültigkeit verlängern', () => angebotVerlaengernDialog(id), 'sec'));
     if (b.art === 'angebot' && b.status === 'versendet') knoepfe.push(knopf('Erinnerung senden' + (b.erinnerungen ? ' (' + b.erinnerungen + '× erinnert)' : ''), () => angebotErinnerungDialog(id), 'sec'));
     if (b.art === 'angebot' && ['gestellt', 'versendet'].includes(b.status)) knoepfe.push(aktion('Angenommen', '/api/admin/belege/' + id + '/angebot-status', { status: 'angenommen' }, neu), aktion('Abgelehnt', '/api/admin/belege/' + id + '/angebot-status', { status: 'abgelehnt' }, neu, 'sec'));
+    if (b.art === 'angebot' && b.status === 'angenommen' && b.kunden_id) knoepfe.push(knopf('Anzahlung / Teilrechnung', () => teilrechnungDialog(id), 'sec'));
+    if (b.art === 'rechnung' && !b.storno_von && ['gestellt', 'versendet', 'bezahlt'].includes(b.status)) knoepfe.push(knopf('Zahlungen' + (b.bezahlt_cent && b.status !== 'bezahlt' ? ' (Teilzahlung)' : ''), () => zahlungenDialog(id), 'sec'));
     if (b.art === 'angebot' && ['gestellt', 'versendet', 'angenommen'].includes(b.status)) knoepfe.push(aktion('Rechnung daraus erstellen', '/api/admin/belege/' + id + '/rechnung', {}, (r) => { location.hash = '#beleg/' + r.id; }, 'sec'));
   } else knoepfe.push(speichern);
-  const titel = (b.storno_von ? 'Stornorechnung' : art === 'rechnung' || b.art === 'rechnung' ? 'Rechnung' : 'Angebot') + (b.nummer ? ' ' + b.nummer : ' (Entwurf)');
+  const titel = (b.storno_von ? 'Stornorechnung' : art === 'rechnung' || b.art === 'rechnung' ? rechnungsartName(b) : 'Angebot') + (b.nummer ? ' ' + b.nummer : ' (Entwurf)');
   return h('div', { class: 'stack' }, kopf(titel, belegPill(b), h('a', { class: 'btn sec small', href: '#kunde/' + (b.kunden_id || kid) }, '← ' + k.firma)),
-    k.referenzkunde && (b.art || art) === 'rechnung' ? h('div', { class: 'msg' }, 'Referenzkunde: die Website ist kostenlos, bitte nur Zusatzleistungen berechnen.') : '', mailFehlerHinweis(b), m,
+    k.referenzkunde && (b.art || art) === 'rechnung' ? h('div', { class: 'msg' }, 'Referenzkunde: die Website ist kostenlos, bitte nur Zusatzleistungen berechnen.') : '', mailFehlerHinweis(b), teilHinweis(b), m,
     h('div', { class: 'card' }, h('div', { class: 'form2' }, h('div', {}, h('label', {}, 'Betreff'), betreff), h('div', {}, h('label', {}, 'Leistungszeitraum'), zeitraum)),
       (b.art || art) === 'rechnung' ? h('div', { class: 'form2', style: 'margin-top:8px' }, h('div', {}, h('label', {}, 'Zahlungsfrist'), frist), h('div', {}, h('label', {}, 'Käuferreferenz / Leitweg-ID (für die E-Rechnung)'), referenz)) : '',
       h('label', {}, 'Einleitung (optional)'), einl, h('h3', { style: 'margin-top:16px' }, 'Positionen'), h('div', { class: 'small muted' }, 'Beschreibung · Menge · Einheit · Einzelpreis netto in €'), box,

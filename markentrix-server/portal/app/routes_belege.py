@@ -6,14 +6,14 @@ from fastapi.responses import Response
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import angebotsfluss, angebotsgrund, angebotsseiten, angebotsvorlagen, routes_angebottermin, belege, mailer, rechnungspruefung, rechtstexte, zahlungsabgleich
+from . import angebotsfluss, angebotsgrund, angebotsseiten, angebotsvorlagen, routes_angebottermin, belege, mailer, rechnungspruefung, rechtstexte, teilrechnung, zahlungen, zahlungsabgleich
 from .db import tx
 from .security import audit, require_admin, require_inhaber, require_inhaber_oder_buero
 
 router = APIRouter(prefix="/api/admin")
 kunde_router = APIRouter(prefix="/api/kunde")
 
-FELDER = "id, art, nummer, kunden_id, lead_id, status, betreff, einleitung, schluss, positionen, leistungen, leistungszeitraum, kaeufer_referenz, zahlungsziel_tage, datum, faellig_am, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer, angebot_id, storno_von, versendet_am, angesehen_am, erinnerungen, erinnert_am, grund_code, grund_text, terminvorschlaege, bezahlt_am, bezahlt_cent, mahnstufe, mahn_am, notiz, erstellt_am, angebot_inhalt, agb_version, agb_sha256"
+FELDER = "id, art, nummer, kunden_id, lead_id, status, betreff, einleitung, schluss, positionen, leistungen, leistungszeitraum, kaeufer_referenz, zahlungsziel_tage, datum, faellig_am, netto_cent, ust_satz, ust_cent, brutto_cent, kleinunternehmer, angebot_id, storno_von, versendet_am, angesehen_am, erinnerungen, erinnert_am, grund_code, grund_text, terminvorschlaege, rechnungsart, bezahlt_am, bezahlt_cent, mahnstufe, mahn_am, notiz, erstellt_am, angebot_inhalt, agb_version, agb_sha256"
 UEBERFAELLIG = "(art='rechnung' AND status IN ('gestellt','versendet') AND faellig_am < current_date)"
 
 
@@ -328,10 +328,11 @@ def bezahlt(bid: str, data: BezahltIn, user: dict = Depends(require_admin)):
         b = _laden(cur, bid)
         if b["art"] != "rechnung" or b["status"] not in ("gestellt", "versendet"):
             raise HTTPException(400, "Nur offene Rechnungen können als bezahlt markiert werden.")
-        betrag = data.betrag_cent if data.betrag_cent is not None else b["brutto_cent"]
-        if betrag < b["brutto_cent"]:
-            raise HTTPException(400, "Der Betrag ist kleiner als die Rechnung. Teilzahlungen werden nicht geführt – bitte erst bei vollständigem Eingang buchen.")
-        cur.execute("UPDATE belege SET status='bezahlt', bezahlt_am=%s, bezahlt_cent=%s, geaendert_am=now() WHERE id=%s", (data.datum or date.today(), betrag, bid))
+        offen = b["brutto_cent"] - zahlungen.summe(cur, bid)
+        betrag = data.betrag_cent if data.betrag_cent is not None else offen
+        if betrag < offen:
+            raise HTTPException(400, "Der Betrag ist kleiner als die Rechnung. Teilzahlungen bitte unter „Zahlung eintragen“ erfassen, die Rechnung gilt erst bei vollständigem Eingang als bezahlt.")
+        zahlungen.buche(cur, b, betrag, data.datum, "manuell", ueber=True)
         audit(cur, user, "rechnung_bezahlt", b["kunden_id"], {"nummer": b["nummer"]})
     return {"ok": True}
 
@@ -339,6 +340,7 @@ def bezahlt(bid: str, data: BezahltIn, user: dict = Depends(require_admin)):
 class AbgleichIn(BaseModel):
     csv: str = Field(max_length=3_000_000)
     anwenden: bool = False
+    teilzahlungen: bool = False      # zusätzlich eindeutige Teilbeträge als Teilzahlung buchen (Standard: nur anzeigen)
 
 
 @router.post("/belege/zahlungsabgleich")
@@ -352,13 +354,14 @@ def zahlungsabgleich_route(data: AbgleichIn, user: dict = Depends(require_admin)
         erg = zahlungsabgleich.abgleichen(cur, zeilen)
         gebucht = 0
         if data.anwenden:
-            for t in erg["sicher"]:
-                cur.execute("UPDATE belege SET status='bezahlt', bezahlt_am=%s, bezahlt_cent=%s, geaendert_am=now() WHERE id=%s AND status IN ('gestellt','versendet') RETURNING kunden_id",
-                            (t["datum"] or date.today(), t["eingang_cent"], t["beleg_id"]))
+            buchen = erg["sicher"] + ([t for t in erg["abweichend"] if t.get("teil")] if data.teilzahlungen else [])
+            for t in buchen:
+                cur.execute("SELECT * FROM belege WHERE id=%s AND status IN ('gestellt','versendet') FOR UPDATE", (t["beleg_id"],))
                 r = cur.fetchone()
                 if r:
+                    zahlungen.buche(cur, r, t["eingang_cent"], t["datum"], "kontoauszug")
                     gebucht += 1
-                    audit(cur, user, "rechnung_bezahlt", r["kunden_id"], {"nummer": t["nummer"], "quelle": "kontoauszug"})
+                    audit(cur, user, "rechnung_bezahlt" if not t.get("teil") else "rechnung_teilzahlung", r["kunden_id"], {"nummer": t["nummer"], "quelle": "kontoauszug"})
     return {"zeilen": len(zeilen), "gebucht": gebucht, "angewendet": data.anwenden, **erg}
 
 
@@ -463,6 +466,8 @@ def aus_angebot(bid: str, user: dict = Depends(require_admin)):
             raise HTTPException(400, "Eine Rechnung kann nur aus einem ausgestellten Angebot erstellt werden.")
         if not b["kunden_id"]:
             raise HTTPException(400, "Das Angebot gehört noch zu einem Lead. Bitte erst den Lead in einen Kunden umwandeln.")
+        if teilrechnung.bisherige(cur, bid):
+            raise HTTPException(400, "Zu diesem Angebot gibt es schon Anzahlungs- oder Teilrechnungen. Bitte „Schlussrechnung“ nutzen, damit nichts doppelt berechnet wird.")
         f = rechtstexte.firma(cur)
         einmalig = [x for x in b["positionen"] if not x.get("monatlich")]      # laufende Betreuung wird monatlich eigens abgerechnet
         if not einmalig:
