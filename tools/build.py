@@ -53,6 +53,32 @@ def card_links(s):
         return f'<div class="{cls}"{div_attrs}>{inner}</div>'
     return CARD_RE.sub(conv, s)
 
+CMP_RE = re.compile(r'(<table class="cmp(?: [^"]*)?"[^>]*>)(.*?)(</table>)', re.S)
+
+def cmp_labels(s):
+    """Vergleichstabellen (class="cmp") bekommen an jeder Zelle die Spaltenüberschrift als data-label.
+    Am Handy zeigt das CSS die Zeilen als gestapelte Karten (Spaltenname über dem Wert) statt als seitlich scrollende Tabelle."""
+    def tag(x): return re.sub(r'<[^>]+>', '', x).replace('&amp;', '&').strip()
+    def conv(m):
+        head, inner, tail = m.groups()
+        if 'cmp--einzeln' in head: return m.group(0)
+        th = re.search(r'<thead>.*?</thead>', inner, re.S)
+        if not th: return m.group(0)
+        labels = [tag(x) for x in re.findall(r'<th\b[^>]*>(.*?)</th>', th.group(0), re.S)]
+        def row(r):
+            col = [0]
+            def cell(c):
+                attrs = c.group(2); text = c.group(3)
+                span = re.search(r'colspan="(\d+)"', attrs); n = int(span.group(1)) if span else 1
+                i = col[0]; col[0] += n
+                if c.group(1) == 'th' or n != 1 or i >= len(labels) or not labels[i]: return c.group(0)
+                lab = labels[i].replace('"', '&quot;')
+                return f'<td data-label="{lab}"{attrs}>{text}</td>'
+            return re.sub(r'<(td|th)\b([^>]*)>(.*?)</\1>', cell, r.group(0), flags=re.S)
+        body = re.sub(r'<tr\b.*?</tr>', row, inner[th.end():], flags=re.S)
+        return head + inner[:th.end()] + body + tail
+    return CMP_RE.sub(conv, s)
+
 def expire_deals(s):
     """Befristete Angebote (data-deal-until, gültig bis einschließlich dieses Tages) werden nach Fristende schon beim Bauen entfernt,
     nicht nur im Browser per Skript. Das Skript im Browser bleibt als zweite Sicherung für Seiten, die zwischen zwei Builds ablaufen."""
@@ -164,7 +190,7 @@ def render(layout, meta, body, partials, overview=''):
                 break
             s = n
         return s
-    body = card_links(strip_eyebrows(expire_deals(sub_partials(body))))
+    body = cmp_labels(card_links(strip_eyebrows(expire_deals(sub_partials(body)))))
     path = meta.get('path', '/')
     canonical = SITE + path
     ld = meta.get('ld', '').strip()

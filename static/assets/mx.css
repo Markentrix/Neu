@@ -1285,7 +1285,7 @@ main:focus{outline:none}
   .wa-float:hover{transform:translateY(-2px);background:#0C2128;text-decoration:none;color:#FFFFFF}
   .wa-float svg{width:22px;height:22px;stroke:#0C2128;fill:none}
 }
-@media (max-width:760px){.mobile-cta{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)}.mobile-cta a{font-size:.75rem;padding:0 2px}}
+@media (max-width:760px){.mobile-cta{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)}.mobile-cta a{font-size:.8125rem;padding:0 2px}}
 @media (max-width:360px){.mobile-cta{gap:4px;padding-inline:6px}.mobile-cta a{font-size:.75rem}}
 /* 50 · Branchenseiten */
 .branch-hero{display:grid;place-items:center;padding:clamp(16px,2.4vw,28px);min-height:240px}
@@ -1562,15 +1562,15 @@ html.reduced .timeline li::after,html.no-js .timeline li::after{transform:none;t
 
 /* ── Cookie-Hinweis: auf dem Handy deutlich kompakter ── */
 @media (max-width:600px){
-  #mx-consent{left:8px!important;right:8px!important;bottom:8px!important;padding:8px 12px 8px!important;border-radius:8px!important;font-size:11.5px!important;line-height:1.36!important;max-height:52vh!important;box-shadow:0 12px 32px rgba(12,33,40,.22)!important}
+  #mx-consent{left:8px!important;right:8px!important;bottom:8px!important;padding:8px 12px 8px!important;border-radius:8px!important;font-size:12.5px!important;line-height:1.36!important;max-height:52vh!important;box-shadow:0 12px 32px rgba(12,33,40,.22)!important}
   #mx-consent #mxc-t{margin:0 0 2px!important;font-size:13px!important;line-height:1.25!important;outline:none!important}
   #mx-consent:not(.mxc-open) #mxc-t{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
-  #mx-consent #mxc-d{margin:0 0 6px!important;font-size:11.5px!important}
+  #mx-consent #mxc-d{margin:0 0 6px!important;font-size:12.5px!important}
   #mx-consent .mxc-rest{display:none}
   #mx-consent.mxc-open .mxc-rest{display:inline}
   #mx-consent #mxc-det{margin:0 0 8px!important}
   #mx-consent #mxc-det>div{padding:8px 10px!important;gap:10px!important}
-  #mx-consent #mxc-det span{font-size:11.5px!important}
+  #mx-consent #mxc-det span{font-size:12.5px!important}
   #mx-consent button[id^=mxc-]:not(#mxc-more){flex:1 1 0!important;min-height:34px!important;padding:4px 8px!important;font-size:12.5px!important;border-radius:4px!important}
   #mx-consent #mxc-more{flex:0 0 auto!important;min-height:34px!important;margin:0!important;padding:0 4px!important;font-size:12.5px!important}
 }
@@ -2552,3 +2552,28 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 /* Social-Media-Betreuung: zwei Stufen nebeneinander (07.12.2026) */
 .tiers--2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:900px){.tiers--2{grid-template-columns:minmax(0,1fr)}}
+
+/* Vergleichstabellen am Handy: gestapelte Karten statt seitlich scrollender Tabelle (Spaltenname kommt aus data-label, gesetzt in tools/build.py) */
+@media (max-width:720px){
+  .cmp:not(.cmp--einzeln),.cmp:not(.cmp--einzeln) tbody{display:block;min-width:0;width:100%}
+  .table-wrap:has(.cmp:not(.cmp--einzeln)){overflow:visible}
+  .table-wrap:has(.cmp:not(.cmp--einzeln))::after{display:none}
+  .cmp:not(.cmp--einzeln) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .cmp:not(.cmp--einzeln) tr{display:block;margin:0 0 12px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#FFFFFF}
+  .cmp:not(.cmp--einzeln) tbody th,.cmp:not(.cmp--einzeln) td{display:block;width:auto;padding:10px 14px;border-bottom:1px solid var(--border)}
+  .cmp:not(.cmp--einzeln) tbody th{position:static;box-shadow:none;background:var(--soft);font-size:1rem}
+  .cmp:not(.cmp--einzeln) td:last-child{border-bottom:0}
+  .cmp:not(.cmp--einzeln) td[data-label]::before{content:attr(data-label);display:block;margin:0 0 2px;font-size:.8125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+}
+
+/* Mobil: Tippflächen mindestens 24 px hoch (WCAG 2.2, 2.5.8) */
+@media (max-width:720px){
+  .card-link{display:inline-block;padding:2px 0}
+  .proj-strip a,.link-arrow{padding-block:3px}
+}
+
+/* Schnellanfrage im Seitenkopf (Leistungsseiten, die per Google beworben werden) */
+.hero-rr .form{margin-top:12px}
+.hero-rr .field{margin-bottom:10px}
+.hero-rr .check{font-size:.875rem}
+.hero-rr h2{margin:0 0 6px;font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem)}

@@ -1,0 +1,18 @@
+<div class="card hero-rr reveal" data-delay="1" id="schnellanfrage">
+  <h2 class="h3">Kostenlos anfragen</h2>
+  <p class="muted small">Name und Telefonnummer genügen. Wir rufen Sie werktags zur gewünschten Zeit zurück, ohne Verkaufsdruck.</p>
+  <form class="form" name="rueckruf" data-lead="Rückruf" novalidate>
+    <input type="hidden" name="aktion" value="">
+    <div class="field"><label for="hr-name">Name</label><input id="hr-name" name="name" type="text" autocomplete="name" required></div>
+    <div class="field"><label for="hr-tel">Telefon</label><input id="hr-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="hr-zeit">Wann passt es Ihnen?</label>
+      <select id="hr-zeit" name="wunschzeit"><option>So bald wie möglich</option><option>Vormittags</option><option>Nachmittags</option></select>
+    </div>
+    <div class="hp" aria-hidden="true"><label for="hr-web">Website (bitte leer lassen)</label><input id="hr-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich willige ein, dass Markentrix meine Angaben zur Bearbeitung des Rückrufs verarbeitet. Details in der <a href="/datenschutz#s5">Datenschutzerklärung</a>. Die Einwilligung ist jederzeit widerrufbar.</span></label>
+    <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>
+    <div class="form-msg" role="alert" aria-live="polite"></div>
+    <button type="submit" class="btn btn--primary btn--lg btn--block">Rückruf anfordern</button>
+  </form>
+  <p class="small muted mt-2">Lieber selbst wählen? <a href="/kontakt" data-open-modal>Termin im Kalender buchen</a> oder anrufen: <a href="tel:+4917620370429">0176&nbsp;20370429</a>.</p>
+</div>
