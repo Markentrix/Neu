@@ -26,7 +26,7 @@ r=a.put("/api/admin/einstellungen/ki",json={"api_key":"sk-test","modell":"claude
 k=a.post("/api/admin/kunden",json={"firma":"Mueller Bau","ansprechpartner":"Frau Mueller","email":"k@mueller.de","paket_code":"KI_ONE","einladen":True}).json()
 print(k)
 chk("kunde einladung per mail",k["mail"]["gesendet"] is True,k)
-m=[x for x in mails() if "k@mueller.de" in x][-1]; chk("mail ohne KI-Namen","Claude" not in m and "Markentrix-Team" in m)
+m=[x for x in mails() if "k@mueller.de" in x][-1]; chk("mail ohne KI-Namen","Claude" not in m and ("Markentrix-Team" in m or "Christian Wien" in m))
 l=link_aus(m); tok=l.split("token=")[1]
 chk("pw setzen",httpx.post(B+"/api/einladung",headers=H,json={"token":tok,"password":"MuellerPasswort1"}).status_code==200)
 c=cl(); r=c.post("/api/login",json={"email":"k@mueller.de","password":"MuellerPasswort1"}); chk("kunde login",r.json().get("ziel")=="/app",r.text)

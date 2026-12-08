@@ -62,7 +62,7 @@ async def ui():
             await pg.wait_for_selector(".dlg >> text=Team wurde informiert",timeout=4000); chk(f"Vertrieb@{w}: Nein → Team informiert",True)
             await pg.keyboard.press("Escape")
             t=await frage(pg,"Qwertzuiop"); chk(f"Vertrieb@{w}: Unsinn → freundlicher Hinweis",t==["Frage an das Team senden"] and "keine Anleitung" in await pg.locator(".hilfetreffer").inner_text() and await pg.locator(".hilfetreffer >> text=Frage an das Team senden").count()==1)
-            await pg.goto(B+"/vertrieb#uebung"); await pg.wait_for_selector("h2:text-is('Übungsmodus')",timeout=6000)
+            await pg.evaluate("fetch('/api/vertrieb/verpflichtung',{method:'POST',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({name:'Test Person',akzeptiert:true})})"); await pg.wait_for_timeout(800); await pg.goto(B+"/vertrieb#uebung"); await pg.wait_for_selector("h2:text-is('Übungsmodus')",timeout=6000)
             chk(f"Vertrieb@{w}: Übungsmodus zeigt Beispiel",await pg.locator("text=Autohaus Beispiel").count()>0)
             await pg.click("text=Er sagt: „Ich habe keine Zeit.“"); chk(f"Vertrieb@{w}: Antwort erscheint",await pg.locator("text=Passt Ihnen Dienstag").is_visible())
             chk(f"Vertrieb@{w}: Übungsmodus kein Überlaufen",await pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
@@ -97,7 +97,7 @@ chk("Artikel-API liefert JSON",len(v.get("/api/hilfe/artikel").json()["artikel"]
 # Einladungsmails mit PDF
 def anhang(adr):
     for m in reversed(mails()):
-        if adr in str(m["To"]) and "ersten Schritte" not in str(m["Subject"] or ""):   # die Willkommensmail nach dem Annehmen hat keinen Anhang
+        if adr in str(m["To"]) and "ersten Schritte" not in str(m["Subject"] or "") and "Anmeldung" not in str(m["Subject"] or ""):   # die Willkommensmail nach dem Annehmen hat keinen Anhang
             return [p.get_filename() for p in m.walk() if p.get_filename()]
 chk("Einladung an Vertriebler enthält PDF",anhang(mv)==["Markentrix-Anleitung-vertrieb.pdf"],anhang(mv))
 chk("Einladung an Kunden enthält PDF",anhang(mk)==["Markentrix-Anleitung-kunde.pdf"],anhang(mk))

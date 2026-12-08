@@ -18,7 +18,7 @@ async def ui():
                 a.post(f"/api/admin/vertrieb/partner/{pid}/eignung/zuruecksetzen")
             await pg.goto(B+"/"); await pg.fill("#e",adr); await pg.fill("#p","FragePasswort2026xx"); await pg.click("#b"); await pg.wait_for_url("**/vertrieb*")
             await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
-            await pg.goto(B+"/vertrieb#eignung"); await pg.reload(); await pg.wait_for_selector("h1:has-text('Kurzer Fragebogen')",timeout=10000)
+            await pg.evaluate("fetch('/api/vertrieb/verpflichtung',{method:'POST',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({name:'Test Person',akzeptiert:true})})"); await pg.wait_for_timeout(800); await pg.goto(B+"/vertrieb#eignung"); await pg.reload(); await pg.wait_for_selector("h1:has-text('Kurzer Fragebogen')",timeout=10000)
             await pg.wait_for_function("!document.querySelector('.main.laedt')",timeout=10000)
             t=await pg.locator("main").inner_text()
             chk(f"Beide Aufgaben werden erklärt ({w}px)","Setter:" in t and "Closer:" in t)

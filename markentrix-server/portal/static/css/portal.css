@@ -542,6 +542,12 @@ details.abschnitt>.abschnittinhalt{padding:0 16px 16px}
   .mehrblatt.kachel a.nav[href="#preise"]::before{content:"🏷️" / ""}
   .mehrblatt.kachel a.nav[href="#katalog"]::before{content:"📦" / ""}
   .mehrblatt.kachel a.nav[href="#compliance"]::before{content:"⚖️" / ""}
+  .mehrblatt.kachel a.nav[href="#sla"]::before{content:"⏱️" / ""}
+  .mehrblatt.kachel a.nav[href="#geldimblick"]::before{content:"💶" / ""}
+  .mehrblatt.kachel a.nav[href="#datenpannen"]::before{content:"🚨" / ""}
+  .mehrblatt.kachel a.nav[href="#aufbewahrung"]::before{content:"🗄️" / ""}
+  .mehrblatt.kachel a.nav[href="#verzeichnis"]::before{content:"📒" / ""}
+  .mehrblatt.kachel a.nav[href="#berechtigungen"]::before{content:"🔑" / ""}
   .mehrblatt.kachel a.nav[href="#dsgvo"]::before{content:"🔒" / ""}
   .mehrblatt.kachel a.nav[href="#protokoll"]::before{content:"📜" / ""}
 }
@@ -572,6 +578,12 @@ details.abschnitt>.abschnittinhalt{padding:0 16px 16px}
   .adminapp .side .navliste a.nav[href="#belege"]::before{content:"💶" / ""}
   .adminapp .side .navliste a.nav[href="#preise"]::before{content:"🏷️" / ""}
   .adminapp .side .navliste a.nav[href="#compliance"]::before{content:"⚖️" / ""}
+  .adminapp .side .navliste a.nav[href="#sla"]::before{content:"⏱️" / ""}
+  .adminapp .side .navliste a.nav[href="#geldimblick"]::before{content:"💶" / ""}
+  .adminapp .side .navliste a.nav[href="#datenpannen"]::before{content:"🚨" / ""}
+  .adminapp .side .navliste a.nav[href="#aufbewahrung"]::before{content:"🗄️" / ""}
+  .adminapp .side .navliste a.nav[href="#verzeichnis"]::before{content:"📒" / ""}
+  .adminapp .side .navliste a.nav[href="#berechtigungen"]::before{content:"🔑" / ""}
   .adminapp .side .navliste a.nav[href="#funnel"]::before{content:"🎯" / ""}
   .adminapp .side .navliste a.nav[href="#dsgvo"]::before{content:"🔒" / ""}
   .adminapp .side .navliste a.nav[href="#katalog"]::before{content:"📦" / ""}

@@ -945,3 +945,11 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - Mails aus Admin-Aktionen (an Kunden, Vertriebler): Absender `Christian.Wien@markentrix.de`, Signatur „Christian Wien / Markentrix / Anschrift / Adresse“.
 - Rechnungen und Mahnungen: `rechnung@markentrix.de`, Signatur „Rechnungswesen“. Website-Check, Nachfassen, automatische Mails: allgemeine Adresse (info@), Signatur „Ihr Markentrix-Team“.
 - Einstellbar unter Admin → Einstellungen → E-Mail. Die Adressen müssen beim Mail-Anbieter als Absender erlaubt sein (Gmail: „Senden als“), sonst ersetzt der Anbieter sie durch die Hauptadresse. Test: t231.
+
+## Sicherheit und Recht: Anmelde-Alarm, Wartungsmodus, Berechtigungen, Verarbeitungsverzeichnis, Einarbeitungs-Auswertung
+- **Anmelde-Alarm** (`loginlog.py`, Test t233): Mail an den Kontoinhaber bei der ersten Anmeldung von einem bisher nie genutzten Gerät (die allerste Anmeldung meldet nichts) und einmalig bei 5 Fehlversuchen in 15 Minuten. Eine neue IP bei bekanntem Gerät wird nur protokolliert. Der Versand läuft im Hintergrund und hält den Login nie auf.
+- **Wartungsmodus** (`wartung.py`, Admin → Einstellungen, Test t234): Hinweisband vorab (Text, Zeitpunkt) für alle; „Wartung läuft jetzt“ sperrt `/api/kunde/` und `/api/vertrieb/` mit 503 und zeigt eine Sperrseite. Admin, Anmeldung, Website-API und Funnel laufen weiter, damit keine Anfragen verloren gehen. Vor `mkctl update` einschalten, danach ausschalten.
+- **Wer darf was** (Admin → Recht, `berechtigungen.py`, Test t235): wird beim Aufruf aus den registrierten Schnittstellen gelesen, nicht von Hand gepflegt. Zeigt auch alle Pfade ohne Anmeldung zur Kontrolle.
+- **Verarbeitungsverzeichnis** (Art. 30, Admin → Recht, `verzeichnis.py`, Test t236): Entwurf aus den tatsächlichen Abläufen, mit Notizen, eigenen Ergänzungen, Prüfvermerk und PDF. Rechtsgrundlagen und Fristen muss der Anwalt bestätigen.
+- **Einarbeitungs-Auswertung** (Admin → Vertrieb, `einarbeitung_auswertung.py`, Test t237): Median-Dauer je Schritt, Tage bis zum ersten Anruf, Hänger (über 3 Tage ohne Fortschritt).
+- Pakete: ausgeblendete Pakete stehen im Admin unter „Archiv“ eingeklappt.

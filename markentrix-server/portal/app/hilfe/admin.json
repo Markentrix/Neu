@@ -1972,6 +1972,45 @@
     "Die Seite zeigt Aufbewahrungsfristen je Belegart, prüft, ob bei Rechnungs- und Angebotsnummern eine Nummer fehlt oder doppelt ist, und erzeugt die Verfahrensdokumentation als PDF-Entwurf.",
     "Die Fristen sind eine Orientierung. Gib das PDF deinem Steuerberater zur Prüfung. Das Portal löscht Belege nie von selbst."
    ]
+  },
+  {
+   "t": "Wartungsmodus",
+   "k": "wartung update sperre banner",
+   "wo": "Einstellungen",
+   "s": [
+    "Öffne Einstellungen → Wartungsmodus.",
+    "Trage Text und Zeitpunkt ein und speichere: Alle sehen vorab ein Hinweisband.",
+    "Vor dem Update „Wartung läuft jetzt“ ankreuzen: Kunden- und Vertriebsportal sind gesperrt, Admin und Kunden-Websites laufen weiter.",
+    "Nach dem Update wieder abwählen."
+   ]
+  },
+  {
+   "t": "Wer darf was",
+   "k": "rechte berechtigungen rollen zugriff",
+   "wo": "Recht",
+   "s": [
+    "Die Seite „Wer darf was“ zeigt, welche Rolle wie viele Schnittstellen nutzen darf.",
+    "Unten steht die Liste aller Pfade ohne Anmeldung. Prüfe, dass dort nichts steht, was nicht öffentlich sein soll."
+   ]
+  },
+  {
+   "t": "Verarbeitungsverzeichnis",
+   "k": "verzeichnis art 30 dsgvo datenschutz anwalt",
+   "wo": "Recht",
+   "s": [
+    "Das Verzeichnis ist als Entwurf aus den Abläufen des Portals vorbereitet.",
+    "Ergänze Notizen oder eigene Tätigkeiten und speichere.",
+    "Mit „Als PDF“ gibst du es dem Anwalt. Trage danach Datum und Namen der Prüfung ein."
+   ]
+  },
+  {
+   "t": "Einarbeitung auswerten",
+   "k": "einarbeitung auswertung vertrieb haengt",
+   "wo": "Vertrieb",
+   "s": [
+    "Auf der Vertriebsseite zeigt die Karte „Einarbeitung: Auswertung“, wie lange die Schritte dauern.",
+    "„Hängen“ nennt Vertriebler, die seit über 3 Tagen nicht weitergekommen sind. Frage dort zuerst nach."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",

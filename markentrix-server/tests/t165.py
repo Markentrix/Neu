@@ -37,7 +37,7 @@ if ms:
     teile=[p for p in ms[0].walk() if p.get_content_type()=="text/calendar"]; chk(".ics-Anhang vorhanden",len(teile)==1)
     ic=teile[0].get_payload(decode=True).decode() if teile else ""; chk("ICS: Ort, Veranstalter, Serienhinweis",("LOCATION:Büro Celle" in ic) and "ORGANIZER" in ic and "wöchentlich" in ic.replace("\r\n ",""),ic[:400])
     t=ms[0].get_payload(decode=True) if not ms[0].is_multipart() else next(p.get_payload(decode=True) for p in ms[0].walk() if p.get_content_type()=="text/plain")
-    chk("Mail: Markentrix-Signatur, kein KI-Name",b"Ihr Markentrix-Team" in t and b"Claude" not in t)
+    chk("Mail: Markentrix-Signatur, kein KI-Name",(b"Ihr Markentrix-Team" in t or b"Christian Wien" in t) and b"Claude" not in t)
 chk("Einladung vermerkt",sql(f"select einladung_gesendet_am is not null from kalender_eintraege where id='{tid}'")=="t")
 chk("Lesen mit Bezug",a.get(f"/api/admin/kalender/termine/{tid}").json()["bezug_name"]=="Kal Test "+sfx)
 chk("Kunde und Lead zugleich: 400",a.post("/api/admin/kalender/termine",json={**basis,"einladung":False,"lead_id":kid}).status_code==400)

@@ -24,7 +24,7 @@ a.put("/api/admin/einstellungen/signatur",json={"aktiv":True,"gegenzeichnung_sta
 chk("Unbekannte Art: 422",a.post("/api/admin/signaturen",json={"art":"referenz","ref_id":aid}).status_code==422)
 chk("Ungültige ID: 404",a.post("/api/admin/signaturen",json={"art":"avv","ref_id":"nix"}).status_code==404)
 r=a.post("/api/admin/signaturen",json={"art":"avv","ref_id":aid}); chk("Anlegen und Mail senden",r.status_code==200,r.text); sid=r.json()["id"]
-m=mails()[-1]; t=text(m); link=re.search(r"/signatur\?t=([A-Za-z0-9_-]+)",t); chk("Mail mit Link, ohne KI-Namen, mit Markentrix-Signatur",bool(link) and "Ihr Markentrix-Team" in t and "Claude" not in t,t[:300])
+m=mails()[-1]; t=text(m); link=re.search(r"/signatur\?t=([A-Za-z0-9_-]+)",t); chk("Mail mit Link, ohne KI-Namen, mit Markentrix-Signatur",bool(link) and ("Ihr Markentrix-Team" in t or "Christian Wien" in t) and "Claude" not in t,t[:300])
 tok=link.group(1)
 chk("Doppelte Anlage: 409",a.post("/api/admin/signaturen",json={"art":"avv","ref_id":aid}).status_code==409)
 chk("Seite ausgeliefert",httpx.get(B+f"/signatur?t={tok}").status_code==200)

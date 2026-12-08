@@ -38,7 +38,7 @@ chk("Ungültige Adresse: 422",a.post(u+"/senden",json={"an":"keine-adresse"}).st
 n0=len(an(adr)); r=a.post(u+"/senden",json={}); m=an(adr)
 chk("Senden: Mail geht raus",r.status_code==200 and len(m)==n0+1,r.text)
 pdfs=[pt for pt in m[-1].walk() if pt.get_content_type()=="application/pdf"] if m else []
-chk("Mail hat das PDF im Anhang, Signatur ohne KI-Namen",len(pdfs)==1 and pdfs[0].get_payload(decode=True)[:4]==b"%PDF" and "Ihr Markentrix-Team" in str(m[-1].get_payload(decode=True) if not m[-1].is_multipart() else [x.get_payload(decode=True) for x in m[-1].walk() if x.get_content_type()=="text/plain"]),)
+chk("Mail hat das PDF im Anhang, Signatur ohne KI-Namen",len(pdfs)==1 and pdfs[0].get_payload(decode=True)[:4]==b"%PDF" and ("Ihr Markentrix-Team" in str(m[-1].get_payload(decode=True) if not m[-1].is_multipart() else [x.get_payload(decode=True) for x in m[-1].walk() if x.get_content_type()=="text/plain"]) or "Christian Wien" in str(m[-1].get_payload(decode=True) if not m[-1].is_multipart() else [x.get_payload(decode=True) for x in m[-1].walk() if x.get_content_type()=="text/plain"])),)
 s=a.get(u).json()
 chk("Entwurf weg, Versand gespeichert",s["entwurf"] is None and len(s["gesendet"])==1 and s["gesendet"][0]["an"]==adr,s)
 chk("Gesendete Kopie als PDF abrufbar",a.get(f"{u}/{s['gesendet'][0]['id']}/pdf").content[:4]==b"%PDF")

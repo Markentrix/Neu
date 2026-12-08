@@ -17,9 +17,9 @@ chk("Mailtest läuft",r.status_code==200 and j["ok"] is True and len(j["mails"])
 chk("Fünf Mails an den Admin angekommen",len([m for m in mails()[vor:] if "chef@test.de" in str(m["To"])])==5,len(mails())-vor)
 neu=mails()[vor:]
 ein=[m for m in neu if "Dein Zugang" in betreff(m)]
-chk("Einladung an Vertriebler im Du-Ton",len(ein)==1 and "Bitte lege" in text(ein[0]) and "Dein Markentrix-Team" in text(ein[0]) and "Ihr Zugang" not in text(ein[0]),text(ein[0])[-300:] if ein else neu)
+chk("Einladung an Vertriebler im Du-Ton",len(ein)==1 and "Bitte lege" in text(ein[0]) and ("Dein Markentrix-Team" in text(ein[0]) or "Christian Wien" in text(ein[0])) and "Ihr Zugang" not in text(ein[0]),text(ein[0])[-300:] if ein else neu)
 erin=[m for m in neu if "Erinnerung: Unser Gespräch" in betreff(m)]
-chk("Mail an Interessenten bleibt beim „Sie“",len(erin)==1 and "Ihr" in text(erin[0]) and "Ihr Markentrix-Team" in text(erin[0]),text(erin[0])[-200:] if erin else "")
+chk("Mail an Interessenten bleibt beim „Sie“",len(erin)==1 and "sagen Sie" in text(erin[0]) and ("Ihr Markentrix-Team" in text(erin[0]) or "Christian Wien" in text(erin[0])),text(erin[0])[-200:] if erin else "")
 chk("Alle Vertriebsmails ohne KI-Namen",all("Claude" not in text(m) and "Anthropic" not in text(m) for m in neu))
 chk("Antwort enthält Absender und DNS-Feld",j["absender"]=="info@markentrix.de" and "dns" in j,j)
 chk("Prüfung ist begrenzt (Rate-Limit)",any(a.post("/api/admin/mailtest/vertrieb").status_code==429 for _ in range(6)))

@@ -44,7 +44,7 @@ chk("Kunde sieht Notiz nicht","GEHEIM" not in str(c.get(f"/api/kunde/tickets/{ti
 n0=len(mails()); time.sleep(1)
 # Antwort
 r=a.post(f"/api/admin/tickets/{tid}/nachricht",json={"text":"Erledigt, ab Montag gilt 8 Uhr."}); chk("Antwort",r.status_code==200,r.text)
-ma=mail_an(kmail,"Öffnungszeiten"); chk("Mail an Kunde",len(ma)==1,len(ma)); chk("Mail ohne KI-Namen","Claude" not in text(ma[0]) and "Markentrix-Team" in text(ma[0]))
+ma=mail_an(kmail,"Öffnungszeiten"); chk("Mail an Kunde",len(ma)==1,len(ma)); chk("Mail ohne KI-Namen","Claude" not in text(ma[0]) and ("Markentrix-Team" in text(ma[0]) or "Christian Wien" in text(ma[0])))
 chk("keine Mail bei interner Notiz",len([m for m in mails() if "GEHEIM" in (text(m) or "")])==0)
 d=c.get(f"/api/kunde/tickets/{tid}").json(); chk("Kunde sieht Antwort",len(d["nachrichten"])==2 and d["nachrichten"][1]["von"]=="team",d)
 chk("Status in_arbeit",d["status"]=="in_arbeit")

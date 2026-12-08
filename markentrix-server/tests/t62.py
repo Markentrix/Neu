@@ -65,7 +65,7 @@ chk("Kundenmail: Kunde gesperrt",cA.post(f"/api/admin/websites/domain/{dom}/kund
 chk("Kundenmail: ungültige Domain",a.post("/api/admin/websites/domain/x..y/kundenmail").status_code==400)
 n0=len(mail_an(mA))
 r=a.post(f"/api/admin/websites/domain/{dom}/kundenmail"); chk("Kundenmail wird gesendet",r.status_code==200 and mA in r.json()["hinweis"],r.text)
-m=mail_an(mA,"Umstellung"); chk("Mail kam beim Kunden an mit IP und Signatur",len(m)==1 and "203.0.113.5" in text(m[-1]) and "Ihr Markentrix-Team" in text(m[-1]),[text(x)[:100] for x in m])
+m=mail_an(mA,"Umstellung"); chk("Mail kam beim Kunden an mit IP und Signatur",len(m)==1 and "203.0.113.5" in text(m[-1]) and ("Ihr Markentrix-Team" in text(m[-1]) or "Christian Wien" in text(m[-1])),[text(x)[:100] for x in m])
 chk("Absender-Name ohne KI-Bezug",all("Claude" not in text(x) for x in m))
 chk("Zeitpunkt gespeichert",sql(f"select kundenmail_am is not null from domain_pruefung where domain='{dom}'")=="t")
 g=a.get(f"/api/admin/websites/domain/{dom}").json(); chk("Prüfung zeigt letzten Versand",g["kundenmail_am"] is not None and g["erinnerungen"]==0,g)

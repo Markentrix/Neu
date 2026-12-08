@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 import os
 
-from . import config, db, jobs, mailer, wartung
+from . import berechtigungen, config, db, einarbeitung_auswertung, jobs, mailer, verzeichnis, wartung
 from .routes_admin import router as admin_router
 from .routes_auth import router as auth_router
 from .routes_kunde import router as kunde_router
@@ -292,6 +292,9 @@ app.include_router(routes_sla.router)
 app.include_router(routes_datenpanne.router)
 app.include_router(wartung.public)
 app.include_router(wartung.admin)
+app.include_router(berechtigungen.router)
+app.include_router(verzeichnis.router)
+app.include_router(einarbeitung_auswertung.router)
 app.include_router(routes_gobd.router)
 app.include_router(routes_abnahme.admin)
 app.include_router(routes_abnahme.kunde)

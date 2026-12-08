@@ -114,7 +114,7 @@ async def main():
         await pg.screenshot(path="/var/tmp/pt/shots/handelsvertreter.png",full_page=True)
         ctx2=await br.new_context(viewport={"width":420,"height":900},bypass_csp=True); vp=await ctx2.new_page(); e2=[]; vp.on("pageerror",lambda e:e2.append(str(e)))
         await vp.goto(B+"/"); await vp.fill("#e",f"max{sfx}@v.de"); await vp.fill("#p","MaxPasswort123456"); await vp.click("#b"); await vp.wait_for_url("**/vertrieb*"); await vp.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})"); await vp.wait_for_timeout(500)
-        await vp.goto(B+"/vertrieb#leitfaden"); await vp.reload(); await vp.wait_for_selector("h2:has-text('Telefonleitfaden Kaltakquise')",timeout=8000)
+        await vp.evaluate("fetch('/api/vertrieb/verpflichtung',{method:'POST',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({name:'Test Person',akzeptiert:true})})"); await vp.wait_for_timeout(800); await vp.goto(B+"/vertrieb#leitfaden"); await vp.reload(); await vp.wait_for_selector("h2:has-text('Telefonleitfaden Kaltakquise')",timeout=8000)
         chk("UI Vertrieb: Leitfaden-PDF mit Öffnen und Herunterladen",await vp.locator("a[href='/api/vertrieb/telefonleitfaden.pdf']").count()==2)
         chk("Keine JS-Fehler",not errs and not e2,errs+e2); await br.close()
 asyncio.run(main())

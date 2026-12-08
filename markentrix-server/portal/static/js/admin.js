@@ -11,6 +11,8 @@ import './admin/monatsabschluss.js';
 import './admin/geldimblick.js';
 import './admin/sla.js';
 import './admin/datenpannen.js';
+import './admin/berechtigungen.js';
+import './admin/verzeichnis.js';
 import './admin/aufbewahrung.js';
 import './admin/kunden.js';
 import './admin/verwaltung.js';
