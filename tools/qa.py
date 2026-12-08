@@ -110,6 +110,18 @@ r = run([sys.executable, 'tools/keyword_check.py'])
 for line in r.stdout.splitlines():
     if line.startswith('LÜCKE') or line.startswith('FEHLT'): err('Suchbegriff: ' + line.split('  ', 1)[0].strip() + ' ' + line.split('→', 1)[-1].strip() if '→' in line else 'Suchbegriff: ' + line.strip())
 
+# 4c Preise nur zentral auf /preise: kein Euro-Betrag in Seiten, Meta-Tags, JSON-LD, Skripten oder llms.txt (Ausnahme: Eingabewerte des ROI-Rechners)
+PREIS_RE = re.compile(r'\d[\d.,]*\s?(?:€|&euro;|&#8364;|EUR\b)|"price"\s*:')
+for f in glob.glob(DIST + '/**/*', recursive=True):
+    if not os.path.isfile(f) or not f.endswith(('.html', '.js', '.txt', '.xml', '.json')): continue
+    rel = os.path.relpath(f, DIST)
+    if rel == 'preise.html': continue
+    t = open(f, encoding='utf-8', errors='ignore').read()
+    if rel == 'roi-rechner.html': t = re.sub(r'<output[^>]*>[^<]*</output>|<div class="price"[^>]*>[^<]*</div>', '', t)
+    if rel == 'assets/site.js': t = re.sub(r'fmtEUR[^;\n]*', '', t)
+    m = PREIS_RE.search(t)
+    if m: err(f'{rel}: Preis außerhalb von /preise („{t[max(0, m.start() - 30):m.end() + 20].strip()}“); Preise nur zentral auf /preise')
+
 # 5 Ausgabe -----------------------------------------------------------------------------------------------------------
 for n in sorted(set(notes)): print('HINWEIS', n)
 for e in errors: print('FEHLER ', e)

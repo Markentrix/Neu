@@ -600,10 +600,10 @@
       tween(o.lost, lost, fmtEUR);
       if (lost >= 750) {
         o.tier.textContent = 'Immer erreichbar';
-        o.note.textContent = 'Der Agent am Telefon kostet 750 € im Monat (einmalig 6.480 €). Bei Ihren Eingaben gehen rechnerisch bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat verloren.';
+        o.note.textContent = 'Bei Ihren Eingaben gehen rechnerisch bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat verloren. Die Kosten der Stufe stehen auf der Seite Preise.';
       } else {
         o.tier.textContent = 'Auftritt';
-        o.note.textContent = 'Bei Ihren Eingaben trägt sich der Agent am Telefon rechnerisch nicht (750 € im Monat gegenüber bis zu ' + fmtEUR(lost) + ' Rohertrag). Die Stufe Auftritt kostet 89 € im Monat (einmalig 4.490 €).';
+        o.note.textContent = 'Bei Ihren Eingaben trägt sich der Agent am Telefon rechnerisch nicht (bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat im Vergleich zu den Kosten der Stufe laut Seite Preise). Die Stufe Auftritt ist dann die passende Wahl.';
       }
       if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (lost >= 750 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
     }
