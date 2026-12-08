@@ -258,6 +258,8 @@
     "ablaeufe",
     "routes_telefon",
     "routes_umfrage",
+    "routes_sla",
+    "sla",
     "projektumfrage",
     "routes_vorlagen",
     "routes_wert",

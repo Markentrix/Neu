@@ -2,7 +2,7 @@
 import json
 from datetime import date, timedelta
 
-from . import pdf, rechtstexte, webbetrieb
+from . import pdf, rechtstexte, sla, webbetrieb
 
 
 def monat_grenzen(monat: date) -> tuple[date, date]:
@@ -64,7 +64,8 @@ def sammeln(cur, kid, von: date, bis: date) -> dict:
                "buchungen": wt["buchungen"], "nicht_erschienen": wt["weg"], "erschienen": wt["da"], "erreichbarkeit": webbetrieb.erreichbarkeit(cur, kid, von, bis)}
     cur.execute("SELECT modul_code FROM kunden_module WHERE kunden_id=%s AND aktiv", (kid,))
     module = [r["modul_code"] for r in cur.fetchall()]
-    return {"module": module, "website": website, "anfragen": {"gesamt": a_ges, "vormonat": a_vor, "nach_quelle": a_quelle, "bearbeitet": ar["bearbeitet"], "spam": ar["spam"]},
+    reaktion = sla.kunde_auswertung(cur, kid, von, bis) if sla.cfg(cur)["im_bericht"] else None
+    return {"reaktion": reaktion, "module": module, "website": website, "anfragen": {"gesamt": a_ges, "vormonat": a_vor, "nach_quelle": a_quelle, "bearbeitet": ar["bearbeitet"], "spam": ar["spam"]},
             "termine": {"gesamt": sum(t.values()), "nach_status": t},
             "anrufe": anrufe, "nachrichten": {"ein": nach["ein"], "aus": nach["aus"], "automatisch": nach["automatisch"]},
             "erledigt": erledigt, "website_updates": updates, "chat_fragen": chat, "automatische_ablaeufe": laeufe, "wochenangebote": wa, "bewertungsanfragen": bew}
@@ -193,6 +194,8 @@ def pdf_erzeugen(cur, bericht_id, f: dict | None = None) -> tuple[bytes, str]:
         zeilen.append(f"{_n(d['nachrichten']['automatisch'], 'Nachricht wurde', 'Nachrichten wurden')} automatisch beantwortet.")
     if d["wochenangebote"]:
         zeilen.append(f"{_n(d['wochenangebote'], 'Wochenangebot wurde', 'Wochenangebote wurden')} veröffentlicht.")
+    if d.get("reaktion") and d["reaktion"]["anzahl"]:
+        zeilen.append(f"Auf {d['reaktion']['in_frist']} von {_n(d['reaktion']['anzahl'], 'Anfrage', 'Anfragen')} haben wir innerhalb unserer Antwortzeit reagiert.")
     if d["bewertungsanfragen"]:
         zeilen.append(f"{d['bewertungsanfragen']} Bewertungsanfragen wurden an Kundinnen und Kunden verschickt.")
     w = d.get("website") or {}

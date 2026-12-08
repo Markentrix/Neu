@@ -4,12 +4,12 @@ export { abschnitte };
 import { hilfeSuche } from '../hilfe.js';
 
 
-export const NAV = [['uebersicht', 'Übersicht'], ['meintag', 'Mein Tag'], ['kalender', 'Kalender'], ['postfach', 'Nachrichten'], ['freigaben', 'Freigaben'], ['mailfreigabe', 'Mail-Freigabe'], ['aufgaben', 'Aufgaben'], ['kennzahlen', 'Kennzahlen'], ['geldimblick', 'Geld im Blick'], ['kunden', 'Kunden'], ['onboarding', 'Onboarding'], ['vertraege', 'Verträge'], ['zufriedenheit', 'Zufriedenheit'], ['neu', 'Neuer Kunde'], ['vertrieb', 'Vertriebler'], ['leads', 'Leads'], ['pipeline', 'Pipeline'], ['auswertung', 'Vertriebs-Auswertung'], ['websites', 'Websites & Demos'], ['belege', 'Angebote & Rechnungen'], ['preise', 'Preise & Konditionen'], ['compliance', 'Datenschutz & Qualität'], ['funnel', 'Lead-Funnel'], ['dsgvo', 'Datenschutz-Anfragen'], ['katalog', 'Pakete (Katalog)'], ['einstellungen', 'Einstellungen'], ['protokoll', 'Protokoll']];
+export const NAV = [['uebersicht', 'Übersicht'], ['meintag', 'Mein Tag'], ['kalender', 'Kalender'], ['postfach', 'Nachrichten'], ['freigaben', 'Freigaben'], ['mailfreigabe', 'Mail-Freigabe'], ['aufgaben', 'Aufgaben'], ['kennzahlen', 'Kennzahlen'], ['geldimblick', 'Geld im Blick'], ['kunden', 'Kunden'], ['onboarding', 'Onboarding'], ['vertraege', 'Verträge'], ['zufriedenheit', 'Zufriedenheit'], ['sla', 'Reaktionszeiten'], ['neu', 'Neuer Kunde'], ['vertrieb', 'Vertriebler'], ['leads', 'Leads'], ['pipeline', 'Pipeline'], ['auswertung', 'Vertriebs-Auswertung'], ['websites', 'Websites & Demos'], ['belege', 'Angebote & Rechnungen'], ['preise', 'Preise & Konditionen'], ['compliance', 'Datenschutz & Qualität'], ['funnel', 'Lead-Funnel'], ['dsgvo', 'Datenschutz-Anfragen'], ['katalog', 'Pakete (Katalog)'], ['einstellungen', 'Einstellungen'], ['protokoll', 'Protokoll']];
 /** Menügruppen im Admin; leere Gruppen (fehlende Rechte) verschwinden. */
 /** @type {[string, string[], boolean][]} */
 const NAV_GRUPPEN = [
   ['Täglich', ['uebersicht', 'meintag', 'kalender', 'postfach', 'freigaben', 'mailfreigabe', 'aufgaben'], true],
-  ['Kunden', ['kunden', 'onboarding', 'vertraege', 'zufriedenheit', 'neu', 'websites'], true],
+  ['Kunden', ['kunden', 'onboarding', 'vertraege', 'zufriedenheit', 'sla', 'neu', 'websites'], true],
   ['Vertrieb', ['vertrieb', 'leads', 'pipeline', 'auswertung', 'funnel'], true],
   ['Geld', ['kennzahlen', 'geldimblick', 'belege', 'preise', 'katalog'], false],
   ['Recht', ['compliance', 'dsgvo'], false],
@@ -29,7 +29,7 @@ function ampelPunkt() {
 }
 export const zaehlerAdmin = {};
 
-export const NAV_RECHT = { kalender: 'leads', postfach: 'nachrichten', freigaben: 'kunden', mailfreigabe: 'kunden', kennzahlen: 'finanzen', geldimblick: 'finanzen', kunden: 'kunden', onboarding: 'kunden', vertraege: 'kunden', zufriedenheit: 'kunden', pipeline: 'leads', neu: 'kunden', vertrieb: 'leads', leads: 'leads', auswertung: 'leads', websites: 'kunden', belege: 'finanzen', preise: 'finanzen', compliance: 'einstellungen', funnel: 'leads', dsgvo: 'einstellungen', katalog: 'finanzen', einstellungen: 'einstellungen', protokoll: 'einstellungen' };
+export const NAV_RECHT = { kalender: 'leads', postfach: 'nachrichten', freigaben: 'kunden', mailfreigabe: 'kunden', kennzahlen: 'finanzen', sla: 'nachrichten', geldimblick: 'finanzen', kunden: 'kunden', onboarding: 'kunden', vertraege: 'kunden', zufriedenheit: 'kunden', pipeline: 'leads', neu: 'kunden', vertrieb: 'leads', leads: 'leads', auswertung: 'leads', websites: 'kunden', belege: 'finanzen', preise: 'finanzen', compliance: 'einstellungen', funnel: 'leads', dsgvo: 'einstellungen', katalog: 'finanzen', einstellungen: 'einstellungen', protokoll: 'einstellungen' };
 export const erlaubt = (seite) => !ich || !ich.admin_rechte || !NAV_RECHT[seite] || ich.admin_rechte.includes(NAV_RECHT[seite]);
 
 /** Aktionen für die Befehlspalette, nur für Bereiche, für die das Konto Rechte hat. */
