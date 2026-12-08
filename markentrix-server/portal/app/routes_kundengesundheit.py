@@ -2,7 +2,7 @@
 Ganz oben steht, wer heute Aufmerksamkeit braucht, mit dem Grund in einem Satz. Nur lesen, es wird nichts verschickt oder geändert."""
 from fastapi import APIRouter, Depends
 
-from . import stammdatencheck
+from . import sla, stammdatencheck
 from .db import tx
 from .routes_kundenampel import SQL as AMPEL_SQL, bewerten
 from .security import require_admin
@@ -19,6 +19,8 @@ SELECT k.id,
   (SELECT max(b.letzter_login) FROM benutzer b WHERE b.kunden_id=k.id) AS letzter_login,
   (SELECT count(*) FROM benutzer b WHERE b.kunden_id=k.id AND b.kunden_rolle='inhaber' AND b.aktiv AND NOT b.totp_aktiv AND NOT EXISTS (SELECT 1 FROM passkeys p WHERE p.benutzer_id=b.id)) AS ohne_zwei_faktor,
   (SELECT count(*) FROM aufgaben a WHERE a.kunden_id=k.id AND a.status='offen' AND a.faellig_am < current_date - 2) AS aufgaben_ueberfaellig,
+  (SELECT u.punkte FROM kunden_umfragen u WHERE u.kunden_id=k.id AND u.beantwortet_am IS NOT NULL AND u.punkte IS NOT NULL ORDER BY u.beantwortet_am DESC LIMIT 1) AS umfrage_punkte,
+  (SELECT count(*) FROM abnahmen ab WHERE ab.kunden_id=k.id AND ab.status='zur_abnahme' AND ab.zur_abnahme_am < now() - interval '14 days') AS abnahme_wartet,
   (SELECT count(*) FROM login_protokoll l WHERE l.kunden_id=k.id AND NOT l.ok AND l.zeit > now() - interval '7 days') AS login_fehler_7
 FROM kunden k WHERE k.id = ANY(%s::uuid[])"""
 
@@ -44,6 +46,12 @@ def bewerten_gesamt(k: dict, a: dict, e: dict) -> dict:
         punkte += 10; gruende.append(f"seit {e['tage_seit_login']} Tagen nicht angemeldet")
     if e["login_fehler_7"] >= 3:
         punkte += 15; gruende.append(f"{e['login_fehler_7']} fehlgeschlagene Anmeldungen in 7 Tagen")
+    if e.get("umfrage_punkte") is not None and e["umfrage_punkte"] <= 6:
+        punkte += 20; gruende.append(f"letzte Umfrage nur {e['umfrage_punkte']} von 10")
+    if e.get("sla_rot"):
+        punkte += 15; gruende.append(f"{e['sla_rot']} Anfrage(n) über der Reaktionsfrist")
+    if e.get("abnahme_wartet"):
+        punkte += 10; gruende.append("Abnahme wartet seit über 14 Tagen auf den Kunden")
     if e["ohne_zwei_faktor"]:
         punkte += 5; gruende.append("Inhaber ohne Zwei-Faktor-Anmeldung")
     s = e["stamm"]
@@ -64,10 +72,15 @@ def gesundheit(user: dict = Depends(require_admin)):
         extra = {str(r["id"]): r for r in cur.fetchall()}
         cur.execute("SELECT id, extract(day FROM now() - max_login)::int AS t FROM (SELECT k.id, (SELECT max(b.letzter_login) FROM benutzer b WHERE b.kunden_id=k.id) AS max_login FROM kunden k WHERE k.id = ANY(%s::uuid[])) x", (ids,))
         tage = {str(r["id"]): r["t"] for r in cur.fetchall()}
+        sla_rot: dict = {}
+        for r in sla.offene(cur):
+            if r["ampel"] == "rot":
+                sla_rot[str(r["kunden_id"])] = sla_rot.get(str(r["kunden_id"]), 0) + 1
     out = []
     for kid, a in ampel.items():
         k, e = kunden[kid], dict(extra[kid])
         e["tage_seit_login"] = tage.get(kid)
+        e["sla_rot"] = sla_rot.get(kid, 0)
         e["stamm"] = stammdatencheck.pruefen(k, e["mail_fehler_30"])
         b = bewerten_gesamt(k, bewerten(a), e)
         out.append({"id": kid, "firma": k["firma"], "kundennummer": k["kundennummer"], "status": k["status"], **b, "stammdaten_ok": e["stamm"]["ok"], "stammdaten_gesamt": e["stamm"]["gesamt"],

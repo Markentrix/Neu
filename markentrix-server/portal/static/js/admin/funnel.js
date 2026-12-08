@@ -139,7 +139,7 @@ V.funnel = async () => {
         h('label', { for: 'em_besch' }, 'Was Kunden als Dankeschön erhalten (Text im Kundenportal, z. B. Prämie oder Gutschrift; nur eintragen, wenn du es zugesagt hast)'), besch,
         h('p', {}, knopf('Speichern', async () => { try { await api('/api/admin/empfehlung', { method: 'PUT', body: { aktiv: val('em_aktiv').checked, beschreibung: val('em_besch').value } }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { fehler(m, x); } }, 'btn')),
         m, h('h3', {}, 'Eingegangene Empfehlungen'),
-        tabelle([['Datum', z => datum(z.erstellt_am)], ['Empfohlen', z => z.lead_firma], ['Von Kunde', z => h('a', { href: '#kunde/' + z.geber_id }, z.geber)], ['Stand', z => z.kunden_id ? pill('aktiv') : z.status],
+        tabelle([['Datum', z => datum(z.erstellt_am)], ['Empfohlen', z => z.lead_firma], ['Von Kunde', z => h('a', { href: '#kunde/' + z.geber_id }, z.geber)], ['Stand', z => z.kunden_id ? pill('aktiv') : z.status], ['Zahlung', z => z.kunden_id ? (z.erste_zahlung ? h('span', { class: 'pill ok', title: 'Der empfohlene Kunde hat eine Rechnung bezahlt. Ob und wie viel du auszahlst, entscheidest du.' }, 'bezahlt') : h('span', { class: 'small muted' }, 'noch nichts bezahlt')) : '–'],
           ['Prämie', z => z.praemie_status ? z.praemie_status + (z.betrag_cent !== null ? ' · ' + fmtEuro(z.betrag_cent) : '') : '–'],
           ['', z => knopf('Prämie', () => {
             const st = h('select', { 'aria-label': 'Status' }, ...['offen', 'ausgezahlt', 'verworfen'].map(s => h('option', { value: s, selected: s === z.praemie_status }, s)));

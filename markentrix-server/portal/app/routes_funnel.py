@@ -509,7 +509,8 @@ def empfehlung_einstellen(d: EmpfehlungIn, user: dict = Depends(require_admin)):
 def empfehlung_liste(user: dict = Depends(require_admin)):
     with tx("admin") as cur:
         cur.execute("""SELECT l.id AS lead_id, l.firma AS lead_firma, l.status, l.kunden_id, l.erstellt_am, g.id AS geber_id, g.firma AS geber, g.kundennummer AS geber_nr,
-                         p.status AS praemie_status, p.betrag_cent, p.notiz
+                         p.status AS praemie_status, p.betrag_cent, p.notiz,
+                         EXISTS (SELECT 1 FROM belege b WHERE b.kunden_id = l.kunden_id AND b.art = 'rechnung' AND b.status = 'bezahlt' AND b.rechnungsart IN ('anzahlung','rechnung','teil','schluss')) AS erste_zahlung
                        FROM leads l JOIN kunden g ON g.id = l.empfohlen_von LEFT JOIN empfehlungs_praemien p ON p.lead_id = l.id
                        ORDER BY l.erstellt_am DESC LIMIT 300""")
         return {"eintraege": cur.fetchall()}

@@ -319,6 +319,16 @@ def _verbuchen(cfg, s: dict, e: dict):
 LANGSAM_MS = 3000
 
 
+def pflichtlinks_fehlen(html: str) -> list[str]:
+    """Hinweis, welche Pflichtverweise (Impressum, Datenschutz) auf der Startseite nicht auffindbar sind: im Link-Ziel oder im Link-Text. Keine Rechtsprüfung."""
+    t = html.lower()
+    out = []
+    for wort in ("impressum", "datenschutz"):
+        if not (re.search(r"href\s*=\s*[\"'][^\"']*" + wort, t) or re.search(r"<a\b[^>]*>[^<]*" + wort, t)):
+            out.append(wort)
+    return out
+
+
 def qualitaet_pruefen(domain: str) -> dict:
     """Ruft die Startseite und bis zu 25 verschiedene interne Seiten auf: tote Verweise (Fehlercode oder nicht erreichbar) und langsame Seiten."""
     from urllib.parse import urldefrag, urljoin, urlparse
@@ -328,7 +338,7 @@ def qualitaet_pruefen(domain: str) -> dict:
     try:
         code, body, ms = _abrufen(basis + "/", domain, 15, 3_000_000)
     except ValueError as e:
-        return {"fehler": str(e), "seiten": 0, "median_ms": None, "startseite_kb": None, "tote": [], "langsam": []}
+        return {"fehler": str(e), "seiten": 0, "median_ms": None, "startseite_kb": None, "tote": [], "langsam": [], "pflicht_fehlt": []}
     seiten["/"] = (code, ms)
     startseite_kb = round(len(body) / 1024)
     ps = _P()
@@ -357,7 +367,8 @@ def qualitaet_pruefen(domain: str) -> dict:
     tote = [{"pfad": k, "code": v[0]} for k, v in seiten.items() if v[0] == 0 or v[0] >= 400][:25]
     zeiten = sorted(v[1] for v in seiten.values() if v[1] is not None)
     langsam = [{"pfad": k, "ms": v[1]} for k, v in seiten.items() if v[1] is not None and v[1] > LANGSAM_MS][:10]
-    return {"fehler": "", "seiten": len(seiten), "median_ms": zeiten[len(zeiten) // 2] if zeiten else None, "startseite_kb": startseite_kb, "tote": tote, "langsam": langsam}
+    return {"fehler": "", "seiten": len(seiten), "median_ms": zeiten[len(zeiten) // 2] if zeiten else None, "startseite_kb": startseite_kb, "tote": tote, "langsam": langsam,
+            "pflicht_fehlt": pflichtlinks_fehlen(body.decode("utf-8", "replace"))}
 
 
 def qualitaetslauf(cfg=None):
@@ -375,15 +386,18 @@ def qualitaetslauf(cfg=None):
         if e["fehler"]:
             continue
         with tx("system") as cur:
-            cur.execute("SELECT jsonb_array_length(tote) AS n FROM website_qualitaet WHERE domain=%s", (s["domain"],))
+            cur.execute("SELECT jsonb_array_length(tote) AS n, jsonb_array_length(pflicht_fehlt) AS p FROM website_qualitaet WHERE domain=%s", (s["domain"],))
             alt = cur.fetchone()
-            cur.execute("""INSERT INTO website_qualitaet (domain, kunden_id, geprueft_am, seiten, median_ms, startseite_kb, tote, langsam) VALUES (%s,%s,now(),%s,%s,%s,%s,%s)
+            cur.execute("""INSERT INTO website_qualitaet (domain, kunden_id, geprueft_am, seiten, median_ms, startseite_kb, tote, langsam, pflicht_fehlt) VALUES (%s,%s,now(),%s,%s,%s,%s,%s,%s)
                            ON CONFLICT (domain) DO UPDATE SET kunden_id=EXCLUDED.kunden_id, geprueft_am=now(), seiten=EXCLUDED.seiten, median_ms=EXCLUDED.median_ms,
-                             startseite_kb=EXCLUDED.startseite_kb, tote=EXCLUDED.tote, langsam=EXCLUDED.langsam""",
-                        (s["domain"], s["kunden_id"], e["seiten"], e["median_ms"], e["startseite_kb"], json.dumps(e["tote"]), json.dumps(e["langsam"])))
+                             startseite_kb=EXCLUDED.startseite_kb, tote=EXCLUDED.tote, langsam=EXCLUDED.langsam, pflicht_fehlt=EXCLUDED.pflicht_fehlt""",
+                        (s["domain"], s["kunden_id"], e["seiten"], e["median_ms"], e["startseite_kb"], json.dumps(e["tote"]), json.dumps(e["langsam"]), json.dumps(e["pflicht_fehlt"])))
         if e["tote"] and (not alt or alt["n"] == 0):
             _mail_admin(cfg, f"Tote Links auf {s['domain']}", f"Auf {s['domain']} ({s['firma']}) antworten {len(e['tote'])} Verweise mit Fehler:\n\n"
                         + "\n".join(f"{t['pfad']} (Code {t['code'] or 'keine Antwort'})" for t in e["tote"][:10]), f"Tote Links: {s['domain']}")
+        if e["pflicht_fehlt"] and (not alt or not alt["p"]):
+            _mail_admin(cfg, f"Pflichtverweis fehlt auf {s['domain']}", f"Auf der Startseite von {s['domain']} ({s['firma']}) ist kein Verweis auf {' und '.join(w.capitalize() for w in e['pflicht_fehlt'])} auffindbar. "
+                        "Das ist ein automatischer Hinweis, keine rechtliche Prüfung. Bitte die Seite ansehen.", f"Pflichtverweis fehlt: {s['domain']}")
     return len(seiten)
 
 
@@ -391,14 +405,14 @@ def status(cur, kid=None) -> list:
     """Letzter Stand je Website (mit Erreichbarkeit der letzten 30 Tage in Prozent und der täglichen Qualitätsprüfung)."""
     cur.execute("""SELECT w.domain, w.kunden_id, w.geprueft_am, w.ok, w.seite_ok, w.api_ok, w.http, w.ms, w.cert_tage, w.fehler, w.seit,
                           (SELECT round(100.0 * sum(t.ok) / nullif(sum(t.geprueft), 0), 2) FROM website_wacht_tag t WHERE t.domain = w.domain AND t.tag > current_date - 30) AS prozent,
-                          q.geprueft_am AS q_am, q.seiten AS q_seiten, q.median_ms AS q_median, q.startseite_kb AS q_kb, q.tote AS q_tote, q.langsam AS q_langsam,
+                          q.geprueft_am AS q_am, q.seiten AS q_seiten, q.median_ms AS q_median, q.startseite_kb AS q_kb, q.tote AS q_tote, q.langsam AS q_langsam, q.pflicht_fehlt AS q_pflicht,
                           (EXISTS (SELECT 1 FROM website_wacht_tag t WHERE t.domain = w.domain AND t.ok > 0) = false
                            AND COALESCE((SELECT x.letzte_veroeffentlichung FROM websites x WHERE x.domain = w.domain AND x.art = 'live'), now()) > now() - interval '3 days') AS wartet_dns
                    FROM website_wacht w LEFT JOIN website_qualitaet q ON q.domain = w.domain
                    WHERE (%s::uuid IS NULL OR w.kunden_id = %s::uuid) AND EXISTS (SELECT 1 FROM websites z WHERE z.domain = w.domain AND z.kunden_id = w.kunden_id AND z.art = 'live' AND z.status = 'live') ORDER BY w.domain""", (kid, kid))
     return [{"domain": r["domain"], "kunden_id": str(r["kunden_id"]), "geprueft_am": r["geprueft_am"], "ok": r["ok"], "seite_ok": r["seite_ok"], "api_ok": r["api_ok"], "http": r["http"],
              "ms": r["ms"], "cert_tage": r["cert_tage"], "fehler": r["fehler"] or "", "wartet_dns": bool(r["wartet_dns"]) and not r["ok"], "seit": r["seit"], "prozent": float(r["prozent"]) if r["prozent"] is not None else None,
-             "qualitaet": {"geprueft_am": r["q_am"], "seiten": r["q_seiten"], "median_ms": r["q_median"], "startseite_kb": r["q_kb"], "tote": r["q_tote"] or [], "langsam": r["q_langsam"] or []} if r["q_am"] else None}
+             "qualitaet": {"geprueft_am": r["q_am"], "seiten": r["q_seiten"], "median_ms": r["q_median"], "startseite_kb": r["q_kb"], "tote": r["q_tote"] or [], "langsam": r["q_langsam"] or [], "pflicht_fehlt": r["q_pflicht"] or []} if r["q_am"] else None}
             for r in cur.fetchall()]
 
 

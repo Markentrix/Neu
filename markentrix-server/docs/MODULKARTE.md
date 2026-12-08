@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 58 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 227 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 228 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 69 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -63,7 +63,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `publish` | 2 | 221 | `routes_admin`, `routes_angebotsinhalte`, `routes_domains`, `routes_eigeneseite` und 1 weitere |
 | `shop` | 2 | 132 | `routes_shop` |
 | `sitedienste` | 2 | 889 | `funnelcheck`, `routes_betriebplus`, `routes_buchungsvorlagen`, `routes_eigeneseite` und 12 weitere |
-| `webbetrieb` | 2 | 552 | `berichte`, `domaincheck`, `jobs`, `routes_kundenampel` und 6 weitere |
+| `webbetrieb` | 2 | 566 | `berichte`, `domaincheck`, `jobs`, `routes_kundenampel` und 7 weitere |
 | `routes_aktuelles` | 3 | 201 | `main` |
 | `routes_angebotsinhalte` | 3 | 221 | `main` |
 | `routes_bewerbung` | 3 | 102 | `main` |
@@ -89,7 +89,7 @@ Kampagnenseiten, Website-Check, Funnel-Mails und Folgemails an Leads.
 | `funnelcheck` | 2 | 627 | `funnelmail`, `jobs`, `routes_funnel` |
 | `funnelmail` | 2 | 161 | `funnelcheck`, `mailer` |
 | `routes_folgemails` | 3 | 98 | `funnelcheck`, `jobs`, `main` |
-| `routes_funnel` | 3 | 591 | `main` |
+| `routes_funnel` | 3 | 592 | `main` |
 | `routes_websitecheck` | 3 | 181 | `main` |
 
 ## Vertrieb (`vertrieb`)
@@ -248,7 +248,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `kundenwerkzeuge` | 2 | 32 | `routes_kundenwerkzeuge` |
 | `onboarding` | 2 | 135 | `aufgabendetail`, `demo`, `routes_admin`, `routes_diagramme` und 4 weitere |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
-| `sla` | 2 | 95 | `berichte`, `jobs`, `routes_sla`, `t226.py` |
+| `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |
 | `routes_ablaeufe` | 3 | 111 | `jobs`, `main` |
@@ -261,7 +261,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_hilfe` | 3 | 114 | `main` |
 | `routes_kunde` | 3 | 592 | `main` |
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
-| `routes_kundengesundheit` | 3 | 76 | `main` |
+| `routes_kundengesundheit` | 3 | 89 | `main` |
 | `routes_kundenwerkzeuge` | 3 | 269 | `main` |
 | `routes_mailfreigabe` | 3 | 114 | `main` |
 | `routes_onboarding` | 3 | 131 | `main` |

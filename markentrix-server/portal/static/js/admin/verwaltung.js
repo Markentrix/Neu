@@ -240,7 +240,7 @@ V.websites = async () => {
       if (!w) return h('span', { class: 'muted small' }, 'noch nicht geprüft');
       if (!w.ok && w.wartet_dns) return h('span', {}, h('span', { class: 'pill warn', title: 'Neue Seite: die Domain zeigt noch nicht auf den Server. Das ist kein Ausfall. ' + (w.fehler || '') }, 'wartet auf DNS'), ' ', h('span', { class: 'small muted' }, 'kein Alarm'));
       return h('span', {}, h('span', { class: 'pill ' + (w.ok ? 'ok' : 'bad'), title: w.fehler || '' }, w.ok ? 'erreichbar' : 'gestört'), ' ',
-        h('span', { class: 'small muted' }, (w.ms ? w.ms + ' ms · ' : '') + (w.prozent != null ? String(w.prozent).replace('.', ',') + ' % · ' : '') + (w.cert_tage != null ? 'Zertifikat ' + w.cert_tage + ' T' : '') + (w.qualitaet ? ' · ' + (w.qualitaet.tote.length ? w.qualitaet.tote.length + ' tote Links' : 'Links ok') + (w.qualitaet.langsam.length ? ' · ' + w.qualitaet.langsam.length + ' langsam' : '') : '')));
+        h('span', { class: 'small muted' }, (w.ms ? w.ms + ' ms · ' : '') + (w.prozent != null ? String(w.prozent).replace('.', ',') + ' % · ' : '') + (w.cert_tage != null ? 'Zertifikat ' + w.cert_tage + ' T' : '') + (w.qualitaet ? ' · ' + (w.qualitaet.tote.length ? w.qualitaet.tote.length + ' tote Links' : 'Links ok') + (w.qualitaet.langsam.length ? ' · ' + w.qualitaet.langsam.length + ' langsam' : '') + ((w.qualitaet.pflicht_fehlt || []).length ? ' · Verweis fehlt: ' + w.qualitaet.pflicht_fehlt.join(', ') : '') : '')));
     }
     const f = z.freigabe;
     if (!f) return '';
