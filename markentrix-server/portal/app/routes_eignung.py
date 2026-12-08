@@ -6,7 +6,7 @@ import random
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from . import rollenstart
+from . import rollenstart, verpflichtung
 from .db import tx
 from .eignung_fragen import ANZAHL, FRAGEN, INTRO, MAX, MAX_V1, NEIGUNG, VERSION, VORSCHLAG_TEXT, WUNSCH, bewerten, vorschlag
 from .routes_zusammenarbeit import admin_empfaenger
@@ -52,6 +52,8 @@ def meine_eignung(user: dict = Depends(require_vertrieb)):
 @vertrieb.post("/eignung")
 def abgeben(d: AntwortenIn, user: dict = Depends(require_vertrieb)):
     pid = user["vertriebspartner_id"]
+    with tx("system") as cur:
+        verpflichtung.pflicht(cur, pid)
     if set(d.antworten) != set(_FRAGEN_ALL) or any(a not in _FRAGEN_ALL[q] for q, a in d.antworten.items()):
         raise HTTPException(400, f"Bitte beantworte alle {ANZAHL} Fragen.")
     p = bewerten(d.antworten)
@@ -110,6 +112,8 @@ class EinfuehrungIn(BaseModel):
 
 @vertrieb.post("/einfuehrung")
 def einfuehrung_abschliessen(d: EinfuehrungIn, user: dict = Depends(require_vertrieb)):
+    with tx("system") as cur:
+        verpflichtung.pflicht(cur, user["vertriebspartner_id"])
     if set(d.regeln) != {i for i, _ in REGELN}:
         raise HTTPException(400, "Bitte bestätige alle Regeln.")
     falsch = [q["id"] for q in QUIZ if d.quiz.get(q["id"]) != q["richtig"]]

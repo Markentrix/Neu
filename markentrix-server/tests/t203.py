@@ -25,9 +25,9 @@ chk("Vertriebler sieht die Blöcke ohne den geleerten",[b["code"] for b in s["bl
 chk("Admin-Route für Vertriebler gesperrt",v.get("/api/admin/einstellungen/spielregeln").status_code==403)
 chk("Ohne Login: 401",httpx.Client(base_url=B,headers=H).get("/api/vertrieb/spielregeln").status_code==401)
 def pk(c): return {x["code"]:x["erledigt"] for x in c.get("/api/vertrieb/einarbeitung").json()["punkte"]}
+v.post("/api/vertrieb/verpflichtung",json={"name":"Regel Test","akzeptiert":True})
 chk("Checkliste zeigt Spielregeln und Übung als offen",pk(v).get("spielregeln") is False and pk(v).get("uebung") is False,pk(v))
 chk("Spielregeln bestätigen",v.post("/api/vertrieb/einarbeitung/spielregeln-gelesen").status_code==200 and pk(v)["spielregeln"] is True and v.get("/api/vertrieb/spielregeln").json()["gelesen"] is True)
-v.post("/api/vertrieb/verpflichtung",json={"name":"Regel Test","akzeptiert":True})
 chk("Übung bestätigen",v.post("/api/vertrieb/einarbeitung/uebung-gemacht").status_code==200 and pk(v)["uebung"] is True)
 ap={x["code"]:x["erledigt"] for x in a.get(f"/api/admin/vertrieb/partner/{pid}/einarbeitung").json()["punkte"]}
 chk("Admin sieht denselben Stand",ap.get("spielregeln") is True and ap.get("uebung") is True,ap)

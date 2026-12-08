@@ -585,6 +585,14 @@ async function zeige() {
 // Nach dem Anruf: App fragt „Wie lief es?“ (gemeinsamer Baustein)
 anrufNachfrage({ leadApi: '/api/vertrieb/leads/', leadHash: '#lead/', angebot: true });
 
+// Einarbeitung: Ohne bestätigte Verpflichtung auf Vertraulichkeit geht es mit Fragebogen, Einführung, Leitfaden, Spielregeln und Übung nicht weiter.
+for (const k of ['eignung', 'einfuehrung', 'leitfaden', 'spielregeln']) {
+  const orig = V[k];
+  V[k] = async (...a) => {
+    const vp = await api('/api/vertrieb/verpflichtung');
+    return vp.bestaetigt ? orig(...a) : verpflichtungSeite(vp, 'Bitte bestätige zuerst diese Verpflichtung. Danach geht die Einarbeitung weiter.');
+  };
+}
 (async () => {
   const startP = api('/api/vertrieb/start'); startP.catch(() => {});
   try { const me = await api('/api/me'); if (me.rolle !== 'vertrieb') { location.href = zielFuerRolle(me.rolle); return; }

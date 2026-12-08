@@ -12,7 +12,7 @@ def neu(name):
     p=a.post("/api/admin/vertrieb/partner",json={"name":f"{name} {sfx}","email":f"{name.lower()}{sfx}@v.de","status":"aktiv"}).json(); pid=p["id"]
     l=a.post(f"/api/admin/vertrieb/partner/{pid}/einladung",json={"email":f"{name.lower()}{sfx}@v.de","per_mail":False}).json()["einladungslink"].replace(B,"")
     httpx.post(B+"/api/einladung",headers=H,json={"token":l.split("token=")[1],"password":name+"Passwort123456"})
-    c=httpx.Client(base_url=B,headers=H,timeout=90); c.post("/api/login",json={"email":f"{name.lower()}{sfx}@v.de","password":name+"Passwort123456"}); return pid,c
+    c=httpx.Client(base_url=B,headers=H,timeout=90); c.post("/api/login",json={"email":f"{name.lower()}{sfx}@v.de","password":name+"Passwort123456"}); c.post("/api/vertrieb/verpflichtung",json={"name":"Test Person","akzeptiert":True}); return pid,c
 def antworten(profil,neigung="setter",wunsch="offen",ns=None):
     """profil: Achse -> 'gut' oder 'schlecht'. gut = beste Antwort, schlecht = Antwort mit 0 Punkten. neigung: Rolle, die alle Entweder-oder-Fragen bekommt (ns: erste ns Fragen setter, Rest closer)."""
     out={eignung.WUNSCH["id"]:wunsch}

@@ -120,7 +120,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `rollen` | 2 | 63 | `routes_rollen`, `routes_vertrieb`, `routes_verwaltung` |
 | `rollenstart` | 2 | 48 | `routes_eignung`, `vertriebsfeedback` |
 | `sperre` | 2 | 64 | `funnelcheck`, `jobs`, `leadkontakt`, `leadpruefung` und 6 weitere |
-| `spielregeln` | 2 | 92 | `main`, `willkommen` |
+| `spielregeln` | 2 | 93 | `main`, `willkommen` |
 | `stammdatencheck` | 2 | 25 | `routes_kundengesundheit`, `routes_mailverlauf` |
 | `startcheck` | 2 | 48 | `main` |
 | `startfreigabe` | 2 | 42 | `routes_vertragportal`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_vertriebsplus` und 1 weitere |
@@ -137,7 +137,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 49 | `main` |
 | `routes_buchung` | 3 | 249 | `jobs`, `main`, `routes_angebottermin`, `routes_kalender` und 3 weitere |
-| `routes_eignung` | 3 | 174 | `main`, `t187.py` |
+| `routes_eignung` | 3 | 178 | `main`, `t187.py` |
 | `routes_gespraechsbogen` | 3 | 61 | `main` |
 | `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
 | `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |
@@ -229,7 +229,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 | `routes_public` | 3 | 13 | `main` |
 | `routes_uav` | 3 | 129 | `main` |
 | `routes_vertraege` | 3 | 369 | `main`, `routes_signatur`, `routes_vertragportal` |
-| `routes_vertragportal` | 3 | 274 | `erinnerungsautomat`, `main`, `routes_vertraege`, `routes_vertriebsteam` |
+| `routes_vertragportal` | 3 | 273 | `erinnerungsautomat`, `main`, `routes_vertraege`, `routes_vertriebsteam` |
 
 ## Kundenportal und Betreuung (`kunde`)
 
@@ -253,7 +253,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |
-| `verpflichtung` | 2 | 116 | `main`, `routes_pruefung`, `routes_vertragportal`, `spielregeln` und 1 weitere |
+| `verpflichtung` | 2 | 116 | `main`, `routes_eignung`, `routes_pruefung`, `routes_vertragportal` und 2 weitere |
 | `routes_ablaeufe` | 3 | 111 | `jobs`, `main` |
 | `routes_abnahme` | 3 | 221 | `main` |
 | `routes_aufgaben` | 3 | 261 | `main`, `routes_admin` |

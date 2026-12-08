@@ -80,6 +80,7 @@ def meine_spielregeln(user: dict = Depends(require_vertrieb)):
 @vertrieb.post("/einarbeitung/spielregeln-gelesen")
 def gelesen(user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
+        verpflichtung.pflicht(cur, user["vertriebspartner_id"])
         cur.execute("UPDATE vertriebspartner SET spielregeln_gelesen_am = COALESCE(spielregeln_gelesen_am, now()) WHERE id=%s", (user["vertriebspartner_id"],))
     return {"ok": True}
 

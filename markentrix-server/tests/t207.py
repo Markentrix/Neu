@@ -10,7 +10,7 @@ adr=f"start{sfx}@v.de"
 pid=a.post("/api/admin/vertrieb/partner",json={"name":f"Start Test {sfx}","email":adr,"status":"aktiv"}).json()["id"]
 tok=a.post(f"/api/admin/vertrieb/partner/{pid}/einladung",json={"email":adr,"per_mail":False}).json()["einladungslink"].split("token=")[1]
 httpx.post(B+"/api/einladung",headers=H,json={"token":tok,"password":"StartPasswort2026xx"})
-v=httpx.Client(base_url=B,headers=H,timeout=90); assert v.post("/api/login",json={"email":adr,"password":"StartPasswort2026xx"}).status_code==200
+v=httpx.Client(base_url=B,headers=H,timeout=90); assert v.post("/api/login",json={"email":adr,"password":"StartPasswort2026xx"}).status_code==200; v.post("/api/vertrieb/verpflichtung",json={"name":"Test Person","akzeptiert":True})
 sp=a.get("/api/admin/einstellungen/spielregeln").json()
 chk("Sperre ist standardmäßig aus",sp.get("pflicht_start") is False and v.get("/api/vertrieb/leads").status_code==200 and v.get("/api/vertrieb/heute").status_code==200)
 def setz(an): return a.put("/api/admin/einstellungen/spielregeln",json={**{k:sp[k] for k in ("ablauf","sagen","datenschutz","nach_termin","hilfe","erreichbar","video_link")},"pflicht_start":an}).status_code==200

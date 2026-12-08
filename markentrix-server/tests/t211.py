@@ -14,7 +14,7 @@ def neu(name,annehmen=True):
     l=a.post(f"/api/admin/vertrieb/partner/{pid}/einladung",json={"email":adr,"per_mail":False}).json()["einladungslink"].split("token=")[1]
     c=None
     if annehmen:
-        httpx.post(B+"/api/einladung",headers=H,json={"token":l,"password":"TeamPasswort2026xx"}); c=httpx.Client(base_url=B,headers=H,timeout=90); assert c.post("/api/login",json={"email":adr,"password":"TeamPasswort2026xx"}).status_code==200
+        httpx.post(B+"/api/einladung",headers=H,json={"token":l,"password":"TeamPasswort2026xx"}); c=httpx.Client(base_url=B,headers=H,timeout=90); assert c.post("/api/login",json={"email":adr,"password":"TeamPasswort2026xx"}).status_code==200; c.post("/api/vertrieb/verpflichtung",json={"name":"Test Person","akzeptiert":True})
     return pid,adr,c
 def team(): return {x["id"]:x for x in a.get("/api/admin/vertrieb/team").json()["team"]}
 PA,adrA,_=neu("aaaoffen",False); PB,adrB,cB=neu("bbbstart"); PC,adrC,cC=neu("cccrolle")

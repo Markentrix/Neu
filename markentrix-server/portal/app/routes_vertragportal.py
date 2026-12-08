@@ -212,18 +212,16 @@ def einarbeitung(cur, pid) -> list:
     zf = bool(cur.fetchone()["zf"])
     cur.execute("SELECT count(*) AS n FROM lead_aktivitaeten a JOIN leads l ON l.id=a.lead_id WHERE l.vertriebspartner_id=%s AND a.art='anruf'", (pid,))
     anrufe = cur.fetchone()["n"]
-    punkte = []
+    punkte = [{"code": "verpflichtung", "text": "Verpflichtung auf Vertraulichkeit und Datenschutz bestätigt (zuerst)", "erledigt": verpflichtung.ok(cur, pid), "link": "#verpflichtung"}]
     if p["eignung_erforderlich"]:   # nur neu angelegte Vertriebler: Fragebogen und Einführung zuerst
         cur.execute("SELECT 1 FROM vertrieb_eignung WHERE partner_id=%s", (pid,))
-        punkte = [{"code": "eignung", "text": "Kurzen Fragebogen ausfüllen (21 Fragen, ca. 7 Minuten)", "erledigt": bool(cur.fetchone()), "link": "#eignung"},
-                  {"code": "einfuehrung", "text": "Einführung ins Portal durcharbeiten", "erledigt": bool(p["einfuehrung_am"]), "link": "#einfuehrung"}]
+        punkte += [{"code": "eignung", "text": "Kurzen Fragebogen ausfüllen (21 Fragen, ca. 7 Minuten)", "erledigt": bool(cur.fetchone()), "link": "#eignung"},
+                   {"code": "einfuehrung", "text": "Einführung ins Portal durcharbeiten", "erledigt": bool(p["einfuehrung_am"]), "link": "#einfuehrung"}]
     if p["vertrag_erforderlich"]:
         punkte.append({"code": "vertrag", "text": "Handelsvertretervertrag unterschrieben", "erledigt": bool(p["vereinbarung_am"]), "link": "#vertrag"})
-    punkte.append({"code": "verpflichtung", "text": "Verpflichtung auf Vertraulichkeit und Datenschutz bestätigt", "erledigt": verpflichtung.ok(cur, pid), "link": "#verpflichtung"})
     return punkte + [{"code": "leitfaden", "text": "Telefonleitfaden gelesen", "erledigt": bool(p["leitfaden_gelesen_am"]), "link": "#leitfaden"}, {"code": "spielregeln", "text": "Spielregeln gelesen", "erledigt": bool(p["spielregeln_gelesen_am"]), "link": "#spielregeln"}, {"code": "uebung", "text": "Im Übungsmodus ein Gespräch geübt", "erledigt": bool(p["uebung_am"]), "link": "#uebung"},
-            {"code": "zwei_faktor", "text": "Zwei-Faktor-Anmeldung eingerichtet", "erledigt": zf, "link": "#konto"},
-            {"code": "iban", "text": "Bankverbindung für die Provision hinterlegt", "erledigt": bool(p["iban_hinterlegt"]), "link": "#konto"},
-            {"code": "anruf", "text": "Ersten Anruf im Portal festgehalten", "erledigt": anrufe > 0, "link": "#heute"}]
+            {"code": "zwei_faktor", "text": "Zwei-Faktor-Anmeldung eingerichtet", "erledigt": zf, "link": "#konto"}] + ([{"code": "iban", "text": "Bankverbindung für die Provision hinterlegt", "erledigt": bool(p["iban_hinterlegt"]), "link": "#konto"}] if p["vertrag_erforderlich"] else []) + [   # Praktikanten/Testvertriebler bekommen keine Provision
+        {"code": "anruf", "text": "Ersten Anruf im Portal festgehalten", "erledigt": anrufe > 0, "link": "#heute"}]
 
 
 @vertrieb.get("/einarbeitung")
@@ -237,6 +235,7 @@ def meine_einarbeitung(user: dict = Depends(require_vertrieb)):
 @vertrieb.post("/einarbeitung/leitfaden-gelesen")
 def leitfaden_gelesen(user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
+        verpflichtung.pflicht(cur, user["vertriebspartner_id"])
         cur.execute("UPDATE vertriebspartner SET leitfaden_gelesen_am = COALESCE(leitfaden_gelesen_am, now()) WHERE id=%s", (user["vertriebspartner_id"],))
     return {"ok": True}
 

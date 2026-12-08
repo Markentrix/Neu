@@ -8,7 +8,7 @@ def neu(name,**k):
     adr=f"{name}{sfx}@v.de"; pid=a.post("/api/admin/vertrieb/partner",json={"name":f"{name} {sfx}","email":adr,"status":"aktiv",**k}).json()["id"]
     tok=a.post(f"/api/admin/vertrieb/partner/{pid}/einladung",json={"email":adr,"per_mail":False}).json()["einladungslink"].split("token=")[1]
     httpx.post(B+"/api/einladung",headers=H,json={"token":tok,"password":"PraktPasswort2026xx"})
-    v=httpx.Client(base_url=B,headers=H,timeout=90); assert v.post("/api/login",json={"email":adr,"password":"PraktPasswort2026xx"}).status_code==200
+    v=httpx.Client(base_url=B,headers=H,timeout=90); assert v.post("/api/login",json={"email":adr,"password":"PraktPasswort2026xx"}).status_code==200; v.post("/api/vertrieb/verpflichtung",json={"name":"Test Person","akzeptiert":True})
     return pid,v
 sp=a.get("/api/admin/einstellungen/spielregeln").json()
 def setz(an): return a.put("/api/admin/einstellungen/spielregeln",json={**{k:sp[k] for k in ("ablauf","sagen","datenschutz","nach_termin","hilfe","erreichbar","video_link")},"pflicht_start":an}).status_code==200
@@ -17,6 +17,7 @@ chk("Standard: Vertrag nötig",a.get(f"/api/admin/vertrieb/partner/{pid}").json(
 chk("Admin schaltet Praktikant um",a.patch(f"/api/admin/vertrieb/partner/{pid}",json={"vertrag_erforderlich":False}).status_code==200 and a.get(f"/api/admin/vertrieb/partner/{pid}").json()["partner"]["vertrag_erforderlich"] is False)
 codes=lambda c:[x["code"] for x in c.get("/api/vertrieb/einarbeitung").json()["punkte"]]
 chk("Praktikant: Vertrag nicht in der Checkliste",("vertrag" not in codes(v)) and ("vertrag" in codes(v2)),(codes(v),codes(v2)))
+chk("Praktikant: keine Bankverbindung für die Provision nötig",("iban" not in codes(v)) and ("iban" in codes(v2)),(codes(v),codes(v2)))
 setz(True)
 for c in (v,v2): c.post("/api/vertrieb/einarbeitung/spielregeln-gelesen")
 import subprocess

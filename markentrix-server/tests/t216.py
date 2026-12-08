@@ -8,6 +8,7 @@ adr=f"pruef{sfx}@v.de"; pid=a.post("/api/admin/vertrieb/partner",json={"name":"P
 l=a.post(f"/api/admin/vertrieb/partner/{pid}/einladung",json={"email":adr,"per_mail":False}).json()["einladungslink"].split("token=")[1]
 httpx.post(B+"/api/einladung",headers=H,json={"token":l,"password":"TeamPasswort2026xx"}); c=httpx.Client(base_url=B,headers=H,timeout=90)
 assert c.post("/api/login",json={"email":adr,"password":"TeamPasswort2026xx"}).status_code==200
+c.post("/api/vertrieb/verpflichtung",json={"name":"Pruef Test","akzeptiert":True})
 subprocess.run(["su","postgres","-c",f"psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update vertriebspartner set eignung_erforderlich=false where id='{pid}'\""],capture_output=True)
 d=c.get("/api/vertrieb/pruefung").json()
 chk("Standard aus, keine Fragen",d["aktiv"] is False and d["fragen"]==[],d)
@@ -25,9 +26,8 @@ e=c.get("/api/vertrieb/einarbeitung").json(); chk("Checkliste zeigt Prüfungssch
 r=c.post("/api/vertrieb/pruefung",json={"antworten":[0]*10}).json(); chk("Schlechte Antworten: nicht bestanden",r["bestanden"] is False and len(r["falsch"])>=5 and "richtig" in r,r)
 r=c.post("/api/vertrieb/pruefung",json={"antworten":[1,2,0,0,2,1,0,1,0,1]}).json(); chk("Richtige Antworten: bestanden",r["bestanden"] is True and r["prozent"]==100,r)
 r=c.get("/api/vertrieb/leads"); chk("Noch Probeanruf offen: 403",r.status_code==403 and "Probeanruf" in r.text,r.text)
-c.post("/api/vertrieb/verpflichtung",json={"name":"Pruef Test","akzeptiert":True})
 chk("Abnehmen",a.post(f"/api/admin/pruefung/{pid}/probeanruf").status_code==200)
-chk("Nach Abnahme frei",c.get("/api/vertrieb/leads").status_code==200)
+r=c.get("/api/vertrieb/leads"); chk("Nach Abnahme frei",r.status_code==200,r.text)
 u=[p for p in a.get("/api/admin/pruefung").json()["partner"] if p["id"]==pid][0]; chk("Admin sieht Stand",u["wissenstest_versuche"]==2 and u["probeanruf_abgenommen_am"],u)
 chk("Zurücksetzen",a.post(f"/api/admin/pruefung/{pid}/zuruecksetzen").status_code==200 and c.get("/api/vertrieb/leads").status_code==403)
 sr["pflicht_start"]=False; a.put("/api/admin/einstellungen/spielregeln",json=sr); a.put("/api/admin/pruefung",json={"aktiv":False,"bestehen_prozent":80,"probeanruf_pflicht":False})
