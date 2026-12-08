@@ -1953,6 +1953,25 @@
     "Checkliste aus der Vorlage abarbeiten, dann „Dem Kunden zur Abnahme geben“. Der Inhaber bestätigt im Portal mit Namen.",
     "Danach ist das Protokoll unveränderlich (Name, Zeit, IP) und als PDF abrufbar. Es entsteht nur eine Aufgabe für die Schlussrechnung, nichts wird automatisch abgerechnet."
    ]
+  },
+  {
+   "t": "Datenpanne erfassen",
+   "k": "datenpanne datenschutzvorfall meldung 72 stunden art 33 behörde frist register",
+   "wo": "Recht → Datenpannen",
+   "s": [
+    "Bei jedem Verdacht auf einen Datenschutzvorfall sofort „Datenpanne erfassen“ und den Zeitpunkt eintragen, ab dem du davon wusstest. Bei eigenen Daten (z. B. Leads) gilt eine Meldefrist von 72 Stunden, bei Kundendaten musst du die Kunden unverzüglich informieren (Richtwert im Portal: 24 Stunden).",
+    "Das Portal zeigt die Uhr als Ampel, erinnert dich einmal kurz vor Fristende und einmal bei Überschreitung und bereitet Entwürfe für die Behörde und die Kunden vor. Verschickt wird nichts automatisch. Ob gemeldet werden muss, entscheidest du mit dem Anwalt; auch eine begründete Nicht-Meldung wird festgehalten.",
+    "Einträge werden nie gelöscht und nach dem Abschluss nicht mehr geändert."
+   ]
+  },
+  {
+   "t": "Aufbewahrung und Verfahrensdokumentation",
+   "k": "aufbewahrung gobd verfahrensdokumentation belegnummern lücken frist steuerberater",
+   "wo": "Recht → Aufbewahrung und Verfahrensdoku",
+   "s": [
+    "Die Seite zeigt Aufbewahrungsfristen je Belegart, prüft, ob bei Rechnungs- und Angebotsnummern eine Nummer fehlt oder doppelt ist, und erzeugt die Verfahrensdokumentation als PDF-Entwurf.",
+    "Die Fristen sind eine Orientierung. Gib das PDF deinem Steuerberater zur Prüfung. Das Portal löscht Belege nie von selbst."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",

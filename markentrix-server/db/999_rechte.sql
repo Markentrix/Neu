@@ -7,3 +7,4 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO mk_app;
 -- Protokolle sind unveränderlich
 REVOKE UPDATE, DELETE ON audit_log FROM mk_app;
 REVOKE UPDATE, DELETE ON loeschprotokoll FROM mk_app;
+REVOKE DELETE ON datenpannen FROM mk_app;

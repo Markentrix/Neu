@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 58 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 228 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 232 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 69 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -24,10 +24,10 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 1 weitere |
 | `mailqualitaet` | 1 | 61 | `mailer`, `routes_mailqualitaet` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
-| `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 10 weitere |
+| `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 11 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
-| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 44 weitere |
-| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 135 weitere |
+| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 46 weitere |
+| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `cli` und 137 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `mailtest`, `routes_betriebplus` und 2 weitere |
@@ -221,7 +221,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv` |
 | `offboarding` | 2 | 185 | `routes_betriebplus`, `routes_offboarding` |
-| `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 18 weitere |
+| `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 21 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_signatur` und 1 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |
@@ -243,8 +243,10 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `aufgabendetail` | 2 | 68 | `jobs`, `t96.py` |
 | `berichte` | 2 | 232 | `jobs`, `offboarding`, `routes_admin`, `routes_briefing` und 2 weitere |
 | `branchenvorlagen` | 2 | 130 | `routes_vorlagen` |
+| `datenpanne` | 2 | 116 | `jobs`, `routes_datenpanne`, `t229.py` |
 | `diagramme` | 2 | 32 | `routes_diagramme` |
 | `ersteswoche` | 2 | 47 | `main` |
+| `gobd` | 2 | 96 | `routes_gobd` |
 | `kundenwerkzeuge` | 2 | 32 | `routes_kundenwerkzeuge` |
 | `onboarding` | 2 | 135 | `aufgabendetail`, `demo`, `routes_admin`, `routes_diagramme` und 4 weitere |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
@@ -255,9 +257,11 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_abnahme` | 3 | 221 | `main` |
 | `routes_aufgaben` | 3 | 261 | `main`, `routes_admin` |
 | `routes_briefing` | 3 | 181 | `main` |
+| `routes_datenpanne` | 3 | 159 | `main` |
 | `routes_diagramme` | 3 | 131 | `main` |
 | `routes_freigabelink` | 3 | 78 | `main` |
 | `routes_fruehwarnung` | 3 | 101 | `jobs`, `main`, `routes_dashboard`, `t67.py` |
+| `routes_gobd` | 3 | 22 | `main` |
 | `routes_hilfe` | 3 | 114 | `main` |
 | `routes_kunde` | 3 | 592 | `main` |
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
@@ -300,5 +304,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
 | `jobs` | 4 | 1368 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 391 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 393 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

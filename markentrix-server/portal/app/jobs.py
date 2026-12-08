@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from . import abo, alarme, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
+from . import abo, alarme, datenpanne, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger, kunden_empfaenger
 
@@ -1341,7 +1341,7 @@ def tick():
     betrieb.notieren("jobs")   # Herzschlag für die Betriebs-Ampel
     with tx("system") as cur:
         cfg = einstellungen_lesen(cur)
-    for job in (sla.lauf, push_spaeter_senden, wochenuebersicht.wochenuebersicht, erinnerungsautomat.lauf, tag_pushes, anruf_pushes, gespraechsnachlauf.gespraech_nachlauf, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, kalender_erinnerung, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
+    for job in (sla.lauf, datenpanne.lauf, push_spaeter_senden, wochenuebersicht.wochenuebersicht, erinnerungsautomat.lauf, tag_pushes, anruf_pushes, gespraechsnachlauf.gespraech_nachlauf, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, kalender_erinnerung, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         return
