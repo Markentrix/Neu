@@ -18,7 +18,8 @@ def lesen(user: dict = Depends(require_admin)):
         "geheimnis_ok": bool(config.PORTAL_SECRET),
         "smtp": {"host": smtp.get("host", ""), "port": smtp.get("port", 587), "sicherung": smtp.get("sicherung", "starttls"),
                  "benutzer": smtp.get("benutzer", ""), "passwort_gesetzt": bool(smtp.get("passwort")),
-                 "absender": smtp.get("absender", ""), "absender_name": smtp.get("absender_name", "Markentrix")},
+                 "absender": smtp.get("absender", ""), "absender_name": smtp.get("absender_name", "Markentrix"),
+                 "absender_admin": smtp.get("absender_admin") or mailer.STANDARD_ADMIN, "absender_rechnung": smtp.get("absender_rechnung") or mailer.STANDARD_RECHNUNG},
         "ki": {"key_gesetzt": bool(ki.get("api_key")), "modell": ki.get("modell", STANDARD_MODELL), "tageslimit": ki.get("tageslimit", 50),
                "preis_ein_eur": ki.get("preis_ein_eur", 3.0), "preis_aus_eur": ki.get("preis_aus_eur", 15.0)},
     }
@@ -32,6 +33,8 @@ class SmtpIn(BaseModel):
     passwort: str = Field(default="", max_length=300)
     absender: str = Field(max_length=254)
     absender_name: str = Field(default="Markentrix", max_length=100)
+    absender_admin: str = Field(default="", max_length=254)
+    absender_rechnung: str = Field(default="", max_length=254)
 
 
 @router.put("/smtp")
@@ -40,6 +43,9 @@ def smtp_speichern(data: SmtpIn, user: dict = Depends(require_admin)):
         raise HTTPException(400, "Unbekannte Verschlüsselung.")
     if not EMAIL_RE.match(data.absender.strip()):
         raise HTTPException(400, "Die Absender-Adresse ist ungültig.")
+    for f in (data.absender_admin, data.absender_rechnung):
+        if f.strip() and not EMAIL_RE.match(f.strip()):
+            raise HTTPException(400, "Eine der Absender-Adressen ist ungültig.")
     if not config.PORTAL_SECRET:
         raise HTTPException(500, "PORTAL_SECRET fehlt in der .env. Bitte install.sh erneut ausführen.")
     with tx("admin") as cur:
@@ -47,6 +53,8 @@ def smtp_speichern(data: SmtpIn, user: dict = Depends(require_admin)):
         neu = data.model_dump()
         neu["host"] = neu["host"].strip()
         neu["absender"] = neu["absender"].strip()
+        neu["absender_admin"] = neu["absender_admin"].strip()
+        neu["absender_rechnung"] = neu["absender_rechnung"].strip()
         if not neu["passwort"]:
             neu["passwort"] = alt.get("passwort", "")      # leer lassen = unverändert
         einstellungen.schreiben(cur, "smtp", neu)

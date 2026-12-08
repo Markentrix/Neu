@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 import os
 
-from . import config, db, jobs
+from . import config, db, jobs, mailer
 from .routes_admin import router as admin_router
 from .routes_auth import router as auth_router
 from .routes_kunde import router as kunde_router
@@ -101,6 +101,7 @@ FORMULAR_PFADE = ("/api/public/buchung/absagen", "/api/public/abmelden")
 
 @app.middleware("http")
 async def schutz(request: Request, call_next):
+    mailer.ADMIN_AKTION.set(request.url.path.startswith("/api/admin/"))   # Mails aus Admin-Aktionen kommen von der persönlichen Adresse des Inhabers
     # Buchungs-Baustein auf der eigenen Website (markentrix.de): nur die Buchungs-Schnittstellen sind für freigegebene Seiten offen
     herkunft = request.headers.get("origin")
     baustein = bool(herkunft and request.url.path.startswith("/api/public/buchung") and not request.url.path.endswith("/absagen")

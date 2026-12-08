@@ -14,7 +14,10 @@ V.einstellungen = async () => {
       h('div', {}, h('label', {}, 'Verschlüsselung'), select('sicherung', [['starttls', 'STARTTLS (Port 587)'], ['ssl', 'SSL (Port 465)'], ['keine', 'keine']], d.smtp.sicherung)),
       feld('Benutzername', 'benutzer', d.smtp.benutzer, { autocomplete: 'off' }),
       feld(d.smtp.passwort_gesetzt ? 'Passwort (leer lassen = unverändert)' : 'Passwort', 'passwort', '', { type: 'password', autocomplete: 'new-password' }),
-      feld('Absender-Adresse *', 'absender', d.smtp.absender, { type: 'email', required: true, placeholder: 'info@markentrix.de' }), feld('Absender-Name', 'absender_name', d.smtp.absender_name)),
+      feld('Absender-Adresse *', 'absender', d.smtp.absender, { type: 'email', required: true, placeholder: 'info@markentrix.de' }), feld('Absender-Name', 'absender_name', d.smtp.absender_name),
+      feld('Absender bei Mails aus dem Admin-Bereich (an Kunden, Vertriebler)', 'absender_admin', d.smtp.absender_admin, { type: 'email', placeholder: 'Christian.Wien@markentrix.de' }),
+      feld('Absender für Rechnungen und Mahnungen', 'absender_rechnung', d.smtp.absender_rechnung, { type: 'email', placeholder: 'rechnung@markentrix.de' })),
+    h('p', { class: 'small muted' }, 'Die allgemeine Adresse oben (z. B. info@) bleibt für den Website-Check, Nachfass-Mails und automatische Mails. Alle Adressen müssen beim Mail-Anbieter als Absender erlaubt sein (bei Gmail: „Senden als“), sonst setzt der Anbieter die Hauptadresse ein.'),
     h('p', {}, h('button', { class: 'btn' }, 'Speichern')));
   const t = h('input', { type: 'email', placeholder: 'Testmail an …', style: 'max-width:280px' });
   const ft = h('div', { class: 'row' }, t, knopf('Testmail senden', async () => { try { await api('/api/admin/einstellungen/testmail', { method: 'POST', body: { an: t.value } }); melde(m1, 'Testmail wurde versendet.', 'ok'); } catch (x) { fehler(m1, x); } }));

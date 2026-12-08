@@ -20,7 +20,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 54 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
-| `mailer` | 1 | 541 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 52 weitere |
+| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 53 weitere |
 | `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 1 weitere |
 | `mailqualitaet` | 1 | 61 | `mailer`, `routes_mailqualitaet` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
@@ -268,7 +268,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
 | `routes_kundengesundheit` | 3 | 89 | `main` |
 | `routes_kundenwerkzeuge` | 3 | 269 | `main` |
-| `routes_mailfreigabe` | 3 | 114 | `main` |
+| `routes_mailfreigabe` | 3 | 115 | `main` |
 | `routes_onboarding` | 3 | 131 | `main` |
 | `routes_sla` | 3 | 43 | `main` |
 | `routes_telefon` | 3 | 210 | `main` |
@@ -288,7 +288,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 | `routes_admin` | 3 | 544 | `main`, `routes_verwaltung` |
 | `routes_betriebplus` | 3 | 543 | `main` |
 | `routes_dashboard` | 3 | 291 | `jobs`, `main` |
-| `routes_einstellungen` | 3 | 195 | `main` |
+| `routes_einstellungen` | 3 | 203 | `main` |
 | `routes_leistungsfreigabe` | 3 | 89 | `main` |
 | `routes_nutzung` | 3 | 52 | `jobs`, `main` |
 | `routes_plattformstatus` | 3 | 182 | `main` |
@@ -305,5 +305,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
 | `jobs` | 4 | 1368 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 395 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 396 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

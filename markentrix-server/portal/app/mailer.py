@@ -1,4 +1,5 @@
 """E-Mail-Versand über den eigenen SMTP-Zugang (Einstellungen im Admin-Bereich)."""
+import contextvars
 import re
 import smtplib
 import ssl
@@ -11,6 +12,43 @@ from .db import tx
 
 
 _LOGO: list = []
+ADMIN_AKTION = contextvars.ContextVar("mk_mail_admin", default=False)   # True: die Mail wird gerade durch eine Admin-Aktion ausgelöst (Anfrage unter /api/admin/)
+STANDARD_ADMIN = "Christian.Wien@markentrix.de"
+STANDARD_RECHNUNG = "rechnung@markentrix.de"
+
+
+def _block(cur_firma: dict, zeilen: list[str], adresse: str) -> str:
+    anschrift = ", ".join(x for x in (cur_firma.get("strasse"), " ".join(y for y in (cur_firma.get("plz"), cur_firma.get("ort")) if y)) if x)
+    tel = cur_firma.get("telefon")
+    return "\n".join(zeilen + [x for x in (anschrift, ("Telefon: " + tel) if tel else "", adresse) if x])
+
+
+def signatur_anpassen(text: str, firma: dict, adresse: str, art: str, an_admin: bool) -> str:
+    """Ersetzt den Standard-Gruß am Ende durch die Signatur, die zur Absender-Adresse passt: persönlich (Inhaber) bei Admin-Mails,
+    Rechnungswesen bei Rechnungen und Mahnungen. Texte ohne Standard-Gruß bleiben unverändert."""
+    for alt in ("Ihr Markentrix-Team", "Dein Markentrix-Team"):
+        i = text.rfind(alt)
+        if i < 0:
+            continue
+        name = firma.get("name") or "Markentrix"
+        if art in ("rechnung", "mahnung"):
+            neu = _block(firma, [f"Ihr {name}-Team", "Rechnungswesen"], adresse)
+        elif an_admin:
+            neu = _block(firma, ["Christian Wien", name], adresse)
+        else:
+            return text
+        return text[:i] + neu + text[i + len(alt):]
+    return text
+
+
+def absender_waehlen(c: dict, art: str) -> tuple[str, str | None]:
+    """(Adresse, Anzeigename oder None). Rechnungen und Mahnungen: Rechnungs-Adresse. Website-Check und Interessenten-Mails: die allgemeine Absender-Adresse
+    (info@). Sonst, wenn ein Admin die Mail auslöst (an Kunden oder Vertriebler): persönliche Adresse des Inhabers. Alles andere: allgemeine Adresse."""
+    if art in ("rechnung", "mahnung"):
+        return (c.get("absender_rechnung") or STANDARD_RECHNUNG).strip(), "Markentrix Rechnungen"
+    if art != "lead" and ADMIN_AKTION.get():
+        return (c.get("absender_admin") or STANDARD_ADMIN).strip(), "Christian Wien"
+    return c["absender"], None
 
 
 def _markentrix_logo():
@@ -54,7 +92,7 @@ def senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | No
     if automatisch and art == "erinnerung" and verlauf.erinnerung_gesperrt(an, kunden_id, lead_id):
         verlauf.notieren(an, betreff, art, False, "nicht gesendet: Obergrenze für Erinnerungen erreicht", kunden_id, lead_id, uebersprungen=True)
         return False, "Nicht gesendet: Obergrenze für Erinnerungen erreicht."
-    ok, grund = _senden(an, betreff, text, anhang, reply_to, von_name, vorlage, html)
+    ok, grund = _senden(an, betreff, text, anhang, reply_to, von_name, vorlage, html, art)
     if grund != "E-Mail-Versand ist noch nicht eingerichtet.":
         zustellung.protokoll(kunden_id, art, an, ok, grund)
         verlauf.notieren(an, betreff, art, ok, grund, kunden_id, lead_id)
@@ -63,20 +101,24 @@ def senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | No
 
 
 def _senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | None = None, reply_to: str | None = None,
-            von_name: str | None = None, vorlage: dict | None = None, html: tuple[str, bytes | None] | None = None) -> tuple[bool, str]:
+            von_name: str | None = None, vorlage: dict | None = None, html: tuple[str, bytes | None] | None = None, art: str = "system") -> tuple[bool, str]:
     try:
         with tx("system") as cur:
             c = einstellungen.lesen(cur, "smtp")
         if not (c.get("host") and c.get("absender")):
             return False, "E-Mail-Versand ist noch nicht eingerichtet."
         msg = EmailMessage()
-        msg["From"] = formataddr((von_name or c.get("absender_name") or "Markentrix", c["absender"]))
+        von_adr, anzeige = absender_waehlen(c, art)
+        if von_adr != c["absender"]:
+            with tx("system") as cur:
+                text = signatur_anpassen(text, einstellungen.lesen(cur, "firma") or {}, von_adr, art, art not in ("rechnung", "mahnung"))
+        msg["From"] = formataddr((von_name or anzeige or c.get("absender_name") or "Markentrix", von_adr))
         if reply_to:
             msg["Reply-To"] = reply_to
         msg["To"] = an
         msg["Subject"] = re.sub(r"[\r\n]+", " ", betreff)   # Zeilenumbrüche (z. B. in Namen) dürfen den Versand nie verhindern
         msg["Date"] = formatdate(localtime=True)
-        msg["Message-ID"] = make_msgid(domain=c["absender"].split("@")[-1])
+        msg["Message-ID"] = make_msgid(domain=von_adr.split("@")[-1])
         for k, v in mailqualitaet.kopfzeilen(text).items():   # Lead-Mails mit Abmeldelink: List-Unsubscribe + One-Click
             msg[k] = v
         if html:   # eigenes Layout (z. B. Funnel-Mails im Markentrix-CI)
@@ -188,7 +230,7 @@ def beleg(an: str, art: str, nummer: str, name: str | None, pdf_bytes: bytes, da
     text = (f"{hallo}\n\nanbei erhalten Sie die Rechnung {nummer}." + (f"\nBitte überweisen Sie den Betrag bis zum {faellig:%d.%m.%Y}." if faellig else "")
             + ("\n\nDie Rechnungsdaten sind im PDF zusätzlich maschinenlesbar enthalten (E-Rechnung im Format ZUGFeRD), Ihre Buchhaltung kann sie direkt einlesen." if b"factur-x.xml" in pdf_bytes else "") +
             "\n\nBei Fragen melden Sie sich gern." + SIGNATUR)
-    return senden(an, f"Rechnung {nummer}", _mit(text, zusatz), [(dateiname, pdf_bytes, "application/pdf")] + ([agb_pdf] if agb_pdf else []))
+    return senden(an, f"Rechnung {nummer}", _mit(text, zusatz), [(dateiname, pdf_bytes, "application/pdf")] + ([agb_pdf] if agb_pdf else []), art="rechnung")
 
 
 def lead_angebot(an: str, name: str | None, firma: str, nummer: str, pdf_bytes: bytes, dateiname: str, gueltig, link: str, absender: str, erinnerung: bool = False, termine: str = "") -> tuple[bool, str]:
@@ -436,7 +478,7 @@ def mahn_text(titel: str, nummer: str, name: str | None = None) -> str:
 
 
 def mahnung(an: str, titel: str, nummer: str, pdf_bytes: bytes, dateiname: str, text: str | None = None, name: str | None = None) -> tuple[bool, str]:
-    return senden(an, f"{titel} zu Rechnung {nummer}", text or mahn_text(titel, nummer, name), (dateiname, pdf_bytes, "application/pdf"))
+    return senden(an, f"{titel} zu Rechnung {nummer}", text or mahn_text(titel, nummer, name), (dateiname, pdf_bytes, "application/pdf"), art="mahnung")
 
 
 # ---------------------------------------------------------------- Zusammenarbeit (Nachrichten, Freigaben, Aufgaben)

@@ -940,3 +940,8 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - Ohne Bestätigung gesperrt: Übungsmodus (Testanruf) und das Abnehmen des Probeanrufs durch den Admin. Für echte Leads nur bei eingeschalteter Startsperre (Standard aus).
 - Text pflegen: Admin → Vertrieb → Karte „Verpflichtung“. Eine Textänderung erhöht die Fassung, alle müssen neu bestätigen.
 - Der Text ist ein Entwurf (KI-unterstützt): Anwalt prüfen lassen, dabei auch den Widerspruch AVV (Weisungsbindung) gegen Handelsvertretervertrag §11 klären. Test: t230.
+
+## Absender-Adressen und Signaturen
+- Mails aus Admin-Aktionen (an Kunden, Vertriebler): Absender `Christian.Wien@markentrix.de`, Signatur „Christian Wien / Markentrix / Anschrift / Adresse“.
+- Rechnungen und Mahnungen: `rechnung@markentrix.de`, Signatur „Rechnungswesen“. Website-Check, Nachfassen, automatische Mails: allgemeine Adresse (info@), Signatur „Ihr Markentrix-Team“.
+- Einstellbar unter Admin → Einstellungen → E-Mail. Die Adressen müssen beim Mail-Anbieter als Absender erlaubt sein (Gmail: „Senden als“), sonst ersetzt der Anbieter sie durch die Hauptadresse. Test: t231.
