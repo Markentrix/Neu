@@ -488,7 +488,7 @@ input[type=range]:focus-visible{outline:3px solid var(--blue);outline-offset:4px
 
 /* ─── 19. Demo-Karten (Beispieldarstellungen) ───────────────────────────── */
 .demo{position:relative;border:1px solid var(--border);border-radius:8px;background:var(--soft);padding:14px;font-size:.86rem;line-height:1.5;display:flex;flex-direction:column;gap:10px}
-.demo .demo-tag{position:absolute;top:10px;right:10px;font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#FFFFFF;border:1px solid var(--border);padding:3px 8px;border-radius:4px}
+.demo .demo-tag{position:absolute;top:10px;right:10px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#FFFFFF;border:1px solid var(--border);padding:3px 8px;border-radius:4px}
 .bubble{background:#FFFFFF;border:1px solid var(--border);border-radius:8px;padding:10px 13px;max-width:85%}
 .bubble .who{font-size:0.8125rem;color:var(--muted);margin-bottom:3px}
 .bubble--ai{align-self:flex-end;background:rgba(4,82,104,.10);border-color:rgba(4,82,104,.35)}
@@ -2577,3 +2577,13 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .hero-rr .field{margin-bottom:10px}
 .hero-rr .check{font-size:.875rem}
 .hero-rr h2{margin:0 0 6px;font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem)}
+
+/* Mobil: Links ohne eigene Klasse erreichen mindestens 24 px Tippfläche (Abstand nach oben und unten, ohne den Textfluss zu verändern) */
+@media (max-width:720px){main a:not([class]){padding-block:2px}.price-setup a,.price-limit a{display:inline-block;padding-block:2px}}
+
+/* Rückruf im Termin-Dialog: zweiter Weg, falls kein Termin buchbar ist */
+.modal-rr{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.modal-rr-h{font-size:1.15rem;margin:0 0 4px}
+.modal-rr .check{font-size:.875rem}
+@media (max-width:720px){h1{hyphens:auto;-webkit-hyphens:auto}}
+.modal-box .eyebrow{display:block;padding-right:48px}
