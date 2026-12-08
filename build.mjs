@@ -404,13 +404,11 @@ function sectorPage(s) {
   const rest = list.filter((x) => !feat.includes(x));
   const others = sectors.filter((x) => x.id !== s.id);
   const body = `${pageHero({ kicker: 'Leistungen', title: s.title.replace(' Dienstleistungen', '<br>Dienstleistungen'), sub: s.sub, img: s.pageImg, crumbs: [['leistungen/', 'Leistungen'], [`leistungen/${s.id}/`, s.short]], tall: true })}
-<section class="sec intro">
-  <div class="wrap intro__grid">
-    <h2 class="display" data-split>${s.introTitle}</h2>
-    <div>
-      <p class="lead" data-reveal>${s.intro}</p>
-      ${s.ral ? `<div class="ral" data-reveal><img src="{root}assets/img/ral-guetezeichen.png" width="200" height="400" alt="RAL Gütezeichen Wald- und Landschaftspflege" loading="lazy"><p><strong>Zertifiziert nach</strong><br>GZ 224/1 Holzernte<br>GZ 224/3 Waldverjüngung</p></div>` : ''}
-    </div>
+<section class="say say--page say--sector">
+  <div class="wrap">
+    <p class="say__text" data-split>${s.introTitle}</p>
+    <p class="say__sub" data-reveal>${s.intro}</p>
+    ${s.ral ? `<div class="ral" data-reveal><img src="{root}assets/img/ral-guetezeichen.png" width="200" height="400" alt="RAL Gütezeichen Wald- und Landschaftspflege" loading="lazy"><p><strong>Zertifiziert nach</strong><br>GZ 224/1 Holzernte<br>GZ 224/3 Waldverjüngung</p></div>` : ''}
   </div>
 </section>
 <section class="sec sec--flush">
@@ -423,10 +421,7 @@ function sectorPage(s) {
     </div>
   </div>
 </section>
-<figure class="pband">
-  ${pic(s.bandImg, { sizes: '100vw', attrs: 'data-parallax="0.14"' })}
-  <figcaption class="wrap"><span class="label label--light"><span class="label__dot"></span>${s.short}</span><strong class="display" data-split>${s.sub}</strong></figcaption>
-</figure>
+<figure class="say__img say__img--solo" data-reveal="clip">${pic(s.bandImg, { sizes: '100vw' })}<figcaption>${altFor(s.bandImg)}</figcaption></figure>
 <section class="sec cross">
   <div class="wrap">
     ${label('Weitere Bereiche')}
@@ -457,7 +452,18 @@ function servicePage(x, i, list) {
   const secs = x.sections.map((sec, n) => ({ ...sec, id: sec.title ? slugify(sec.title) : 'ueberblick', label: sec.title || 'Überblick', n }));
   const prev = list[(i - 1 + list.length) % list.length];
   const next = list[(i + 1) % list.length];
+  const norm = (t) => t.replace(/[^a-zäöüß]/gi, '').toLowerCase();
+  if (secs[0] && secs[0].paras[0] && norm(secs[0].paras[0]) === norm(x.teaser)) secs[0] = { ...secs[0], paras: secs[0].paras.slice(1) };
+  const wide = x.gallery[0];
+  const rest = x.gallery.slice(1);
   const body = `${pageHero({ kicker: s.short, title: x.title, sub: x.sub === x.title ? '' : x.sub, img: x.hero, crumbs: [['leistungen/', 'Leistungen'], [`leistungen/${s.id}/`, s.short], [x.path, x.title]], tall: true })}
+<section class="say say--page">
+  <div class="wrap">
+    <p class="say__text${x.teaser.length > 95 ? ' say__text--long' : ''}" data-split>${x.teaser}</p>
+    <a class="tlink" href="{root}kontakt/#anfrage" data-reveal>Einsatz anfragen ${ARROW}</a>
+  </div>
+  ${wide ? `<figure class="say__img" data-reveal="clip">${pic(wide, { sizes: '100vw' })}<figcaption>${altFor(wide)}</figcaption></figure>` : ''}
+</section>
 <section class="sec svc">
   <div class="wrap svc__grid">
     <aside class="svc__aside">
@@ -468,15 +474,14 @@ function servicePage(x, i, list) {
       ${secs.map((q) => `
       <section class="svc__sec" id="${q.id}">
         ${q.title ? `<h2 class="display" data-split>${esc(q.title)}</h2>` : ''}
-        ${paras(q.paras, true)}
+        ${paras(q.paras, false)}
         ${q.cards.length ? `<div class="mcards">${q.cards.map(mcard).join('')}</div>` : ''}
         ${q.links.length ? `<ul class="xlinks">${q.links.map((l) => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul>` : ''}
       </section>`).join('')}
-      <div data-reveal>${btn('{root}kontakt/', 'Kontakt aufnehmen', 'dark')}</div>
     </div>
   </div>
 </section>
-${gallery(x.gallery, 'Im Einsatz')}
+${gallery(rest, 'Im Einsatz')}
 <nav class="pn" aria-label="Weitere Leistungen">
   <a class="pn__item" href="{root}${prev.path}"><span class="label label--light">Vorherige Leistung</span><strong class="display">${prev.title}</strong></a>
   <a class="pn__item pn__item--next" href="{root}${next.path}"><span class="label label--light">Nächste Leistung</span><strong class="display">${next.title}</strong></a>
