@@ -907,3 +907,11 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - E-Rechnung: Jede ausgestellte Rechnung bekommt das ZUGFeRD-XML im PDF. Ausstellen ist ohne vollständige Kundenanschrift gesperrt, fehlen Firmendaten für die E-Rechnung, steht eine Warnung im Hinweis. Abzüge (Anzahlung, Rabatt) gehen als negative Menge mit positivem Einzelpreis (EN 16931, BR-27).
 - **Nicht geprüft:** Ein externer Validator (KoSIT/Mustang) lief hier nicht. Bitte einmal eine echte Schlussrechnung als XML durch einen Validator laufen lassen, bevor sie an Kunden geht.
 - Tests: t220.
+
+## Mail-Qualität, Start aus dem Angebot, Geld im Blick (Dezember 2026)
+- **Abmelde-Kopfzeile:** `mailqualitaet.kopfzeilen` setzt in `mailer._senden` `List-Unsubscribe` und `List-Unsubscribe-Post` (One-Click, RFC 8058), wenn der Text den Abmeldelink `/api/public/abmelden?t=…` enthält (Lead- und Funnel-Mails). `POST /api/public/abmelden` nimmt den Token auch aus der Adresse. Nur bei https (lokal auch http).
+- **Inhaltsprüfung:** Einstellungen → „Mail-Inhalt prüfen“ (`routes_mailqualitaet.py`): Link-Verkürzer, fremde Links, Anhang in Erstmails, Werbewörter, Betreff, Abmeldelink. Orientierung, kein Garant.
+- **DMARC-Bericht (Google, 07.12.2026):** 23 Mails, SPF und DKIM bestanden, Richtlinie `p=none`. Authentifizierung ist also nicht die Ursache; Inhalt und Reputation sind die Kandidaten. Später `p=quarantine` mit `rua`-Adresse erwägen.
+- **Start aus dem Angebot:** `angebotsstart.py`, Knopf am angenommenen Angebot. Anzahlung als Entwurf, Wartungsplan inaktiv (Monatspreis mal Intervall, optional Laufzeit), Aufgaben. Alles oder nichts.
+- **Geld im Blick:** `geldblick.py`, Seite `#geldimblick` (Recht „finanzen“). Nur Lesen.
+- Tests: t221, t222, t223.

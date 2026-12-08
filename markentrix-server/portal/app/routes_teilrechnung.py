@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import angebotsstart, teilrechnung, zahlungen
+from . import angebotsstart, geldblick, teilrechnung, zahlungen
 from .db import tx
 from .routes_belege import _laden
 from .security import audit, require_admin
@@ -115,3 +115,9 @@ def start(bid: str, data: StartIn, user: dict = Depends(require_admin)):
         r = angebotsstart.starten(cur, b, user["email"], data.anzahlung_prozent, data.plan.model_dump() if data.plan else None, [a.model_dump() for a in data.aufgaben])
         audit(cur, user, "angebot_start", b["kunden_id"], {"angebot": b["nummer"], "anzahlung": bool(r["anzahlung_id"]), "plan": bool(r["plan_id"]), "aufgaben": r["aufgaben"]})
     return r
+
+
+@router.get("/geld-im-blick")
+def geld_im_blick(user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        return geldblick.uebersicht(cur)

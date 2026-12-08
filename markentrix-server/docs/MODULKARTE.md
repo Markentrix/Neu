@@ -168,16 +168,17 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
-| `abo` | 2 | 140 | `jobs`, `planvertrag`, `routes_betriebplus`, `t146.py` und 1 weitere |
+| `abo` | 2 | 140 | `geldblick`, `jobs`, `planvertrag`, `routes_betriebplus` und 2 weitere |
 | `angebotpdf` | 2 | 175 | `belege` |
 | `angebotserinnerung` | 2 | 253 | `jobs`, `main`, `routes_belege`, `routes_leadangebot` |
 | `angebotsfluss` | 2 | 38 | `routes_belege`, `routes_leadangebot` |
 | `angebotsgrund` | 2 | 51 | `main`, `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
-| `angebotsstart` | 2 | 53 | `routes_teilrechnung` |
+| `angebotsstart` | 2 | 52 | `routes_teilrechnung` |
 | `angebotsvorlagen` | 2 | 98 | `routes_belege` |
-| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 9 weitere |
+| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 10 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
+| `geldblick` | 2 | 86 | `routes_teilrechnung` |
 | `planvertrag` | 2 | 101 | `abo`, `angebotsstart`, `routes_planvertrag` |
 | `preisaenderung` | 2 | 258 | `jobs`, `main` |
 | `quittung` | 2 | 26 | `routes_sitedienste` |
@@ -204,7 +205,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_provision` | 3 | 248 | `main` |
 | `routes_signatur` | 3 | 375 | `jobs`, `main` |
 | `routes_suche` | 3 | 57 | `main` |
-| `routes_teilrechnung` | 3 | 117 | `main` |
+| `routes_teilrechnung` | 3 | 123 | `main` |
 | `routes_terminvorschlag` | 3 | 238 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
 | `routes_zahlung` | 3 | 312 | `jobs`, `main`, `t25.py` |
@@ -219,7 +220,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv` |
 | `offboarding` | 2 | 184 | `routes_betriebplus`, `routes_offboarding` |
-| `rechtstexte` | 2 | 75 | `abo`, `angebotserinnerung`, `belege`, `berichte` und 16 weitere |
+| `rechtstexte` | 2 | 75 | `abo`, `angebotserinnerung`, `belege`, `berichte` und 17 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_signatur` und 1 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |

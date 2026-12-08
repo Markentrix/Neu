@@ -1888,6 +1888,34 @@
     "„Laufzeit“ am Plan: Beginn und Monate. Ohne Verlängerung endet der Plan am letzten Tag der Laufzeit, mit Verlängerung beginnt automatisch die nächste, außer der Kunde hat gekündigt. 60 Tage vor dem Ende bekommst du eine Meldung.",
     "„Preisänderung“: Prozent und Stichtag vormerken, dann „Freigeben“. Erst danach gilt der neue Preis für Rechnungen ab dem Stichtag. Der Kunde bekommt keine automatische Mitteilung; Ankündigung und Vertragsgrundlage prüfst du vorher."
    ]
+  },
+  {
+   "t": "Start aus dem angenommenen Angebot",
+   "k": "start angebot angenommen anzahlung wartungsplan aufgaben assistent",
+   "wo": "Angebot → Start aus dem Angebot",
+   "s": [
+    "Beim angenommenen Angebot „Start aus dem Angebot“ wählen. Vier Schritte: Anzahlung in Prozent, Wartungsplan aus den monatlichen Positionen, Aufgaben, Prüfen.",
+    "Es entsteht nur Vorbereitetes: die Anzahlungsrechnung als Entwurf, der Wartungsplan inaktiv, dazu Aufgaben. Nichts wird versendet oder abgerechnet, bis du es selbst ausstellst bzw. den Plan einschaltest.",
+    "Wenn ein Schritt nicht geht (z. B. Plan ohne monatliche Positionen), wird nichts angelegt."
+   ]
+  },
+  {
+   "t": "Geld im Blick",
+   "k": "geld im blick offene forderungen überfällig anzahlung schlussrechnung vertrag läuft aus wartungsumsatz",
+   "wo": "Geld → Geld im Blick",
+   "s": [
+    "Eine Seite für alles, was mit Geld Aufmerksamkeit braucht: offene und überfällige Rechnungen (nach Teilzahlungen), Anzahlungen ohne Schlussrechnung, angenommene Angebote ohne Rechnung, Verträge, die in 90 Tagen enden, und der laufende Wartungsumsatz mit den geplanten Rechnungen der nächsten 6 Monate.",
+    "Die Seite zeigt nur an. Mit „Öffnen“ kommst du direkt zum Beleg oder Kunden."
+   ]
+  },
+  {
+   "t": "Mail-Inhalt prüfen und Abmeldung",
+   "k": "spam abmelden list-unsubscribe mail prüfen link verkürzer",
+   "wo": "Einstellungen → Mail-Inhalt prüfen",
+   "s": [
+    "Text einer Werbe-, Nachfass- oder Erstmail einfügen und prüfen lassen: Link-Verkürzer, fremde Links, Anhang in Erstmails, Werbewörter, fehlender Abmeldelink.",
+    "Mails an Leads mit Abmeldelink bekommen automatisch die technische Abmelde-Kopfzeile (Ein-Klick-Abmeldung). Das gilt nicht für normale Systemmails."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",

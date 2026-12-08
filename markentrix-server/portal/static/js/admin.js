@@ -8,6 +8,7 @@ import { kundeDetail } from './admin/kunden.js';
 import { leadDetail, partnerDetail, modus as anrufmodus } from './admin/vertrieb.js';
 import './admin/start.js';
 import './admin/monatsabschluss.js';
+import './admin/geldimblick.js';
 import './admin/kunden.js';
 import './admin/verwaltung.js';
 import './admin/einstellungen.js';
