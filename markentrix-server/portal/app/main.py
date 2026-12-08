@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 import os
 
-from . import config, db, jobs, mailer
+from . import config, db, jobs, mailer, wartung
 from .routes_admin import router as admin_router
 from .routes_auth import router as auth_router
 from .routes_kunde import router as kunde_router
@@ -122,6 +122,9 @@ async def schutz(request: Request, call_next):
             origin = None
         if origin and not baustein and urlparse(origin).netloc != urlparse(config.BASE_URL).netloc and urlparse(origin).netloc != request.headers.get("host"):
             return JSONResponse({"detail": "Ungültige Herkunft."}, status_code=403)
+    pause = await run_in_threadpool(wartung.sperrt, request.url.path) if request.url.path.startswith("/api/") else None
+    if pause:
+        return JSONResponse({"detail": pause, "wartung": True}, status_code=503, headers={"Retry-After": "300"})
     r = await call_next(request)
     r.headers.update(cors)
     if "Content-Security-Policy" not in r.headers:   # einzelne Seiten (Funnel mit Messung) setzen eine eigene, erweiterte Richtlinie
@@ -287,6 +290,8 @@ app.include_router(routes_kundenrechnung.router)
 app.include_router(routes_mailqualitaet.router)
 app.include_router(routes_sla.router)
 app.include_router(routes_datenpanne.router)
+app.include_router(wartung.public)
+app.include_router(wartung.admin)
 app.include_router(routes_gobd.router)
 app.include_router(routes_abnahme.admin)
 app.include_router(routes_abnahme.kunde)

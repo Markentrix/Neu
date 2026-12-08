@@ -71,5 +71,7 @@ function paketZeile(p, d) {
 export async function paketeKarte() {
   const d = await api('/api/admin/pakete'), m = h('div');
   return h('div', { class: 'stack' }, m, neuesPaket(d, m),
-    h('div', { class: 'card' }, h('h2', {}, 'Alle Pakete'), h('p', { class: 'small muted' }, 'Eigene Pakete stehen oben. Gebuchte Pakete lassen sich nicht löschen, nur ausblenden; bestehende Buchungen behalten Preis und Leistungen.'), d.pakete.map((p) => paketZeile(p, d))));
+    h('div', { class: 'card' }, h('h2', {}, 'Alle Pakete'), h('p', { class: 'small muted' }, 'Eigene Pakete stehen oben. Gebuchte Pakete lassen sich nicht löschen, nur ausblenden; bestehende Buchungen behalten Preis und Leistungen.'), d.pakete.filter((p) => p.aktiv).map((p) => paketZeile(p, d)),
+      d.pakete.some((p) => !p.aktiv) ? h('details', { style: 'margin-top:14px' }, h('summary', {}, h('b', {}, 'Archiv: ausgeblendete (alte) Pakete (' + d.pakete.filter((p) => !p.aktiv).length + ')')),
+        h('p', { class: 'small muted' }, 'Diese Pakete sind für neue Angebote nicht sichtbar. Bestehende Buchungen behalten Preis und Leistungen. Nie gebuchte eigene Pakete lassen sich dort löschen.'), d.pakete.filter((p) => !p.aktiv).map((p) => paketZeile(p, d))) : ''));
 }

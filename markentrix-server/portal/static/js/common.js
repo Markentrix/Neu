@@ -112,6 +112,7 @@ export async function api(path, opt = {}) {
   try { d = await r.json(); } catch (e) { /* leer */ }
   if (r.ok && o.method === 'GET' && offlineErlaubt && OFFLINE_LESEN.test(path) && d) cacheSchreiben(path, d);
   if (r.status === 401 && !opt.leise && !path.includes('/login')) { location.href = '/'; throw new Error('Bitte neu anmelden.'); }
+  if (r.status === 503 && d && d.wartung) { wartungSperre(d.detail); throw new Error(d.detail); }
   if (!r.ok) {
     let t = d && d.detail;
     if (Array.isArray(t)) t = 'Bitte die Eingaben prüfen.';
@@ -1088,3 +1089,24 @@ export function appStil(opt = {}) {
     }
   }).observe(root, { childList: true });
 }
+
+// Wartung: Hinweisband (geplant oder laufend) und Sperrseite für Kunden und Vertrieb
+function wartungSperre(text) {
+  if (document.getElementById('wartung-sperre')) return;
+  const d = h('div', { id: 'wartung-sperre', role: 'alert', style: 'position:fixed;inset:0;z-index:99999;background:#0b1f2a;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center' },
+    h('div', { style: 'max-width:480px' }, h('h1', {}, 'Wartung'), h('p', {}, text || 'Das Portal wird gerade gewartet.'), h('p', {}, h('button', { type: 'button', class: 'btn', onclick: () => location.reload() }, 'Erneut versuchen'))));
+  document.body.appendChild(d);
+}
+async function wartungHinweis() {
+  try {
+    const r = await fetch('/api/public/wartung', { headers: { 'X-MK': '1' }, credentials: 'same-origin' });
+    if (!r.ok) return;
+    const w = await r.json();
+    if (!w.aktiv && !w.text) return;
+    const ab = w.ab ? new Date(w.ab) : null;
+    if (!w.aktiv && ab && ab.getTime() < Date.now() - 6 * 3600 * 1000) return;   // alter Hinweis ohne Wartung: nicht mehr zeigen
+    const t = (w.aktiv ? 'Wartung läuft: ' : 'Geplante Wartung' + (ab ? ' am ' + ab.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : '') + ': ') + (w.text || 'Kurze Unterbrechung möglich.');
+    document.body.prepend(h('div', { role: 'status', id: 'wartung-band', style: 'background:#fff3cd;color:#5c4400;padding:8px 14px;text-align:center;font-size:14px' }, t));
+  } catch (e) { /* Hinweis ist nur ein Zusatz */ }
+}
+if (typeof document !== 'undefined' && !location.pathname.startsWith('/f/')) setTimeout(wartungHinweis, 300);
