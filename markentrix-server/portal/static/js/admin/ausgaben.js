@@ -13,7 +13,13 @@ async function dateiVorbereiten(datei) {
     for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     return { typ: 'application/pdf', daten: btoa(s) };
   }
-  if (!/^image\//.test(datei.type)) throw new Error('Bitte ein Foto, einen Screenshot oder ein PDF wählen.');
+  if (/\.xml$/i.test(datei.name) || /xml/.test(datei.type)) {
+    if (datei.size > 2000000) throw new Error('Die XML-Datei ist größer als 2 MB.');
+    const buf = new Uint8Array(await datei.arrayBuffer()); let s = '';
+    for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return { typ: 'application/xml', daten: btoa(s) };
+  }
+  if (!/^image\//.test(datei.type)) throw new Error('Bitte ein Foto, einen Screenshot, ein PDF oder eine E-Rechnung (XML) wählen.');
   return { typ: 'image/jpeg', daten: await bildVorbereiten(datei) };
 }
 
@@ -23,7 +29,7 @@ function belegDialog(nachSpeichern) {
   const feld = (name, label, attrs = {}) => h('label', { class: 'small' }, label, h('input', { name, ...attrs }));
   const kat = h('select', { name: 'kategorie', 'aria-label': 'Kategorie' }, Object.entries(KAT).map(([k, v]) => h('option', { value: k }, v)));
   const satz = h('select', { name: 'ust_satz', 'aria-label': 'Steuersatz' }, ['19', '7', '0'].map(x => h('option', { value: x }, x + ' %')));
-  const wahl = /** @type {HTMLInputElement} */ (h('input', { type: 'file', accept: 'image/*,application/pdf', 'aria-label': 'Beleg wählen' }));
+  const wahl = /** @type {HTMLInputElement} */ (h('input', { type: 'file', accept: 'image/*,application/pdf,.xml,text/xml,application/xml', 'aria-label': 'Beleg wählen' }));
   wahl.onchange = async () => {
     const d = wahl.files && wahl.files[0]; if (!d) return;
     melde(m, 'Der Beleg wird gelesen …', 'info');
@@ -36,7 +42,7 @@ function belegDialog(nachSpeichern) {
       m.replaceChildren(h('div', { class: 'msg ok' }, r.info), r.hinweis ? h('div', { class: 'msg info' }, 'Achtung: ' + r.hinweis) : '');
     } catch (x) { m.replaceChildren(h('div', { class: 'msg err' }, x.message + ' Du kannst die Angaben auch von Hand eintragen, die Datei wird trotzdem mit gespeichert.')); }
   };
-  f.append(h('label', { class: 'small' }, 'Beleg (Foto, Screenshot oder PDF) – wird automatisch gelesen', wahl),
+  f.append(h('label', { class: 'small' }, 'Beleg (Foto, Screenshot, PDF oder E-Rechnung als XML) – wird automatisch gelesen. E-Rechnungen werden exakt ausgelesen.', wahl),
     feld('lieferant', 'Lieferant', { required: true, maxlength: 200 }), feld('datum', 'Rechnungsdatum', { type: 'date', required: true }), feld('belegnummer', 'Belegnummer', { maxlength: 60 }),
     feld('bezeichnung', 'Wofür?', { maxlength: 200 }), feld('brutto', 'Bruttobetrag in Euro', { required: true, inputmode: 'decimal' }),
     h('label', { class: 'small' }, 'Steuersatz', satz), h('label', { class: 'small' }, 'Kategorie', kat), feld('bezahlt_am', 'Bezahlt am (leer = noch offen)', { type: 'date' }),

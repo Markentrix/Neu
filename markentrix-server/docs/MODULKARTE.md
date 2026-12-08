@@ -178,6 +178,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `angebotsvorlagen` | 2 | 98 | `routes_belege` |
 | `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 10 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
+| `erechnung_lesen` | 2 | 129 | `routes_ausgaben` |
 | `geldblick` | 2 | 86 | `routes_teilrechnung` |
 | `planvertrag` | 2 | 101 | `abo`, `angebotsstart`, `routes_planvertrag` |
 | `preisaenderung` | 2 | 258 | `jobs`, `main` |
@@ -192,7 +193,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_agb` | 3 | 126 | `main` |
 | `routes_angebotsplus` | 3 | 125 | `main` |
 | `routes_angebottermin` | 3 | 129 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
-| `routes_ausgaben` | 3 | 181 | `main` |
+| `routes_ausgaben` | 3 | 186 | `main` |
 | `routes_belege` | 3 | 540 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
 | `routes_belegexport` | 3 | 182 | `main` |
 | `routes_kontakte` | 3 | 78 | `main` |

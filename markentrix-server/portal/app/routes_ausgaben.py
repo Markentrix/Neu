@@ -8,18 +8,18 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from psycopg import errors
 
-from . import einstellungen, ki
+from . import einstellungen, erechnung_lesen, ki
 from .db import tx
 from .security import audit, rate_limit, require_admin
 
 router = APIRouter(prefix="/api/admin")
-MAGIE = {"image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG", "image/webp": b"RIFF", "application/pdf": b"%PDF"}
+MAGIE = {"image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG", "image/webp": b"RIFF", "application/pdf": b"%PDF", "application/xml": b"<"}
 MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 KATEGORIEN = ki.KATEGORIEN
 
 
 class DateiIn(BaseModel):
-    typ: str = Field(pattern="^(image/(jpeg|png|webp)|application/pdf)$")
+    typ: str = Field(pattern="^(image/(jpeg|png|webp)|application/(pdf|xml))$")
     daten: str = Field(min_length=100, max_length=7_500_000)   # Base64, ca. 5 MB
 
 
@@ -45,7 +45,12 @@ def _cent(text) -> int | None:
 def lesen(d: DateiIn, user: dict = Depends(require_admin)):
     """Liest einen Beleg mit der KI und liefert Vorschläge. Es wird nichts gespeichert: erst nach Prüfung durch das Büro."""
     rate_limit("belegbild:" + str(user["id"]), 100, 86400)
-    _bytes(d)
+    roh = _bytes(d)
+    e = erechnung_lesen.lesen(roh) if d.typ in ("application/pdf", "application/xml") else None
+    if e:   # E-Rechnung: exakt aus dem XML, ohne KI
+        return {**e, "quelle": "e-rechnung", "info": "Aus der E-Rechnung (XML) gelesen, nicht geschätzt. Bitte trotzdem kurz prüfen. Die Datei wird erst mit „Speichern“ aufbewahrt."}
+    if d.typ == "application/xml":
+        raise HTTPException(422, "Das ist keine lesbare E-Rechnung (XRechnung oder ZUGFeRD). Bitte eine PDF oder ein Foto wählen oder von Hand eintragen.")
     with tx("admin") as cur:
         cfg = einstellungen.lesen(cur, "ki")
     if not cfg.get("api_key"):
@@ -162,7 +167,7 @@ def datei(aid: str, user: dict = Depends(require_admin)):
         raise HTTPException(404, "Beleg nicht gefunden.")
     if not r:
         raise HTTPException(404, "Zu dieser Ausgabe wurde keine Datei hinterlegt.")
-    return Response(bytes(r["daten"]), media_type=r["typ"], headers={"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"})
+    return Response(bytes(r["daten"]), media_type=r["typ"], headers={"Content-Disposition": "attachment" if r["typ"] == "application/xml" else "inline", "X-Content-Type-Options": "nosniff"})
 
 
 @router.get("/ausgaben-ergebnis")
