@@ -2,7 +2,7 @@
 Pflicht sind: Fragebogen und Einführung (nur wo verlangt), Handelsvertretervertrag (außer bei Praktikanten/Testvertrieblern) und Spielregeln gelesen. Alles andere bleibt nur Hinweis."""
 from fastapi import Depends, HTTPException
 
-from . import einstellungen, pruefung
+from . import einstellungen, pruefung, verpflichtung
 from .db import tx
 from .security import require_vertrieb
 
@@ -26,6 +26,8 @@ def offen(cur, pid) -> list[str]:
             fehlt.append("Einführung durcharbeiten")
     if p["vertrag_erforderlich"] and not p["vereinbarung_am"]:
         fehlt.append("Handelsvertretervertrag unterschreiben")
+    if not verpflichtung.ok(cur, pid):
+        fehlt.append("Verpflichtung auf Vertraulichkeit und Datenschutz bestätigen")
     if not p["spielregeln_gelesen_am"]:
         fehlt.append("Spielregeln lesen")
     return fehlt + pruefung.offen(cur, pid)

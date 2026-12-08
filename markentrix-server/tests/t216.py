@@ -25,6 +25,7 @@ e=c.get("/api/vertrieb/einarbeitung").json(); chk("Checkliste zeigt Prüfungssch
 r=c.post("/api/vertrieb/pruefung",json={"antworten":[0]*10}).json(); chk("Schlechte Antworten: nicht bestanden",r["bestanden"] is False and len(r["falsch"])>=5 and "richtig" in r,r)
 r=c.post("/api/vertrieb/pruefung",json={"antworten":[1,2,0,0,2,1,0,1,0,1]}).json(); chk("Richtige Antworten: bestanden",r["bestanden"] is True and r["prozent"]==100,r)
 r=c.get("/api/vertrieb/leads"); chk("Noch Probeanruf offen: 403",r.status_code==403 and "Probeanruf" in r.text,r.text)
+c.post("/api/vertrieb/verpflichtung",json={"name":"Pruef Test","akzeptiert":True})
 chk("Abnehmen",a.post(f"/api/admin/pruefung/{pid}/probeanruf").status_code==200)
 chk("Nach Abnahme frei",c.get("/api/vertrieb/leads").status_code==200)
 u=[p for p in a.get("/api/admin/pruefung").json()["partner"] if p["id"]==pid][0]; chk("Admin sieht Stand",u["wissenstest_versuche"]==2 and u["probeanruf_abgenommen_am"],u)

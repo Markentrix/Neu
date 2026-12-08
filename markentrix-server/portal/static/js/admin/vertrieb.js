@@ -49,7 +49,7 @@ V.vertrieb = async () => {
   const berechnen = h('div', { class: 'card' }, h('h2', {}, 'Provisionen berechnen'), h('p', {}, h('a', { class: 'btn sec small', href: '#monatsabschluss' }, 'Monatsabschluss starten (prüfen, freigeben, Auszahlungsliste)')), h('p', { class: 'small muted' }, 'Rechnet für alle aktiven Vertriebler die laufende Provision des gewählten Monats nach den freigegebenen Regeln. Erst Vorschau ansehen, dann anlegen. Die Vertriebler sehen ihre Beträge sofort im Partnerportal.'), mb,
     h('div', { class: 'row' }, mon, knopf('Vorschau', () => rechne(true)), knopf('Anlegen', () => confirm('Provisionen für ' + mon.value + ' jetzt anlegen?') && rechne(false), 'btn')), erg);
   return h('div', { class: 'stack' }, kopf('Vertriebler', h('span', { class: 'pill ok' }, aktiv + ' aktiv')),
-    await teamKarte(), await (await import('./bewerbungen.js')).bewerbungenKarte(), await (await import('./pruefung.js')).pruefungKarte(),
+    await teamKarte(), await (await import('./bewerbungen.js')).bewerbungenKarte(), await (await import('./pruefung.js')).pruefungKarte(), await (await import('./verpflichtung.js')).verpflichtungKarte(),
     h('div', { class: 'card' }, tabelle([['Name', z => h('a', { href: '#partner/' + z.id }, z.name)], ['Firma', z => z.firma], ['Status', z => pill(z.status)], ['Rolle', z => ({ setter: 'Setter', closer: 'Closer', beides: 'Setter und Closer', leiter: 'Leiter' })[z.unterrolle] || z.unterrolle], ['Portal-Zugang', zugangZelle], ['Kunden', z => z.kunden], ['Offene Leads', z => z.offene_leads], ['Provision offen', z => fmtEuro(z.offen_cent)], ['IBAN', z => z.iban_hinterlegt ? 'ja' : 'nein']], d, 'Noch keine Vertriebler.')),
     berechnen, h('div', { class: 'card' }, h('h2', {}, 'Neuer Vertriebler'), m, f));
 };

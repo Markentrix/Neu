@@ -5,7 +5,7 @@ import re
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from . import einstellungen
+from . import einstellungen, verpflichtung
 from .db import tx
 from .security import audit, require_admin, require_vertrieb
 
@@ -87,5 +87,6 @@ def gelesen(user: dict = Depends(require_vertrieb)):
 @vertrieb.post("/einarbeitung/uebung-gemacht")
 def uebung(user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
+        verpflichtung.pflicht(cur, user["vertriebspartner_id"])
         cur.execute("UPDATE vertriebspartner SET uebung_am = COALESCE(uebung_am, now()) WHERE id=%s", (user["vertriebspartner_id"],))
     return {"ok": True}

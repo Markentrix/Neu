@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import einstellungen, pruefung
+from . import einstellungen, pruefung, verpflichtung
 from .db import tx
 from .security import audit, rate_limit, require_admin, require_vertrieb
 
@@ -67,6 +67,8 @@ def speichern(data: EinstIn, user: dict = Depends(require_admin)):
 @admin.post("/{pid}/probeanruf")
 def abnehmen(pid: str, user: dict = Depends(require_admin)):
     with tx("admin") as cur:
+        if not verpflichtung.ok(cur, pid):
+            raise HTTPException(400, "Der Vertriebler hat die Verpflichtung auf Vertraulichkeit und Datenschutz noch nicht bestätigt. Erst danach kann der Probeanruf abgenommen werden.")
         cur.execute("UPDATE vertriebspartner SET probeanruf_abgenommen_am = coalesce(probeanruf_abgenommen_am, now()), probeanruf_abgenommen_von = %s WHERE id=%s", (user.get("name") or user.get("email"), pid))
         if cur.rowcount == 0:
             raise HTTPException(404, "Vertriebler nicht gefunden.")

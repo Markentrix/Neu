@@ -11,7 +11,7 @@ from psycopg import errors
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
-from . import mailer, pruefung, rechtstexte, startfreigabe, vertraege
+from . import mailer, pruefung, rechtstexte, startfreigabe, verpflichtung, vertraege
 from .db import tx
 from .routes_vertraege import SPALTEN, _basis, _pdf
 from .routes_zusammenarbeit import admin_empfaenger
@@ -219,6 +219,7 @@ def einarbeitung(cur, pid) -> list:
                   {"code": "einfuehrung", "text": "Einführung ins Portal durcharbeiten", "erledigt": bool(p["einfuehrung_am"]), "link": "#einfuehrung"}]
     if p["vertrag_erforderlich"]:
         punkte.append({"code": "vertrag", "text": "Handelsvertretervertrag unterschrieben", "erledigt": bool(p["vereinbarung_am"]), "link": "#vertrag"})
+    punkte.append({"code": "verpflichtung", "text": "Verpflichtung auf Vertraulichkeit und Datenschutz bestätigt", "erledigt": verpflichtung.ok(cur, pid), "link": "#verpflichtung"})
     return punkte + [{"code": "leitfaden", "text": "Telefonleitfaden gelesen", "erledigt": bool(p["leitfaden_gelesen_am"]), "link": "#leitfaden"}, {"code": "spielregeln", "text": "Spielregeln gelesen", "erledigt": bool(p["spielregeln_gelesen_am"]), "link": "#spielregeln"}, {"code": "uebung", "text": "Im Übungsmodus ein Gespräch geübt", "erledigt": bool(p["uebung_am"]), "link": "#uebung"},
             {"code": "zwei_faktor", "text": "Zwei-Faktor-Anmeldung eingerichtet", "erledigt": zf, "link": "#konto"},
             {"code": "iban", "text": "Bankverbindung für die Provision hinterlegt", "erledigt": bool(p["iban_hinterlegt"]), "link": "#konto"},
