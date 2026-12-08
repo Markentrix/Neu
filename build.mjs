@@ -293,7 +293,7 @@ function home() {
 <section class="work">
   <div class="work__grid">
     <div class="work__text"><h2 class="display" data-split>So sieht <em class="hl">unsere Arbeit</em> aus</h2><p data-reveal>Aufnahmen aus unserem Arbeitsalltag im Forst, für Kommunen und auf dem Feld.</p></div>
-    <div class="work__row" data-drag>${showcase.map((x, i) => `<a class="work__item work__item--${'abcd'[i]}" href="{root}${x.href}" data-cursor="Öffnen"><span class="work__img" data-reveal="clip">${pic(x.img, { sizes: i === 0 ? '(max-width:800px) 100vw, 66vw' : '(max-width:800px) 50vw, 33vw' })}</span><span class="work__cap"><b>${x.title}</b>${x.sub}</span></a>`).join('')}</div>
+    <div class="work__row" data-drag>${showcase.map((x, i) => `<a class="work__item work__item--${'abcd'[i]}" href="{root}${x.href}" data-cursor="Öffnen"><span class="work__img" data-reveal="clip">${pic(x.img, { sizes: i === 0 ? '(max-width:900px) 100vw, 66vw' : i === 2 ? '(max-width:900px) 100vw, 33vw' : '(max-width:900px) 50vw, 33vw' })}</span><span class="work__cap"><b>${x.title}</b>${x.sub}</span></a>`).join('')}</div>
   </div>
 </section>
 

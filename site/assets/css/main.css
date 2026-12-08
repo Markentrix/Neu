@@ -1497,3 +1497,22 @@ h2.display { font-size: clamp(2rem, 3.9vw, 3.7rem); }
   .hero__lead { max-width: 54ch; }
   .hero .btn { padding-block: 13px; }
 }
+
+/* ---------- Handy: Bilder geordnet untereinander statt zum seitlichen Wischen ---------- */
+@media (max-width: 899px) {
+  .work__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; overflow: visible; scroll-snap-type: none; padding-inline: var(--gut); }
+  .work__item, .work__item--a, .work__item--d { flex: none; min-width: 0; }
+  .work__item--a { grid-column: 1 / -1; order: 1; }
+  .work__item--b { order: 2; }
+  .work__item--d { grid-column: auto; order: 3; }
+  .work__item--c { grid-column: 1 / -1; order: 4; }
+  .work__item--a .work__img { aspect-ratio: 4 / 3; }
+  .work__item--b .work__img, .work__item--d .work__img { aspect-ratio: 4 / 5; }
+  .work__item--c .work__img { aspect-ratio: 16 / 9; }
+  .work__cap { font-size: .9rem; gap: 0 8px; }
+  .gal-sec__hint { display: none; }
+  .gal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow: visible; padding-inline: var(--gut); cursor: default; }
+  .gal__item { height: auto; aspect-ratio: 4 / 3; min-width: 0; }
+  .gal__item:first-child, .gal__item:last-child:nth-child(even) { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .gal__item img { width: 100%; height: 100%; max-width: 100%; object-fit: cover; }
+}
