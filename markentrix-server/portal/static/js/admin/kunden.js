@@ -2,6 +2,7 @@ import { assistent } from '../assistent.js';
 import { listenKnopf, h, api, csvLaden, datum, dialog, zeit, euro, melde, formular, el, rueckgaengig } from '../common.js'; import { ansichtKnopf } from './ansicht.js';
 import { belegeKarte } from './belege.js';
 import { planVertragKnoepfe, vertragText } from './planvertrag.js';
+import { abnahmeKarte } from './abnahme.js';
 import { V, abschnitte, auswahl, fehler, feld, filterKarte, fmtEuro, knopf, kopf, leerzu, mailHinweis, paketListe, pill, select, sicher, tabelle, zeige } from './kern.js';
 import { erklaerungBox } from './fehlerhilfe.js';
 import { DATEN_TABS, STATI, freigabenKundeKarte, nachrichtenKundeKarte, unterlagenKarte } from './postfach.js';
@@ -589,6 +590,7 @@ export async function kundeDetail(kid) {
     await kostenKarte(kid),
     brandingKarte(kid, k),
     await abrechnungKarte(kid),
+    await abnahmeKarte(kid),
     await auszugKarte(kid),
     offboardingKarte(kid, k, await api('/api/admin/kunden/' + kid + '/domains')),
     await historieKarte(kid),

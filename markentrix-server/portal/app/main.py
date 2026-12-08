@@ -55,7 +55,7 @@ from .routes_passkey import router as passkey_router
 from .ersteswoche import router as ersteswoche_router
 from .routes_zahlung import router as zahlung_router
 from .routes_fruehwarnung import router as fruehwarnung_router
-from . import routes_sla, routes_mailqualitaet, routes_kundenrechnung, routes_planvertrag, routes_teilrechnung
+from . import routes_abnahme, routes_sla, routes_mailqualitaet, routes_kundenrechnung, routes_planvertrag, routes_teilrechnung
 from . import demo, ki_wissen, mailtest, spielregeln, tagesbericht, startcheck, textbausteine, vertriebsfeedback, wochenuebersicht, erinnerungsautomat, routes_vertriebsteam, routes_braucht_mich, routes_monatsabschluss, leadsbulk_plus, naechsterschritt, closeruebergabe, routes_shopquittung, routes_bewerbung, routes_pruefung, routes_ansicht, routes_partnerloeschen, routes_eignung, videolink, preisaenderung, routes_aktuelles, routes_gespraechsbogen, routes_leitfaeden, routes_rollen, routes_zusammenfassung, routes_betriebplus, routes_shop, routes_plattformstatus, routes_status, routes_leadsteuerung, routes_leadtermin, routes_rangliste, routes_referenzseite, routes_umfrage, routes_vertragportal, routes_vertraege
 from .routes_push import router as push_router
 from .routes_dashboard import router as dashboard_router
@@ -283,6 +283,8 @@ app.include_router(routes_teilrechnung.router)
 app.include_router(routes_kundenrechnung.router)
 app.include_router(routes_mailqualitaet.router)
 app.include_router(routes_sla.router)
+app.include_router(routes_abnahme.admin)
+app.include_router(routes_abnahme.kunde)
 app.include_router(routes_planvertrag.router)
 app.include_router(videolink.admin)
 app.include_router(videolink.vertrieb)

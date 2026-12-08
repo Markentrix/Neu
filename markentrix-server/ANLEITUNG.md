@@ -920,3 +920,8 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - `projektumfrage.py`: Täglich (im Job `umfragen_anlegen`) legt das Portal einige Tage nach einer ausgestellten Schlussrechnung eine Umfrage `art='projekt'` an (Spalte `beleg_id`, je Schlussrechnung nur einmal, nicht bei offener oder jüngster Umfrage, nicht bei Referenzkunden). Antwort im Kundenportal wie bei den anderen Umfragen; Mail nur mit Einwilligung (`umfrage_mail`).
 - Einstellungen (Kunden → Zufriedenheit): `projekt_aktiv` (Standard aus), `projekt_tage` (Standard 5), `link_allen` (Standard aus = Bewertungslink nur bei 9/10). **Offen für den Anwalt:** Bewertungslink nur für Zufriedene ist „Review Gating“ (Google-Richtlinien, UWG); empfohlen ist „allen zeigen“.
 - Test: t224.
+
+## E-Rechnung, Reaktionszeiten, Abnahme (Dezember 2026, Migrationen 202 bis 204)
+- **E-Rechnung im Eingang (202):** `erechnung_lesen.py` liest ZUGFeRD-PDF (eingebettetes XML) und XRechnung (CII/UBL) ohne KI; DOCTYPE/ENTITY werden abgelehnt. Upload bei Ausgaben. Test t225. Keine externe Validierung gegen einen offiziellen Prüfer erfolgt.
+- **Reaktionszeiten (203):** `sla.py`, Seite `#sla` (Recht nachrichten). Arbeitsstunden Mo bis Fr 8 bis 17 Uhr Europa/Berlin, keine Feiertage. Alarm und Zeile im Monatsbericht Standard aus. Test t226. **Offen für den Anwalt:** Zusagen zu Reaktionszeiten gegenüber Kunden.
+- **Go-live und Abnahme (204):** Tabelle `abnahmen` (aufbewahrt beim Offboarding). Admin: Karte am Kunden; Kunde: Karte auf „Heute“ (nur Inhaber). Nach Bestätigung unveränderlich, speichert Name, Zeit, IP. Erzeugt nur eine Aufgabe, keine Rechnung. Test t227. **Offen für den Anwalt:** Wortlaut und Beweiswert der Online-Bestätigung.

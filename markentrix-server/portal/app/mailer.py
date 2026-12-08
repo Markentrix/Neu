@@ -301,6 +301,13 @@ def umfrage_projekt_einladung(an: str, name: str | None) -> tuple[bool, str]:
     return senden(an, "Wie zufrieden sind Sie mit Ihrem Projekt?", text)
 
 
+def abnahme_bitte(an: str, name: str | None, titel: str) -> tuple[bool, str]:
+    hallo = f"Hallo {name}," if name else "Hallo,"
+    text = (f"{hallo}\n\nIhr Projekt „{titel}“ ist fertig und wartet auf Ihre Abnahme. Die Prüfliste, die wir abgearbeitet haben, sehen Sie im Portal. "
+            f"Dort können Sie die Abnahme mit einem Klick bestätigen oder uns Hinweise geben: {config.BASE_URL}/app" + SIGNATUR)
+    return senden(an, f"Bitte Abnahme bestätigen: {titel}", text)
+
+
 def vertrieb_nachfassen(an: str, name: str | None, leads: list) -> tuple[bool, str]:
     zeilen = []
     for l in leads[:10]:

@@ -259,6 +259,8 @@
     "routes_telefon",
     "routes_umfrage",
     "routes_sla",
+    "routes_abnahme",
+    "abnahme",
     "sla",
     "projektumfrage",
     "routes_vorlagen",

@@ -1926,6 +1926,33 @@
     "Eine Mail dazu bekommt nur, wer der Umfrage per Mail zugestimmt hat. Wer 0 bis 6 gibt, löst sofort eine Meldung an dich aus.",
     "Bewertungslink: Standard nur bei 9 oder 10 Punkten. Neutraler und nach den Google-Richtlinien sicherer ist „allen zeigen“."
    ]
+  },
+  {
+   "t": "E-Rechnung im Eingang",
+   "k": "erechnung xrechnung zugferd ausgaben eingang xml pdf lieferant",
+   "wo": "Geld → Ausgaben",
+   "s": [
+    "Bei Ausgaben lässt sich eine ZUGFeRD-PDF oder eine XML-Datei (XRechnung) hochladen. Lieferant, Datum, Belegnummer, Beträge und USt werden exakt aus den Daten gelesen, ohne KI.",
+    "Felder kurz prüfen und speichern. Die Original-Datei bleibt als Beleg erhalten."
+   ]
+  },
+  {
+   "t": "Reaktionszeiten (SLA)",
+   "k": "sla reaktionszeit antwortzeit tickets arbeitsstunden monatsbericht",
+   "wo": "Nachrichten → Reaktionszeiten",
+   "s": [
+    "Zeigt, wie schnell Kunden eine Antwort bekommen. Gezählt werden Arbeitsstunden (Mo bis Fr, 8 bis 17 Uhr, ohne Feiertage).",
+    "Warnung und Zeile im Monatsbericht sind ab Werk aus und lassen sich auf der Seite einschalten. Zusagen an Kunden vorher mit dem Anwalt abstimmen."
+   ]
+  },
+  {
+   "t": "Go-live und Abnahme",
+   "k": "abnahme abnahmeprotokoll go-live checkliste schlussrechnung protokoll",
+   "wo": "Kunden → Kunde → Go-live und Abnahme",
+   "s": [
+    "Checkliste aus der Vorlage abarbeiten, dann „Dem Kunden zur Abnahme geben“. Der Inhaber bestätigt im Portal mit Namen.",
+    "Danach ist das Protokoll unveränderlich (Name, Zeit, IP) und als PDF abrufbar. Es entsteht nur eine Aufgabe für die Schlussrechnung, nichts wird automatisch abgerechnet."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",

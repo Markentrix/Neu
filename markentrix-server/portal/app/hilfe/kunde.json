@@ -1580,6 +1580,15 @@
     "Jede Rechnung ist eine E-Rechnung (ZUGFeRD): Die Daten sind im PDF eingebettet. Für Ihre Buchhaltungssoftware können Sie sie auch als reine XML-Datei laden.",
     "Bei einer Anzahlung oder Teilrechnung bleibt die Rechnung offen, bis der volle Betrag da ist."
    ]
+  },
+  {
+   "t": "Abnahme bestätigen",
+   "k": "abnahme bestätigen protokoll projekt fertig",
+   "wo": "Heute",
+   "s": [
+    "Wenn Ihr Projekt fertig ist, erscheint auf „Heute“ die Karte „Bitte Abnahme bestätigen“. Prüfliste lesen, Namen eintragen, Häkchen setzen, bestätigen.",
+    "Passt etwas nicht, beschreiben Sie es und geben die Abnahme mit Hinweisen zurück. Das Protokoll finden Sie danach als PDF."
+   ]
   }
  ],
  "titel": "Anleitung Kundenportal",
