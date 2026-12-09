@@ -26,6 +26,11 @@ Jedes Foto lässt sich antippen und im Vollbild ansehen (Wischen, Pfeiltasten, E
 - Scheinwerfer Ford Ka: Nachher-Foto gespiegelt (andere Fahrzeugseite, gleicher Tag); steht so in der Bildunterschrift.
 - Kennzeichen: bereits geschwärzt oder abgenommen.
 
+## Ergänzt am 09.12.2026 (Lederreparatur)
+
+- Lederseite: Vorher/Nachher einer Lederreparatur (weißer, perforierter Sitz) als Bildpaar nebeneinander. Die beiden Handy-Screenshots lassen sich wegen des gleichförmigen Rautenmusters nicht deckungsgleich für einen Regler ausrichten.
+- Zertifikat „Praxisorientiertes Lederseminar“ (Koch-Chemie CompetenceCenter mit Colourlock, Unna, 04.12.2026): Foto auf René zugeschnitten, Seminarleiter und zweiter Teilnehmer sind nicht im Bild (keine Einwilligung). Unterschrift unkenntlich. Steht auf Zertifikate, Über uns und als Hauptbild der Lederseite.
+
 ## Nicht verwendet
 
 - Mazda (Vorher/Nachher): Fußraum auf dem Nachher-Foto nicht überzeugend sauber.

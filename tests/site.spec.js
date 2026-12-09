@@ -480,7 +480,7 @@ test("Kein eigenes Cookie-Banner und kein Google-Skript: Baustein des Portals im
 
 test("Zertifikate: Vergrößern öffnet die Lightbox, Esc schließt sie", async ({ page }) => {
   await page.goto("/zertifikate.html");
-  await expect(page.locator(".cert")).toHaveCount(3);
+  await expect(page.locator(".cert")).toHaveCount(4);
   await page.locator("a[data-lightbox]").first().click();
   await expect(page.locator("dialog.lightbox")).toHaveAttribute("open", "");
   await expect(page.locator("dialog.lightbox img")).toHaveAttribute("src", /zertifikat-/);

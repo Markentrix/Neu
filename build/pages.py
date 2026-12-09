@@ -239,6 +239,15 @@ def service_ba(site, sv, prefix=""):
     return f'<div class="ba-single" aria-label="Vorher-Nachher-Vergleich">{tile}<p class="hint">Ziehen Sie den Regler, um vorher und nachher zu vergleichen.</p></div>'
 
 
+def service_pair(site, sv, prefix=""):
+    """Vorher- und Nachher-Foto nebeneinander (wenn sich die Fotos nicht deckungsgleich für einen Regler ausrichten lassen)."""
+    c = sv.get("compare")
+    if not c or not all((c.get(k) or {}).get("file") in site.media for k in ("before", "after")):
+        return ""
+    figs = "".join(figure(site, c[k], prefix, sizes="(min-width: 900px) 300px, 46vw") for k in ("before", "after"))
+    return f'<div class="ba-pair" role="group" aria-label="{ESC(c.get("title") or "Vorher und nachher")}"><p class="ba-pair-title">{ESC(c.get("title") or "Vorher und nachher")}</p><div class="ba-pair-grid">{figs}</div></div>'
+
+
 # --------------------------------------------------------------------------- Startseite
 def plan_card(site, p, prefix=""):
     def li(f):
@@ -1132,6 +1141,7 @@ def build_service(site, sv, write):
       <div class="prose">
         {intro}
         {service_ba(site, sv, prefix)}
+        {service_pair(site, sv, prefix)}
         {figure(site, sv.get("image"), prefix)}
         {photo_grid(site, sv.get("photos"), prefix, sizes="(min-width: 900px) 260px, 46vw")}
         <h2 id="enthalten">Das ist enthalten</h2>

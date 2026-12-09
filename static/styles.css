@@ -1847,3 +1847,11 @@ html.lb-open { overflow: hidden; }
 @media (min-width: 960px) {
   .why-grid > .why-list { position: sticky; top: calc(var(--header-h) + 24px); }
 }
+
+/* Vorher/Nachher als Bildpaar (Leistungsseiten) */
+.ba-pair { margin: 28px 0; }
+.ba-pair-title { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; margin: 0 0 12px; color: var(--ink); }
+.ba-pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ba-pair-grid .fig { margin: 0; }
+.ba-pair-grid .fig-img img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; height: auto; }
+.ba-pair-grid figcaption { font-size: 0.86rem; }
