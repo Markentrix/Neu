@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, closeruebergabe, config, push
+from . import closerablauf, closeruebergabe, config, mailer, push
 from .db import tx
 from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe
 from .routes_vertrieb import eigener_lead
@@ -20,16 +20,36 @@ def buchungslink(user: dict = Depends(require_vertrieb)):
     return {"link": config.BASE_URL.rstrip("/") + "/buchen"}
 
 
+def _closer_frei(cur, l):
+    """Funktion tag → ist am Tag ein Closer da? Hat der Lead einen Closer, zählt nur er; sonst (reiner Setter, es gibt Closer) irgendein aktiver Closer. Ohne Closer im System: immer frei."""
+    cur.execute("SELECT id, abwesend_von, abwesend_bis FROM vertriebspartner WHERE status='aktiv' AND unterrolle IN ('closer','beides')")
+    alle = cur.fetchall()
+    if l["closer_id"]:
+        alle = [c for c in alle if c["id"] == l["closer_id"]]
+    else:
+        cur.execute("SELECT unterrolle FROM vertriebspartner WHERE id=%s", (l["vertriebspartner_id"],))
+        me = cur.fetchone() or {}
+        if me.get("unterrolle") != "setter":      # Setter und Closer in einer Person führt das Gespräch selbst
+            return lambda tag: True
+    if not alle:
+        return lambda tag: True
+    return lambda tag: any(not (c["abwesend_von"] and c["abwesend_bis"] and c["abwesend_von"] <= tag <= c["abwesend_bis"]) for c in alle)
+
+
 @router.get("/leads/{lid}/slots")
 def slots(lid: str, user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
-        ok = bool(EMAIL.match((eigener_lead(cur, lid, user["vertriebspartner_id"])["email"] or "").strip().lower()))   # ohne E-Mail keine Bestätigung und Einladung
+        l = eigener_lead(cur, lid, user["vertriebspartner_id"])
+        ok = bool(EMAIL.match((l["email"] or "").strip().lower()))   # ohne E-Mail keine Bestätigung und Einladung
         c = lesen(cur)
         if not c["aktiv"]:
             return {"aktiv": False, "tage": [], "email_ok": ok}
         tage: dict = {}
+        frei = _closer_frei(cur, l)
         for s in _slots(cur, c):
             lokal = s.astimezone(TZ)
+            if not frei(lokal.date()):
+                continue
             tage.setdefault(lokal.strftime("%Y-%m-%d"), []).append({"start": s.isoformat(), "uhr": lokal.strftime("%H:%M")})
     return {"aktiv": True, "email_ok": ok, "dauer": c["dauer"], "ort": c["ort"], "tage": [{"datum": d, "slots": s} for d, s in tage.items()]}
 
@@ -60,6 +80,8 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         c = lesen(cur)
         if not c["aktiv"] or start not in _slots(cur, c):
             raise HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen.")
+        if not _closer_frei(cur, l)(start.astimezone(TZ).date()):
+            raise HTTPException(409, "An diesem Tag ist kein Closer da. Bitte einen anderen Tag wählen.")
         ende = start + timedelta(minutes=c["dauer"])
         name = (l["ansprechpartner"] or l["firma"]).strip()
         try:
@@ -79,6 +101,7 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         if l["closer_id"] and str(l["closer_id"]) != str(user["vertriebspartner_id"]):   # das Gespräch führt der Closer: sein Kalender, seine Meldung, seine Einladung
             closerablauf.termin_zuordnen(cur, lid)
             closer = closerablauf.closer_von_lead(cur, lid)
+            cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,%s)", (lid, f"Mail an den Kunden: {closer['name']} führt das Gespräch (steht in der Bestätigung)", "automatisch"))
             closer_ids = push.partner(cur, l["closer_id"])
         from . import videolink
         ort = videolink.ort(cur, c["ort"], lid)
@@ -137,3 +160,26 @@ def uebergeben(lid: str, d: UebergabeIn, bg: BackgroundTasks, user: dict = Depen
     if mail and mail[2]:
         bg.add_task(mail_nach_uebergabe, mail[0], mail[1], mail[2], l["firma"], lid, me["name"], mail[3])
     return {"ok": True, "closer": c["name"], "termine": termine, "kunde_informiert": bool(mail and mail[3])}
+
+
+@router.post("/leads/{lid}/neu-terminieren")
+def neu_terminieren(lid: str, user: dict = Depends(require_vertrieb)):
+    """Kunde hat abgesagt oder war nicht da: Der Termin wird freigegeben, der Kunde bekommt per Mail den Link zur Buchung, der Lead kommt morgen wieder."""
+    with tx("system") as cur:
+        l = eigener_lead(cur, lid, user["vertriebspartner_id"])
+        if l["status"] in ("gewonnen", "gesperrt", "consent_ausstehend", "tot", "verloren"):
+            raise HTTPException(400, "Für diesen Lead geht das nicht mehr.")
+        email = (l["email"] or "").strip().lower()
+        if not EMAIL.match(email) or l.get("abgemeldet"):
+            raise HTTPException(400, "Für diesen Lead gibt es keine gültige E-Mail-Adresse, an die wir schreiben dürfen. Bitte am Telefon einen neuen Termin klären.")
+        cur.execute("""UPDATE gespraechstermine SET status='abgesagt' WHERE id = (SELECT id FROM gespraechstermine WHERE lead_id=%s AND status='gebucht' AND start > now() - interval '3 days' ORDER BY start DESC LIMIT 1)
+                       RETURNING id, name""", (lid,))
+        g = cur.fetchone()
+        if not g:
+            raise HTTPException(404, "Es gibt keinen gebuchten Termin, der neu vereinbart werden könnte.")
+        cur.execute("UPDATE leads SET status=CASE WHEN status='termin' THEN 'kontaktiert' ELSE status END, wiedervorlage_am=current_date + 1 WHERE id=%s", (lid,))
+        cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,%s)", (lid, "Mail an den Kunden: Termin hat nicht geklappt, neuer Termin per Buchungslink angeboten", user["email"]))
+        audit(cur, user, "lead_neu_terminieren", None, {"lead": lid})
+        name = g["name"]
+    mailer.senden(email, "Ihr Gespräch mit Markentrix: neuer Termin", f"Guten Tag {name},\n\nleider hat es mit unserem Gespräch nicht geklappt. Das ist kein Problem: Hier können Sie sich in wenigen Sekunden einen neuen Termin aussuchen:\n{config.BASE_URL.rstrip('/')}/buchen\n\nWenn Sie lieber angerufen werden möchten, antworten Sie einfach auf diese Mail." + mailer.SIGNATUR)
+    return {"ok": True}

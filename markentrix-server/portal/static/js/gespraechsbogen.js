@@ -136,3 +136,19 @@ function uebergabeAnsicht(u, titel) {
     u.zugriff && u.zugriff.length ? h('p', { class: 'small muted' }, 'Zugriff auf diese Daten und Fragen: ' + u.zugriff.join(' · ')) : '',
     u.setter ? h('p', { class: 'small', style: 'margin-bottom:0' }, 'Einstieg: „Sie hatten ' + u.setter + ' erzählt, dass …“ Bitte nicht dasselbe noch einmal abfragen.') : '');
 }
+
+/** Closer, Schritt „Übergabe lesen“: vier Zeilen auf einen Blick, großer Knopf für den Videolink, alles Weitere zum Aufklappen. */
+export async function closerLesen(basis) {
+  const u = await api(basis + '/uebergabe');
+  const zeile = (k, v) => v ? h('div', {}, h('span', { class: 'small muted' }, k), h('div', { style: 'white-space:pre-wrap;font-weight:600' }, v)) : '';
+  const wer = [u.ansprechpartner, u.telefon].filter(Boolean).join(' · ');
+  const weh = [u.verlust || u.gesehen, u.kanal ? 'Kanal: ' + u.kanal : ''].filter(Boolean).join(' · ');
+  const hat = [wer, weh, u.zahlen, u.einwaende].some(Boolean);
+  return h('div', { class: 'stack' },
+    h('div', { class: 'card' }, h('h2', {}, u.betrieb || 'Übergabe'),
+      u.termin ? h('p', { style: 'margin:0 0 8px' }, '📅 ' + u.termin) : h('p', { class: 'small muted', style: 'margin:0 0 8px' }, 'Noch kein Gespräch gebucht.'),
+      u.videolink && /^https:\/\//.test(u.videolink) ? h('p', { style: 'margin:0 0 10px' }, h('a', { class: 'btn videostart', href: u.videolink, target: '_blank', rel: 'noopener' }, '🎥 Videogespräch öffnen')) : '',
+      hat ? h('div', { class: 'stack' }, zeile('Wer', wer), zeile('Was weh tut', weh), zeile('Zahlen', u.zahlen), zeile('Einwand', u.einwaende)) : h('p', { class: 'small muted' }, 'Der Setter hat im Gesprächsbogen noch nichts festgehalten. Frag im Gespräch von vorn.'),
+      u.setter ? h('p', { class: 'small muted', style: 'margin-bottom:0' }, 'Einstieg: „Sie hatten ' + u.setter + ' erzählt, dass …“ Bitte nicht dasselbe noch einmal abfragen.') : ''),
+    h('details', {}, h('summary', { class: 'small muted' }, 'Alles aus der Übergabe'), uebergabeAnsicht(u, 'Übergabe vom Setter')));
+}

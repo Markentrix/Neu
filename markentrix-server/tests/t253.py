@@ -138,8 +138,8 @@ async def ui():
                     await pg.wait_for_selector("text=Notiz vom Setter",timeout=10000)
                     chk(f"Notiz vom Setter steht oben ({w}px)",await pg.locator("text=Chef will Angebot, Rückruf Dienstag").count()>=1)
                     await pg.click("button:has-text('Weiter: Gespräch')"); await pg.wait_for_selector("h2:has-text('Gesprächsbogen'), .card:has(textarea)",timeout=10000)
-                    await pg.click("ol.ablaufleiste button:has-text('Ergebnis')"); await pg.wait_for_selector("text=Wie ist das Gespräch gelaufen?",timeout=10000)
-                    chk(f"Ergebnis-Schritt zeigt Angebotsknopf ({w}px)",await pg.locator("button:has-text('Angebot erstellen oder Folgetermin buchen')").count()==1)
+                    await pg.click("ol.ablaufleiste button:has-text('Ergebnis')"); await pg.wait_for_selector(".ergebnisraster",timeout=10000)
+                    chk(f"Ergebnis-Schritt zeigt Angebotsknopf ({w}px)",await pg.locator(".ergebnisraster button:has-text('Angebot')").count()==1)
                 else:
                     chk(f"Setter-Ablauf bleibt: Anrufen bis Abschluss ({w}px)",titel==["Anrufen","Fragen","Termin","Abschluss"],titel)
                 chk(f"Kein seitliches Überlaufen Lead ({wer}, {w}px)",not await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"))

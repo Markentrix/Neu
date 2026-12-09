@@ -29,7 +29,7 @@ def leadsuche(q: str = "", status: str = "", faellig: int = 0, temperatur: str =
     if temperatur not in ("", "heiss", "warm", "kalt"):
         raise HTTPException(400, "Unbekannte Einstufung.")
     pid = user["vertriebspartner_id"]
-    wo, par = ["l.vertriebspartner_id = %s"], [pid]
+    wo, par = ["(l.vertriebspartner_id = %s OR l.closer_id = %s)"], [pid, pid]
     q = q.strip()[:80]
     if q:
         wo.append("(l.firma ILIKE %s OR l.ort ILIKE %s OR l.ansprechpartner ILIKE %s OR l.telefon ILIKE %s OR l.email ILIKE %s OR l.branche ILIKE %s)")
@@ -46,13 +46,15 @@ def leadsuche(q: str = "", status: str = "", faellig: int = 0, temperatur: str =
     with tx("system") as cur:
         cur.execute("SELECT count(*)::int AS n FROM leads l WHERE " + " AND ".join(wo), par)
         gesamt = cur.fetchone()["n"]
-        cur.execute("""SELECT l.id, l.firma, l.ansprechpartner, l.telefon, l.ort, l.branche, l.status, l.wiedervorlage_am, l.letzter_kontakt_am, l.temperatur, l.erstellt_am
-                       FROM leads l WHERE """ + " AND ".join(wo) + """ ORDER BY (l.wiedervorlage_am <= current_date AND l.status NOT IN """ + OFFEN + """) DESC NULLS LAST,
-                       l.erstellt_am DESC LIMIT %s OFFSET %s""", [*par, SEITE, (seite - 1) * SEITE])
+        cur.execute("""SELECT l.id, l.firma, l.ansprechpartner, l.telefon, l.ort, l.branche, l.status, l.wiedervorlage_am, l.letzter_kontakt_am, l.temperatur, l.erstellt_am,
+                       cl.name AS closer_name, se.name AS setter_name, (l.closer_id = %s) AS als_closer,
+                       (SELECT min(g.start) FROM gespraechstermine g WHERE g.lead_id = l.id AND g.status = 'gebucht' AND g.start > now()) AS termin_am
+                       FROM leads l LEFT JOIN vertriebspartner cl ON cl.id = l.closer_id LEFT JOIN vertriebspartner se ON se.id = l.vertriebspartner_id WHERE """ + " AND ".join(wo) + """ ORDER BY (l.wiedervorlage_am <= current_date AND l.status NOT IN """ + OFFEN + """) DESC NULLS LAST,
+                       l.erstellt_am DESC LIMIT %s OFFSET %s""", [pid, *par, SEITE, (seite - 1) * SEITE])
         leads = cur.fetchall()
-        cur.execute("SELECT status, count(*)::int AS n FROM leads WHERE vertriebspartner_id=%s GROUP BY status", (pid,))
+        cur.execute("SELECT status, count(*)::int AS n FROM leads WHERE vertriebspartner_id=%s OR closer_id=%s GROUP BY status", (pid, pid))
         zaehler = {r["status"]: r["n"] for r in cur.fetchall()}
-        cur.execute(f"SELECT count(*)::int AS n FROM leads WHERE vertriebspartner_id=%s AND wiedervorlage_am <= current_date AND status NOT IN {OFFEN}", (pid,))
+        cur.execute(f"SELECT count(*)::int AS n FROM leads WHERE (vertriebspartner_id=%s OR closer_id=%s) AND wiedervorlage_am <= current_date AND status NOT IN {OFFEN}", (pid, pid))
         faellig_n = cur.fetchone()["n"]
     return {"leads": leads, "gesamt": gesamt, "seite": seite, "seiten": max(1, -(-gesamt // SEITE)), "zaehler": zaehler, "faellig": faellig_n}
 

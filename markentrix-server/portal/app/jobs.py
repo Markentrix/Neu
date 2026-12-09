@@ -1087,9 +1087,16 @@ def angebote_erinnern(cfg):
     angebotserinnerung.auto_lauf()
 
 
+def closer_neu_verteilen(cfg):
+    """Übergabe nicht angesehen und Wartezeit abgelaufen (oder Closer abwesend): Lead geht an den nächsten freien Closer. Nur wenn eingeschaltet, 8 bis 20 Uhr."""
+    from . import routes_closerverteilung
+    routes_closerverteilung.auto_lauf()
+
+
 def closer_nachfassen(cfg):
     """Meldet dem Closer (sonst dem Setter): Übergabe seit 3 Stunden nicht angesehen, Gespräch seit 2 Stunden vorbei ohne Ergebnis. Jede Meldung einmal, 8 bis 20 Uhr."""
     from . import closerablauf
+    closerablauf.gespraech_gleich()
     closerablauf.auto_lauf()
 
 
@@ -1151,7 +1158,7 @@ def tick():
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         return
-    for job in (closer_nachfassen, einarbeitung_stillstand, gespraech_erinnerungen, tagesbericht.tagesbericht, provisionsvorschau, mahnungen_automatisch, fruehwarnung_woche, geschaeftszahlen_mail, anfragen_mails, termin_erinnerungen, gutschein_erinnerungen, anzahlung_fristen, website_erinnerungen, website_bewertungen, domain_erinnerung, website_still, angebote_erinnern, angebote_abgelaufen, monatsberichte, fehler_melden, avv_erinnerung, avv_kunde_erinnerung, vertrag_erinnerung, umfragen_anlegen, vertrieb_erinnerung, website_online_meldungen, aufgaben_automatisch, lead_folgemails, funnel_folgemails, kunden_feedback, ueberwachung_stumm):
+    for job in (closer_neu_verteilen, closer_nachfassen, einarbeitung_stillstand, gespraech_erinnerungen, tagesbericht.tagesbericht, provisionsvorschau, mahnungen_automatisch, fruehwarnung_woche, geschaeftszahlen_mail, anfragen_mails, termin_erinnerungen, gutschein_erinnerungen, anzahlung_fristen, website_erinnerungen, website_bewertungen, domain_erinnerung, website_still, angebote_erinnern, angebote_abgelaufen, monatsberichte, fehler_melden, avv_erinnerung, avv_kunde_erinnerung, vertrag_erinnerung, umfragen_anlegen, vertrieb_erinnerung, website_online_meldungen, aufgaben_automatisch, lead_folgemails, funnel_folgemails, kunden_feedback, ueberwachung_stumm):
         _lauf(job, cfg)   # ein kaputter Job darf die anderen nicht stoppen
 
 

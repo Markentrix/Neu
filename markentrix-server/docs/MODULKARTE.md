@@ -15,20 +15,20 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 63 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 255 weitere |
-| `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 78 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 257 weitere |
+| `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 92 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
-| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `bankverbindung` und 59 weitere |
+| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `bankverbindung` und 60 weitere |
 | `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 2 weitere |
 | `mailqualitaet` | 1 | 61 | `mailer`, `routes_mailqualitaet` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `passwortliste` | 1 | 26 | `security` |
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 12 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
-| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closerablauf` und 48 weitere |
-| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 153 weitere |
+| `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closerablauf` und 49 weitere |
+| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 154 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
@@ -104,7 +104,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `erinnerungsautomat`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung` und 1 weitere |
-| `closerablauf` | 2 | 142 | `jobs`, `main`, `routes_buchung`, `routes_leadtermin` und 2 weitere |
+| `closerablauf` | 2 | 155 | `jobs`, `main`, `routes_buchung`, `routes_closerverteilung` und 3 weitere |
 | `closeruebergabe` | 2 | 48 | `main`, `routes_leadtermin` |
 | `demo` | 2 | 92 | `cli`, `main` |
 | `eignung_fragen` | 2 | 153 | `routes_eignung`, `routes_vertriebsteam` |
@@ -134,7 +134,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `textbausteine` | 2 | 72 | `main` |
 | `uebergabe` | 2 | 62 | `closerablauf`, `routes_leitfaeden`, `routes_rollen`, `routes_verwaltung` und 1 weitere |
 | `vertriebsfeedback` | 2 | 76 | `main` |
-| `videolink` | 2 | 75 | `jobs`, `kalenderabo`, `main`, `routes_buchung` und 4 weitere |
+| `videolink` | 2 | 75 | `jobs`, `kalenderabo`, `main`, `routes_buchung` und 5 weitere |
 | `visitenkarte` | 2 | 186 | `main` |
 | `willkommen` | 2 | 34 | `mailtest`, `routes_auth` |
 | `wochenuebersicht` | 2 | 99 | `jobs`, `main`, `t211.py` |
@@ -142,7 +142,8 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 49 | `main` |
-| `routes_buchung` | 3 | 280 | `jobs`, `main`, `routes_angebottermin`, `routes_kalender` und 3 weitere |
+| `routes_buchung` | 3 | 282 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 4 weitere |
+| `routes_closerverteilung` | 3 | 243 | `jobs`, `main` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 61 | `main` |
 | `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
@@ -152,7 +153,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_leadimport` | 3 | 291 | `main` |
 | `routes_leadmerge` | 3 | 111 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
-| `routes_leadtermin` | 3 | 139 | `main` |
+| `routes_leadtermin` | 3 | 185 | `main` |
 | `routes_leitfaeden` | 3 | 99 | `main` |
 | `routes_mailqualitaet` | 3 | 22 | `main` |
 | `routes_mailverlauf` | 3 | 112 | `main` |
@@ -161,7 +162,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_rangliste` | 3 | 69 | `main` |
 | `routes_rollen` | 3 | 139 | `main` |
 | `routes_vertrieb` | 3 | 252 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
-| `routes_vertriebfluss` | 3 | 135 | `main` |
+| `routes_vertriebfluss` | 3 | 137 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
 | `routes_vertriebsplus` | 3 | 160 | `main` |
 | `routes_vertriebsteam` | 3 | 92 | `main`, `routes_braucht_mich` |
@@ -292,7 +293,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_wert` | 3 | 56 | `main` |
 | `routes_wissen` | 3 | 329 | `main` |
 | `routes_zeitleiste` | 3 | 157 | `main`, `t176.py` |
-| `routes_zusammenarbeit` | 3 | 711 | `angebotsfluss`, `bankverbindung`, `einarbeitung_stillstand`, `jobs` und 28 weitere |
+| `routes_zusammenarbeit` | 3 | 711 | `angebotsfluss`, `bankverbindung`, `einarbeitung_stillstand`, `jobs` und 29 weitere |
 
 ## Admin und Betrieb (`admin`)
 
@@ -319,8 +320,8 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1174 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
+| `jobs` | 4 | 1181 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 206 | `jobs` |
-| `main` | 4 | 419 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 421 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

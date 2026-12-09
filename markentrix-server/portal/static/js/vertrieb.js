@@ -14,7 +14,7 @@ import { appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast, stapelTabelle
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
 import { leitfadenKarte } from './leitfaeden.js';
-import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbogen.js'; import { closerKarte } from './closerliste.js';
+import { bogenKarte, zusammenfassungKarte, uebergabeKarte, closerLesen } from './gespraechsbogen.js'; import { closerKarte, abwesenheitKarte } from './closerliste.js'; import { ergebnisKnoepfe, abgebenKnopf, neuTerminKnopf } from './closerergebnis.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { pruefungSeite } from './pruefung.js'; import { spielregelnSeite } from './spielregeln.js'; import { verpflichtungSeite } from './verpflichtung.js';
@@ -216,7 +216,7 @@ V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung');
     h('ul', {}, offen('vertrag') ? h('li', {}, h('a', { href: '#vertrag' }, 'Handelsvertretervertrag'), ': lesen, bestätigen oder bei Markentrix anfordern.') : '', offen('iban') ? h('li', {}, h('a', { href: '#konto' }, 'Bankverbindung'), ': Kontoinhaber und IBAN unter „Mein Konto“ eintragen.') : '')) : '';
   return h('div', { class: 'stack' }, checkKarte(e, false), frueh, await anleitungSeite('vertrieb')); };
 { const heuteOrig = V.heute;
-  V.heute = async () => { const [el, e, k, cl] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true })), startKarten().catch(() => ({ oben: '', unten: '' })), closerKarte().catch(() => '')]); return h('div', { class: 'stack' }, k.oben, cl, el, e.fertig ? '' : checkKarte(e, true), k.unten); }; }
+  V.heute = async () => { const [el, e, k, cl, ab] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true })), startKarten().catch(() => ({ oben: '', unten: '' })), closerKarte().catch(() => ''), abwesenheitKarte().catch(() => '')]); return h('div', { class: 'stack' }, k.oben, cl, ab, el, e.fertig ? '' : checkKarte(e, true), k.unten); }; }
 const leitfadenSuche = async () => {
   const t = await api('/api/vertrieb/telefonleitfaden-text'), erg = h('div'), q = h('input', { type: 'search', placeholder: 'Im Leitfaden suchen, z. B. „Einwand“ oder „Preis“', 'aria-label': 'Im Leitfaden suchen', maxlength: 80 });
   const suche = () => { const w = q.value.trim().toLowerCase(); if (w.length < 3) { erg.replaceChildren(h('p', { class: 'small muted' }, 'Mindestens drei Buchstaben eingeben.')); return; }
@@ -363,12 +363,13 @@ V.leads = async () => {
     h('button', { class: g('temperatur') === 'heiss' ? 'on' : '', onclick: () => setze('temperatur', g('temperatur') === 'heiss' ? '' : 'heiss') }, '🔥 HOT'),
     LEAD_STATUS.filter(s => d.zaehler[s]).map(s => h('button', { class: g('status') === s ? 'on' : '', onclick: () => setze('status', g('status') === s ? '' : s) }, s.replace(/_/g, ' ') + ' (' + d.zaehler[s] + ')')));
   const suche = h('input', { type: 'search', placeholder: 'Suchen: Firma, Ort, Ansprechpartner, Telefon, E-Mail …', value: g('q'), 'aria-label': 'Leads durchsuchen', onkeydown: (e) => { if (e.key === 'Enter') setze('q', e.target.value.trim()); } });
+  const gespraechSpalte = (z) => { const wer = z.als_closer ? (z.setter_name ? 'von ' + z.setter_name : '') : (z.closer_name ? 'bei ' + z.closer_name : ''); const t = z.termin_am ? zeit(z.termin_am) : ''; return [wer, t].filter(Boolean).join(' · ') || '–'; };
   const tel = (z) => z.telefon ? h('a', { href: 'tel:' + String(z.telefon).replace(/[^+\d]/g, ''), 'data-lead': z.id, 'data-firma': z.firma }, z.telefon) : '–';
   return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('div', { class: 'row', style: 'align-items:center' }, h('h2', { class: 'grow' }, 'Meine Leads'), h('button', { class: 'btn small', onclick: schnellAnlegen }, '⚡ Schnell anlegen')),
     h('div', { class: 'row', style: 'gap:8px;margin-bottom:8px' }, h('div', { class: 'grow' }, suche), h('button', { class: 'btn small', onclick: () => setze('q', suche.value.trim()) }, 'Suchen'),
       g('q') || g('status') || g('faellig') || g('temperatur') ? h('button', { class: 'btn sec small', onclick: () => { location.hash = '#leads'; } }, 'Zurücksetzen') : ''),
     tabs, h('p', { class: 'small muted' }, d.gesamt + (d.gesamt === 1 ? ' Lead' : ' Leads') + (g('q') ? ' zu „' + g('q') + '“' : '')),
-    tabelle([['Firma', z => h('a', { href: '#lead/' + z.id }, z.firma)], ['Telefon', tel], ['Ort', z => z.ort], ['Branche', z => z.branche], ['Status', z => pill(z.status)], ['Einstufung', z => ({ kalt: '❄ Cold', warm: '☀ Warm', heiss: '🔥 HOT' })[z.temperatur] || ''], ['Wiedervorlage', z => z.wiedervorlage_am ? datum(z.wiedervorlage_am) : ''], ['Zuletzt kontaktiert', z => z.letzter_kontakt_am ? datum(z.letzter_kontakt_am) : '–'], ['Angelegt', z => datum(z.erstellt_am)]], d.leads, 'Keine Leads gefunden.'),
+    tabelle([['Firma', z => h('a', { href: '#lead/' + z.id }, z.firma)], ['Telefon', tel], ['Ort', z => z.ort], ['Branche', z => z.branche], ['Gespräch', gespraechSpalte], ['Status', z => pill(z.status)], ['Einstufung', z => ({ kalt: '❄ Cold', warm: '☀ Warm', heiss: '🔥 HOT' })[z.temperatur] || ''], ['Wiedervorlage', z => z.wiedervorlage_am ? datum(z.wiedervorlage_am) : ''], ['Zuletzt kontaktiert', z => z.letzter_kontakt_am ? datum(z.letzter_kontakt_am) : '–'], ['Angelegt', z => datum(z.erstellt_am)]], d.leads, 'Keine Leads gefunden.'),
     d.seiten > 1 ? h('div', { class: 'row', style: 'margin-top:8px;align-items:center;gap:8px' },
       d.seite > 1 ? h('button', { class: 'btn sec small', onclick: () => setze('seite', d.seite > 2 ? String(d.seite - 1) : '') }, '← Zurück') : '', h('span', { class: 'small muted' }, 'Seite ' + d.seite + ' von ' + d.seiten),
       d.seite < d.seiten ? h('button', { class: 'btn sec small', onclick: () => setze('seite', String(d.seite + 1)) }, 'Weiter →') : '') : ''),
@@ -547,12 +548,14 @@ async function leadDetail(lid) {
           return [
             { k: 'lesen', titel: 'Übergabe lesen', hinweis: 'Erst lesen, was der Setter schon weiß, und dem Kunden nichts doppelt fragen. Dann zum Gespräch.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
               notiz ? h('div', { class: 'card' }, h('h2', {}, 'Notiz vom Setter'), h('p', { style: 'white-space:pre-wrap;margin:0' }, String(notiz.inhalt).replace(/^Übergabe an [^:]*: /, '')), h('p', { class: 'small muted', style: 'margin-bottom:0' }, zeit(notiz.zeit) + (notiz.von ? ' · ' + notiz.von : ''))) : '',
-              await uebergabeKarte(basis),
-              l.telefon && !gesperrt ? h('p', { style: 'margin:0' }, h('a', { class: 'btn sec', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, '📞 ' + l.telefon)) : '')) },
+              await closerLesen(basis),
+              h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, l.telefon && !gesperrt ? h('a', { class: 'btn sec', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, '📞 ' + l.telefon) : '', gesperrt ? '' : abgebenKnopf(lid)))) },
             { k: 'gespraech', titel: 'Gespräch', hinweis: 'Stell die Fragen der Reihe nach. Was der Setter schon notiert hat, steht vorausgefüllt da. Alles wird automatisch gespeichert.', bauen: () => spaeter(gespraechsHilfen) },
-            { k: 'ergebnis', titel: 'Ergebnis', hinweis: 'Ein Klick auf das Ergebnis genügt. Danach geht es zum Abschluss.', bauen: () => h('div', { class: 'stack' },
-              gesperrt ? '' : kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Wie ist das Gespräch gelaufen?', hinweis: 'Angebot gewünscht? Dann unten „Angebot erstellen“. Sonst Ergebnis und Wiedervorlage festhalten.', naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv(), nach: () => { ctrl.fertig('ergebnis'); ctrl.gehe('abschluss'); } }),
-              gesperrt ? '' : h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => { leadReiterSetzen(lid, 'angebot'); location.reload(); } }, 'Angebot erstellen oder Folgetermin buchen'))) },
+            { k: 'ergebnis', titel: 'Ergebnis', hinweis: 'Ein Klick genügt. Danach geht es zum Abschluss.', bauen: () => gesperrt ? h('p', { class: 'muted' }, 'Dieser Lead ist gesperrt oder gewonnen.') : h('div', { class: 'stack' },
+              ergebnisKnoepfe(lid, d, ctrl, () => { leadReiterSetzen(lid, 'angebot'); location.reload(); }),
+              h('details', {}, h('summary', { class: 'small muted' }, 'Weitere Ergebnisse (nicht erreicht, Rückruf, Termin verschoben …)'), h('div', { class: 'stack' },
+                kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Anderes Ergebnis festhalten', hinweis: 'Für alles, was die vier Knöpfe oben nicht abdecken.', naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, nach: () => { ctrl.fertig('ergebnis'); ctrl.gehe('abschluss'); } }),
+                neuTerminKnopf(lid)))) },
             { k: 'abschluss', titel: 'Abschluss', hinweis: 'Zusammenfassung an den Kunden und Dankes-Mail vorbereiten, dann zum nächsten Lead.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
               await zusammenfassungKarte(basis), nachgespraechKarte(lid), h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => naechsterLead(lid) }, 'Nächster Lead')))) }
           ];
@@ -568,7 +571,8 @@ async function leadDetail(lid) {
             await gespraechsHilfen())) },
           { k: 'termin', titel: 'Termin', hinweis: 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Kein Termin gewünscht? Einfach weiter zum Abschluss.', bauen: () => h('div', { class: 'stack' },
             terminKarte(lid, { auto: true, nach: () => { ctrl.fertig('termin'); ctrl.gehe('abschluss'); } }),
-            gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine per Mail vorschlagen'))) },
+            gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine per Mail vorschlagen')),
+            !gesperrt && l.status === 'termin' ? h('details', {}, h('summary', { class: 'small muted' }, 'Termin hat nicht geklappt?'), neuTerminKnopf(lid)) : '') },
           { k: 'abschluss', titel: 'Abschluss', hinweis: 'Zusammenfassung an den Kunden und Dankes-Mail vorbereiten, dann zum nächsten Lead.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
             await zusammenfassungKarte(basis), nachgespraechKarte(lid),
             h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn', type: 'button', onclick: () => naechsterLead(lid) }, 'Nächster Lead'), gesperrt ? '' : uebergabeKnopf(lid, l),

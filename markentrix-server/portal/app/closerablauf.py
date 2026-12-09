@@ -140,3 +140,16 @@ def _mail_ohne_push(ids: list, titel: str, text: str, link: str):
         adressen = [r["email"] for r in cur.fetchall()]
     for a in adressen:
         mailer.senden(a, titel, f"Hallo,\n\n{text}\n\nZum Lead: {config.BASE_URL}{link}\n\nViele Grüße\nDein Markentrix-Team", art="erinnerung", automatisch=True)
+
+
+def gespraech_gleich():
+    """Zehn Minuten vor dem Gespräch: Meldung an den Closer mit Tipp auf den Lead (dort steht der Knopf für den Videolink). Jede Meldung einmal, rund um die Uhr."""
+    meldungen = []
+    with tx("system") as cur:
+        cur.execute("""SELECT g.id AS gid, l.id, l.firma, g.closer_id FROM gespraechstermine g JOIN leads l ON l.id = g.lead_id
+                       WHERE g.status = 'gebucht' AND NOT g.erinnert_10 AND g.closer_id IS NOT NULL AND g.start > now() AND g.start <= now() + interval '10 minutes' LIMIT 50""")
+        for g in cur.fetchall():
+            cur.execute("UPDATE gespraechstermine SET erinnert_10 = true WHERE id = %s", (g["gid"],))
+            meldungen.append((push.partner(cur, g["closer_id"]), "Gespräch in 10 Minuten", f"{g['firma']}: Gleich geht es los. Tippe, um Übergabe und Videolink zu öffnen.", f"/vertrieb#lead/{g['id']}", f"gleich-{g['gid']}"))
+    for ids, titel, text, link, tag in meldungen:
+        push.senden(ids, titel, text, link, tag)

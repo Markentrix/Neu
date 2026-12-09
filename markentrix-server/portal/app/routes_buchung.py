@@ -226,6 +226,8 @@ def buchen(data: BuchenIn, bg: BackgroundTasks, request: Request):
         closerablauf.termin_zuordnen(cur, lid)
         closer = closerablauf.closer_von_lead(cur, lid)
         closer_ids = push.partner(cur, closer["id"]) if closer else []
+        if closer:
+            cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,'automatisch')", (lid, f"Mail an den Kunden: {closer['name']} führt das Gespräch (steht in der Bestätigung)"))
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin',%s,'website')",
                     (lid, "Gespräch gebucht für " + start.astimezone(TZ).strftime("%d.%m.%Y %H:%M") + " Uhr"))
         an = [x for x in [admin_empfaenger(cur)] if x]
