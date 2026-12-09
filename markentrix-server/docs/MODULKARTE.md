@@ -142,7 +142,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 49 | `main` |
 | `routes_buchung` | 3 | 249 | `jobs`, `main`, `routes_angebottermin`, `routes_kalender` und 3 weitere |
-| `routes_eignung` | 3 | 179 | `main`, `t187.py` |
+| `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 61 | `main` |
 | `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
 | `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |

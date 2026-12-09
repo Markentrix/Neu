@@ -107,4 +107,7 @@ for rl in ("admin","kunde","vertrieb"):
     arts=r.json()["artikel"] if r.status_code==200 else []
     schlecht=[x["t"] for x in arts if not re.fullmatch(r"#?[a-z0-9_-]{0,40}",x.get("l","")) or not isinstance(x.get("s"),list) or not isinstance(x.get("n",[]),list)]
     chk(f"Hilfe-Artikel {rl}: Menüziel ist ein Ziel, Schritte und Hinweise sind Listen",not schlecht,schlecht)
+    luecken=[x["t"] for x in arts if not x.get("t") or not x.get("k") or not x.get("wo") or not x.get("s") or any(not isinstance(z,str) or not z.strip() for z in x.get("s",[])+x.get("n",[])) or len(x.get("t",""))>120 or len(x.get("wo",""))>160]
+    chk(f"Hilfe-Artikel {rl}: Titel, Suchwörter, Fundort und Schritte vorhanden, keine leeren Zeilen, Längen vernünftig",not luecken,luecken)
+    titel=[x["t"] for x in arts]; chk(f"Hilfe-Artikel {rl}: keine doppelten Titel",len(titel)==len(set(titel)),[t for t in titel if titel.count(t)>1][:3])
 print("fertig")
