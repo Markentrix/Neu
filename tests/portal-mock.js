@@ -37,6 +37,15 @@ function api(req, res, url, body) {
     if (!body || body.length < 100) return json(res, 422, { ok: false, message: "Kein Bild erkannt." });
     fotos++; return json(res, 200, { token: "foto-" + fotos });
   }
+  // Rabattcodes wie im Portal (Online-Shop → Rabattcodes): SOMMER10 = 10 % ab 50 € Warenwert; ZUVIEL löst 429 aus
+  if (url.pathname === "/api/rabatt/pruefen" && req.method === "POST") {
+    let d = {}; try { d = JSON.parse(body || "{}"); } catch (e) { return json(res, 400, { ok: false }); }
+    const code = String(d.code || "").toUpperCase(), zw = Number(d.zwischensumme) || 0;
+    if (code === "ZUVIEL") return json(res, 429, { ok: false });
+    if (code !== "SOMMER10") return json(res, 200, { ok: true, gueltig: false, message: "Dieser Rabattcode ist ungültig, abgelaufen oder nicht mehr verfügbar." });
+    if (zw < 50) return json(res, 200, { ok: true, gueltig: false, message: "Dieser Rabattcode gilt ab einem Bestellwert von 50,00 €." });
+    return json(res, 200, { ok: true, gueltig: true, rabatt: Math.round(zw * 10) / 100, art: "prozent", wert: 10, mindestbestellwert: 50, ablauf: "2026-12-31" });
+  }
   if (url.pathname === "/api/anfrage" && req.method === "POST") {
     let d = {};
     try { d = JSON.parse(body || "{}"); } catch (e) { return json(res, 400, { ok: false }); }
@@ -52,11 +61,20 @@ function api(req, res, url, body) {
       if (!d.telefon) errors.telefon = "Bitte eine Telefonnummer angeben.";
       if (d.uhrzeit && booked.has(d.datum + " " + d.uhrzeit)) errors.uhrzeit = "Diese Uhrzeit wurde gerade vergeben. Bitte eine andere wählen.";
     }
+    let rabatt = null;
+    if (d.rabattcode) {
+      const zw = Number(d.zwischensumme) || 0;
+      if (String(d.rabattcode).toUpperCase() !== "SOMMER10" || zw < 50) errors.rabattcode = "Dieser Rabattcode kann nicht eingelöst werden.";
+      else {
+        rabatt = { code: "SOMMER10", abgezogen: Math.round(zw * 10) / 100 };
+        if (Math.abs((Number(d.summe) || 0) - (zw - rabatt.abgezogen)) > 0.01) errors.summe = "Die Preise haben sich geändert.";
+      }
+    }
     if (Object.keys(errors).length) return json(res, 422, { ok: false, errors });
     if (d.typ === "termin" && d.uhrzeit) booked.add(d.datum + " " + d.uhrzeit);
     const ref = ({ kontakt: "K", termin: "T", gutschein: "G", firma: "F", widerruf: "W" }[d.typ] || "A") + "261023-" + String(++n).padStart(4, "0");
     anfragen.push({ ref, ...d });
-    return json(res, 200, { ok: true, ref });
+    return json(res, 200, rabatt ? { ok: true, ref, rabatt } : { ok: true, ref });
   }
   // Test-Hilfen
   if (url.pathname === "/__mock/anfragen") return json(res, 200, anfragen);

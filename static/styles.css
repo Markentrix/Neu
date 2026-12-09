@@ -1855,3 +1855,14 @@ html.lb-open { overflow: hidden; }
 .ba-pair-grid .fig { margin: 0; }
 .ba-pair-grid .fig-img img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; height: auto; }
 .ba-pair-grid figcaption { font-size: 0.86rem; }
+
+/* Rabattcode (Gutschein- und Terminformular) */
+.rabatt-row { display: flex; gap: 8px; align-items: stretch; }
+.rabatt-row input { flex: 1 1 auto; min-width: 0; text-transform: uppercase; letter-spacing: 0.04em; }
+.rabatt-row .btn { flex: 0 0 auto; min-height: 44px; }
+.rabatt-msg { margin: 6px 0 0; font-size: 0.88rem; min-height: 1.2em; color: var(--muted); }
+.rabatt-msg.is-ok { color: var(--ok, #1d7a46); font-weight: 600; }
+.rabatt-msg.is-err { color: var(--error, #b3182c); }
+.summary-rabatt { margin: 10px 0 0; }
+.summary-rabatt > div { display: flex; justify-content: space-between; gap: 12px; }
+.thanks-rabatt { font-weight: 600; }

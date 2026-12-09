@@ -596,6 +596,7 @@
       fetch(API + "/anfrage", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify((function () {
         var d = collect(form), tk = fotos.filter(function (x) { return x.token; }).map(function (x) { return x.token; });
         if (tk.length) d.fotos = tk;
+        rabattPayload(form, d);
         return d;
       })()) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { j.status = r.status; return j; }); })
@@ -603,6 +604,7 @@
           if (j.ok) {
             track("Anfrage gesendet", { typ: typ });
             var anz = form.getAttribute("data-anzahlung"), wert = form.getAttribute("data-wert");
+            if (j.rabatt && j.ref) { try { sessionStorage.setItem("elb_rabatt", JSON.stringify({ ref: j.ref, code: String(j.rabatt.code || ""), ab: Number(j.rabatt.abgezogen) || 0 })); } catch (x) { /* egal */ } }
             location.href = "danke.html?typ=" + encodeURIComponent(typ) + (j.ref ? "&ref=" + encodeURIComponent(j.ref) : "") + (anz ? "&anz=" + encodeURIComponent(anz) : "") +
               (wert ? "&wert=" + encodeURIComponent(wert) : "");
           } else if (j.status === 429) {
@@ -610,9 +612,12 @@
           } else if (j.errors) {
             /* Fehlertexte des Portals sind deutsch; die englische Seite zeigt eigene */
             Object.keys(j.errors).forEach(function (k) {
+              if (k === "rabattcode" && form.__rabatt) { var ri = form.querySelector('[name="rabattcode"]'); if (ri) ri.setAttribute("aria-invalid", "true"); return; }  // Text steht in der Rabattzeile
               fieldError(form, k, !EN ? j.errors[k] : k === "uhrzeit" ? t("Diese Uhrzeit wurde gerade vergeben. Bitte eine andere wählen.") : t("Bitte diese Angabe prüfen."));
             });
             setStatus(form, (!EN && j.message) || t("Bitte die markierten Angaben prüfen."), "error");
+            if (form.__rabatt && j.errors.rabattcode) form.__rabatt.fail(!EN ? j.errors.rabattcode : t("Dieser Rabattcode kann nicht eingelöst werden."));
+            if (form.__rabatt && j.errors.summe) form.__rabatt.recheck();
             form.dispatchEvent(new CustomEvent("elb:errors", { detail: j.errors }));
           } else throw new Error("server");
         })
@@ -777,21 +782,81 @@
       var bp = $('[data-bar="paket"]'), bpr = $('[data-bar="preis"]');
       if (bp) bp.textContent = (p ? p.name : (SPECIAL[d.paket] || "–")) + (c && !sch ? " · " + c.short : "");
       if (bpr) bpr.textContent = (wz.parentNode.querySelector('[data-sum="preis"]') || {}).textContent || "–";
-      var bk = ELB.booking || {}, base = wk ? null : (v != null ? v : (d.paket === "keramik" ? bk.keramikMin : null));
+      wz.__base = !wk && v != null ? v : 0;
+      if (wzRab) wzRab.baseChanged();
+      var rb = wzRab && wzRab.active(), sumRow = wz.parentNode.querySelector('[data-sum-row="rabatt"]');
+      if (sumRow) sumRow.hidden = !rb;
+      if (rb) { set("rabatt-label", t("Rabatt {code}", { code: rb.code })); set("rabatt", "−" + eurCt(rb.rabatt)); set("nachrabatt", (sch ? "" : t("ab") + " ") + eurCt(rb.base - rb.rabatt)); }
+      var bk = ELB.booking || {}, base = wk ? null : (v != null ? (rb ? v - rb.rabatt : v) : (d.paket === "keramik" ? bk.keramikMin : null));
       var anz = base && payMe ? (Math.round(base * (bk.depositPercent || 15)) / 100).toFixed(2) : "";
       if (anz) wz.setAttribute("data-anzahlung", anz); else wz.removeAttribute("data-anzahlung");
       set("anzahlung", anz ? t("{betrag} per PayPal nach dem Absenden", { betrag: eurCt(anz) }) : (d.paket ? t("nach Absprache") : "–"));
       $$("[data-price-for]", wz).forEach(function (el) { var x = price(el.getAttribute("data-price-for"), d.klasse || ELB.classes[0].key); el.textContent = x != null ? t("ab") + " " + eur(x) : t("auf Anfrage"); });
     }
+    var wzRab = rabattInit(wz, function () { return wz.__base || 0; }, summary);
     wz.addEventListener("change", summary); wz.addEventListener("input", summary);
     if (wz.datum.value) checkDate(wz.datum);
     loadSlots(); syncVorzeitig(); syncWinter(); summary(); show(0);
   }
 
+
+  /* ---------------------------------------------------------------- Rabattcode (Gutschein- und Terminformular)
+     Codes legt der Betrieb im Portal an (Online-Shop → Rabattcodes). Geprüft wird nur auf Knopfdruck: POST /api/rabatt/pruefen
+     {code, zwischensumme}. Der Rabatt gilt nur auf den Warenwert. Die Seite nennt und speichert keine Codes; Meldungen des Portals
+     werden neutral angezeigt. Ändert sich der Betrag, wird der Code neu geprüft (Mindestbestellwert). */
+  function rabattInit(form, getBase, onChange) {
+    var box = $("[data-rabatt]", form);
+    if (!box) return null;
+    var inp = $("input", box), btn = $("[data-rabatt-go]", box), msg = $("[data-rabatt-msg]", box);
+    var st = { code: "", rabatt: 0, base: 0 }, req = 0, tm = null;
+    function say(x, kind) { msg.textContent = x || ""; msg.className = "rabatt-msg" + (kind ? " is-" + kind : ""); }
+    function drop() { st.code = ""; st.rabatt = 0; st.base = 0; onChange(); }
+    function check() {
+      var code = (inp.value || "").replace(/\s+/g, "").toUpperCase(), base = getBase(), my = ++req;
+      if (!code) { drop(); say(t("Bitte einen Rabattcode eingeben."), "err"); return; }
+      if (!(base > 0)) { drop(); say(t("Bitte zuerst Betrag bzw. Paket wählen."), "err"); return; }
+      if (!IS_LIVE) { drop(); say(t("Rabattcodes können hier nicht geprüft werden."), "err"); return; }
+      btn.disabled = true; say(t("Code wird geprüft …"));
+      fetch(API + "/rabatt/pruefen", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ code: code, zwischensumme: base }) })
+        .then(function (r) { return r.status === 429 ? { _429: true } : r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          if (my !== req) return;
+          if (j._429) { drop(); say(t("Bitte später noch einmal."), "err"); return; }
+          var rb = Number(j.rabatt);
+          if (j.ok && j.gueltig && rb > 0) {
+            st.code = code; st.rabatt = Math.min(Math.round(rb * 100) / 100, base); st.base = base; onChange();
+            say(t("Rabatt {code} eingelöst: −{betrag}", { code: code, betrag: eurCt(st.rabatt) }), "ok"); return;
+          }
+          drop(); say(!EN && j.message ? j.message : t("Dieser Rabattcode kann nicht eingelöst werden."), "err");
+        })
+        .catch(function () { if (my === req) { drop(); say(t("Der Code konnte gerade nicht geprüft werden. Bitte später noch einmal."), "err"); } })
+        .then(function () { if (my === req) btn.disabled = false; });
+    }
+    btn.addEventListener("click", check);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); check(); } });
+    inp.addEventListener("input", function () { if (st.code) { drop(); say(""); } });
+    var api = {
+      /* gültig nur für genau den geprüften Betrag */
+      active: function () { var b = getBase(); return st.code && st.base === b ? { code: st.code, rabatt: st.rabatt, base: b } : null; },
+      baseChanged: function () { if (st.code && st.base !== getBase()) { clearTimeout(tm); say(t("Betrag geändert, der Code wird neu geprüft …")); tm = setTimeout(check, 500); } },
+      fail: function (text) { drop(); say(text, "err"); },
+      recheck: check
+    };
+    form.__rabatt = api;
+    return api;
+  }
+  function rabattPayload(form, d) {
+    delete d.rabattcode;
+    var r = form.__rabatt && form.__rabatt.active();
+    if (!r) return;
+    d.rabattcode = r.code; d.rabatt = r.rabatt;
+    d.zwischensumme = r.base; d.summe = Math.round((r.base - r.rabatt) * 100) / 100;
+  }
+
   /* ---------------------------------------------------------------- Gutschein-Konfigurator */
   var vf = $("#voucherForm");
   if (vf) {
-    var vp = $("#voucherPreview");
+    var vp = $("#voucherPreview"), vfRab = null;
     var setVc = function (k, t) { var el = $('[data-vc="' + k + '"]', vp); if (el) el.textContent = t; };
     var updateV = function () {
       var art = radio(vf, "art");
@@ -803,15 +868,22 @@
         var p = pkg(vf.paket.value), pv = p ? p.prices[small.key] : null;
         setVc("value", p ? p.name : t("Paket")); setVc("desc", t("Fahrzeugaufbereitung für einen Kleinwagen") + (p ? " · " + t("Wert {preis}", { preis: eur(pv) }) : ""));
         setOs("art", t("Paketgutschein")); setOs("leistung", p ? t("Paket {name}", { name: p.name }) : "–");
-        if (osKlasse) osKlasse.hidden = false; setOs("klasse", small.name); setOs("preis", pv != null ? eur(pv) : "–");
-        vf.setAttribute("data-wert", pv != null ? String(pv) : "");
+        if (osKlasse) osKlasse.hidden = false; setOs("klasse", small.name);
+        vf.__base = pv != null ? pv : 0;
       } else {
         var c = vf.wunschbetrag.value ? parseInt(vf.wunschbetrag.value, 10) : parseInt(radio(vf, "betrag") || "0", 10);
         setVc("value", eur(c || 0)); setVc("desc", t("für eine Fahrzeugaufbereitung nach Wahl"));
         setOs("art", t("Wertgutschein")); setOs("leistung", t("Fahrzeugaufbereitung nach Wahl"));
-        if (osKlasse) osKlasse.hidden = true; setOs("preis", c > 0 ? eur(c) : "–");
-        vf.setAttribute("data-wert", c > 0 ? String(c) : "");
+        if (osKlasse) osKlasse.hidden = true;
+        vf.__base = c > 0 ? c : 0;
       }
+      /* Rabatt nur auf den Gutscheinwert; der Gutschein behält seinen vollen Wert */
+      if (vfRab) vfRab.baseChanged();
+      var rb = vfRab && vfRab.active(), base = vf.__base, total = rb ? Math.round((base - rb.rabatt) * 100) / 100 : base;
+      $$('[data-os-row="rabatt"]', vf).forEach(function (r) { r.hidden = !rb; });
+      if (rb) { setOs("zwischensumme", eur(base)); setOs("rabatt-label", t("Rabatt {code}", { code: rb.code })); setOs("rabatt", "−" + eurCt(rb.rabatt)); }
+      setOs("preis", base > 0 ? eurCt(total) : "–");
+      vf.setAttribute("data-wert", base > 0 ? String(total) : "");
       setOs("zustellung", radio(vf, "zustellung") === "abholung" ? t("Gedruckt zum Abholen in Celle") : t("PDF per E-Mail"));
       setVc("fuer", vf.fuer.value.trim() || "…"); setVc("von", vf.von.value.trim() || "…"); setVc("msg", vf.widmung.value.trim());
     };
@@ -821,6 +893,7 @@
     });
     vf.wunschbetrag.addEventListener("input", function () { if (vf.wunschbetrag.value) $$('input[name="betrag"]', vf).forEach(function (r) { r.checked = false; }); });
     updateV();
+    vfRab = rabattInit(vf, function () { return vf.__base || 0; }, updateV);
   }
 
   /* Ratgeber-Filter */
@@ -859,6 +932,16 @@
     }[Q.typ];
     if (T) { thanks.innerHTML = t("Danke!") + " <em>" + T[0] + "</em>"; var tt = $("[data-thanks-text]"); if (tt) tt.textContent = T[1] + (Q.ref ? " " + t("Ihre Vorgangsnummer: {ref}.", { ref: Q.ref }) : ""); }
     adsConversion();
+    /* Rabatt aus der Antwort des Portals (rabatt:{code, abgezogen}) */
+    try {
+      var rbs = JSON.parse(sessionStorage.getItem("elb_rabatt") || "null");
+      if (rbs && Q.ref && rbs.ref === Q.ref && rbs.ab > 0 && rbs.ab < 10000) {
+        var rp = document.createElement("p"); rp.className = "thanks-rabatt";
+        rp.textContent = t("Rabatt {code}: {betrag} abgezogen.", { code: rbs.code.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40), betrag: eurCt(rbs.ab) });
+        var tt2 = $("[data-thanks-text]"); if (tt2) tt2.parentNode.insertBefore(rp, tt2.nextSibling);
+        sessionStorage.removeItem("elb_rabatt");
+      }
+    } catch (x) { /* egal */ }
     /* Anzahlung per PayPal.me: Betrag steht im Link, die Vorgangsnummer als Verwendungszweck */
     var pay = $("[data-thanks-pay]"), amt = parseFloat(Q.anz || "");
     if (pay && Q.typ === "termin" && amt > 0 && amt < 10000) availability().then(function (j) {

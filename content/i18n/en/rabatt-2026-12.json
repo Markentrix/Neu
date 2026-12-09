@@ -1,0 +1,18 @@
+{
+ "Betrag geändert, der Code wird neu geprüft …": "Amount changed, checking the code again …",
+ "Bitte einen Rabattcode eingeben.": "Please enter a discount code.",
+ "Bitte später noch einmal.": "Please try again later.",
+ "Bitte zuerst Betrag bzw. Paket wählen.": "Please choose an amount or package first.",
+ "Code wird geprüft …": "Checking code …",
+ "Der Code konnte gerade nicht geprüft werden. Bitte später noch einmal.": "The code could not be checked right now. Please try again later.",
+ "Dieser Rabattcode kann nicht eingelöst werden.": "This discount code cannot be redeemed.",
+ "Rabatt {code}": "Discount {code}",
+ "Rabatt {code} eingelöst: −{betrag}": "Discount {code} applied: −{betrag}",
+ "Rabatt {code}: {betrag} abgezogen.": "Discount {code}: {betrag} deducted.",
+ "Rabattcodes können hier nicht geprüft werden.": "Discount codes cannot be checked here.",
+ "Rabattcode <t1>(falls vorhanden)</t1>": "Discount code <t1>(if you have one)</t1>",
+ "Einlösen": "Redeem",
+ "Gutscheinwert": "Voucher value",
+ "Rabatt": "Discount",
+ "Richtpreis nach Rabatt": "Guide price after discount"
+}

@@ -782,3 +782,99 @@ test("Bewertungen live: Portal-Ausfall oder abgeschaltet lässt feste Werte steh
   await expect(page.locator('[data-mk-bew="stand"]').first()).toHaveJSProperty("hidden", false);
   await expect(page.locator("#bewertungen .review-card")).toHaveCount(3);
 });
+
+// ---------------------------------------------------------------- Rabattcode aus dem Portal (Gutschein- und Terminformular)
+// Portal-Attrappe: SOMMER10 = 10 % ab 50 € Warenwert, ZUVIEL = 429, alles andere ungültig.
+test("Rabattcode im Gutscheinformular: nur auf Knopfdruck, Rabattzeile, Mindestwert, neu prüfen, Danke-Seite", async ({ page }) => {
+  await page.goto("/gutscheine.html");
+  const sum = page.locator("#voucherSummary"), msg = page.locator("#voucherForm [data-rabatt-msg]");
+  await expect(sum.locator('[data-os="preis"]')).toHaveText("100 €");
+  // ungültig: neutrale Meldung, kein Rabatt
+  await page.fill("#g-rabatt", "falsch");
+  await expect(msg).toHaveText("");  // Tippen allein prüft nichts
+  await page.locator("#voucherForm [data-rabatt-go]").click();
+  await expect(msg).toContainText("ungültig, abgelaufen oder nicht mehr verfügbar");
+  await expect(sum.locator('[data-os-row="rabatt"]').first()).toBeHidden();
+  // 429
+  await page.fill("#g-rabatt", "zuviel");
+  await page.locator("#voucherForm [data-rabatt-go]").click();
+  await expect(msg).toContainText("Bitte später noch einmal");
+  // gültig: Zwischensumme, Rabattzeile mit Minus, Gesamtpreis nach Rabatt
+  await page.fill("#g-rabatt", "sommer10");
+  await page.locator("#voucherForm [data-rabatt-go]").click();
+  await expect(msg).toContainText("Rabatt SOMMER10 eingelöst");
+  await expect(sum.locator('[data-os="zwischensumme"]')).toHaveText("100 €");
+  await expect(sum.locator('[data-os="rabatt-label"]')).toHaveText("Rabatt SOMMER10");
+  await expect(sum.locator('[data-os="rabatt"]')).toHaveText("−10 €");
+  await expect(sum.locator('[data-os="preis"]')).toHaveText("90 €");
+  // Betrag unter Mindestwert: neu geprüft, Rabatt fällt weg
+  await page.fill("#g-custom", "30");
+  await expect(msg).toContainText("ab einem Bestellwert von 50,00 €");
+  await expect(sum.locator('[data-os="preis"]')).toHaveText("30 €");
+  // wieder über Mindestwert: Code neu einlösen und bestellen
+  await page.fill("#g-custom", "120");
+  await page.locator("#voucherForm [data-rabatt-go]").click();
+  await expect(sum.locator('[data-os="preis"]')).toHaveText("108 €");
+  await page.fill("#g-name", "E2E Rabatt");
+  await page.fill("#g-email", "rabatt@example.com");
+  await page.locator('label[for="g-consent"]').click();
+  await page.locator('#voucherForm button[type="submit"]').click();
+  await expect(page).toHaveURL(/danke\.html\?typ=gutschein&ref=G[\w-]+&wert=108$/);
+  await expect(page.locator(".thanks-rabatt")).toHaveText("Rabatt SOMMER10: 12 € abgezogen.");
+  const sent = await sentFor(page);
+  expect(sent).toMatchObject({ typ: "gutschein", rabattcode: "SOMMER10", rabatt: 12, zwischensumme: 120, summe: 108 });
+  // Neuladen zeigt den Rabatt nicht erneut (nichts gespeichert)
+  await page.reload();
+  await expect(page.locator(".thanks-rabatt")).toHaveCount(0);
+});
+
+test("Rabattcode: Ablehnung beim Absenden (422 rabattcode) zeigt den Text am Feld und behält die Eingaben", async ({ page }) => {
+  await page.route("**/api/anfrage", (r) => r.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ ok: false, errors: { rabattcode: "Dieser Rabattcode ist inzwischen abgelaufen." } }) }));
+  await page.goto("/gutscheine.html");
+  await page.fill("#g-rabatt", "SOMMER10");
+  await page.locator("#voucherForm [data-rabatt-go]").click();
+  await expect(page.locator('#voucherSummary [data-os="preis"]')).toHaveText("90 €");
+  await page.fill("#g-name", "E2E Rabatt");
+  await page.fill("#g-email", "rabatt@example.com");
+  await page.locator('label[for="g-consent"]').click();
+  await page.locator('#voucherForm button[type="submit"]').click();
+  await expect(page.locator("#voucherForm [data-rabatt-msg]")).toContainText("inzwischen abgelaufen");
+  await expect(page.locator("#voucherForm").getByText("inzwischen abgelaufen")).toHaveCount(1);
+  await expect(page.locator("#g-rabatt")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator('#voucherSummary [data-os="preis"]')).toHaveText("100 €");
+  await expect(page.locator("#g-name")).toHaveValue("E2E Rabatt");
+  await expect(page.locator("#g-rabatt")).toHaveValue("SOMMER10");
+  await expect(page).toHaveURL(/gutscheine\.html/);
+});
+
+test("Rabattcode in der Terminanfrage: Rabatt auf den Richtpreis, Anzahlung danach, Code geht mit", async ({ page }, info) => {
+  await portalPaypal(page, "elbdetail");
+  await page.goto("/termin.html?paket=essential&klasse=kompakt");
+  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("49,35 € per PayPal");
+  await page.locator("[data-wz-next]").click();
+  await page.fill("#t-vehicle", "VW Golf 2019");
+  await page.locator("[data-wz-next]").click();
+  await page.locator("[data-wz-next]").click();
+  await page.fill("#t-rabatt", "SOMMER10");
+  await page.locator("#t-rabatt").press("Enter");  // Enter prüft den Code und blättert nicht weiter
+  await expect(page.locator("#bookingForm [data-rabatt-msg]")).toContainText("Rabatt SOMMER10 eingelöst");
+  await expect(page.locator('[data-sum="rabatt"]')).toHaveText("−32,90 €");
+  await expect(page.locator('[data-sum="nachrabatt"]')).toHaveText("ab 296,10 €");
+  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("44,42 € per PayPal");
+  await page.fill("#t-date1", nextWorkday(6 + dayShift(info)));
+  await page.locator("#t-date1").dispatchEvent("change");
+  await expect(page.locator("#t-slots-msg")).toContainText("frei");
+  await page.locator('#t-slots label:has(input[value="09:00"])').click();
+  await page.locator("[data-wz-next]").click();
+  await page.fill("#t-name", "E2E Rabatt");
+  await page.fill("#t-phone", "0172 5555555");
+  await page.fill("#t-email", "rabatt@example.com");
+  await page.locator('label[for="t-consent"]').click();
+  await page.check("#t-agb");
+  if (await page.locator("#t-vorzeitig").isEnabled()) await page.check("#t-vorzeitig");
+  await page.locator("[data-wz-submit]").click();
+  await expect(page).toHaveURL(/danke\.html\?typ=termin&ref=T[\w-]+&anz=44\.42/);
+  await expect(page.locator(".thanks-rabatt")).toHaveText("Rabatt SOMMER10: 32,90 € abgezogen.");
+  const sent = await sentFor(page);
+  expect(sent).toMatchObject({ typ: "termin", rabattcode: "SOMMER10", rabatt: 32.9, zwischensumme: 329, summe: 296.1 });
+});

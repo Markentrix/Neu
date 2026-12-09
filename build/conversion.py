@@ -178,6 +178,7 @@ def build_termin(site, write):
             <span class="field-msg" id="t-slots-msg">Bitte zuerst einen Tag wählen.</span>
           </div>
           <div class="form-row"><label for="t-gutschein">Gutscheincode <span class="hint">(falls vorhanden)</span></label><input type="text" id="t-gutschein" name="gutscheincode" maxlength="20" placeholder="ELB-XXXX-XXXX" autocomplete="off"></div>
+          {core.rabatt_field("t-rabatt")}
         </fieldset>
 
         <fieldset class="wz-step" data-step="5">
@@ -235,6 +236,10 @@ def build_termin(site, write):
             <div><dt>Anzahlung ({dep} %)</dt><dd data-sum="anzahlung">–</dd></div>
           </dl>
           <div class="summary-price"><span>Richtpreis</span><strong data-sum="preis">–</strong></div>
+          <dl class="summary-rabatt" data-sum-row="rabatt" hidden>
+            <div><dt data-sum="rabatt-label">Rabatt</dt><dd data-sum="rabatt">–</dd></div>
+            <div class="order-total"><dt>Richtpreis nach Rabatt</dt><dd data-sum="nachrabatt">–</dd></div>
+          </dl>
           <p class="hint">Einstiegspreis für normalen Pflegezustand. Gemäß § 19 Abs. 1 UStG ohne Umsatzsteuer. Den verbindlichen Preis bestätigen wir vor dem Termin.</p>
         </div>
         {_trust_list(site)}
@@ -318,6 +323,7 @@ def build_gutscheine(site, write):
           {core.consent_row("", "g-consent")}
           {core.agb_note()}
         </fieldset>
+        {core.rabatt_field("g-rabatt")}
         <div class="order-summary" id="voucherSummary" aria-live="polite">
           <h2 class="order-summary-h">Ihre Bestellung</h2>
           <dl>
@@ -325,6 +331,8 @@ def build_gutscheine(site, write):
             <div><dt>Leistung</dt><dd data-os="leistung">Fahrzeugaufbereitung nach Wahl</dd></div>
             <div data-os-row="klasse" hidden><dt>Fahrzeugklasse</dt><dd data-os="klasse">{ESC(small["name"])}</dd></div>
             <div><dt>Zustellung</dt><dd data-os="zustellung">PDF per E-Mail</dd></div>
+            <div data-os-row="rabatt" hidden><dt>Gutscheinwert</dt><dd data-os="zwischensumme">–</dd></div>
+            <div data-os-row="rabatt" hidden><dt data-os="rabatt-label">Rabatt</dt><dd data-os="rabatt">–</dd></div>
             <div class="order-total"><dt>Gesamtpreis</dt><dd data-os="preis">{default_amount}&nbsp;€</dd></div>
           </dl>
           <p class="hint">{"Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. " if s["legal"].get("smallBusiness") else ""}Gültig bis 31.12.{year + 3}. Die Zahlungsdaten erhalten Sie per E-Mail (Überweisung, PayPal oder bei Abholung bar bzw. mit Karte). Nach Zahlungseingang erhalten Sie den Gutschein.</p>

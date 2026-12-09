@@ -414,6 +414,15 @@ def honeypot(fid):
     return f'<div class="hp" aria-hidden="true"><label for="{fid}">Website</label><input type="text" id="{fid}" name="website" tabindex="-1" autocomplete="off"></div>'
 
 
+def rabatt_field(fid):
+    """Rabattcode aus dem Portal (Online-Shop → Rabattcodes). Geprüft wird nur auf Knopfdruck über /api/rabatt/pruefen."""
+    return f'''<div class="form-row rabatt" data-rabatt>
+            <label for="{fid}">Rabattcode <span class="hint">(falls vorhanden)</span></label>
+            <div class="rabatt-row"><input type="text" id="{fid}" name="rabattcode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-line-light" type="button" data-rabatt-go>Einlösen</button></div>
+            <p class="rabatt-msg" data-rabatt-msg role="status" aria-live="polite"></p>
+          </div>'''
+
+
 def form_status(fid):
     return f'<p class="form-status" id="{fid}" role="status" aria-live="polite"></p>'
 
