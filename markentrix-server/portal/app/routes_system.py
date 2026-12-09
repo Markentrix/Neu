@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from . import betrieb, config, einstellungen, fehlerhilfe
 from .db import tx
-from .security import require_admin
+from .security import audit, require_admin, require_voll
 
 router = APIRouter(prefix="/api")
 DATEI = Path(os.environ.get("BACKUP_DIR", "/backups")) / "system.json"
@@ -199,6 +199,16 @@ def vertragsstand(user: dict = Depends(require_admin)):
         cur.execute("SELECT count(*) AS n FROM domains WHERE status='aktiv' AND ablauf_am IS NOT NULL AND ablauf_am <= current_date + 30")
         dn = cur.fetchone()["n"]
         out.append(_punkt("domains", "Domains laufen ab", "ok" if not dn else "warn", "keine in den nächsten 30 Tagen" if not dn else f"{dn} Domain(s) laufen in den nächsten 30 Tagen ab"))
+    with tx("admin") as cur:
+        sg = einstellungen.lesen(cur, "secret_sicherung").get("bestaetigt_am")
+    tage_sg = None
+    if sg:
+        try:
+            tage_sg = (time.time() - __import__("datetime").datetime.fromisoformat(sg).timestamp()) / 86400
+        except ValueError:
+            tage_sg = None
+    out.append(_punkt("secret", "Schlüssel (PORTAL_SECRET) getrennt vom Server gesichert", "ok" if tage_sg is not None and tage_sg <= 365 else "warn",
+                      f"von Hand bestätigt vor {int(tage_sg)} Tagen (das Portal kann das nicht prüfen)" if tage_sg is not None else "noch nicht bestätigt: ohne diesen Schlüssel sind gespeicherte Zugangsdaten nach einem Serverausfall unlesbar"))
     if d:
         b = d.get("backup_stunden", 9999)
         out.append(_punkt("backup", "Tägliche Sicherung (Aufbewahrung 30 Tage)", "ok" if b <= 36 else "bad", "letzte vor " + _stunden(b) if b < 9999 else "noch keine Sicherung"))
@@ -211,6 +221,16 @@ def vertragsstand(user: dict = Depends(require_admin)):
         out.append(_punkt("ueberwachung", "Server-Überwachung", "unbekannt", "noch keine Meldung"))
     rang = {"ok": 0, "unbekannt": 1, "warn": 2, "bad": 3}
     return {"punkte": out, "gesamt": max((p["status"] for p in out), key=lambda s: rang[s])}
+
+
+@router.post("/admin/secret-sicherung")
+def secret_sicherung_bestaetigen(user: dict = Depends(require_voll)):
+    """Christian bestätigt von Hand, dass die .env (mit PORTAL_SECRET) an einem zweiten Ort liegt. Reine Erinnerung, geprüft wird nichts."""
+    import datetime
+    with tx("admin") as cur:
+        einstellungen.schreiben(cur, "secret_sicherung", {"bestaetigt_am": datetime.datetime.now(datetime.timezone.utc).isoformat()})
+        audit(cur, user, "secret_sicherung_bestaetigt", None, {})
+    return {"ok": True}
 
 
 @router.get("/admin/portal-qr")

@@ -39,6 +39,23 @@ def liste(user: dict = Depends(require_admin)):
     return {"automatik": automatik, "wartend": wartend, "erledigt": erledigt, "immer_automatisch": ["Neue Anfragen an Kunden", "Terminerinnerungen", "Erinnerung ans Erstgespräch"]}
 
 
+@router.get("/automatisch")
+def automatisch_gesendet(tage: int = 7, user: dict = Depends(require_admin)):
+    """Was hat das Portal in den letzten Tagen von allein an Kunden und Leads verschickt (Hintergrundjobs)? Je Job gezählt, dazu die letzten Mails."""
+    tage = max(1, min(tage, 30))
+    with tx("admin") as cur:
+        cur.execute("""SELECT quelle, count(*) FILTER (WHERE ok AND NOT uebersprungen)::int AS gesendet, count(*) FILTER (WHERE NOT ok AND NOT uebersprungen)::int AS fehler, max(zeit) AS zuletzt
+                       FROM mail_verlauf WHERE quelle IS NOT NULL AND zeit > now() - make_interval(days => %s) GROUP BY quelle ORDER BY 2 DESC""", (tage,))
+        jobs = [{**r, "text": mailfreigabe.QUELLEN_TEXT.get(r["quelle"], r["quelle"].replace("_", " ").capitalize())} for r in cur.fetchall()]
+        cur.execute("""SELECT v.zeit, v.quelle, v.betreff, v.an, v.ok, v.fehler, v.kunden_id, v.lead_id, coalesce(k.firma, l.firma) AS wer
+                       FROM mail_verlauf v LEFT JOIN kunden k ON k.id=v.kunden_id LEFT JOIN leads l ON l.id=v.lead_id
+                       WHERE v.quelle IS NOT NULL AND NOT v.uebersprungen AND v.zeit > now() - make_interval(days => %s) ORDER BY v.zeit DESC LIMIT 100""", (tage,))
+        mails = cur.fetchall()
+        for m in mails:
+            m["quelle_text"] = mailfreigabe.QUELLEN_TEXT.get(m["quelle"], m["quelle"].replace("_", " ").capitalize())
+        return {"tage": tage, "jobs": jobs, "mails": mails, "gesamt": sum(j["gesendet"] for j in jobs), "fehler": sum(j["fehler"] for j in jobs)}
+
+
 @router.get("/anzahl")
 def anzahl(user: dict = Depends(require_admin)):
     with tx("admin") as cur:

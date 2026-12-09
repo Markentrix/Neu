@@ -3,7 +3,7 @@ import { h, api, zeit, melde, toast } from '../common.js';
 import { V, kopf, zaehlerAdmin } from './kern.js';
 
 V.mailfreigabe = async () => {
-  const d = await api('/api/admin/mail-ausgang');
+  const [d, auto] = await Promise.all([api('/api/admin/mail-ausgang'), api('/api/admin/mail-ausgang/automatisch?tage=7')]);
   zaehlerAdmin.mailfreigabe = d.wartend.length;
   const meld = h('div', { 'aria-live': 'polite' });
   const neuLaden = () => { location.hash = '#mailfreigabe?' + Date.now(); };
@@ -43,6 +43,11 @@ V.mailfreigabe = async () => {
 
   return h('div', { class: 'stack' }, kopf('Mail-Freigabe', h('span', { class: 'pill ' + (d.wartend.length ? 'warn' : 'ok') }, d.wartend.length ? d.wartend.length + ' warten' : 'nichts offen')),
     modusKarte,
+    h('div', { class: 'card' }, h('h2', {}, 'Automatisch verschickt (letzte 7 Tage)'),
+      auto.jobs.length ? [h('p', { class: 'small' }, auto.gesamt + ' Mails von allein an Kunden und Leads' + (auto.fehler ? ', davon ' + auto.fehler + ' nicht zugestellt' : '') + '.'),
+        h('ul', { class: 'small', style: 'list-style:none;padding:0;margin:0' }, auto.jobs.map(j => h('li', { style: 'padding:3px 0' }, j.text + ': ' + j.gesendet + (j.fehler ? ' (' + j.fehler + ' Fehler)' : '') + ' · zuletzt ' + zeit(j.zuletzt)))),
+        h('details', {}, h('summary', {}, 'Einzelne Mails ansehen'), h('ul', { class: 'small', style: 'list-style:none;padding:0;margin:6px 0 0' }, auto.mails.map(m => h('li', { style: 'padding:3px 0' }, zeit(m.zeit) + ' · ' + m.quelle_text + ' · an ' + m.an + (m.wer ? ' (' + m.wer + ')' : '') + ' · ' + m.betreff + (m.ok ? '' : ' · FEHLER: ' + (m.fehler || ''))))))]
+        : h('p', { class: 'small muted' }, 'In den letzten 7 Tagen hat das Portal nichts von allein verschickt.')),
     d.wartend.length ? d.wartend.map(karte) : h('div', { class: 'card' }, h('p', {}, 'Keine Mail wartet auf deine Freigabe.')),
     d.erledigt.length ? h('div', { class: 'card' }, h('h2', {}, 'Zuletzt entschieden'),
       h('ul', { class: 'small', style: 'list-style:none;padding:0;margin:0' }, d.erledigt.map(m => h('li', { style: 'padding:4px 0' },

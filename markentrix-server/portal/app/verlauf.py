@@ -46,8 +46,9 @@ def notieren(an: str, betreff: str, art: str, ok: bool, fehler: str = "", kunden
                 cur.execute("SELECT 1 FROM mail_verlauf WHERE uebersprungen AND lower(an)=%s AND betreff=%s AND zeit > now() - interval '1 day'", (adr, re.sub(r"\s+", " ", betreff or "")[:200]))
                 if cur.fetchone():
                     return
-            cur.execute("INSERT INTO mail_verlauf (kunden_id, lead_id, art, betreff, an, ok, fehler, uebersprungen) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
-                        (kunden_id, lead_id, art_aus_betreff(art, betreff)[:30], re.sub(r"\s+", " ", betreff or "")[:200], adr[:254], ok, None if ok else (fehler or "")[:250], uebersprungen))
+            from . import mailfreigabe
+            cur.execute("INSERT INTO mail_verlauf (kunden_id, lead_id, art, betreff, an, ok, fehler, uebersprungen, quelle) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                        (kunden_id, lead_id, art_aus_betreff(art, betreff)[:30], re.sub(r"\s+", " ", betreff or "")[:200], adr[:254], ok, None if ok else (fehler or "")[:250], uebersprungen, mailfreigabe.QUELLE.get()))
     except Exception:  # noqa: BLE001
         log.debug("Mail-Verlauf nicht geschrieben", exc_info=True)
 

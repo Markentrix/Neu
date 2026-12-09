@@ -1,6 +1,6 @@
 import { leistungstextKarte } from './angebotsplus.js';
 import { paketeKarte, staffelFeld, staffelLesen } from './pakete.js';
-import { h, api, datum, zeit, euro, melde, formular, dialog } from '../common.js';
+import { h, api, datum, zeit, euro, melde, formular, dialog, toast } from '../common.js';
 import { V, bestaetigt, cent, fehler, feld, fmtEuro, knopf, kopf, pill, tabelle } from './kern.js';
 
 /** Schalter und Auswertung für die Hinweise auf weitere Pakete im Kundenportal. */
@@ -324,7 +324,9 @@ V.compliance = async () => {
   const vs = await api('/api/admin/vertragsstand').catch(() => null);
   const stand = vs ? h('div', { class: 'card' }, h('h2', {}, 'Stand der AVV-Zusagen ', h('span', { class: 'pill ' + ({ ok: 'ok', warn: 'warn', bad: 'bad' }[vs.gesamt] || '') }, vs.gesamt === 'ok' ? 'alles eingehalten' : vs.gesamt === 'bad' ? 'Handlungsbedarf' : vs.gesamt === 'warn' ? 'bitte prüfen' : 'teils unbekannt')),
     h('p', { class: 'small muted' }, 'Zeigt, ob das, was im Vertrag steht (Anlage 2), im Betrieb gerade stimmt. Als Nachweis bei Rückfragen von Kunden.'),
-    tabelle([['', z => h('span', { class: 'pill ' + ({ ok: 'ok', warn: 'warn', bad: 'bad' }[z.status] || '') }, { ok: 'ok', warn: 'prüfen', bad: 'Problem', unbekannt: '?' }[z.status])], ['Punkt', z => z.titel], ['Stand', z => z.detail]], vs.punkte)) : '';
+    tabelle([['', z => h('span', { class: 'pill ' + ({ ok: 'ok', warn: 'warn', bad: 'bad' }[z.status] || '') }, { ok: 'ok', warn: 'prüfen', bad: 'Problem', unbekannt: '?' }[z.status])], ['Punkt', z => z.titel], ['Stand', z => z.detail]], vs.punkte),
+    h('p', { class: 'small' }, h('button', { class: 'btn sec small', type: 'button', onclick: async (e) => { if (!confirm('Bestätigen Sie, dass die Datei /opt/markentrix/.env an einem zweiten Ort liegt (z. B. Passwortmanager oder USB-Stick, nicht auf dem Server)?')) return; e.target.disabled = true; try { await api('/api/admin/secret-sicherung', { method: 'POST' }); toast('Festgehalten.', 'ok'); location.hash = '#verwaltung?' + Date.now(); } catch (x) { toast(x.message); e.target.disabled = false; } } }, 'Schlüssel-Sicherung bestätigt')))
+    : '';
   return h('div', { class: 'stack' }, kopf('Datenschutz & Qualität', h('span', { class: 'pill ' + (offen ? 'warn' : 'ok') }, offen ? offen + ' offen' : 'alles erledigt')), stand, m,
     sektion('Alarme', d.alarme, [['Zeit', z => z.anzahl > 1 ? h('span', {}, 'seit ' + zeit(z.zeit), h('br'), h('b', {}, z.anzahl + '× gemeldet'), ', zuletzt ' + zeit(z.zuletzt)) : zeit(z.zeit)], ['Stufe', z => stufe(z.stufe)], ['Quelle', z => z.quelle], ['Titel', z => z.titel + (z.fehler_nr ? ' (Nr. ' + z.fehler_nr + ')' : '')], ['Meldung', z => z.ursache ? h('span', {}, z.ursache, h('br'), h('b', {}, 'Vorschlag: '), z.tipp) : h('span', { style: 'white-space:pre-line' }, z.text || '')], ['', z => h('span', { class: 'row' }, knopf('Bestätigen', () => tun(() => post('/alarme/' + z.id + '/bestaetigen'))), knopf('Löschen', () => { if (confirm('Diesen Alarm löschen?')) tun(() => api('/api/admin/alarme/' + z.id, { method: 'DELETE' })); }, 'bad small'))]], 'Keine offenen Alarme.', d.alarme.length > 1 ? knopf('Alle ' + d.alarme.length + ' Alarme löschen', () => { if (confirm('Alle ' + d.alarme.length + ' offenen Alarme löschen? Der Wachdienst meldet neu, falls das Problem noch besteht.')) tun(() => api('/api/admin/alarme', { method: 'DELETE' })); }, 'bad small') : null),
     sektion('Freigaben (Agenten)', d.freigaben, [['Eingang', z => zeit(z.erstellt_am)], ['Kunde', z => z.kundennummer || ''], ['Art', z => z.art], ['Vorschau', z => z.vorschau], ['', entscheid('freigaben', 'Freigeben', 'freigegeben', 'Ablehnen', 'abgelehnt')]], 'Keine offenen Freigaben.'),

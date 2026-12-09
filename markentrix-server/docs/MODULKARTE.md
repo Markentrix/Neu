@@ -15,13 +15,13 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 61 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 245 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 246 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 75 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 92 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
 | `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 56 weitere |
-| `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 1 weitere |
+| `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 2 weitere |
 | `mailqualitaet` | 1 | 61 | `mailer`, `routes_mailqualitaet` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `passwortliste` | 1 | 26 | `security` |
@@ -30,7 +30,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 46 weitere |
 | `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `berechtigungen` und 148 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
-| `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
+| `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `mailtest`, `routes_betriebplus` und 2 weitere |
 
@@ -278,7 +278,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
 | `routes_kundengesundheit` | 3 | 89 | `main` |
 | `routes_kundenwerkzeuge` | 3 | 269 | `main` |
-| `routes_mailfreigabe` | 3 | 115 | `main` |
+| `routes_mailfreigabe` | 3 | 132 | `main` |
 | `routes_onboarding` | 3 | 131 | `main` |
 | `routes_sla` | 3 | 43 | `main` |
 | `routes_telefon` | 3 | 210 | `main` |
@@ -303,7 +303,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 | `routes_nutzung` | 3 | 52 | `jobs`, `main` |
 | `routes_plattformstatus` | 3 | 182 | `main` |
 | `routes_push` | 3 | 81 | `main` |
-| `routes_system` | 3 | 294 | `jobs`, `main`, `t142.py`, `t73.py` |
+| `routes_system` | 3 | 314 | `jobs`, `main`, `t142.py`, `t73.py` |
 | `routes_verwaltung` | 3 | 814 | `jobs`, `main` |
 | `routes_werkzeuge` | 3 | 319 | `main` |
 
