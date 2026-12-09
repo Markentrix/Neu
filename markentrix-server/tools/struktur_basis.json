@@ -3,6 +3,7 @@
   "angebotsfluss -> routes_zusammenarbeit",
   "bankverbindung -> routes_zusammenarbeit",
   "einarbeitung_stillstand -> routes_zusammenarbeit",
+  "jobs_vertrieb -> routes_zusammenarbeit",
   "tipps -> routes_pakete",
   "vertriebangebot -> routes_leadangebot",
   "vertriebangebot -> routes_vertrieb",

@@ -315,6 +315,8 @@
    "module": [
     "cli",
     "jobs",
+    "jobs_basis",
+    "jobs_vertrieb",
     "main"
    ]
   }
