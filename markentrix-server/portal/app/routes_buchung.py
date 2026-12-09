@@ -9,7 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Re
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from . import config, einstellungen, leadeingang, mailer, push
+from . import closerzeiten, config, einstellungen, leadeingang, mailer, push
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, client_ip, rate_limit, require_admin
@@ -157,13 +157,13 @@ def _mails(g: dict, ort: str, an_team: list, closer: dict | None = None, firma: 
         mail_closer(g, ort, closer, firma, lid)
 
 
-def mail_closer(g: dict, ort: str, closer: dict, firma: str, lid, setter: str = ""):
+def mail_closer(g: dict, ort: str, closer: dict, firma: str, lid, setter: str = "", verschoben: bool = False):
     """Eine Mail an den Closer: wann, mit wem, wo, Link zum Lead, Kalendereinladung. Ersetzt die allgemeine Team-Mail für ihn."""
     lokal = g["start"].astimezone(TZ).strftime("%d.%m.%Y um %H:%M Uhr")
-    anhang = ("termin.ics", ics(str(g["id"]), g["start"], g["ende"], f"Gespräch mit {firma or g['name']} (Markentrix)", ort), "text/calendar")
+    anhang = ("termin.ics", ics(str(g["id"]), g["start"], g["ende"], f"Gespräch mit {firma or g['name']} (Markentrix)", ort, sequenz=1 if verschoben else 0), "text/calendar")
     von = f" Der Lead kommt von {setter}." if setter else ""
-    mailer.senden(closer["email"], f"Gespräch für dich: {firma or g['name']} am {lokal}",
-                  f"Hallo {closer['name']},\n\ndu führst das Gespräch mit {firma or g['name']} ({g['name']}, {g.get('telefon') or 'keine Nummer'}):\n{lokal}\n{ort}\n\n{von.strip()}\nÜbergabe, Fragen und Gesprächsablauf findest du im Lead:\n{config.BASE_URL}/vertrieb#lead/{lid}\n\nDie Kalendereinladung hängt an."
+    mailer.senden(closer["email"], ("Gespräch verschoben: " if verschoben else "Gespräch für dich: ") + f"{firma or g['name']} am {lokal}",
+                  ("Der Kunde hat den Termin selbst verschoben. " if verschoben else "") + f"Hallo {closer['name']},\n\ndu führst das Gespräch mit {firma or g['name']} ({g['name']}, {g.get('telefon') or 'keine Nummer'}):\n{lokal}\n{ort}\n\n{von.strip()}\nÜbergabe, Fragen und Gesprächsablauf findest du im Lead:\n{config.BASE_URL}/vertrieb#lead/{lid}\n\nDie Kalendereinladung hängt an."
                   "\n\nViele Grüße\nDein Markentrix-Team", anhang)
 
 
@@ -252,8 +252,9 @@ def absagen_frage(t: str):
     if len(t) < 10 or len(t) > 100:
         return _seite("Dieser Link ist ungültig.")
     return HTMLResponse('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Markentrix</title><link rel="stylesheet" href="/static/css/ci-schrift.css">'
-                        '<body style="font:17px/1.55 MXText,system-ui,sans-serif;max-width:520px;margin:12vh auto;padding:0 20px;color:#0C2128"><h2>Markentrix</h2><p>Möchten Sie Ihr Gespräch absagen?</p>'
-                        f'<form method="post"><input type="hidden" name="t" value="{escape(t)}"><button style="font:inherit;padding:10px 18px;border-radius:4px;border:0;background:#045268;color:#fff;cursor:pointer">Ja, Termin absagen</button></form></body>')
+                        '<body style="font:17px/1.55 MXText,system-ui,sans-serif;max-width:520px;margin:12vh auto;padding:0 20px;color:#0C2128"><h2>Markentrix</h2><p>Möchten Sie Ihr Gespräch verschieben oder absagen?</p>'
+                        f'<p><a href="/api/public/buchung/verschieben?t={escape(t)}" style="display:inline-block;padding:10px 18px;border-radius:4px;background:#045268;color:#fff;text-decoration:none">Anderen Termin wählen</a></p>'
+                        f'<form method="post"><input type="hidden" name="t" value="{escape(t)}"><button style="font:inherit;padding:10px 18px;border-radius:4px;border:1px solid #045268;background:#fff;color:#045268;cursor:pointer">Ja, Termin absagen</button></form></body>')
 
 
 @router.post("/public/buchung/absagen")
@@ -280,3 +281,103 @@ def absagen(request: Request, bg: BackgroundTasks, t: str = Form("")):
     for a in an:
         bg.add_task(mailer.senden, a, f"Gespräch abgesagt: {g['name']}", f"{g['name']} hat das Gespräch am {wann} Uhr abgesagt.")
     return _seite("Ihr Termin wurde abgesagt. Sie können jederzeit einen neuen buchen.")
+
+
+# ---- Kunde verschiebt den Termin selbst (Link aus Bestätigung und Erinnerung)
+def _closer_ok(cur, closer_id, start: datetime, ende: datetime) -> bool:
+    if not closer_id:
+        return True
+    cur.execute("SELECT abwesend_von, abwesend_bis, sperrzeiten FROM vertriebspartner WHERE id=%s", (closer_id,))
+    c = cur.fetchone()
+    if not c:
+        return True
+    tag = start.astimezone(TZ).date()
+    if c["abwesend_von"] and c["abwesend_bis"] and c["abwesend_von"] <= tag <= c["abwesend_bis"]:
+        return False
+    return not closerzeiten.gesperrt(c["sperrzeiten"], start, ende)
+
+
+_WOCHENTAG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+
+
+@router.get("/public/buchung/verschieben")
+def verschieben_frage(request: Request, t: str):
+    rate_limit("verschieben:" + client_ip(request), 30, 600)
+    if len(t) < 10 or len(t) > 100:
+        return _seite("Dieser Link ist ungültig.")
+    with tx("system") as cur:
+        cur.execute("SELECT id, start, closer_id FROM gespraechstermine WHERE token=%s AND status='gebucht' AND start > now()", (t,))
+        g = cur.fetchone()
+        c = lesen(cur)
+        if not g:
+            return _seite("Dieser Termin ist nicht mehr aktiv. Sie können jederzeit einen neuen buchen.")
+        if g["start"] - datetime.now(timezone.utc) < timedelta(hours=2):
+            return _seite("Der Termin beginnt in Kürze. Bitte rufen Sie uns kurz an, wenn Sie nicht können.")
+        dauer = timedelta(minutes=c["dauer"])
+        tage: dict = {}
+        for s in _slots(cur, c) if c["aktiv"] else []:
+            if _closer_ok(cur, g["closer_id"], s, s + dauer):
+                lokal = s.astimezone(TZ)
+                tage.setdefault(f"{_WOCHENTAG[lokal.weekday()]}, {lokal.strftime('%d.%m.%Y')}", []).append(s)
+    if not tage:
+        return _seite("Im Moment sind keine anderen Termine frei. Bitte versuchen Sie es später noch einmal oder rufen Sie uns an.")
+    teile = []
+    for tag, liste in list(tage.items())[:10]:
+        knoepfe = "".join(f'<button name="start" value="{escape(s.isoformat())}" style="font:inherit;margin:3px;padding:8px 14px;border-radius:4px;border:1px solid #045268;background:#fff;color:#045268;cursor:pointer">{s.astimezone(TZ).strftime("%H:%M")}</button>' for s in liste[:12])
+        teile.append(f'<h3 style="margin:16px 0 4px">{escape(tag)}</h3><div>{knoepfe}</div>')
+    return HTMLResponse('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Markentrix</title><link rel="stylesheet" href="/static/css/ci-schrift.css">'
+                        '<body style="font:17px/1.55 MXText,system-ui,sans-serif;max-width:560px;margin:8vh auto;padding:0 20px;color:#0C2128"><h2>Markentrix</h2><p>Wann passt es Ihnen besser? Mit Klick auf eine Uhrzeit verschieben Sie Ihr Gespräch.</p>'
+                        f'<form method="post"><input type="hidden" name="t" value="{escape(t)}">{"".join(teile)}</form></body>')
+
+
+@router.post("/public/buchung/verschieben")
+def verschieben(request: Request, bg: BackgroundTasks, t: str = Form(""), start: str = Form("")):
+    rate_limit("verschieben:" + client_ip(request), 10, 3600)
+    if len(t) < 10 or len(t) > 100:
+        return _seite("Dieser Link ist ungültig.")
+    try:
+        neu = datetime.fromisoformat(start).astimezone(timezone.utc)
+    except ValueError:
+        return _seite("Ungültiger Termin.")
+    with tx("system") as cur:
+        cur.execute("SELECT * FROM gespraechstermine WHERE token=%s AND status='gebucht' AND start > now()", (t,))
+        g = cur.fetchone()
+        if not g:
+            return _seite("Dieser Termin ist nicht mehr aktiv. Sie können jederzeit einen neuen buchen.")
+        if g["start"] - datetime.now(timezone.utc) < timedelta(hours=2):
+            return _seite("Der Termin beginnt in Kürze. Bitte rufen Sie uns kurz an, wenn Sie nicht können.")
+        c = lesen(cur)
+        ende = neu + timedelta(minutes=c["dauer"])
+        if not c["aktiv"] or neu not in _slots(cur, c) or not _closer_ok(cur, g["closer_id"], neu, ende):
+            return _seite("Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen.")
+        alt = g["start"]
+        try:
+            cur.execute("UPDATE gespraechstermine SET start=%s, ende=%s, verschoben_am=now(), erinnert_24=false, erinnert_2=false, erinnert_10=false WHERE id=%s RETURNING id, start, ende, name, email, telefon, nachricht, token, closer_id",
+                        (neu, ende, g["id"]))
+        except Exception:
+            return _seite("Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen.")
+        g2 = cur.fetchone()
+        lokal_neu = neu.astimezone(TZ).strftime("%d.%m.%Y um %H:%M Uhr")
+        closer, ids, firma, an = None, [], g["name"], [x for x in [admin_empfaenger(cur)] if x]
+        ort = c["ort"]
+        if g["lead_id"]:
+            from . import closerablauf, videolink
+            cur.execute("SELECT firma FROM leads WHERE id=%s", (g["lead_id"],))
+            firma = (cur.fetchone() or {}).get("firma") or g["name"]
+            cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin',%s,'website')",
+                        (g["lead_id"], f"Gespräch vom Interessenten verschoben: {alt.astimezone(TZ).strftime('%d.%m.%Y %H:%M')} auf {neu.astimezone(TZ).strftime('%d.%m.%Y %H:%M')} Uhr"))
+            cur.execute("UPDATE leads SET wiedervorlage_am=%s WHERE id=%s AND status IN ('termin','antwort','kontaktiert')", (neu.astimezone(TZ).date(), g["lead_id"]))
+            lp = _lead_partner(cur, g["lead_id"])
+            closer = closerablauf.closer_von_lead(cur, g["lead_id"])
+            ids = (push.partner(cur, lp["vertriebspartner_id"]) if lp else []) + (push.partner(cur, lp["closer_id"]) if lp and lp["closer_id"] else []) or push.admins(cur)
+            ort = videolink.ort(cur, c["ort"], g["lead_id"])
+    if ids:
+        push.senden(ids, "Gespräch verschoben", f"{g['name']} hat auf {lokal_neu} verschoben.", f"/vertrieb#lead/{g['lead_id']}" if g["lead_id"] else "/vertrieb#heute", f"verschoben-{g['id']}")
+    anhang = ("termin.ics", ics(str(g2["id"]), g2["start"], g2["ende"], "Erstgespräch mit Markentrix", ort, sequenz=1), "text/calendar")
+    bg.add_task(mailer.senden, g["email"], "Ihr Gespräch mit Markentrix wurde verschoben auf " + lokal_neu,
+                f"Guten Tag {g['name']},\n\nIhr Gespräch findet jetzt statt am: {lokal_neu}.\n{ort}\n\nDie aktualisierte Kalendereinladung hängt an. Falls es doch nicht passt, können Sie hier erneut ändern oder absagen: {config.BASE_URL}/api/public/buchung/absagen?t={g['token']}" + mailer.SIGNATUR, anhang)
+    if closer and closer.get("email"):
+        bg.add_task(mail_closer, g2, ort, closer, firma, g["lead_id"], "", True)
+    for a in an:
+        bg.add_task(mailer.senden, a, f"Gespräch verschoben: {g['name']}", f"{g['name']} hat das Gespräch vom {alt.astimezone(TZ).strftime('%d.%m.%Y %H:%M')} Uhr auf {lokal_neu} verschoben.")
+    return _seite(f"Ihr Gespräch wurde auf {lokal_neu} verschoben. Eine neue Bestätigung kommt per Mail.")

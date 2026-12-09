@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, closeruebergabe, config, mailer, push
+from . import closerablauf, closeruebergabe, closerzeiten, config, mailer, push
 from .db import tx
 from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe
 from .routes_vertrieb import eigener_lead
@@ -21,8 +21,8 @@ def buchungslink(user: dict = Depends(require_vertrieb)):
 
 
 def _closer_frei(cur, l):
-    """Funktion tag → ist am Tag ein Closer da? Hat der Lead einen Closer, zählt nur er; sonst (reiner Setter, es gibt Closer) irgendein aktiver Closer. Ohne Closer im System: immer frei."""
-    cur.execute("SELECT id, abwesend_von, abwesend_bis FROM vertriebspartner WHERE status='aktiv' AND unterrolle IN ('closer','beides')")
+    """Funktion (tag, start, ende) → ist ein Closer da (nicht abwesend, Gespräch nicht in seiner Sperrzeit)? Hat der Lead einen Closer, zählt nur er; sonst (reiner Setter, es gibt Closer) irgendein aktiver Closer. Ohne Closer im System: immer frei."""
+    cur.execute("SELECT id, abwesend_von, abwesend_bis, sperrzeiten FROM vertriebspartner WHERE status='aktiv' AND unterrolle IN ('closer','beides')")
     alle = cur.fetchall()
     if l["closer_id"]:
         alle = [c for c in alle if c["id"] == l["closer_id"]]
@@ -30,10 +30,11 @@ def _closer_frei(cur, l):
         cur.execute("SELECT unterrolle FROM vertriebspartner WHERE id=%s", (l["vertriebspartner_id"],))
         me = cur.fetchone() or {}
         if me.get("unterrolle") != "setter":      # Setter und Closer in einer Person führt das Gespräch selbst
-            return lambda tag: True
+            return lambda tag, start=None, ende=None: True
     if not alle:
-        return lambda tag: True
-    return lambda tag: any(not (c["abwesend_von"] and c["abwesend_bis"] and c["abwesend_von"] <= tag <= c["abwesend_bis"]) for c in alle)
+        return lambda tag, start=None, ende=None: True
+    return lambda tag, start=None, ende=None: any(not (c["abwesend_von"] and c["abwesend_bis"] and c["abwesend_von"] <= tag <= c["abwesend_bis"])
+                                                  and not (start and closerzeiten.gesperrt(c["sperrzeiten"], start, ende)) for c in alle)
 
 
 @router.get("/leads/{lid}/slots")
@@ -48,7 +49,7 @@ def slots(lid: str, user: dict = Depends(require_vertrieb)):
         frei = _closer_frei(cur, l)
         for s in _slots(cur, c):
             lokal = s.astimezone(TZ)
-            if not frei(lokal.date()):
+            if not frei(lokal.date(), s, s + timedelta(minutes=c["dauer"])):
                 continue
             tage.setdefault(lokal.strftime("%Y-%m-%d"), []).append({"start": s.isoformat(), "uhr": lokal.strftime("%H:%M")})
     return {"aktiv": True, "email_ok": ok, "dauer": c["dauer"], "ort": c["ort"], "tage": [{"datum": d, "slots": s} for d, s in tage.items()]}
@@ -80,9 +81,9 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         c = lesen(cur)
         if not c["aktiv"] or start not in _slots(cur, c):
             raise HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen.")
-        if not _closer_frei(cur, l)(start.astimezone(TZ).date()):
-            raise HTTPException(409, "An diesem Tag ist kein Closer da. Bitte einen anderen Tag wählen.")
         ende = start + timedelta(minutes=c["dauer"])
+        if not _closer_frei(cur, l)(start.astimezone(TZ).date(), start, ende):
+            raise HTTPException(409, "Zu diesem Zeitpunkt ist kein Closer da. Bitte einen anderen Termin wählen.")
         name = (l["ansprechpartner"] or l["firma"]).strip()
         try:
             cur.execute("""INSERT INTO gespraechstermine (start, ende, name, email, telefon, lead_id, token, gebucht_von) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)

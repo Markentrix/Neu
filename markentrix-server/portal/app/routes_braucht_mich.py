@@ -37,6 +37,14 @@ def braucht_mich(user: dict = Depends(require_admin)):
         cur.execute("""SELECT id, titel, faellig_am FROM aufgaben WHERE status='offen' AND faellig_am < current_date AND (zustaendig IS NULL OR zustaendig=%s) ORDER BY faellig_am LIMIT 5""", (user.get("email"),))
         for z in cur.fetchall():
             punkte.append(_punkt("aufgabe", z["titel"], "Überfällig seit " + z["faellig_am"].strftime("%d.%m."), 2, {"typ": "erledigt", "id": z["id"], "text": "Erledigt"}))
+        cur.execute("""SELECT id, titel, auto_schluessel FROM aufgaben WHERE status='offen' AND (auto_schluessel LIKE 'abschluss-%%' OR auto_schluessel LIKE 'closer-gesucht-%%') ORDER BY erstellt_am LIMIT 8""")
+        for z in cur.fetchall():
+            gesucht = z["auto_schluessel"].startswith("closer-gesucht-")
+            punkte.append(_punkt("abschluss" if not gesucht else "closer", z["titel"], "Closer gesucht: Kein anderer Closer frei, bitte im Lead zuteilen." if gesucht else "Der Kunde sagt Ja: Kunden anlegen, Vertrag prüfen.", 1, {"typ": "erledigt", "id": z["id"], "text": "Erledigt"}))
+        cur.execute("""SELECT l.id, l.firma, v.name AS closer, (extract(epoch FROM now() - l.closer_zugeteilt_am) / 3600)::int AS std FROM leads l JOIN vertriebspartner v ON v.id = l.closer_id
+                       WHERE l.closer_gesehen_am IS NULL AND l.closer_zugeteilt_am < now() - interval '24 hours' AND l.status NOT IN ('gewonnen','verloren','tot','gesperrt','consent_ausstehend') ORDER BY l.closer_zugeteilt_am LIMIT 5""")
+        for z in cur.fetchall():
+            punkte.append(_punkt("uebergabe", z["firma"], f"Übergabe an {z['closer']} seit {z['std']} Stunden nicht geöffnet", 2, {"typ": "link", "href": "#leads", "text": "Öffnen"}))
         cur.execute("""SELECT b.id, b.nummer, k.firma, (current_date - b.faellig_am) AS tage FROM belege b JOIN kunden k ON k.id=b.kunden_id
                        WHERE b.art='rechnung' AND b.status IN ('gestellt','versendet') AND b.faellig_am < current_date AND b.nummer IS NOT NULL ORDER BY b.faellig_am LIMIT 5""")
         for z in cur.fetchall():

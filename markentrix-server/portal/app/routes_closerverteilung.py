@@ -1,12 +1,13 @@
 """Closer: Lead abgeben, automatische Neuverteilung, Abwesenheit, Abschluss melden.
 Die Neuverteilung ist standardmäßig aus (Admin → Einstellungen → „Übergabe an Closer“), weil sie bestimmt, wer die Closer-Provision bekommt.
 Wer den Lead beim Abschluss hat, bekommt die Closer-Anteile nach den bestehenden Regeln; an den Provisionsregeln ändert dieses Modul nichts."""
+import json
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, einstellungen, push
+from . import closerablauf, closerzeiten, einstellungen, push
 from .db import tx
 from .routes_buchung import TZ, lesen as buchung_lesen, mail_nach_uebergabe
 from .routes_zusammenarbeit import admin_empfaenger
@@ -14,7 +15,8 @@ from .security import audit, require_admin, require_vertrieb
 
 router = APIRouter(prefix="/api/vertrieb")
 admin = APIRouter(prefix="/api/admin/einstellungen")
-STANDARD = {"aktiv": False, "stunden": 6, "stunden_dringend": 2}
+auswertung_router = APIRouter(prefix="/api/admin/vertrieb")
+STANDARD = {"aktiv": False, "stunden": 6, "stunden_dringend": 2, "gewichtet": False}
 GRUENDE = {"zeit": "keine Zeit", "urlaub": "Urlaub oder abwesend", "krank": "krank", "sonstiges": "sonstiger Grund"}
 ABG = list(closerablauf.ABGESCHLOSSEN)
 
@@ -31,7 +33,9 @@ def _abwesend(cur, pid, tag) -> bool:
 def kandidaten(cur, lid, ausser: list, termin) -> list:
     """Aktive Closer, die nicht in `ausser` stehen, am Tag des Gesprächs (sonst heute) nicht abwesend und zur Gesprächszeit frei sind. Wenigste offene Leads zuerst."""
     tag = termin["start"].astimezone(TZ).date() if termin else date.today()
-    cur.execute("""SELECT v.id, v.name, v.email, (SELECT count(*) FROM leads x WHERE x.closer_id = v.id AND x.status <> ALL(%(abg)s)) AS offen
+    cur.execute("""SELECT v.id, v.name, v.email, v.sperrzeiten, (SELECT count(*) FROM leads x WHERE x.closer_id = v.id AND x.status <> ALL(%(abg)s)) AS offen,
+                          (SELECT count(*) FROM leads x WHERE x.closer_id = v.id AND x.status = 'gewonnen' AND x.closer_zugeteilt_am > now() - interval '365 days') AS gewonnen,
+                          (SELECT count(*) FROM leads x WHERE x.closer_id = v.id AND x.status IN ('gewonnen','verloren') AND x.closer_zugeteilt_am > now() - interval '365 days') AS entschieden
                    FROM vertriebspartner v
                    WHERE v.status = 'aktiv' AND v.unterrolle IN ('closer','beides') AND v.id <> ALL(%(ausser)s::uuid[])
                      AND EXISTS (SELECT 1 FROM benutzer b WHERE b.vertriebspartner_id = v.id AND b.aktiv AND b.passwort_hash IS NOT NULL)
@@ -40,7 +44,14 @@ def kandidaten(cur, lid, ausser: list, termin) -> list:
                           AND tstzrange(g.start, g.ende) && tstzrange(%(von)s::timestamptz, %(bis)s::timestamptz)))
                    ORDER BY offen, v.name""", {"abg": ABG, "ausser": [str(a) for a in ausser if a], "tag": tag, "lid": str(lid),
                                               "von": termin["start"] if termin else None, "bis": termin["ende"] if termin else None})
-    return cur.fetchall()
+    kand = [k for k in cur.fetchall() if not (termin and closerzeiten.gesperrt(k["sperrzeiten"], termin["start"], termin["ende"]))]
+    if einstellung(cur)["gewichtet"]:
+        # Wer öfter abschließt, bekommt etwas mehr Leads: die Last zählt weniger, je höher die Quote (zu wenige Fälle: neutral 30 %)
+        def last(k):
+            quote = k["gewonnen"] / k["entschieden"] if k["entschieden"] >= 5 else 0.3
+            return (k["offen"] + 1) / (0.5 + quote)
+        kand.sort(key=lambda k: (last(k), k["name"]))
+    return kand
 
 
 def weitergeben(cur, l: dict, art: str, grund: str | None, user: dict | None, suchen: bool = True) -> dict:
@@ -157,6 +168,30 @@ def abwesenheit_setzen(d: AbwesenheitIn, user: dict = Depends(require_vertrieb))
     return {"ok": True}
 
 
+@router.get("/sperrzeiten")
+def sperrzeiten_lesen(user: dict = Depends(require_vertrieb)):
+    with tx("system") as cur:
+        cur.execute("SELECT sperrzeiten FROM vertriebspartner WHERE id=%s", (user["vertriebspartner_id"],))
+        z = (cur.fetchone() or {}).get("sperrzeiten") or []
+    return {"sperrzeiten": z, "text": [closerzeiten.beschreibung(e) for e in z]}
+
+
+class SperrzeitenIn(BaseModel):
+    sperrzeiten: list[dict] = Field(default_factory=list, max_length=14)
+
+
+@router.put("/sperrzeiten")
+def sperrzeiten_setzen(d: SperrzeitenIn, user: dict = Depends(require_vertrieb)):
+    try:
+        z = closerzeiten.pruefen(d.sperrzeiten)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    with tx("system") as cur:
+        cur.execute("UPDATE vertriebspartner SET sperrzeiten=%s::jsonb WHERE id=%s", (json.dumps(z), user["vertriebspartner_id"]))
+        audit(cur, user, "sperrzeiten_gesetzt", None, {"anzahl": len(z)})
+    return {"ok": True}
+
+
 class AbschlussIn(BaseModel):
     notiz: str | None = Field(default=None, max_length=500)
 
@@ -192,6 +227,7 @@ class VerteilungIn(BaseModel):
     aktiv: bool
     stunden: int = Field(default=6, ge=1, le=48)
     stunden_dringend: int = Field(default=2, ge=1, le=24)
+    gewichtet: bool = False
 
 
 @admin.get("/closer-verteilung")
@@ -241,3 +277,26 @@ def auto_lauf(stunde: int | None = None, jetzt: datetime | None = None):
                 ergebnisse.append(weitergeben(cur, l, "abwesend" if abwesend else "keine_reaktion", None, None))
     for r in ergebnisse:
         _senden(r)
+
+
+# ---- Auswertung je Closer (Admin)
+@auswertung_router.get("/closer-auswertung")
+def closer_auswertung(user: dict = Depends(require_admin)):
+    """Je Closer (letzte 90 Tage): übernommene Leads, geführte Gespräche, Absagen, Ergebnis, Abschlussquote, mittlere Reaktionszeit, abgegebene Leads."""
+    with tx("admin") as cur:
+        cur.execute("""SELECT v.id, v.name,
+              (SELECT count(*) FROM leads l WHERE l.closer_id = v.id AND l.closer_zugeteilt_am > now() - interval '90 days') AS uebernommen,
+              (SELECT count(*) FROM gespraechstermine g WHERE g.closer_id = v.id AND g.status = 'gebucht' AND g.start < now() AND g.start > now() - interval '90 days') AS gefuehrt,
+              (SELECT count(*) FROM gespraechstermine g WHERE g.closer_id = v.id AND g.status = 'abgesagt' AND g.start > now() - interval '90 days') AS abgesagt,
+              (SELECT count(*) FROM leads l WHERE l.closer_id = v.id AND l.status = 'gewonnen' AND l.closer_zugeteilt_am > now() - interval '90 days') AS gewonnen,
+              (SELECT count(*) FROM leads l WHERE l.closer_id = v.id AND l.status = 'verloren' AND l.closer_zugeteilt_am > now() - interval '90 days') AS verloren,
+              (SELECT round((avg(extract(epoch FROM l.closer_gesehen_am - l.closer_zugeteilt_am)) / 3600)::numeric, 1) FROM leads l
+                 WHERE l.closer_id = v.id AND l.closer_gesehen_am IS NOT NULL AND l.closer_zugeteilt_am > now() - interval '90 days' AND l.closer_gesehen_am >= l.closer_zugeteilt_am) AS reaktion_std,
+              (SELECT count(*) FROM closer_wechsel w WHERE w.von_closer = v.id AND w.erstellt_am > now() - interval '90 days') AS abgegeben
+            FROM vertriebspartner v WHERE v.status = 'aktiv' AND v.unterrolle IN ('closer','beides') ORDER BY v.name""")
+        zeilen = cur.fetchall()
+    for z in zeilen:
+        ent = z["gewonnen"] + z["verloren"]
+        z["quote"] = round(100 * z["gewonnen"] / ent) if ent else None
+        z["reaktion_std"] = float(z["reaktion_std"]) if z["reaktion_std"] is not None else None
+    return {"closer": zeilen, "zeitraum_tage": 90}

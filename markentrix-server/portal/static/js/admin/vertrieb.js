@@ -220,7 +220,7 @@ V.leads = async () => {
 };
 
 V.auswertung = async () => {
-  const [d, rg] = await Promise.all([api('/api/admin/vertrieb/auswertung'), api('/api/admin/vertrieb/rangliste-einstellung')]), rm = h('div');
+  const [d, rg, ca] = await Promise.all([api('/api/admin/vertrieb/auswertung'), api('/api/admin/vertrieb/rangliste-einstellung'), api('/api/admin/vertrieb/closer-auswertung').catch(() => ({ closer: [], zeitraum_tage: 90 }))]), rm = h('div');
   const rgA = h('input', { type: 'checkbox', checked: rg.aktiv, style: 'width:auto' }), rgN = h('input', { type: 'checkbox', checked: rg.namen, style: 'width:auto' });
   const rgKarte = h('div', { class: 'card' }, h('h2', {}, 'Rangliste im Partnerportal'), h('p', { class: 'small muted' }, 'Zeigt den Vertrieblern ihre Monatsplatzierung bei Anrufen, Terminen und Abschlüssen (Top 5 plus eigene Position). Ohne Namen heißen die anderen „Vertriebler 2“ usw.'), rm,
     h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit' }, rgA, 'Rangliste einschalten'), h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit' }, rgN, 'Vornamen der anderen zeigen'),
@@ -234,6 +234,8 @@ V.auswertung = async () => {
     h('p', { class: 'small muted' }, 'So viele Leads sind auf welcher Stufe angekommen. „Bearbeitet“ heißt: mindestens ein Kontakt festgehalten. Die Quoten zeigen, welche Liste, Branche und welcher Vertriebler wirklich Termine und Kunden bringt. Ein Lead zählt auf der höchsten Stufe, die er erreicht hat.'),
     h('div', { class: 'grid3' }, stufe('Leads', g.leads), stufe('Bearbeitet', g.bearbeitet, g.leads), stufe('Erreicht / Antwort', g.erreicht, g.bearbeitet), stufe('Termine', g.termine, g.erreicht), stufe('Kunden', g.kunden, g.termine),
       h('div', { class: 'card stat' }, h('span', { class: 'muted small' }, 'Gebuchte Gespräche (kommend)'), h('b', {}, d.gebuchte_gespraeche))),
+    h('div', { class: 'card' }, h('h2', {}, 'Je Closer (letzte ' + ca.zeitraum_tage + ' Tage)'), h('p', { class: 'small muted' }, 'Quote = Abschlüsse im Verhältnis zu allen entschiedenen Leads (gewonnen oder verloren). Reaktionszeit = Zeit von der Übergabe bis der Closer sie geöffnet hat. „Abgegeben“ zählt Leads, die der Closer abgelehnt hat oder die nach Wartezeit weitergegangen sind.'),
+      tabelle([['', z => h('b', {}, z.name)], ['Übernommen', z => z.uebernommen], ['Gespräche geführt', z => z.gefuehrt], ['Abgesagt', z => z.abgesagt], ['Gewonnen', z => z.gewonnen], ['Verloren', z => z.verloren], ['Quote', z => z.quote === null ? '–' : z.quote + ' %'], ['Reaktionszeit', z => z.reaktion_std === null ? '–' : z.reaktion_std + ' Std.'], ['Abgegeben', z => z.abgegeben]], ca.closer, 'Noch keine Closer.')),
     tab('Je Vertriebler', d.je_vertriebler, [['Anrufe heute', z => z.anrufe_heute], ['Anrufe 7 Tage', z => z.anrufe_7t]]), tab('Je Importliste', d.je_liste), tab('Je Branche', d.je_gruppe), tab('Je Quelle', d.je_quelle, [['Leads (30 Tage)', z => z.leads_30t]]), tab('Je Ansprache-Grundlage', d.je_grundlage), tab('Je Erstkontakt', d.je_erstkontakt));
 };
 

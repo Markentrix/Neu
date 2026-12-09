@@ -1225,6 +1225,17 @@
         "Der alte Termin wird frei, der Lead kommt morgen wieder auf deine Liste. Der Kunde bekommt eine freundliche Mail mit dem Link zur neuen Terminbuchung.",
         "Das geht nur mit E-Mail-Adresse und wenn der Lead sich nicht abgemeldet hat."
       ]
+    },
+    {
+      "t": "Feste Sperrzeiten eintragen (Closer)",
+      "k": "sperrzeit sperrzeiten mittagspause freier tag nicht buchen closer wochentag uhrzeit",
+      "wo": "Heute, Karte „Abwesend?“",
+      "l": "#heute",
+      "s": [
+        "Öffne „Heute“ und klappe die Karte „Abwesend?“ auf. Darunter steht „Feste Sperrzeiten“.",
+        "Wähle die Wochentage, trage Uhrzeit von und bis ein und tippe auf „Sperrzeit hinzufügen“.",
+        "In dieser Zeit werden dir keine Gespräche gebucht, auch nicht vom Kunden selbst. Mit „Entfernen“ nimmst du sie wieder heraus."
+      ]
     }
   ],
   "titel": "Anleitung Vertriebsportal",
