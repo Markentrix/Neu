@@ -3,7 +3,7 @@ Weil die Zuordnung die Provisionsaufteilung beeinflusst, ist die Funktion standa
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import einstellungen, push
+from . import closerablauf, einstellungen, push
 from .db import tx
 from .security import audit, require_admin, require_vertrieb
 
@@ -54,12 +54,13 @@ def uebergeben(lid: str, d: UebergabeIn, user: dict = Depends(require_vertrieb))
         c = cur.fetchone()
         if not c:
             raise HTTPException(400, "Dieser Closer ist nicht verfügbar.")
-        cur.execute("UPDATE leads SET closer_id=%s WHERE id=%s", (d.closer_id, lid))
+        cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (d.closer_id, lid))
+        termine = closerablauf.termin_zuordnen(cur, lid)
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Übergabe an {c['name']}: {d.zusammenfassung.strip()}", user["email"]))
         ids = push.partner(cur, d.closer_id)
         audit(cur, user, "lead_uebergeben", None, {"lead": lid, "closer": d.closer_id})
-    push.senden(ids, "Neue Übergabe", f"{me['name']} übergibt dir {l['firma']}. Die Zusammenfassung steht im Lead.", "/vertrieb#lead/" + lid, "uebergabe")
-    return {"ok": True, "closer": c["name"]}
+    push.senden(ids, "Neue Übergabe", f"{me['name']} übergibt dir {l['firma']}. Die Zusammenfassung steht im Lead." + (" Der Gesprächstermin ist in deinem Kalender." if termine else ""), "/vertrieb#lead/" + lid, "uebergabe")
+    return {"ok": True, "closer": c["name"], "termine": termine}
 
 
 @admin.get("/uebergabe")

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import config, push
+from . import closerablauf, config, push
 from .db import tx
 from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen
 from .routes_vertrieb import eigener_lead
@@ -75,8 +75,18 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         audit(cur, user, "lead_termin_vertrieb", None, {"lead": lid, "start": start.isoformat()})
         an = [x for x in [admin_empfaenger(cur)] if x]
         ids = push.admins(cur)
+        closer = None
+        if l["closer_id"] and str(l["closer_id"]) != str(user["vertriebspartner_id"]):   # das Gespräch führt der Closer: sein Kalender, seine Meldung, seine Einladung
+            closerablauf.termin_zuordnen(cur, lid)
+            cur.execute("SELECT name, email FROM vertriebspartner WHERE id=%s", (l["closer_id"],))
+            closer = cur.fetchone()
+            if closer and closer["email"]:
+                an.append(closer["email"])
+            closer_ids = push.partner(cur, l["closer_id"])
         from . import videolink
         ort = videolink.ort(cur, c["ort"], lid)
     push.senden(ids, "Neues Gespräch gebucht", f"{user.get('name') or 'Ein Vertriebler'} hat ein Erstgespräch für {l['firma']} gebucht.", "/admin#leads", "buchung")
+    if closer:
+        push.senden(closer_ids, "Neues Gespräch für dich", f"{l['firma']}: {lokal.strftime('%d.%m.%Y um %H:%M Uhr')}. Übergabe und Fragen stehen im Lead.", f"/vertrieb#lead/{lid}", f"termin-{lid}")
     bg.add_task(_mails, g, ort, an)
-    return {"ok": True, "wann": lokal.strftime("%d.%m.%Y um %H:%M Uhr")}
+    return {"ok": True, "wann": lokal.strftime("%d.%m.%Y um %H:%M Uhr"), "closer": closer["name"] if closer else None}

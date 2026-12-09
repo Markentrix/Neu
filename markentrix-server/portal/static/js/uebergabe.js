@@ -1,18 +1,23 @@
 import { h, api, dialog, melde, toast } from './common.js';
 
-/** Knopf „An Closer übergeben“ im Lead (nur sichtbar, wenn der Admin die Übergabe eingeschaltet hat und du Setter bist). */
+/** Knopf „An Closer übergeben“ im Lead (nur sichtbar, wenn der Admin die Übergabe eingeschaltet hat und du Setter bist).
+ *  Der Text wird aus dem Gesprächsbogen vorgeschlagen; du prüfst ihn nur noch und gibst ihn frei. */
 export function uebergabeKnopf(lid, l) {
   const box = h('span');
   api('/api/vertrieb/uebergabe', { leise: true }).then((s) => {
     if (!s.aktiv || !s.closer.length) return;
-    const notizen = (l.letzte_notizen || []).join('\n');
-    box.replaceChildren(h('button', { class: 'btn sec', onclick: () => {
+    box.replaceChildren(h('button', { class: 'btn sec', onclick: async () => {
+      let v = { text: '', hinweise: [] };
+      try { v = await api('/api/vertrieb/leads/' + lid + '/uebergabe-vorschlag', { leise: true }); } catch { /* ohne Vorschlag weiter */ }
       const wahl = h('select', { 'aria-label': 'Closer' }, s.closer.map(c => h('option', { value: c.id }, c.name)));
-      const text = h('textarea', { rows: 6, maxlength: 1000, 'aria-label': 'Zusammenfassung für den Closer', placeholder: 'Was weiß der Closer schon? Ansprechpartner, Bedarf, Einwände, Terminwunsch …' }, notizen);
+      const text = h('textarea', { rows: 8, maxlength: 1000, 'aria-label': 'Zusammenfassung für den Closer', placeholder: 'Was weiß der Closer schon? Ansprechpartner, Bedarf, Einwände, Terminwunsch …' }, v.text || (l.letzte_notizen || []).join('\n'));
       const m = h('div');
-      dialog('Lead an Closer übergeben', h('div', { class: 'stack' }, h('p', { class: 'small muted' }, 'Der Closer bekommt eine Meldung und sieht deine Zusammenfassung im Lead. Der Lead bleibt in deiner Liste. Die Provisionsaufteilung richtet sich nach den festgelegten Regeln.'),
+      dialog('Lead an Closer übergeben', h('div', { class: 'stack' },
+        h('p', { class: 'small muted' }, v.text ? 'Der Text kommt aus deinem Gesprächsbogen. Bitte kurz prüfen und bei Bedarf ändern. Der Closer bekommt eine Meldung, sieht die Übergabe im Lead und bekommt den Gesprächstermin in seinen Kalender. Der Lead bleibt in deiner Liste. Die Provisionsaufteilung richtet sich nach den festgelegten Regeln.'
+          : 'Der Closer bekommt eine Meldung und sieht deine Zusammenfassung im Lead. Der Lead bleibt in deiner Liste. Die Provisionsaufteilung richtet sich nach den festgelegten Regeln.'),
+        (v.hinweise || []).map(x => h('p', { class: 'msg', role: 'note', style: 'margin:0' }, '⚠ ' + x)),
         h('label', {}, 'Closer'), wahl, h('label', {}, 'Zusammenfassung'), text, m,
-        h('button', { class: 'btn', onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/vertrieb/leads/' + lid + '/uebergabe', { method: 'POST', body: { closer_id: wahl.value, zusammenfassung: text.value } }); toast('Übergeben an ' + r.closer, 'ok'); setTimeout(() => location.reload(), 600); } catch (x) { e.target.disabled = false; melde(m, x.message); } } }, 'Übergeben')));
+        h('button', { class: 'btn', onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/vertrieb/leads/' + lid + '/uebergabe', { method: 'POST', body: { closer_id: wahl.value, zusammenfassung: text.value } }); toast('Übergeben an ' + r.closer + (r.termine ? ', Termin liegt bei ihm' : ''), 'ok'); setTimeout(() => location.reload(), 700); } catch (x) { e.target.disabled = false; melde(m, x.message); } } }, 'Übergeben')));
     } }, '🤝 An Closer übergeben'));
   }).catch(() => { /* ohne Übergabe weiterarbeiten */ });
   return box;

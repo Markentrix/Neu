@@ -197,6 +197,8 @@ def buchen(data: BuchenIn, bg: BackgroundTasks, request: Request):
         except Exception:
             raise HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen.")
         g = cur.fetchone()
+        from . import closerablauf
+        closerablauf.termin_zuordnen(cur, lid)
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin',%s,'website')",
                     (lid, "Gespräch gebucht für " + start.astimezone(TZ).strftime("%d.%m.%Y %H:%M") + " Uhr"))
         an = [x for x in [admin_empfaenger(cur)] if x]

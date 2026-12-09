@@ -1091,7 +1091,23 @@
    "l": "#leads",
    "s": [
     "Der Knopf erscheint nur für Setter und nur, wenn das Team die Übergabe eingeschaltet hat. Wähle den Closer und schreibe kurz, was er wissen muss.",
-    "Der Closer bekommt eine Meldung, die Zusammenfassung steht im Verlauf des Leads. Der Lead bleibt in deiner Liste."
+    "Der Text kommt aus deinem Gesprächsbogen. Du prüfst ihn nur, ergänzt bei Bedarf und gibst ihn frei. Steht noch nichts im Bogen oder ist noch kein Termin gebucht, sagt dir das Fenster es vorher.",
+    "Der Closer bekommt eine Meldung, die Zusammenfassung steht im Verlauf des Leads. Ein bereits gebuchtes Gespräch liegt ab jetzt in seinem Kalender. Der Lead bleibt in deiner Liste."
+   ]
+  },
+  {
+   "t": "Als Closer: neu übergeben und Ablauf im Lead",
+   "k": "closer neu übergeben übergabe lesen gespräch ergebnis erinnerung wartezeit",
+   "wo": "Heute → Karte „Als Closer“, Lead → Reiter „Ablauf“",
+   "l": "#heute",
+   "s": [
+    "Auf „Heute“ zeigt die Karte „Als Closer“, was neu übergeben wurde, wie lange es wartet und wann das Gespräch ist. Auch deine nächsten Gespräche stehen dort.",
+    "Im Lead führen vier Schritte: Übergabe lesen, Gespräch, Ergebnis, Abschluss. Frag nichts noch einmal, was der Setter schon notiert hat.",
+    "Im Schritt Ergebnis hältst du fest, wie das Gespräch gelaufen ist. Für ein Angebot oder einen Folgetermin gibt es dort einen Knopf.",
+    "Du bekommst eine Meldung, wenn eine Übergabe nach drei Stunden noch ungelesen ist, und eine, wenn ein Gespräch zwei Stunden vorbei ist und noch kein Ergebnis steht."
+   ],
+   "n": [
+    "Die Meldungen kommen nur zwischen 8 und 20 Uhr und jeweils einmal."
    ]
   },
   {

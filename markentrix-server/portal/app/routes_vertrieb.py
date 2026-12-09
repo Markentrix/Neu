@@ -116,6 +116,10 @@ def eigener_lead(cur, lid, pid):
 def lead_detail(lid: str, user: dict = Depends(startfreigabe.frei)):
     with tx("system") as cur:
         l = eigener_lead(cur, lid, user["vertriebspartner_id"])
+        pid = str(user["vertriebspartner_id"])
+        rolle = "closer" if str(l.get("closer_id") or "") == pid and str(l.get("vertriebspartner_id") or "") != pid else "setter"
+        if rolle == "closer" and not l.get("closer_gesehen_am"):
+            cur.execute("UPDATE leads SET closer_gesehen_am=now() WHERE id=%s", (lid,))
         cur.execute("SELECT art, inhalt, zeit, von FROM lead_aktivitaeten WHERE lead_id=%s ORDER BY zeit DESC LIMIT 200", (lid,))
         akt = cur.fetchall()
         cur.execute("SELECT website, ergebnis, erstellt_am FROM lead_checks WHERE lead_id=%s ORDER BY erstellt_am DESC LIMIT 1", (lid,))
@@ -123,9 +127,9 @@ def lead_detail(lid: str, user: dict = Depends(startfreigabe.frei)):
         termin = anrufzeiten.naechster_termin(cur, lid)
         zeit_hinweis = anrufzeiten.hinweis(cur, l.get("gruppe"), l.get("branche"))
         schritt = leadschritt.berechnen(cur, l)
-    for k in ("score", "loeschen_nach", "kunden_id", "vertriebspartner_id"):
+    for k in ("score", "loeschen_nach", "kunden_id", "vertriebspartner_id", "closer_gesehen_am", "uebergabe_erinnert"):
         l.pop(k, None)
-    return {"lead": l, "aktivitaeten": akt, "check": check, "kontakt_optionen": leadkontakt.optionen_fuer_oberflaeche(), "verlustgruende": leadkontakt.VERLUSTGRUENDE, "termin": termin, "anrufzeit": zeit_hinweis, "schritt": schritt}
+    return {"rolle": rolle, "lead": l, "aktivitaeten": akt, "check": check, "kontakt_optionen": leadkontakt.optionen_fuer_oberflaeche(), "verlustgruende": leadkontakt.VERLUSTGRUENDE, "termin": termin, "anrufzeit": zeit_hinweis, "schritt": schritt}
 
 
 class LeadPatchIn(BaseModel):

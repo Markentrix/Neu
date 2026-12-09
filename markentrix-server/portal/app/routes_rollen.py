@@ -4,7 +4,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import config, mailer, push, rollen, uebergabe
+from . import closerablauf, config, mailer, push, rollen, uebergabe
 from .db import tx
 from .routes_vertrieb import eigener_lead
 from .security import audit, require_admin, require_vertrieb
@@ -65,12 +65,13 @@ def closer_zuteilen(lid: str, data: CloserIn, user: dict = Depends(require_admin
             if str(l["vertriebspartner_id"] or "") == cid:
                 raise HTTPException(400, "Setter und Closer sind dieselbe Person. Dann ist keine Zuteilung nötig.")
             name = c["name"]
-            cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now() WHERE id=%s", (cid, lid))
+            cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (cid, lid))
             cur.execute("SELECT firma FROM leads WHERE id=%s", (lid,))
             firma = cur.fetchone()["firma"]
             meldung = (push.partner(cur, cid), push.partner(cur, l["vertriebspartner_id"]) if l["vertriebspartner_id"] else [], firma, c["email"], name)
         else:
             cur.execute("UPDATE leads SET closer_id=NULL, closer_zugeteilt_am=NULL WHERE id=%s", (lid,))
+        closerablauf.termin_zuordnen(cur, lid)
         if l["kunden_id"]:
             cur.execute("UPDATE kunden SET closer_id=%s WHERE id=%s", (data.closer_id or None, l["kunden_id"]))
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Closer zugeteilt: {name}" if name else "Closer-Zuteilung aufgehoben", user["email"]))
