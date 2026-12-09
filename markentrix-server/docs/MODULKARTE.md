@@ -15,8 +15,8 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 61 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 246 weitere |
-| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 75 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 248 weitere |
+| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 76 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 92 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
@@ -28,7 +28,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 12 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 46 weitere |
-| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `berechtigungen` und 148 weitere |
+| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `berechtigungen` und 149 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
@@ -255,6 +255,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `einarbeitung_auswertung` | 2 | 55 | `main` |
 | `ersteswoche` | 2 | 47 | `main` |
 | `gobd` | 2 | 96 | `routes_gobd` |
+| `kundenstimmen` | 2 | 128 | `main` |
 | `kundenwerkzeuge` | 2 | 32 | `routes_kundenwerkzeuge` |
 | `onboarding` | 2 | 135 | `aufgabendetail`, `demo`, `routes_admin`, `routes_diagramme` und 4 weitere |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
@@ -315,5 +316,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
 | `jobs` | 4 | 1372 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 410 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 413 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

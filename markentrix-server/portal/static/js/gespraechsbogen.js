@@ -1,6 +1,7 @@
 // Gesprächsbogen (6 feste Fragen je Lead) und Zusammenfassung Erstgespräch (Entwurf, PDF, Mail an den Lead).
 // Gemeinsam für Admin und Vertrieb; `basis` ist z. B. '/api/admin/leads/<id>' oder '/api/vertrieb/leads/<id>'.
 import { h, api, melde, zeit } from './common.js';
+import { sprechKnopf, sprechenGeht, zahlenAus } from './sprache.js';
 
 const ZEILEN = 'min-height:84px';
 
@@ -18,17 +19,34 @@ export async function bogenKarte(basis) {
     laufend = false;
   };
   const geaendert = (k, v) => { if (v === '' || v === null) delete a[k]; else a[k] = v; clearTimeout(timer); stand.textContent = 'Ungespeicherte Änderung …'; timer = setTimeout(speichern, 1200); };
-  const text = (k, label, zeilen) => h('label', { class: 'small' }, label, h('textarea', { rows: zeilen || 3, style: ZEILEN, maxlength: 2000, value: a[k] || '', oninput: (e) => geaendert(k, e.target.value) }));
-  const zahl = (z) => h('label', { class: 'small' }, z.label + ' (' + z.einheit + ')', h('input', { type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: a[z.id] ?? '', placeholder: z.hinweis, onchange: (e) => geaendert(z.id, e.target.value === '' ? '' : Number(e.target.value)) }));
-  const frage = (f, i) => h('div', { class: 'stack', style: 'padding:12px 0;border-top:1px solid var(--line)' },
+  const text = (k, label, zeilen, bei) => {
+    const feld = h('textarea', { rows: zeilen || 3, style: ZEILEN, maxlength: 2000, value: a[k] || '', oninput: (e) => geaendert(k, e.target.value) });
+    return h('label', { class: 'small' }, label, feld, sprechKnopf(feld, bei));
+  };
+  // Nach dem Sprechen: erkannte Zahlen als Vorschlag, die der Vertriebler mit einem Klick in ein Zahlenfeld übernimmt (nichts wird geraten oder automatisch eingetragen).
+  const vorschlag = (f) => {
+    const box = h('div', { class: 'small', 'aria-live': 'polite' });
+    const zeige = (t) => {
+      const zahlen = zahlenAus(t); if (!zahlen.length || !f.zahlen.length) return;
+      box.replaceChildren(h('span', { class: 'muted' }, 'Erkannte Zahlen übernehmen: '), zahlen.map(n => h('span', { class: 'row', style: 'gap:4px;display:inline-flex;margin-right:10px' }, h('b', {}, String(n).replace('.', ',')), ' →',
+        f.zahlen.map(z => h('button', { type: 'button', class: 'btn sec small', onclick: () => {
+          const feld = box.closest('.stack').querySelector('input[data-zahl="' + z.id + '"]'); a[z.id] = n; if (feld) feld.value = n;
+          geaendert(z.id, n); box.replaceChildren(h('span', { class: 'muted' }, String(n).replace('.', ',') + ' als ' + z.label + ' übernommen.'));
+        } }, z.label)))));
+    };
+    return { box, zeige };
+  };
+  const zahl = (z) => h('label', { class: 'small' }, z.label + ' (' + z.einheit + ')', h('input', { type: 'number', 'data-zahl': z.id, inputmode: 'decimal', min: 0, step: 'any', value: a[z.id] ?? '', placeholder: z.hinweis, onchange: (e) => geaendert(z.id, e.target.value === '' ? '' : Number(e.target.value)) }));
+  const frage = (f, i) => { const v = vorschlag(f); return h('div', { class: 'stack', style: 'padding:12px 0;border-top:1px solid var(--line)' },
     h('h3', { style: 'margin:0' }, (i + 1) + '. ' + f.titel), h('p', { style: 'margin:0' }, f.frage),
-    text(f.id, 'Antwort', 3),
-    f.nachfrage ? text(f.id + '_nach', 'Nachfrage: ' + f.nachfrage, 2) : '',
+    text(f.id, 'Antwort', 3, v.zeige), v.box,
+    f.nachfrage ? text(f.id + '_nach', 'Nachfrage: ' + f.nachfrage, 2, v.zeige) : '',
     f.zahlen.length ? h('div', { class: 'stack' }, f.zahlen.map(zahl)) : '',
     f.auswahl ? h('label', { class: 'small' }, f.auswahl.label, h('select', { onchange: (e) => geaendert(f.auswahl.id, e.target.value) },
-      h('option', { value: '' }, '– bitte wählen –'), f.auswahl.optionen.map(o => h('option', { value: o, selected: a[f.auswahl.id] === o }, o)))) : '');
+      h('option', { value: '' }, '– bitte wählen –'), f.auswahl.optionen.map(o => h('option', { value: o, selected: a[f.auswahl.id] === o }, o)))) : ''); };
   return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Gesprächsbogen'), stand),
     h('p', { class: 'small muted' }, 'Sechs feste Fragen für das Gespräch. Die Antworten werden automatisch gespeichert und sind die Grundlage für die Zusammenfassung.'),
+    sprechenGeht() ? h('p', { class: 'small muted' }, 'Tipp: Mit „Sprechen“ können Sie die Antwort einsprechen. Die Erkennung macht Ihr Browser (Google bzw. Apple), das Portal speichert keine Aufnahme. Bitte den Text danach kurz prüfen und nur Dinge sprechen, die Sie auch tippen würden.') : '',
     meldung, d.fragen.map(frage),
     h('div', { class: 'stack', style: 'padding:12px 0;border-top:1px solid var(--line)' }, h('h3', { style: 'margin:0' }, 'Übergabe an den Closer'),
       h('p', { class: 'small muted', style: 'margin:0' }, 'Diese vier Felder sieht der Closer vor dem Gespräch. Er fragt nicht noch einmal dasselbe, sondern knüpft daran an.'),

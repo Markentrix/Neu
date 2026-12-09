@@ -113,3 +113,8 @@ Das Portal stellt Rechnungen auch ohne Steuernummer oder USt-IdNr. aus (nur Warn
 - Betroffenenanfragen: Aufbewahrungsfrist für Shop-Bestellungen (Richtwert 10 Jahre) und Umfang der Anonymisierung prüfen; Rollenverteilung Kunde (Verantwortlicher) und Markentrix (Auftragsverarbeiter) im AVV, Unterstützungspflicht. Aufbewahrungsdauer der erfassten Anfragen selbst offen (keine automatische Löschung).
 - Vertriebler: Pflichtangaben auf der Rechnung, Kleinunternehmer/Umsatzsteuer, Scheinselbständigkeit, Gutschriftverfahren statt Rechnung (Steuerberater). Aufbewahrung der hochgeladenen Rechnungen (Richtwert 10 Jahre) und Löschung bei Ende der Zusammenarbeit klären.
 - Vertretung: Vollmacht und Datenzugriff der Vertretung, Verschwiegenheit und AVV-Zugriffsregeln, Dokumentation der Freischaltung (Protokoll vorhanden).
+
+
+## Sprechen statt tippen und Kundenstimmen (Dezember 2026)
+- [ ] **Spracheingabe im Gesprächsbogen:** Die Erkennung läuft über den Browser (Google bzw. Apple). Dabei kann Sprache mit Angaben zu Leads (Personenbezug) an diese Anbieter gehen. Prüfen: Ist das zulässig, braucht es einen Hinweis oder eine Einwilligung des Vertrieblers, und muss der Lead informiert werden? Alternative: serverseitige Erkennung mit eigenem Anbieter und AVV.
+- [ ] **Kundenstimmen:** Wortlaut der Einwilligung (`kundenstimmen.py`, EINWILLIGUNG), Veröffentlichung mit Name und Firma, Widerruf (Text wird gelöscht, Nachweis bleibt), Aufbewahrung des Nachweises. Vor dem Einschalten freigeben lassen.

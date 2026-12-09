@@ -1116,6 +1116,18 @@
     "Markentrix prüft die Rechnung. Wird sie abgelehnt, steht der Grund daneben, dann reichst du eine korrigierte Rechnung ein.",
     "Ob Umsatzsteuer anfällt, klärst du mit deinem Steuerberater."
    ]
+  },
+  {
+   "t": "Antworten im Gesprächsbogen einsprechen",
+   "k": "gespräch bogen sprechen sprache diktieren mikrofon zahlen",
+   "wo": "Lead → Gesprächsbogen",
+   "l": "Mit dem Knopf „Sprechen“ unter einer Antwort sprichst du statt zu tippen. Der Text landet im Feld und wird wie getippt gespeichert. Erkannte Zahlen (z. B. „5 pro Woche“, „3.000 Euro“) bietet das Portal als Vorschlag an: Du klickst, in welches Zahlenfeld sie gehören. Zahlwörter wie „fünf“ rät das Portal nicht. Die Erkennung macht dein Browser (Google bzw. Apple), das Portal speichert keine Aufnahme. Lies den Text danach kurz durch.",
+   "s": [
+    "Gesprächsbogen im Lead öffnen",
+    "Unter der Antwort auf „Sprechen“ tippen und sprechen",
+    "Auf „Fertig“ tippen, Text prüfen",
+    "Erkannte Zahlen per Klick dem richtigen Zahlenfeld zuordnen"
+   ]
   }
  ],
  "titel": "Anleitung Vertriebsportal",

@@ -55,6 +55,24 @@ export async function antwortDialog(aid, danach) {
 
 const wartet = (hh) => hh === null || hh === undefined ? '' : (hh < 1 ? 'gerade eben' : hh < 24 ? 'seit ' + Math.floor(hh) + ' Std.' : 'seit ' + Math.floor(hh / 24) + ' Tg.');
 
+/** Kundenstimme: Wer 9 oder 10 Punkte gegeben und kommentiert hat, kann den Kommentar zur Veröffentlichung freigeben; Widerruf jederzeit. Nur Inhaber, nur wenn eingeschaltet. */
+async function stimmeKarte() {
+  let d; try { d = await api('/api/kunde/kundenstimmen', { leise: true }); } catch { return ''; }
+  if (!d.aktiv && !d.stimmen.length) return '';
+  const karte = h('div', { class: 'card' }, h('h2', {}, 'Ihre Kundenstimme')), m = h('div', { 'aria-live': 'polite' });
+  const neu = () => { location.hash = '#heute?' + Date.now(); };
+  d.stimmen.filter(s => s.status !== 'widerrufen').forEach(s => karte.append(h('p', { class: 'small' }, '„' + s.text + '“ ', h('span', { class: 'muted' }, ({ zugestimmt: '(wird von uns geprüft)', veroeffentlicht: '(veröffentlicht)', abgelehnt: '(wird nicht gezeigt)' }[s.status] || '') + ' '),
+    h('button', { class: 'btn sec small', type: 'button', onclick: async (e) => { if (!confirm('Freigabe widerrufen? Der Text wird sofort gelöscht.')) return; e.target.disabled = true; try { await api('/api/kunde/kundenstimmen/' + s.id, { method: 'DELETE' }); toast('Widerrufen. Der Text ist gelöscht.', 'ok'); neu(); } catch (x) { melde(m, x.message); e.target.disabled = false; } } }, 'Widerrufen'))));
+  if (d.angebot) {
+    const text = h('textarea', { rows: 3, maxlength: 600, 'aria-label': 'Ihr Text', value: d.angebot.kommentar }), haken = h('input', { type: 'checkbox', style: 'width:auto' });
+    const anzeige = h('select', { 'aria-label': 'Angabe zu Ihrer Person' }, h('option', { value: 'firma' }, 'Nur Firma'), h('option', { value: 'name_firma' }, 'Name und Firma'), h('option', { value: 'anonym' }, 'Anonym'));
+    karte.append(h('p', {}, 'Danke für Ihre gute Bewertung! Dürfen wir Ihren Kommentar als Kundenstimme zeigen? Sie können ihn vorher ändern.'), text, h('label', { class: 'small' }, 'Angabe zu Ihrer Person', anzeige),
+      h('label', { class: 'row small', style: 'align-items:flex-start' }, haken, d.einwilligung_text), m,
+      h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async (e) => { e.target.disabled = true; try { await api('/api/kunde/umfrage/' + d.angebot.id + '/kundenstimme', { method: 'POST', body: { text: text.value, anzeige: anzeige.value, einwilligung: haken.checked } }); toast('Danke! Wir prüfen und melden uns nicht weiter bei Ihnen.', 'ok'); neu(); } catch (x) { melde(m, x.message); e.target.disabled = false; } } }, 'Freigeben')));
+  }
+  return karte.children.length > 1 ? karte : '';
+}
+
 /** Kurze Zufriedenheitsumfrage (0 bis 10) direkt im Portal, ohne Mail. Erscheint, wenn eine Umfrage bereitliegt. */
 async function umfrageKarte() {
   const o = await api('/api/kunde/umfrage').catch(() => ({ offen: null }));
@@ -163,7 +181,7 @@ V.heute = async () => {
     schritt ? [h('h2', {}, schritt.titel), h('p', { class: 'muted' }, schritt.text), schritt.link ? h('a', { class: 'btn', href: schritt.link }, schritt.knopf) : h('button', { class: 'btn', onclick: schritt.tun }, schritt.knopf)]
       : [h('h2', {}, 'Alles erledigt'), h('p', { class: 'muted' }, 'Es wartet nichts auf Sie. Neue Anfragen und Termine erscheinen hier, sobald etwas passiert.'), h('a', { class: 'btn sec', href: '#auswertung' }, 'Meinen Verlauf ansehen')]);
   const abnahme = await abnahmeKarte();
-  const weitere = [await umfrageKarte(), bew, await wertKarte()].filter(Boolean);
+  const weitere = [await umfrageKarte(), await stimmeKarte(), bew, await wertKarte()].filter(Boolean);
   const mehr = weitere.length ? h('details', { class: 'heutemehr' }, h('summary', {}, 'Weitere Infos und Rückmeldung'), h('div', { class: 'stack' }, weitere)) : '';
   return h('div', { class: 'stack' }, hero, await einrichtenKarte(), await ersteWocheKarte(), meld, abnahme, entscheidungen, karteAnfragen, karteTermine, kopf, mehr);
 };
