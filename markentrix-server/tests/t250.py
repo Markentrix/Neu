@@ -36,7 +36,7 @@ async def ui():
             await pg.locator("input[name=q_q1]").nth(1).check(); await pg.locator("input[name=q_q2]").first.check(); await pg.locator("input[name=q_q3]").first.check()
             await pg.click(K); await pg.wait_for_selector("text=Frage 1)",timeout=5000); chk(f"Falsche Antwort: Meldung nennt Frage 1 ({w}px)",True)
             chk(f"Falsche Frage ist markiert ({w}px)",await pg.evaluate("[...document.querySelectorAll('.card')].filter(c=>c.style.outline).length")==1)
-            await pg.locator("input[name=q_q1]").first.check(); await pg.click(K); await pg.wait_for_url("**#heute",timeout=10000); await pg.wait_for_timeout(800); chk(f"Mit richtigen Antworten abgeschlossen, weiter zu Heute ({w}px)",sql(f"select einfuehrung_am is not null from vertriebspartner where id='{pid}'")=="t")
+            await pg.locator("input[name=q_q1]").first.check(); await pg.click(K); await pg.wait_for_function("!location.hash.includes('einfuehrung')",timeout=10000); await pg.wait_for_timeout(1500); chk(f"Mit richtigen Antworten abgeschlossen, weiter zum nächsten Schritt ({w}px)",sql(f"select einfuehrung_am is not null from vertriebspartner where id='{pid}'")=="t")
             chk(f"Keine JavaScript-Fehler ({w}px)",not fe,fe)
             await ctx.close()
         await br.close()

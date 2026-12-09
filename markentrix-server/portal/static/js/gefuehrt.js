@@ -1,6 +1,19 @@
 // Geführter Start: Solange Startschritte offen sind, zeigt jede Seite oben „Als Nächstes“ mit einem Knopf zum nächsten Schritt.
 import { h, api } from './common.js';
 
+/** Nach einem erledigten Startschritt direkt zum nächsten offenen Schritt springen (ohne „Wo geht es weiter?“). Ist alles erledigt, geht es zu „Heute“.
+ *  Gibt true zurück, wenn gesprungen wurde. Erledigt ist, was das Portal als erledigt meldet; Zwei-Faktor und erster Anruf zählen nicht als Ziel für den Sprung. */
+export async function weiter(pause = 700) {
+  try {
+    const e = await api('/api/vertrieb/einarbeitung', { leise: true });
+    const seite = location.hash.replace(/^#/, '').split('/')[0].split('?')[0];
+    const n = e.punkte.find(p => !p.erledigt && p.link.replace(/^#/, '') !== seite && !['zwei_faktor', 'anruf'].includes(p.code));
+    await new Promise(r => setTimeout(r, pause));
+    location.hash = n ? n.link : '#heute';
+    return true;
+  } catch { return false; }
+}
+
 export function naechsterSchritt() {
   const box = h('div');
   const seite = location.hash.replace(/^#/, '').split('/')[0].split('?')[0];

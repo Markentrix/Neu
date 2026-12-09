@@ -40,6 +40,12 @@ fertig_per_api={
  "iban":lambda: v.put("/api/vertrieb/bankverbindung",json={"kontoinhaber":"Eva Einarbeit","iban":"DE89 3704 0044 0532 0130 00"}),
 }
 async def ui():
+    async def hash_():
+        for _ in range(5):
+            try: await pg.wait_for_load_state(); return await pg.evaluate("location.hash")
+            except Exception: await asyncio.sleep(0.5)
+        return ""
+
     async with async_playwright() as pw:
         br=await pw.chromium.launch(); ctx=await br.new_context(viewport={"width":390,"height":850},bypass_csp=True); pg=await ctx.new_page(); fe=[]
         pg.on("pageerror",lambda e: fe.append(str(e))); pg.on("response",lambda r: fe.append(f"HTTP {r.status} {r.url}") if r.status>=500 else None)
@@ -58,6 +64,17 @@ async def ui():
                 chk("Schritt vertrag: Knopf „Vertrag anfordern“ da",await pg.locator("button:has-text('Vertrag anfordern')").count()==1)
                 await pg.click("button:has-text('Vertrag anfordern')"); await pg.wait_for_timeout(1500)
                 sql(f"update vertriebspartner set vereinbarung_am=current_date where id='{pid}'")   # Admin sendet, Vertriebler bestätigt (anderswo getestet)
+            elif x["code"] in ("spielregeln","leitfaden"):
+                knopf={"spielregeln":"Ich habe die Spielregeln gelesen","leitfaden":"Ich habe den Leitfaden gelesen"}[x["code"]]
+                await pg.click(f"button:has-text('{knopf}')")
+                try: await pg.wait_for_function(f"!location.hash.includes('{x['code']}')",timeout=6000); ok=True
+                except Exception: ok=False
+                chk(f"Schritt {x['code']}: nach „gelesen“ geht es von allein zum nächsten Schritt",ok,await hash_())
+            elif x["code"]=="verpflichtung":
+                await pg.fill("input[aria-label='Dein vollständiger Name']","Eva Einarbeit"); await pg.check("input[aria-label*='Verpflichtung gelesen']"); await pg.click("button:has-text('Verpflichtung bestätigen')")
+                try: await pg.wait_for_function("!location.hash.includes('verpflichtung')",timeout=8000); ok=True
+                except Exception: ok=False
+                chk("Schritt verpflichtung: nach „bestätigen“ geht es von allein zum nächsten Schritt",ok,await hash_())
             else:
                 r=fertig_per_api[x["code"]](); chk(f"Schritt {x['code']}: lässt sich abschließen",r.status_code==200,r.text)
             gesehen.add(x["code"])

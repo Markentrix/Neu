@@ -18,7 +18,7 @@ import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from './gespraechsbo
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { pruefungSeite } from './pruefung.js'; import { spielregelnSeite } from './spielregeln.js'; import { verpflichtungSeite } from './verpflichtung.js';
-import { hilfeSuche } from './hilfe.js'; import { naechsterSchritt } from './gefuehrt.js'; import { nachrichtKnopf } from './textbausteine.js'; import { startKarten } from './startwoche.js'; import { uebergabeKnopf } from './uebergabe.js'; import { provisionsKopf } from './provisionskopf.js';
+import { hilfeSuche } from './hilfe.js'; import { naechsterSchritt, weiter } from './gefuehrt.js'; import { nachrichtKnopf } from './textbausteine.js'; import { startKarten } from './startwoche.js'; import { uebergabeKnopf } from './uebergabe.js'; import { provisionsKopf } from './provisionskopf.js';
 
 const root = document.getElementById('app');
 let start = null;
@@ -223,7 +223,7 @@ const leitfadenSuche = async () => {
 V.leitfaden = async () => {
   const [d, suchKarte] = await Promise.all([api('/api/vertrieb/leitfaden'), leitfadenSuche()]), gl = h('div');
   return h('div', { class: 'stack' }, suchKarte,
-    h('div', { class: 'card' }, gl, h('button', { class: 'btn sec', onclick: async () => { try { await api('/api/vertrieb/einarbeitung/leitfaden-gelesen', { method: 'POST' }); melde(gl, 'Notiert, danke.'); } catch (x) { melde(gl, x.message); } } }, 'Ich habe den Leitfaden gelesen')),
+    h('div', { class: 'card' }, gl, h('button', { class: 'btn sec', onclick: async () => { try { await api('/api/vertrieb/einarbeitung/leitfaden-gelesen', { method: 'POST' }); melde(gl, 'Notiert, danke. Weiter zum nächsten Schritt …', 'ok'); weiter(); } catch (x) { melde(gl, x.message); } } }, 'Ich habe den Leitfaden gelesen')),
     h('div', { class: 'card' }, h('h2', {}, 'Telefonleitfaden Kaltakquise (PDF)'), h('p', { class: 'small muted' }, 'Der ausführliche Leitfaden von Markentrix zum Ansehen, Ausdrucken und Nachschlagen. Darunter die Kurzfassung mit Einwänden und Antworten.'),
       h('p', {}, h('a', { class: 'btn', href: '/api/vertrieb/telefonleitfaden.pdf', target: '_blank', rel: 'noopener' }, 'Leitfaden öffnen'), ' ', h('a', { class: 'btn sec', href: '/api/vertrieb/telefonleitfaden.pdf', download: 'Markentrix-Telefonleitfaden.pdf' }, 'Herunterladen'))),
     h('div', { class: 'card' }, h('h2', {}, 'Gesprächsleitfaden'), h('p', { class: 'small muted' }, 'Zum Üben und Nachschlagen, nicht zum Ablesen. Bei jedem Lead gibt es zusätzlich einen persönlichen Vorschlag (KI-Entwurf) und, wenn die Branche passt, einen Branchenhinweis.')),

@@ -1,5 +1,6 @@
 // Fragebogen und Einführung für neue Vertriebler
 import { h, api, melde } from './common.js';
+import { weiter } from './gefuehrt.js';
 
 /** Seite „Fragebogen“: erst Rollen erklären, dann Neigung, Situationen und Wunsch. Das Ergebnis sieht nur der Admin. */
 export async function eignungSeite() {
@@ -38,7 +39,7 @@ export async function einfuehrungSeite() {
     const offen = d.quiz.map((q, i) => quiz[q.id] ? -1 : i).filter(i => i >= 0);
     if (offen.length) { offen.forEach(i => { karten[i].style.outline = '2px solid #d9534f'; }); return zeige('Bitte beantworte noch ' + (offen.length === 1 ? 'Frage ' : 'die Fragen ') + offen.map(i => i + 1).join(' und ') + ' unten.'); }
     senden.disabled = true;
-    try { await api('/api/vertrieb/einfuehrung', { method: 'POST', body: { regeln: [...regeln], quiz } }); location.hash = '#heute'; location.reload(); } catch (x) { senden.disabled = false; zeige(x.message); const nr = [...String(x.message).matchAll(/Frage ([\d und]+)\)/g)].flatMap(t => t[1].match(/\d/g) || []); nr.forEach(n => { if (karten[n - 1]) karten[n - 1].style.outline = '2px solid #d9534f'; }); } } }, 'Einführung abschließen');
+    try { await api('/api/vertrieb/einfuehrung', { method: 'POST', body: { regeln: [...regeln], quiz } }); await weiter(300); location.reload(); } catch (x) { senden.disabled = false; zeige(x.message); const nr = [...String(x.message).matchAll(/Frage ([\d und]+)\)/g)].flatMap(t => t[1].match(/\d/g) || []); nr.forEach(n => { if (karten[n - 1]) karten[n - 1].style.outline = '2px solid #d9534f'; }); } } }, 'Einführung abschließen');
   return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h1', {}, 'Willkommen bei Markentrix'), h('p', {}, 'So läuft die Arbeit im Portal ab. Lies die Karten durch, bestätige die Regeln und beantworte drei kurze Fragen.')),
     ablaufKarten(d),
     (regelBox.append(h('h2', {}, 'Unsere Regeln'), ...d.regeln.map(r => h('label', { style: 'display:flex;gap:10px;align-items:flex-start;margin:10px 0;color:inherit;font-size:15px' },
