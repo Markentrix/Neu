@@ -1,4 +1,5 @@
 import { schrittKarte } from './leadschritt.js';
+import { ablauf, schrittNachAnruf, spaeter } from './leadablauf.js';
 import { rechnungenSeite } from './rechnungen.js';
 import { mailKarte } from './mailverlauf.js';
 import { zeitleisteKarte } from './zeitleiste.js';
@@ -485,7 +486,7 @@ function datenKarte(lid, l, d, m) {
 }
 
 /** Erstgespräch direkt buchen: freie Zeiten, Zustimmung des Kunden, Buchungslink zum Kopieren. */
-function terminKarte(lid) {
+function terminKarte(lid, opt = {}) {
   const m = h('div'), box = h('div');
   const laden = async () => {
     try {
@@ -493,7 +494,7 @@ function terminKarte(lid) {
       const zust = h('input', { type: 'checkbox', id: 'tz', style: 'width:auto' });
       const buchen = async (x) => {
         if (!zust.checked) { melde(m, 'Bitte erst die Zustimmung bestätigen.'); return; }
-        try { await api('/api/vertrieb/leads/' + lid + '/termin', { method: 'POST', body: { start: x.start, zugestimmt: true } }); location.reload(); } catch (e) { melde(m, e.message); }
+        try { await api('/api/vertrieb/leads/' + lid + '/termin', { method: 'POST', body: { start: x.start, zugestimmt: true } }); if (opt.nach) { toast('Termin gebucht.', 'ok'); opt.nach(); } else location.reload(); } catch (e) { melde(m, e.message); }
       };
       const tage = (s.tage || []).slice(0, 7);
       box.replaceChildren(s.email_ok === false ? h('div', { class: 'msg err', role: 'alert' }, 'Für diesen Lead fehlt die E-Mail-Adresse. Bitte erst unter „Daten ergänzen“ eintragen, sonst kann keine Bestätigung mit Kalendereinladung gehen.') : '', h('p', { class: 'small muted' }, 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Er bekommt eine Bestätigung per Mail.'),
@@ -503,7 +504,9 @@ function terminKarte(lid) {
         b.link ? h('p', {}, h('button', { class: 'btn sec small', onclick: async () => { try { await navigator.clipboard.writeText(b.link); melde(m, 'Link kopiert.', 'ok'); } catch { melde(m, b.link, 'info'); } } }, 'Buchungslink kopieren')) : '');
     } catch (x) { melde(m, x.message); }
   };
-  return h('div', { class: 'card' }, h('h2', {}, 'Erstgespräch buchen'), m, box, h('button', { class: 'btn sec', onclick: laden }, 'Freie Zeiten zeigen'));
+  const karte = h('div', { class: 'card' }, h('h2', {}, 'Erstgespräch buchen'), m, box, opt.auto ? '' : h('button', { class: 'btn sec', onclick: laden }, 'Freie Zeiten zeigen'));
+  if (opt.auto) setTimeout(laden, 0);
+  return karte;
 }
 
 async function leadDetail(lid) {
@@ -523,11 +526,31 @@ async function leadDetail(lid) {
   const mehr = mehrMenue(['gesperrt', 'consent_ausstehend', 'tot', 'verloren'].includes(l.status) ? '' : visitenkarteKnopf('/api/vertrieb', lid, l));
   return h('div', { class: 'stack' }, modusLeiste(lid), h('div', { class: 'top' }, h('h1', {}, l.firma), l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, '📞 Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/vertrieb', lid, l, '#leitfaden'), gesperrt || !(l.telefon || l.email) ? '' : nachrichtKnopf(lid, l), uebergabeKnopf(lid, l), st, mehr, listenKnopf(['leads', 'heute', 'pipeline'])), m,
     leadReiter(lid, [
-      ['anrufen', 'Anrufen', h('div', { class: 'stack' }, schrittKarte(d.schritt, { anrufen: l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : undefined, terminvorschlag: gesperrt ? undefined : async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }), gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine vorschlagen')), await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'), datenKarte(lid, l, d, m),
-        kontaktKarte(d.kontakt_optionen, '/api/vertrieb/leads/' + lid + '/kontakt', l.wiedervorlage_am, { naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv() }))],
-      ['gespraech', 'Gespräch', h('div', { class: 'stack' }, await uebergabeKarte('/api/vertrieb/leads/' + lid), await leitfadenKarte('/api/vertrieb/leads/' + lid), skriptKarte(l.skript, l.skript_am, '/api/vertrieb/leads/' + lid + '/skript'), await bogenKarte('/api/vertrieb/leads/' + lid), await zusammenfassungKarte('/api/vertrieb/leads/' + lid), branchenKarte(lid), nachgespraechKarte(lid))],
+      ['ablauf', 'Ablauf', ablauf(lid, (ctrl) => {
+        const basis = '/api/vertrieb/leads/' + lid, tel = l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : '';
+        const weiterNach = (r, w) => { const z = schrittNachAnruf(w && w.code); if (z) { ctrl.fertig('anrufen'); ctrl.gehe(z); } else location.reload(); };
+        return [
+          { k: 'anrufen', titel: 'Anrufen', bauen: () => h('div', { class: 'stack' },
+            tel ? h('p', { style: 'margin:0' }, h('a', { class: 'btn anrufgross', href: tel, 'data-lead': lid, 'data-firma': l.firma }, '📞 ' + l.telefon + ' anrufen')) : h('p', { class: 'muted' }, gesperrt ? 'Dieser Lead ist gesperrt, es wird nicht angerufen.' : 'Keine Telefonnummer hinterlegt. Unter „Details“ ergänzen oder per E-Mail kontaktieren.'),
+            schrittKarte(d.schritt, { terminvorschlag: gesperrt ? undefined : async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }),
+            datenKarte(lid, l, d, m),
+            gesperrt ? '' : kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Wie ging der Anruf?', hinweis: 'Ein Klick auf das Ergebnis genügt. Bei „erreicht“ geht es gleich mit den Fragen weiter.', naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv(), nach: weiterNach })) },
+          { k: 'fragen', titel: 'Fragen', hinweis: 'Stellen Sie die Fragen der Reihe nach. Alles wird automatisch gespeichert, Sprechen statt Tippen geht mit dem Knopf unter der Antwort.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
+            h('details', { open: true }, h('summary', { class: 'small muted' }, 'Übergabe und Vorwissen'), await uebergabeKarte(basis)),
+            await bogenKarte(basis),
+            h('details', {}, h('summary', { class: 'small muted' }, 'Gesprächshilfen: Leitfaden und Branchenhinweise'), h('div', { class: 'stack' }, await leitfadenKarte(basis), skriptKarte(l.skript, l.skript_am, basis + '/skript'), branchenKarte(lid))))) },
+          { k: 'termin', titel: 'Termin', hinweis: 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Kein Termin gewünscht? Einfach weiter zum Abschluss.', bauen: () => h('div', { class: 'stack' },
+            terminKarte(lid, { auto: true, nach: () => { ctrl.fertig('termin'); ctrl.gehe('abschluss'); } }),
+            gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine per Mail vorschlagen'))) },
+          { k: 'abschluss', titel: 'Abschluss', hinweis: 'Zusammenfassung an den Kunden und Dankes-Mail vorbereiten, dann zum nächsten Lead.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
+            await zusammenfassungKarte(basis), nachgespraechKarte(lid),
+            h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn', type: 'button', onclick: () => naechsterLead(lid) }, 'Nächster Lead'),
+              gesperrt ? '' : h('button', { class: 'btn sec', type: 'button', onclick: () => { leadReiterSetzen(lid, 'angebot'); location.reload(); } }, 'Angebot erstellen')))) }
+        ];
+      })],
       ['angebot', 'Angebot & Termin', h('div', { class: 'stack' }, terminKarte(lid), h('div', { id: 'angebotbereich', class: 'stack' }, direktAngebotKarte(lid, l), angebotKarte(lid, l)))],
-      ['verlauf', 'Verlauf', h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.'))]
+      ['details', 'Details & Verlauf', h('div', { class: 'stack' }, await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'),
+        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.')))]
     ]));
 }
 

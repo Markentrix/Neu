@@ -1128,6 +1128,19 @@
     "Auf „Fertig“ tippen, Text prüfen",
     "Erkannte Zahlen per Klick dem richtigen Zahlenfeld zuordnen"
    ]
+  },
+  {
+   "t": "Der Ablauf am Lead: Anrufen, Fragen, Termin, Abschluss",
+   "k": "lead ablauf schritte anrufen fragen termin abschluss reihenfolge",
+   "wo": "Lead öffnen → Reiter Ablauf",
+   "l": "Jeder Lead führt dich in vier Schritten durch das Gespräch. Oben siehst du die Schritte, darunter nur den aktuellen. 1 Anrufen: anrufen und das Ergebnis mit einem Klick festhalten. Bei „erreicht“ springt das Portal von allein zu 2 Fragen (Gesprächsbogen, einsprechen geht). 3 Termin: freie Zeiten erscheinen sofort, ein Klick bucht. 4 Abschluss: Zusammenfassung und Dankes-Mail vorbereiten, dann „Nächster Lead“. Mit „Weiter“ und „Zurück“ kannst du jederzeit springen. Zeitleiste, Mails und Verlauf stehen unter „Details & Verlauf“, das Angebot unter „Angebot & Termin“.",
+   "s": [
+    "Lead öffnen, Schritt 1: anrufen",
+    "Ergebnis anklicken und speichern",
+    "Fragen stellen und Antworten festhalten",
+    "Termin buchen oder überspringen",
+    "Abschluss: Zusammenfassung, dann nächster Lead"
+   ]
   }
  ],
  "titel": "Anleitung Vertriebsportal",

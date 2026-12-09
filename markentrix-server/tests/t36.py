@@ -110,7 +110,7 @@ async def main():
         await pg.goto(B+"/vertrieb#leitfaden"); await pg.wait_for_timeout(900); chk("Vertrieb: Leitfaden lädt",await pg.locator("h1").count()>=1)
         await pg.goto(B+"/vertrieb#pipeline"); await pg.wait_for_selector(".kanban",timeout=8000); chk("Vertrieb: Pipeline-Board mit Spalten",await pg.locator(".kspalte").count()>=4)
         await pg.goto(B+"/vertrieb#leads"); await pg.wait_for_selector("table a",timeout=8000); await pg.locator("table a").first.click()
-        await pg.wait_for_selector("button[role=tab]:text('Angebot')",timeout=8000); await pg.click("button[role=tab]:text('Angebot')"); await pg.wait_for_selector("button:text('Angebot anfragen')",timeout=8000); await pg.click("button:text('Angebot anfragen')"); await pg.wait_for_timeout(800); await pg.click("button[role=tab]:text('Gespräch')"); await pg.wait_for_selector("button:text('Mail-Entwurf öffnen')",timeout=8000)
+        await pg.wait_for_selector("button[role=tab]:text('Angebot')",timeout=8000); await pg.click("button[role=tab]:text('Angebot')"); await pg.wait_for_selector("button:text('Angebot anfragen')",timeout=8000); await pg.click("button:text('Angebot anfragen')"); await pg.wait_for_timeout(800); await pg.click("button[role=tab]:text('Ablauf')"); await pg.click(".ablaufleiste button:has-text('Abschluss')"); await pg.wait_for_selector("button:text('Mail-Entwurf öffnen')",timeout=8000)
         chk("Vertrieb: Angebotsanfrage mit Mail-Entwurf",True)
 
         chk("Vertrieb: Menü in 2 (Einsteiger) oder 3 Gruppen, Mein Tag zuerst",await pg.locator(".navgruppe").count() in (2, 3) and (await pg.locator("a.nav").first.get_attribute("href"))=="#heute")

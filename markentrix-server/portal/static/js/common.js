@@ -246,11 +246,11 @@ export function kontaktKarte(optionen, url, wiedervorlage, extra = {}) {
     try { const r = await api(url, { method: 'POST', body: { ergebnis: wahl.code, notiz: notiz.value || null, wiedervorlage: wv.tag.value || null, wiedervorlage_zeit: wv.zeit.value || null, verlust_grund: grund.value || null } });
       if (r && r.queued) { toast('Kein Netz: Der Eintrag ist gespeichert und wird gesendet, sobald wieder Netz da ist.', 'ok'); notiz.value = ''; return; }
       vibriere(25);
-      if (danach) danach(r); else if (extra.nach) extra.nach(r); else location.reload(); } catch (x) { melde(m, x.message); } };
+      if (danach) danach(r); else if (extra.nach) extra.nach(r, wahl); else location.reload(); } catch (x) { melde(m, x.message); } };
   speichern.onclick = () => los(null);
   if (weiter) /** @type {any} */ (weiter).onclick = () => los(extra.naechster);
-  const box = h('div', { class: 'card kontaktkarte' }, h('h2', {}, 'Kontakt festhalten'),
-    h('p', { class: 'small muted' }, 'Was ist passiert? Der Verlauf und, wo es passt, der Status werden automatisch gesetzt.'), m,
+  const box = h('div', { class: 'card kontaktkarte' }, h('h2', {}, extra.titel || 'Kontakt festhalten'),
+    h('p', { class: 'small muted' }, extra.hinweis || 'Was ist passiert? Der Verlauf und, wo es passt, der Status werden automatisch gesetzt.'), m,
     h('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' }, knoepfe.filter(b => HAEUFIG.includes(b.dataset.code))),
     knoepfe.some(b => !HAEUFIG.includes(b.dataset.code)) ? h('details', { style: 'margin-top:8px' }, h('summary', { style: 'cursor:pointer' }, 'Weitere Ergebnisse'), h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' }, knoepfe.filter(b => !HAEUFIG.includes(b.dataset.code)))) : '',
     h('div', { style: 'margin-top:10px' }, notiz, notizWerkzeug(notiz, m)),

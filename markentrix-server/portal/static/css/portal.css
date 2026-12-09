@@ -791,3 +791,14 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
 .side a.menueschalter{font-size:12.5px;margin-top:4px;border:1px dashed rgba(247,244,238,.4)}
 .assistentkopf{font-size:13px;color:var(--muted,#6b7280);margin-bottom:6px}.assistentschritt{margin:12px 0}
 .pdflinks .btn{min-height:44px}
+
+/* Geführter Ablauf am Lead */
+.ablaufleiste{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:0;z-index:5;background:var(--bg,transparent)}
+.ablaufleiste button{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 10px;cursor:pointer;text-align:left;min-height:44px}
+.ablaufleiste button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ablaufleiste button.fertig:not(.on){border-color:var(--ok,#16a34a)}
+.ablaufleiste .nr{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-size:13px;font-weight:600}
+.ablaufleiste .txt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ablaufnav{gap:8px;margin-top:4px}
+@media (max-width:560px){.ablaufleiste .txt{display:none}.ablaufleiste button.on .txt{display:inline}.ablaufleiste{grid-template-columns:repeat(4,auto);justify-content:start}}
+.anrufgross{font-size:1.15em;padding:12px 20px}
