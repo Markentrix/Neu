@@ -1589,6 +1589,19 @@
     "Wenn Ihr Projekt fertig ist, erscheint auf „Heute“ die Karte „Bitte Abnahme bestätigen“. Prüfliste lesen, Namen eintragen, Häkchen setzen, bestätigen.",
     "Passt etwas nicht, beschreiben Sie es und geben die Abnahme mit Hinweisen zurück. Das Protokoll finden Sie danach als PDF."
    ]
+  },
+  {
+   "t": "Rabattcode für den Shop anlegen",
+   "k": "rabatt rabattcode code aktion prozent gutschein sommer10 preisnachlass kasse mindestbestellwert",
+   "wo": "Menü „Online-Shop“ → Karte „Rabattcodes“",
+   "l": "#shop",
+   "s": [
+    "Öffnen Sie „Online-Shop“ und klappen Sie in der Karte „Rabattcodes“ den Punkt „Neuen Rabattcode anlegen“ auf.",
+    "Tragen Sie den Code ein, z. B. SOMMER10, und wählen Sie Prozent oder Festbetrag und die Höhe. Optional: Gültigkeit, Mindestbestellwert und wie oft der Code genutzt werden darf.",
+    "Klicken Sie auf „Anlegen“. Ihre Kundschaft gibt den Code an der Kasse Ihrer Website ein, der Rabatt wird auf den Warenwert angerechnet (nicht auf den Versand) und steht in der Bestellung.",
+    "Mit dem Schalter „aktiv“ nehmen Sie einen Code jederzeit wieder aus dem Verkauf. Stornieren Sie eine Bestellung, wird die Einlösung zurückgegeben.",
+    "Ein Rabattcode ist etwas anderes als ein Geschenkgutschein: Der Rabatt senkt den Preis, der Gutschein ist ein bezahlter Betrag, den jemand einlöst."
+   ]
   }
  ],
  "titel": "Anleitung Kundenportal",

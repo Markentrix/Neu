@@ -17,7 +17,7 @@ from . import fotos, push, shop
 from . import sitedienste as sd
 from .db import tx
 from .routes_siteapi import TELEFON, _lade, _paypal_me
-from .routes_sitedienste import _empfaenger
+from .routes_sitedienste import CODE_RE, _empfaenger
 from .security import EMAIL_RE, audit, client_ip, rate_limit, require_inhaber, require_modul
 
 public = APIRouter(prefix="/siteapi/api", include_in_schema=False)
@@ -205,6 +205,52 @@ async def gutschein_pruefen(request: Request):
     return _json({"ok": True, "gueltig": True, "rest": shop.euro(_rest_cent(g)), "ablauf": g["gueltig_bis"].isoformat() if g["gueltig_bis"] else None})
 
 
+RAB_UNGUELTIG = "Dieser Rabattcode ist ungültig, abgelaufen oder nicht mehr verfügbar."
+
+
+def _rabatt_lesen(cur, kid, code: str, sperren: bool = False):
+    """Aktiver Rabattcode im Gültigkeitszeitraum mit freien Einlösungen oder None. Mit sperren=True wird die Zeile für die Einlösung gesperrt."""
+    code = _t(code, 40)
+    if len(code) < 3:
+        return None
+    cur.execute("""SELECT * FROM shop_rabattcodes WHERE kunden_id=%s AND aktiv AND lower(code)=lower(%s)
+                   AND (gueltig_von IS NULL OR gueltig_von <= current_date) AND (gueltig_bis IS NULL OR gueltig_bis >= current_date)
+                   AND (max_einloesungen IS NULL OR eingeloest < max_einloesungen)""" + (" FOR UPDATE" if sperren else ""), (kid, code))
+    return cur.fetchone()
+
+
+@public.post("/rabatt/pruefen")
+async def rabatt_pruefen(request: Request):
+    """Prüft einen Rabattcode für die Kasse: {code, zwischensumme?} → {ok, gueltig, art, wert, rabatt?}. Stark begrenzt, damit niemand Codes durchprobiert.
+    Die endgültige Rechnung macht immer das Portal bei der Bestellung."""
+    from .routes_siteapi import _json
+    rate_limit("api-rabpruef:" + client_ip(request), 10, 600)
+    try:
+        d = json.loads((await request.body())[:2000] or b"{}")
+    except ValueError:
+        d = {}
+    d = d if isinstance(d, dict) else {}
+    z = _lade(request)
+    rate_limit("api-rabpruefsite:" + z["site_id"], 300, 86400)
+    with tx("system") as cur:
+        e = _einstellungen(cur, z["kunden_id"])
+        if not e:
+            return _nein()
+        r = _rabatt_lesen(cur, z["kunden_id"], d.get("code"))
+    if not r:
+        return _json({"ok": True, "gueltig": False, "message": RAB_UNGUELTIG})
+    antwort = {"ok": True, "gueltig": True, "art": r["art"], "wert": r["wert"] if r["art"] == "prozent" else shop.euro(r["wert"]),
+               "mindestbestellwert": shop.euro(r["mindest_cent"]), "ablauf": r["gueltig_bis"].isoformat() if r["gueltig_bis"] else None}
+    zw = shop.cent(d.get("zwischensumme")) if d.get("zwischensumme") not in (None, "") else None
+    if zw is not None:
+        cent, text = shop.rabatt_berechnen(r, zw)
+        if text:
+            antwort.update(gueltig=False, message=text)
+        else:
+            antwort["rabatt"] = shop.euro(cent)
+    return _json(antwort)
+
+
 @public.get("/medien/{datei}")
 def medium(datei: str, request: Request):
     rate_limit("api-medien:" + client_ip(request), 600, 60)
@@ -317,8 +363,17 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
             pos.append({"produkt_schluessel": r["schluessel"], "name": r["name"], "farbe": farbe or None, "farbe_name": farbname.get(farbe), "wunschtext": text or None,
                         "menge": menge, "einzelpreis_cent": r["preis_cent"]})
             zwischen += r["preis_cent"] * menge
-        versand = shop.versandkosten(e, zwischen, lieferart)
-        summe = zwischen + versand
+        rcode = _t(d.get("rabattcode"), 40)
+        rab, rabatt = None, 0
+        if rcode:
+            rab = _rabatt_lesen(cur, kid, rcode, True)
+            if not rab:
+                return fehler({"rabattcode": RAB_UNGUELTIG})
+            rabatt, rtext = shop.rabatt_berechnen(rab, zwischen)
+            if rtext:
+                return fehler({"rabattcode": rtext})
+        versand = shop.versandkosten(e, zwischen - rabatt, lieferart)
+        summe = zwischen - rabatt + versand
         gcode = _t(d.get("gutscheincode"), 40)
         gut, abzug = None, 0
         if gcode:
@@ -326,7 +381,9 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
             if not gut:
                 return fehler({"gutscheincode": GUT_UNGUELTIG})
             abzug = min(_rest_cent(gut), summe)
-        for feld, wert in (("zwischensumme", zwischen), ("versand", versand), ("summe", summe)):
+        for feld, wert in (("zwischensumme", zwischen), ("versand", versand), ("summe", summe), ("rabatt", rabatt)):
+            if feld == "rabatt" and not rab and d.get("rabatt") in (None, "", 0, "0"):
+                continue
             if d.get(feld) not in (None, "") and shop.cent(d.get(feld)) != wert:
                 abweichung = True
         if abweichung:
@@ -338,11 +395,14 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
         ref = f"{e['ref_praefix']}-{jahr}-{nr:04d}"
         zuzahlen = summe - abzug
         cur.execute("""INSERT INTO shop_bestellungen (kunden_id, ref, nr, name, email, telefon, lieferart, adresse, zahlungsart, zwischensumme_cent, versand_cent, summe_cent, anmerkung,
-                                                      gutschein_id, gutschein_code, gutschein_cent, status, bezahlt_am)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s, CASE WHEN %s THEN 'bezahlt' ELSE 'eingegangen' END, CASE WHEN %s THEN now() END) RETURNING *""",
+                                                      gutschein_id, gutschein_code, gutschein_cent, rabatt_id, rabatt_code, rabatt_cent, status, bezahlt_am)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, CASE WHEN %s THEN 'bezahlt' ELSE 'eingegangen' END, CASE WHEN %s THEN now() END) RETURNING *""",
                     (kid, ref, nr, name, mail, tel or None, lieferart, json.dumps(adresse) if adresse else None, zahlungsart, zwischen, versand, summe, _t(d.get("anmerkung"), 1000) or None,
-                     gut["id"] if gut else None, gut["code"] if gut else None, abzug, bool(gut) and zuzahlen == 0, bool(gut) and zuzahlen == 0))
+                     gut["id"] if gut else None, gut["code"] if gut else None, abzug, rab["id"] if rab else None, rab["code"] if rab else None, rabatt,
+                     bool(gut) and zuzahlen == 0, bool(gut) and zuzahlen == 0))
         b = cur.fetchone()
+        if rab:
+            cur.execute("UPDATE shop_rabattcodes SET eingeloest = eingeloest + 1 WHERE id=%s", (rab["id"],))
         if gut:
             cur.execute("UPDATE website_gutscheine SET eingeloest = eingeloest + %s WHERE id=%s", (abzug / 100, gut["id"]))
         for p in pos:
@@ -356,6 +416,8 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
     antwort = {"ok": True, "ref": ref, "status": "neu"}
     if gut:
         antwort["gutschein"] = {"abgezogen": shop.euro(abzug), "rest": shop.euro(_rest_cent(gut) - abzug), "zuZahlen": shop.euro(zuzahlen)}
+    if rab:
+        antwort["rabatt"] = {"code": rab["code"], "abgezogen": shop.euro(rabatt)}
     if paypal_url:
         antwort["paypalUrl"] = paypal_url
     return _json(antwort)
@@ -465,6 +527,8 @@ def uebersicht(user: dict = Depends(require_inhaber)):
         pos: dict = {}
         for p in cur.fetchall():
             pos.setdefault(str(p["bestellung_id"]), []).append({"name": p["name"], "farbe": p["farbe_name"], "text": p["wunschtext"], "menge": p["menge"], "einzelpreis": shop.euro(p["einzelpreis_cent"])})
+        cur.execute("SELECT * FROM shop_rabattcodes ORDER BY aktiv DESC, erstellt_am DESC")
+        rabattcodes = [_rabatt_json(r) for r in cur.fetchall()]
         cur.execute("SELECT coalesce(sum(groesse),0) AS s FROM shop_bilder")
         speicher = int(cur.fetchone()["s"])
     with tx("system") as cur:                       # Dienste-Einstellungen sind nur intern lesbar
@@ -472,7 +536,7 @@ def uebersicht(user: dict = Depends(require_inhaber)):
         w = cur.fetchone() or {}
         cur.execute("SELECT domain FROM websites WHERE kunden_id=%s AND art='live' AND status IN ('live','pausiert') ORDER BY domain", (kid,))
         domains = [r["domain"] for r in cur.fetchall()]
-    return {"einstellungen": _einst_json(e), "kategorien": kats, "farben": fs, "domains": domains,
+    return {"einstellungen": _einst_json(e), "rabattcodes": rabattcodes, "kategorien": kats, "farben": fs, "domains": domains,
             "paypal_bereit": bool(w.get("pp_aktiv") and str(w.get("pp_me_link") or "").startswith("https://")), "speicher": speicher, "speicher_max": shop.BILD_SPEICHER_JE_KUNDE,
             "produkte": [{"id": str(p["id"]), "schluessel": p["schluessel"], "name": p["name"], "kategorie": p["kategorie"], "preis": shop.euro(p["preis_cent"]), "kurz": p["kurz"],
                           "lang": p["lang"], "material": p["material"], "masse": p["masse"], "gewicht": p["gewicht"], "farben": list(p["farben"]), "tags": list(p["tags"]),
@@ -480,7 +544,7 @@ def uebersicht(user: dict = Depends(require_inhaber)):
                           "aktiv": p["aktiv"], "bilder": [{"id": str(b["id"]), "w": b["w"], "h": b["h"], "alt": b["alt"]} for b in bilder.get(str(p["id"]), [])]} for p in prod],
             "bestellungen": [{"id": str(b["id"]), "ref": b["ref"], "status": b["status"], "name": b["name"], "email": b["email"], "telefon": b["telefon"], "lieferart": b["lieferart"],
                               "adresse": b["adresse"], "zahlungsart": b["zahlungsart"], "zwischensumme": shop.euro(b["zwischensumme_cent"]), "versand": shop.euro(b["versand_cent"]),
-                              "summe": shop.euro(b["summe_cent"]), "gutschein_code": b["gutschein_code"] or "", "gutschein": shop.euro(b["gutschein_cent"]), "zu_zahlen": shop.euro(b["summe_cent"] - b["gutschein_cent"]), "anmerkung": b["anmerkung"], "sendungsnummer": b["sendungsnummer"] or "", "abholtermin": b["abholtermin"] or "",
+                              "summe": shop.euro(b["summe_cent"]), "rabatt_code": b["rabatt_code"] or "", "rabatt": shop.euro(b["rabatt_cent"]), "gutschein_code": b["gutschein_code"] or "", "gutschein": shop.euro(b["gutschein_cent"]), "zu_zahlen": shop.euro(b["summe_cent"] - b["gutschein_cent"]), "anmerkung": b["anmerkung"], "sendungsnummer": b["sendungsnummer"] or "", "abholtermin": b["abholtermin"] or "",
                               "notiz": b["notiz"] or "", "erstellt_am": b["erstellt_am"], "bezahlt_am": b["bezahlt_am"], "positionen": pos.get(str(b["id"]), [])} for b in best]}
 
 
@@ -503,6 +567,100 @@ def einstellungen_speichern(data: EinstellungIn, user: dict = Depends(require_in
                     (kid, data.aktiv, data.ref_praefix, shop.cent(data.versand_pauschale), shop.cent(data.versandfrei_ab) if data.versandfrei_ab is not None else None, data.abholung,
                      data.produktionszeit.strip(), data.lieferzeit.strip(), data.gutschein_aktiv, betraege, data.gutschein_min, data.gutschein_max, data.gutschein_monate, zust))
         audit(cur, user, "shop_einstellungen", kid, {"aktiv": data.aktiv})
+    return {"ok": True}
+
+
+def _rabatt_json(r: dict) -> dict:
+    return {"id": str(r["id"]), "code": r["code"], "art": r["art"], "wert": r["wert"] if r["art"] == "prozent" else shop.euro(r["wert"]),
+            "gueltig_von": r["gueltig_von"].isoformat() if r["gueltig_von"] else "", "gueltig_bis": r["gueltig_bis"].isoformat() if r["gueltig_bis"] else "",
+            "mindest": shop.euro(r["mindest_cent"]), "max_einloesungen": r["max_einloesungen"], "eingeloest": r["eingeloest"], "aktiv": r["aktiv"], "notiz": r["notiz"]}
+
+
+class RabattIn(BaseModel):
+    code: str = Field(min_length=3, max_length=40)
+    art: str = Field(pattern=r"^(prozent|betrag)$")
+    wert: float = Field(gt=0, le=10000)
+    gueltig_von: str = Field(default="", max_length=10)
+    gueltig_bis: str = Field(default="", max_length=10)
+    mindest: float = Field(default=0, ge=0, le=100000)
+    max_einloesungen: int | None = Field(default=None, ge=1, le=1000000)
+    aktiv: bool = True
+    notiz: str = Field(default="", max_length=200)
+
+
+def _rabatt_werte(data: RabattIn) -> tuple:
+    code = data.code.strip()
+    if not CODE_RE.match(code):
+        raise HTTPException(422, "Bitte einen Code mit 3 bis 40 Zeichen eintragen (Buchstaben, Zahlen, Bindestrich), z. B. SOMMER10.")
+    if data.art == "prozent":
+        if data.wert != int(data.wert) or not 1 <= data.wert <= 100:
+            raise HTTPException(422, "Prozent bitte als ganze Zahl zwischen 1 und 100 eintragen.")
+        wert = int(data.wert)
+    else:
+        wert = shop.cent(data.wert)
+        if not wert:
+            raise HTTPException(422, "Bitte einen Rabattbetrag in Euro eintragen.")
+    von, bis = (_datum(data.gueltig_von), _datum(data.gueltig_bis))
+    if von and bis and von > bis:
+        raise HTTPException(422, "„Gültig ab“ darf nicht nach „Gültig bis“ liegen.")
+    return code, wert, von, bis, shop.cent(data.mindest) or 0
+
+
+def _datum(t: str):
+    t = (t or "").strip()
+    if not t:
+        return None
+    try:
+        return datetime.strptime(t, "%Y-%m-%d").date()
+    except ValueError:
+        raise HTTPException(422, "Bitte das Datum als TT.MM.JJJJ wählen.")
+
+
+@kunde.post("/rabattcodes")
+def rabatt_neu(data: RabattIn, user: dict = Depends(require_inhaber)):
+    kid = user["kunden_id"]
+    code, wert, von, bis, mind = _rabatt_werte(data)
+    with tx("kunde", kid) as cur:
+        _gate(cur, user)
+        cur.execute("SELECT count(*) AS n FROM shop_rabattcodes")
+        if cur.fetchone()["n"] >= 200:
+            raise HTTPException(409, "Es gibt schon 200 Rabattcodes. Bitte alte löschen.")
+        cur.execute("SELECT 1 FROM shop_rabattcodes WHERE lower(code)=lower(%s)", (code,))
+        if cur.fetchone():
+            raise HTTPException(409, "Diesen Code gibt es schon.")
+        cur.execute("""INSERT INTO shop_rabattcodes (kunden_id, code, art, wert, gueltig_von, gueltig_bis, mindest_cent, max_einloesungen, aktiv, notiz)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", (kid, code, data.art, wert, von, bis, mind, data.max_einloesungen, data.aktiv, data.notiz.strip()))
+        audit(cur, user, "shop_rabattcode_neu", kid, {"code": code, "art": data.art, "wert": wert})
+    return {"ok": True}
+
+
+@kunde.put("/rabattcodes/{rid}")
+def rabatt_aendern(rid: str, data: RabattIn, user: dict = Depends(require_inhaber)):
+    kid = user["kunden_id"]
+    code, wert, von, bis, mind = _rabatt_werte(data)
+    with tx("kunde", kid) as cur:
+        _gate(cur, user)
+        cur.execute("SELECT 1 FROM shop_rabattcodes WHERE lower(code)=lower(%s) AND id<>%s", (code, _uuid(rid)))
+        if cur.fetchone():
+            raise HTTPException(409, "Diesen Code gibt es schon.")
+        cur.execute("""UPDATE shop_rabattcodes SET code=%s, art=%s, wert=%s, gueltig_von=%s, gueltig_bis=%s, mindest_cent=%s, max_einloesungen=%s, aktiv=%s, notiz=%s
+                       WHERE id=%s RETURNING id""", (code, data.art, wert, von, bis, mind, data.max_einloesungen, data.aktiv, data.notiz.strip(), _uuid(rid)))
+        if not cur.fetchone():
+            raise HTTPException(404, "Rabattcode nicht gefunden.")
+        audit(cur, user, "shop_rabattcode_aendern", kid, {"code": code, "art": data.art, "wert": wert, "aktiv": data.aktiv})
+    return {"ok": True}
+
+
+@kunde.delete("/rabattcodes/{rid}")
+def rabatt_weg(rid: str, user: dict = Depends(require_inhaber)):
+    kid = user["kunden_id"]
+    with tx("kunde", kid) as cur:
+        _gate(cur, user)
+        cur.execute("DELETE FROM shop_rabattcodes WHERE id=%s RETURNING code", (_uuid(rid),))
+        r = cur.fetchone()
+        if not r:
+            raise HTTPException(404, "Rabattcode nicht gefunden.")
+        audit(cur, user, "shop_rabattcode_weg", kid, {"code": r["code"]})
     return {"ok": True}
 
 
@@ -733,6 +891,9 @@ def bestellung_aendern(bid: str, data: BestellungIn, bg: BackgroundTasks, user: 
     if data.status == "storniert" and alt["status"] != "storniert" and alt["gutschein_id"] and alt["gutschein_cent"]:     # Gutschein-Guthaben zurückbuchen (Gutscheine sind nur intern schreibbar)
         with tx("system") as cur:
             cur.execute("UPDATE website_gutscheine SET eingeloest = greatest(0, eingeloest - %s) WHERE id=%s AND kunden_id=%s", (alt["gutschein_cent"] / 100, alt["gutschein_id"], kid))
+    if data.status == "storniert" and alt["status"] != "storniert" and alt["rabatt_id"]:     # Einlösung des Rabattcodes zurückgeben
+        with tx("system") as cur:
+            cur.execute("UPDATE shop_rabattcodes SET eingeloest = greatest(0, eingeloest - 1) WHERE id=%s AND kunden_id=%s", (alt["rabatt_id"], kid))
     gesendet = False
     if data.mail and data.status != alt["status"]:
         m = shop.status_mail(data.status, dict(neu), firma)

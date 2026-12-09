@@ -61,7 +61,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `livecheck` | 2 | 187 | `routes_webupload`, `webbetrieb` |
 | `pruefung` | 2 | 74 | `routes_pruefung`, `routes_vertragportal`, `startfreigabe` |
 | `publish` | 2 | 221 | `routes_admin`, `routes_angebotsinhalte`, `routes_domains`, `routes_eigeneseite` und 1 weitere |
-| `shop` | 2 | 132 | `routes_shop` |
+| `shop` | 2 | 143 | `routes_shop` |
 | `sitedienste` | 2 | 889 | `funnelcheck`, `routes_betriebplus`, `routes_buchungsvorlagen`, `routes_eigeneseite` und 12 weitere |
 | `webbetrieb` | 2 | 566 | `berichte`, `domaincheck`, `jobs`, `routes_kundenampel` und 7 weitere |
 | `routes_aktuelles` | 3 | 201 | `main` |
@@ -72,8 +72,8 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `routes_eigeneseite` | 3 | 63 | `main` |
 | `routes_pruefung` | 3 | 87 | `main` |
 | `routes_referenzseite` | 3 | 91 | `main` |
-| `routes_shop` | 3 | 744 | `main`, `routes_shopquittung`, `routes_siteapi` |
-| `routes_shopquittung` | 3 | 78 | `main`, `t215.py` |
+| `routes_shop` | 3 | 905 | `main`, `routes_shopquittung`, `routes_siteapi` |
+| `routes_shopquittung` | 3 | 80 | `main`, `t215.py` |
 | `routes_siteapi` | 3 | 587 | `main`, `routes_aktuelles`, `routes_shop`, `t95.py` |
 | `routes_sitedienste` | 3 | 2273 | `main`, `routes_buchungsvorlagen`, `routes_leistungsfreigabe`, `routes_shop` und 2 weitere |
 | `routes_status` | 3 | 127 | `main`, `routes_plattformstatus` |

@@ -24,6 +24,8 @@ def quittung_pdf(betrieb: dict, b: dict, pos: list) -> bytes:
     adr = ", ".join(x for x in [betrieb.get("strasse"), " ".join(y for y in [betrieb.get("plz"), betrieb.get("ort")] if y)] if x)
     zeilen = [[p["name"] + (f" ({p['farbe_name']})" if p.get("farbe_name") else "") + (f", Wunschtext: {p['wunschtext']}" if p.get("wunschtext") else ""), str(p["menge"]), pdf.euro(p["einzelpreis_cent"]), pdf.euro(p["einzelpreis_cent"] * p["menge"])] for p in pos]
     summen = [["Zwischensumme", pdf.euro(b["zwischensumme_cent"])]]
+    if b.get("rabatt_cent"):
+        summen.append([f"Rabatt {b['rabatt_code'] or ''}".strip(), pdf.euro(-b["rabatt_cent"])])
     if b["versand_cent"]:
         summen.append(["Versand", pdf.euro(b["versand_cent"])])
     if b["gutschein_cent"]:

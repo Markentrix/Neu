@@ -799,6 +799,12 @@ Erfassen (auch per Mail/Brief), Frist ein Monat mit Aufgabe und Erinnerung 7 Tag
 - Die tägliche Aufräumregel löscht gültige Gutscheine mit Restguthaben nicht mehr nach 400 Tagen.
 - Tests: `t125` (159 Prüfungen, mit Gutschein-Einlösung).
 
+### Rabattcodes im Shop (Migration 208)
+- Tabelle `shop_rabattcodes` (RLS, je Kunde): Code (nicht groß/klein unterschieden), Prozent oder Festbetrag, Gültig ab/bis, Mindestbestellwert, Einlösungslimit, aktiv, Notiz. `shop_bestellungen` merkt `rabatt_id`, `rabatt_code`, `rabatt_cent`.
+- Portal: Online-Shop → Rabattcodes (nur Inhaber, Modul „shop“). Kasse der Website: `POST /api/rabatt/pruefen` (stark begrenzt) und Feld `rabattcode` in `typ="bestellung"`. Rabatt nur auf den Warenwert; Versandfrei-Grenze zählt nach dem Rabatt; Mails, Quittung und Bestellansicht zeigen die Zeile „Rabatt CODE“. Storno gibt die Einlösung zurück. Kombinierbar mit Geschenkgutscheinen. Standard: kein Code vorhanden, also keine Wirkung. Siehe `docs/WEBSITE-API.md`.
+- **Rechtlich offen (Anwalt):** Preisangaben bei Rabattaktionen (PAngV, Bezug auf vorherigen Preis), Mindestbestellwert-Hinweis, Aktionsbedingungen auf der Website.
+- Test: `t238` (48 Prüfungen); Oberfläche läuft in `t126` mit.
+
 ## Anrede im Kundenportal: Sie
 Das Kundenportal (`/app`, `portal/static/js/kunde/`, gemeinsame Texte in `common.js`, `hilfe.js`, Kunden-Anleitung) und alle Texte, die Kunden aus dem Portal sehen (Fehlermeldungen, Briefing, Website-Dienste, Tipps, Wochenrückblick-Push), sprechen mit **Sie**. Admin und Vertrieb bleiben bei **du**. Der Portal-Assistent (`ki.py`) antwortet ebenfalls mit Sie. Noch nicht umgestellt: einzelne Kunden-Mails in `mailer.py`/`routes_betriebplus.py` (z. B. Kündigungsbestätigung); bei Gelegenheit prüfen.
 

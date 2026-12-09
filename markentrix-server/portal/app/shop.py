@@ -32,6 +32,14 @@ def cent(euro) -> int | None:
     return v if 0 <= v <= 10_000_000 else None
 
 
+def rabatt_berechnen(r: dict, zwischen_cent: int) -> tuple[int, str]:
+    """(Rabatt in Cent, Fehlertext). Der Rabatt gilt nur auf den Warenwert, nie auf den Versand, und nie über den Warenwert hinaus."""
+    if zwischen_cent < r["mindest_cent"]:
+        return 0, f"Dieser Code gilt ab einem Warenwert von {eur(r['mindest_cent'])}."
+    c = round(zwischen_cent * r["wert"] / 100) if r["art"] == "prozent" else r["wert"]
+    return max(0, min(c, zwischen_cent)), ""
+
+
 def euro(c: int) -> float:
     return round(c / 100, 2)
 
@@ -90,7 +98,10 @@ def adresse_text(a: dict | None) -> str:
 
 
 def bestell_uebersicht(b: dict, positionen: list[dict]) -> str:
-    t = positionen_text(positionen) + f"\n\nZwischensumme: {eur(b['zwischensumme_cent'])}\nVersand: {eur(b['versand_cent'])}\nGesamt: {eur(b['summe_cent'])}"
+    t = positionen_text(positionen) + f"\n\nZwischensumme: {eur(b['zwischensumme_cent'])}"
+    if b.get("rabatt_cent"):
+        t += f"\nRabatt {b.get('rabatt_code') or ''}: −{eur(b['rabatt_cent'])}".replace("Rabatt :", "Rabatt:")
+    t += f"\nVersand: {eur(b['versand_cent'])}\nGesamt: {eur(b['summe_cent'])}"
     if b.get("gutschein_cent"):
         t += f"\nGutschein {b.get('gutschein_code') or ''}: −{eur(b['gutschein_cent'])}\nZu zahlen: {eur(b['summe_cent'] - b['gutschein_cent'])}"
     t += "\n\n" + ("Abholung" if b["lieferart"] == "abholung" else "Lieferadresse:\n" + adresse_text(b.get("adresse")))

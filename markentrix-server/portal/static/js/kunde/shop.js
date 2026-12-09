@@ -71,6 +71,7 @@ V.shop = async () => {
         h('p', { class: 'small muted' }, zeit(b.erstellt_am) + ' · ' + b.email + (b.telefon ? ' · ' + b.telefon : '')),
         h('ul', {}, b.positionen.map((p) => h('li', {}, p.menge + ' × ' + p.name + (p.farbe ? ' (' + p.farbe + ')' : '') + (p.text ? ', Wunschtext: „' + p.text + '“' : '') + ' · ' + EUR(p.einzelpreis * p.menge)))),
         h('p', { class: 'small' }, 'Zwischensumme ' + EUR(b.zwischensumme) + ' · Versand ' + EUR(b.versand) + ' · ', h('b', {}, 'Gesamt ' + EUR(b.summe))),
+        b.rabatt > 0 ? h('p', { class: 'small' }, 'Rabattcode ' + b.rabatt_code + ': −' + EUR(b.rabatt)) : '',
         b.gutschein > 0 ? h('p', { class: 'small' }, 'Gutschein ' + b.gutschein_code + ': −' + EUR(b.gutschein) + ' · ', h('b', {}, 'zu zahlen ' + EUR(b.zu_zahlen))) : '',
         h('p', { class: 'small' }, b.lieferart === 'abholung' ? 'Abholung' : 'Versand an: ' + (a ? a.strasse + ', ' + a.plz + ' ' + a.ort + (a.land && a.land !== 'DE' ? ', ' + a.land : '') : ''), ' · Zahlung: ' + (b.zahlungsart === 'paypal' ? 'PayPal' : 'bei Abholung')),
         b.anmerkung ? h('p', { class: 'small' }, 'Anmerkung der Kundschaft: ' + b.anmerkung) : '',
@@ -167,6 +168,36 @@ V.shop = async () => {
     h('p', { class: 'small muted' }, 'Farben pflegen Sie hier einmal und wählen sie dann bei den Artikeln aus. Kategorien erscheinen im Shop nur, wenn sie mindestens einen aktiven Artikel haben. Die Zahl rechts bestimmt die Reihenfolge.'),
     liste('Farben', 'farben', d.farben, true), liste('Kategorien', 'kategorien', d.kategorien, false));
 
+  // ------------------------------------------------------------ Rabattcodes
+  const rabattZeile = (r) => {
+    const m = h('div');
+    const code = h('input', { value: r ? r.code : '', maxlength: 40, placeholder: 'z. B. SOMMER10', style: 'text-transform:uppercase' });
+    const art = h('select', {}, h('option', { value: 'prozent', selected: !r || r.art === 'prozent' }, 'Prozent (%)'), h('option', { value: 'betrag', selected: !!r && r.art === 'betrag' }, 'Festbetrag (€)'));
+    const wert = h('input', { type: 'number', min: '1', step: '0.01', value: r ? String(r.wert) : '10' });
+    const von = h('input', { type: 'date', value: r ? r.gueltig_von : '' }), bis = h('input', { type: 'date', value: r ? r.gueltig_bis : '' });
+    const mind = h('input', { type: 'number', min: '0', step: '0.01', value: r ? String(r.mindest) : '0' });
+    const maxE = h('input', { type: 'number', min: '1', step: '1', value: r && r.max_einloesungen ? String(r.max_einloesungen) : '', placeholder: 'leer = unbegrenzt' });
+    const notiz = h('input', { value: r ? r.notiz : '', maxlength: 200, placeholder: 'Nur für Sie, z. B. Sommeraktion' });
+    const aktiv = haken(r ? r.aktiv : true, 'aktiv (Kundschaft kann den Code an der Kasse eingeben)');
+    const body = () => ({ code: code.value.trim(), art: art.value, wert: Number(String(wert.value).replace(',', '.')) || 0, gueltig_von: von.value, gueltig_bis: bis.value,
+      mindest: Number(String(mind.value).replace(',', '.')) || 0, max_einloesungen: maxE.value === '' ? null : Number(maxE.value), aktiv: aktiv.c.checked, notiz: notiz.value });
+    const speichern = async () => {
+      try { await api('/api/kunde/shop/rabattcodes' + (r ? '/' + r.id : ''), { method: r ? 'PUT' : 'POST', body: body() }); toast(r ? 'Gespeichert.' : 'Rabattcode angelegt.', 'ok'); neu(); } catch (x) { fehler(m, x); }
+    };
+    const weg = async () => { if (!r || !confirm('Code „' + r.code + '“ löschen? Bestellungen, die ihn schon genutzt haben, bleiben unverändert.')) return; try { await api('/api/kunde/shop/rabattcodes/' + r.id, { method: 'DELETE' }); neu(); } catch (x) { fehler(m, x); } };
+    const text = r ? r.code + ' · ' + (r.art === 'prozent' ? r.wert + ' %' : EUR(r.wert)) + ' · ' + r.eingeloest + (r.max_einloesungen ? ' von ' + r.max_einloesungen : '') + ' mal genutzt' + (r.aktiv ? '' : ' (aus)') : '+ Neuen Rabattcode anlegen';
+    return h('details', { class: 'hilfe' },
+      h('summary', {}, text),
+      h('div', { style: 'margin-top:8px' },
+        h('div', { class: 'form2' }, feld('Code', code, 'Buchstaben, Zahlen, Bindestrich. Groß-/Kleinschreibung egal.'), feld('Art', art), feld('Höhe (Prozent oder Euro)', wert, 'Der Rabatt gilt auf den Warenwert, nicht auf den Versand.'),
+          feld('Gültig ab', von), feld('Gültig bis (inklusive)', bis), feld('Mindestbestellwert (Euro)', mind, 'Warenwert vor dem Rabatt. 0 = kein Minimum.'), feld('Höchstens … Einlösungen', maxE), feld('Notiz', notiz)),
+        aktiv.el, m, h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: speichern }, r ? 'Speichern' : 'Anlegen'), r ? h('button', { class: 'btn sec', onclick: weg }, 'Löschen') : '')));
+  };
+  const rabatte = h('div', { class: 'card' }, h('h2', {}, 'Rabattcodes'),
+    h('p', { class: 'small muted' }, 'Mit einem Rabattcode gewähren Sie auf Ihren Shop einen Preisnachlass, z. B. „SOMMER10“ = 10 % auf alles. Die Kundschaft gibt den Code an der Kasse Ihrer Website ein, das Portal rechnet den Rabatt nach und zeigt ihn in der Bestellung. Er wirkt nur im Shop, nicht auf Geschenkgutscheine, und lässt sich mit einem Geschenkgutschein zusammen einlösen.'),
+    d.rabattcodes.length ? d.rabattcodes.map(rabattZeile) : h('p', { class: 'muted' }, 'Noch kein Rabattcode.'), rabattZeile(null),
+    h('p', { class: 'small muted' }, 'Ein Code mit Mindestbestellwert wird nur akzeptiert, wenn der Warenkorb ihn erreicht. Storniert ein Betrieb eine Bestellung, wird die Einlösung zurückgegeben. Wichtig: Wenn Sie vorher einen höheren Preis ausweisen, achten Sie bitte auf die Regeln zur Preisangabe bei Rabattaktionen.'));
+
   // ------------------------------------------------------------ Einstellungen
   const em = h('div');
   const aktivS = haken(e.aktiv, 'Shop einschalten (Artikel erscheinen auf der Website)');
@@ -193,6 +224,6 @@ V.shop = async () => {
     h('p', { class: 'small muted' }, 'Gutschein-Bestellungen finden Sie unter „Website-Dienste“ → Gutscheine, dort senden Sie auch den Code. Gesendete Codes können Kundinnen und Kunden an der Kasse des Shops einlösen. Der Rest bleibt stehen, bis der Gutschein abläuft (Gültig-Monate ab dem Versand des Codes).'), em,
     h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn', onclick: speichernE }, 'Speichern')));
 
-  return abschnitte(h('div', { class: 'stack' }, h('div', { class: 'top' }, h('h1', {}, 'Online-Shop')), kopf, bestellungen, artikelKarte, listen, einstellungen),
-    [['📦', 'Bestellungen', 'Bestellungen'], ['🛍️', 'Artikel', 'Artikel'], ['🎨', 'Farben & Kategorien', 'Farben'], ['🎟️', 'Gutscheine & Versand', 'Einstellungen']], /^Bestellungen \(/);
+  return abschnitte(h('div', { class: 'stack' }, h('div', { class: 'top' }, h('h1', {}, 'Online-Shop')), kopf, bestellungen, artikelKarte, listen, rabatte, einstellungen),
+    [['📦', 'Bestellungen', 'Bestellungen'], ['🛍️', 'Artikel', 'Artikel'], ['🎨', 'Farben & Kategorien', 'Farben'], ['🏷️', 'Rabattcodes', 'Rabattcodes'], ['🎟️', 'Gutscheine & Versand', 'Einstellungen']], /^Bestellungen \(/);
 };
