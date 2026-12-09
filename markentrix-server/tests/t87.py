@@ -101,4 +101,10 @@ def anhang(adr):
             return [p.get_filename() for p in m.walk() if p.get_filename()]
 chk("Einladung an Vertriebler enthält PDF",anhang(mv)==["Markentrix-Anleitung-vertrieb.pdf"],anhang(mv))
 chk("Einladung an Kunden enthält PDF",anhang(mk)==["Markentrix-Anleitung-kunde.pdf"],anhang(mk))
+import re
+for rl in ("admin","kunde","vertrieb"):
+    r=a.get(f"/api/hilfe/artikel?rolle={rl}"); chk(f"Hilfe-Artikel {rl} laden ohne Fehler",r.status_code==200,r.text[:150])
+    arts=r.json()["artikel"] if r.status_code==200 else []
+    schlecht=[x["t"] for x in arts if not re.fullmatch(r"#?[a-z0-9_-]{0,40}",x.get("l","")) or not isinstance(x.get("s"),list) or not isinstance(x.get("n",[]),list)]
+    chk(f"Hilfe-Artikel {rl}: Menüziel ist ein Ziel, Schritte und Hinweise sind Listen",not schlecht,schlecht)
 print("fertig")

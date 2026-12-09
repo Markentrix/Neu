@@ -2051,11 +2051,14 @@
    "t": "Kundenstimmen freigeben",
    "k": "kundenstimmen zufriedenheit veröffentlichen einwilligung widerruf",
    "wo": "Zufriedenheit → Kundenstimmen",
-   "l": "Standard aus. Eingeschaltet sehen Kunden mit 9 oder 10 Punkten und Kommentar das Angebot, den Text freizugeben (mit Nachweis von Zeit, Wortlaut und IP). Du gibst jede Stimme einzeln frei oder lehnst ab; erst dann liefert /api/public/kundenstimmen sie aus. Widerruft ein Kunde, wird der Text sofort gelöscht, der Nachweis bleibt. Vor dem Einschalten Wortlaut und Veröffentlichung vom Anwalt prüfen lassen.",
+   "l": "#umfragen",
    "s": [
     "Zufriedenheit öffnen, Kundenstimmen einschalten",
     "Eingegangene Stimmen prüfen, freigeben oder ablehnen",
     "Website holt freigegebene Texte über /api/public/kundenstimmen"
+   ],
+   "n": [
+    "Standard aus. Eingeschaltet sehen Kunden mit 9 oder 10 Punkten und Kommentar das Angebot, den Text freizugeben (mit Nachweis von Zeit, Wortlaut und IP). Du gibst jede Stimme einzeln frei oder lehnst ab; erst dann liefert /api/public/kundenstimmen sie aus. Widerruft ein Kunde, wird der Text sofort gelöscht, der Nachweis bleibt. Vor dem Einschalten Wortlaut und Veröffentlichung vom Anwalt prüfen lassen."
    ]
   }
  ],

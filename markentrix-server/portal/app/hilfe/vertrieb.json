@@ -1121,25 +1121,31 @@
    "t": "Antworten im Gesprächsbogen einsprechen",
    "k": "gespräch bogen sprechen sprache diktieren mikrofon zahlen",
    "wo": "Lead → Gesprächsbogen",
-   "l": "Mit dem Knopf „Sprechen“ unter einer Antwort sprichst du statt zu tippen. Der Text landet im Feld und wird wie getippt gespeichert. Erkannte Zahlen (z. B. „5 pro Woche“, „3.000 Euro“) bietet das Portal als Vorschlag an: Du klickst, in welches Zahlenfeld sie gehören. Zahlwörter wie „fünf“ rät das Portal nicht. Die Erkennung macht dein Browser (Google bzw. Apple), das Portal speichert keine Aufnahme. Lies den Text danach kurz durch.",
+   "l": "#leads",
    "s": [
     "Gesprächsbogen im Lead öffnen",
     "Unter der Antwort auf „Sprechen“ tippen und sprechen",
     "Auf „Fertig“ tippen, Text prüfen",
     "Erkannte Zahlen per Klick dem richtigen Zahlenfeld zuordnen"
+   ],
+   "n": [
+    "Mit dem Knopf „Sprechen“ unter einer Antwort sprichst du statt zu tippen. Der Text landet im Feld und wird wie getippt gespeichert. Erkannte Zahlen (z. B. „5 pro Woche“, „3.000 Euro“) bietet das Portal als Vorschlag an: Du klickst, in welches Zahlenfeld sie gehören. Zahlwörter wie „fünf“ rät das Portal nicht. Die Erkennung macht dein Browser (Google bzw. Apple), das Portal speichert keine Aufnahme. Lies den Text danach kurz durch."
    ]
   },
   {
    "t": "Der Ablauf am Lead: Anrufen, Fragen, Termin, Abschluss",
    "k": "lead ablauf schritte anrufen fragen termin abschluss reihenfolge",
    "wo": "Lead öffnen → Reiter Ablauf",
-   "l": "Jeder Lead führt dich in vier Schritten durch das Gespräch. Oben siehst du die Schritte, darunter nur den aktuellen. 1 Anrufen: anrufen und das Ergebnis mit einem Klick festhalten. Bei „erreicht“ springt das Portal von allein zu 2 Fragen (Gesprächsbogen, einsprechen geht). 3 Termin: freie Zeiten erscheinen sofort, ein Klick bucht. 4 Abschluss: Zusammenfassung und Dankes-Mail vorbereiten, dann „Nächster Lead“. Mit „Weiter“ und „Zurück“ kannst du jederzeit springen. Zeitleiste, Mails und Verlauf stehen unter „Details & Verlauf“, das Angebot unter „Angebot & Termin“.",
+   "l": "#leads",
    "s": [
     "Lead öffnen, Schritt 1: anrufen",
     "Ergebnis anklicken und speichern",
     "Fragen stellen und Antworten festhalten",
     "Termin buchen oder überspringen",
     "Abschluss: Zusammenfassung, dann nächster Lead"
+   ],
+   "n": [
+    "Jeder Lead führt dich in vier Schritten durch das Gespräch. Oben siehst du die Schritte, darunter nur den aktuellen. 1 Anrufen: anrufen und das Ergebnis mit einem Klick festhalten. Bei „erreicht“ springt das Portal von allein zu 2 Fragen (Gesprächsbogen, einsprechen geht). 3 Termin: freie Zeiten erscheinen sofort, ein Klick bucht. 4 Abschluss: Zusammenfassung und Dankes-Mail vorbereiten, dann „Nächster Lead“. Mit „Weiter“ und „Zurück“ kannst du jederzeit springen. Zeitleiste, Mails und Verlauf stehen unter „Details & Verlauf“, das Angebot unter „Angebot & Termin“."
    ]
   },
   {

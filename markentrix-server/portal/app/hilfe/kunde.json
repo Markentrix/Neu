@@ -1633,11 +1633,14 @@
    "t": "Kundenstimme freigeben oder widerrufen",
    "k": "kundenstimme bewertung veröffentlichen zeigen widerruf",
    "wo": "Heute → Weitere Infos",
-   "l": "Wenn Sie in der Umfrage 9 oder 10 Punkte und einen Kommentar abgeben, können Sie uns erlauben, den Kommentar als Kundenstimme zu zeigen. Sie wählen, ob Name und Firma, nur die Firma oder gar nichts zu Ihrer Person erscheint, und können den Text vorher ändern. Wir prüfen ihn, erst dann wird er veröffentlicht. Sie können jederzeit widerrufen, der Text wird dann sofort gelöscht.",
+   "l": "#heute",
    "s": [
     "Auf „Heute“ bei „Ihre Kundenstimme“ den Text prüfen",
     "Angabe zu Ihrer Person wählen, Haken setzen, „Freigeben“",
     "Widerruf: „Widerrufen“ neben dem Text"
+   ],
+   "n": [
+    "Wenn Sie in der Umfrage 9 oder 10 Punkte und einen Kommentar abgeben, können Sie uns erlauben, den Kommentar als Kundenstimme zu zeigen. Sie wählen, ob Name und Firma, nur die Firma oder gar nichts zu Ihrer Person erscheint, und können den Text vorher ändern. Wir prüfen ihn, erst dann wird er veröffentlicht. Sie können jederzeit widerrufen, der Text wird dann sofort gelöscht."
    ]
   }
  ],

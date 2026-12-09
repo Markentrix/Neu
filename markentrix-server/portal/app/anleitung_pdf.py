@@ -21,7 +21,7 @@ def laden(rolle: str) -> dict:
     d = json.loads((DIR / f"{rolle}.json").read_text(encoding="utf8"))
     for a in d["artikel"]:
         seite = (a.get("l") or "").lstrip("#")
-        if seite and "/" not in seite and (BILDER / rolle / f"{seite}.png").is_file():
+        if seite and "/" not in seite and len(seite) < 60 and (BILDER / rolle / f"{seite}.png").is_file():
             a["bild"] = f"/static/hilfe/{rolle}/{seite}.png"
     return d
 
