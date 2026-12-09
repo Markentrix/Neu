@@ -11,6 +11,7 @@ Statische Website für das Markentrix-Portal. Abgabeordner: `website-fertig/` (i
 - Statistik/Einwilligung: `<span data-mk="cookies">` im Footer, das Portal fügt das Skript beim Upload ein
 
 ## OFFEN
+- Verbraucherstreitbeilegung (§ 36 VSBG): Aussage steht nicht im Impressum, bis der Betrieb entschieden hat, ob er teilnimmt.
 - Hausnummer (Quellen: Piltzergasse 1 oder 4-5), bestätigte Öffnungszeiten, Preise (Stand März 2024)
 - Betreiber, Anschrift, E-Mail, USt-ID/Steuernummer für Impressum und Datenschutz (Entwürfe mit eckigen Klammern)
 - Hoster-Angaben und Löschfrist für die Datenschutzerklärung

@@ -100,7 +100,6 @@ legalPage('impressum.html','Impressum',`<h2>Angaben gemäß § 5 DDG</h2><p>[Nam
 <h2>Kontakt</h2><p>Telefon: <a href="tel:${TELH}">${TEL}</a><br>E-Mail: [E-Mail-Adresse]</p>
 <h2>Vertretungsberechtigt</h2><p>[Name der vertretungsberechtigten Person]</p>
 <h2>Umsatzsteuer-Identifikationsnummer</h2><p>[USt-IdNr. gemäß § 27a UStG, falls vorhanden]</p>
-<h2>Verbraucherstreitbeilegung</h2><p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. [Bitte prüfen]</p>
 <h2>Haftung für Inhalte und Links</h2><p>Wir erstellen die Inhalte dieser Seite mit Sorgfalt. Für die Richtigkeit, Vollständigkeit und Aktualität können wir keine Gewähr übernehmen. Für Inhalte externer Seiten, auf die wir verlinken, sind ausschließlich deren Betreiber verantwortlich.</p>`);
 legalPage('datenschutz.html','Datenschutz',`<h2>1. Verantwortlicher</h2><p>[Name des Betreibers bzw. Firma], [Anschrift], ${C.zip} ${C.city}<br>Telefon: <a href="tel:${TELH}">${TEL}</a>, E-Mail: [E-Mail-Adresse]</p>
 <h2>2. Hosting und Server-Logfiles</h2><p>Diese Website wird bei Markentrix [Anschrift und Firmierung des Hosters bitte ergänzen] gehostet. Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem) in Server-Logfiles verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit der Website). Mit dem Hoster besteht [ein Vertrag zur Auftragsverarbeitung].</p>
