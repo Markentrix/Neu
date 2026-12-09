@@ -73,6 +73,25 @@ case "$CADDY_MODE" in
   host)   ok "Vorhandener Caddy gefunden (Systemdienst): er bleibt unverändert" ;;
 esac
 
+# Testlauf dieser Fassung bei GitHub prüfen (nur Hinweis, blockiert nie; ohne Netz oder ohne Ergebnis geht es einfach weiter)
+teststand() {
+  local sha json
+  sha="$(git -C "$(dirname "$0")" rev-parse HEAD 2>/dev/null || true)"
+  [ -n "$sha" ] || return 0
+  json="$(curl -fsS -m 8 -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/Markentrix/Neu/commits/$sha/check-runs" 2>/dev/null || true)"
+  [ -n "$json" ] || { warn "Testlauf bei GitHub nicht abrufbar (kein Netz oder Limit). Das Update läuft trotzdem weiter."; return 0; }
+  if printf '%s' "$json" | grep -Eq '"conclusion": *"(failure|timed_out|cancelled)"'; then
+    warn "Der automatische Testlauf bei GitHub für diese Fassung ist ROT. Das Update läuft weiter, besser vorher im Repository unter „Actions“ nachsehen (Commit ${sha:0:7})."
+  elif printf '%s' "$json" | grep -Eq '"status": *"(queued|in_progress)"'; then
+    warn "Der Testlauf bei GitHub für diese Fassung läuft noch (Commit ${sha:0:7})."
+  elif printf '%s' "$json" | grep -Eq '"conclusion": *"success"'; then
+    ok "Testlauf bei GitHub für diese Fassung ist grün (Commit ${sha:0:7})"
+  else
+    warn "Für diese Fassung gibt es bei GitHub noch kein Testergebnis (Commit ${sha:0:7})."
+  fi
+}
+teststand || true
+
 # ---------------------------------------------------------------- 2. Angaben
 say "2/8 Angaben"
 mkdir -p "$BASE"

@@ -23,10 +23,21 @@ d=a.get("/api/admin/vertrieb/einarbeitung-auswertung").json(); P={x["id"]:x for 
 chk("Alle drei sind enthalten",{pf,ph,pp}<=set(P),list(P)[:3])
 chk("Fertiger: Schritte erledigt, nächster Schritt genannt",P[pf]["erledigt"]>=3 and P[pf]["naechster"] and not P[pf]["haengt"],P[pf])
 chk("Hänger: 10 Tage ohne Fortschritt erkannt",P[ph]["haengt"] and P[ph]["erledigt"]==0 and P[ph]["seit_tagen"]>=9,P[ph])
-chk("Praktikant: Vertrag zählt nicht mit",P[pp]["gesamt"]==P[pf]["gesamt"]-1,(P[pp]["gesamt"],P[pf]["gesamt"]))
+chk("Praktikant: Vertrag und Bankverbindung zählen nicht mit",P[pp]["gesamt"]==P[pf]["gesamt"]-2,(P[pp]["gesamt"],P[pf]["gesamt"]))
 s={x["schluessel"]:x for x in d["schritte"]}
 chk("Schritt-Statistik: Verpflichtung 2 erreicht, Median vorhanden",s["verpflichtung"]["erreicht"]>=2 and s["verpflichtung"]["median_tage"] is not None and s["leitfaden"]["erreicht"]>=1,s["verpflichtung"])
 chk("Hänger-Liste enthält den Hänger",any(x["id"]==ph for x in d["haengen"]))
+# Stillstand-Aufgabe: Standard aus, an = genau eine Aufgabe je Hänger und Schritt, nie doppelt
+E="/api/admin/vertrieb/einarbeitung-einstellung"
+chk("Stillstand-Aufgabe: Standard aus",a.get(E).json()["stillstand_aufgabe"] is False)
+chk("Aus: Prüfung legt nichts an",a.post("/api/admin/vertrieb/einarbeitung-stillstand/pruefen").json()["neu"]==0 and sql(f"select count(*) from aufgaben where auto_schluessel like 'einarbeitung-stillstand-{ph}-%'")=="0")
+chk("Einschalten",a.put(E,json={"stillstand_aufgabe":True}).status_code==200 and a.get(E).json()["stillstand_aufgabe"] is True)
+n=a.post("/api/admin/vertrieb/einarbeitung-stillstand/pruefen").json()["neu"]
+chk("An: Aufgabe für den Hänger angelegt",n>=1 and sql(f"select count(*) from aufgaben where auto_schluessel like 'einarbeitung-stillstand-{ph}-%'")=="1",n)
+chk("Für den Fertigen keine Aufgabe",sql(f"select count(*) from aufgaben where auto_schluessel like 'einarbeitung-stillstand-{pf}-%'")=="0")
+chk("Zweiter Lauf legt nichts doppelt an",a.post("/api/admin/vertrieb/einarbeitung-stillstand/pruefen").json()["neu"]==0)
+chk("Eintrag zeigt Tage ohne Fortschritt",any(x["id"]==ph and x["ohne_fortschritt_tage"]>=9 for x in a.get("/api/admin/vertrieb/einarbeitung-auswertung").json()["partner"]))
+chk("Wieder ausschalten",a.put(E,json={"stillstand_aufgabe":False}).status_code==200)
 async def ui():
     async with async_playwright() as pw:
         br=await pw.chromium.launch()

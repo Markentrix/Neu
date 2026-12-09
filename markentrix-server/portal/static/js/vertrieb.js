@@ -209,7 +209,12 @@ V.uebung = async () => {
 };
 V.eignung = eignungSeite; V.pruefung = pruefungSeite;
 V.einfuehrung = einfuehrungSeite; V.spielregeln = spielregelnSeite; V.verpflichtung = async () => verpflichtungSeite(await api('/api/vertrieb/verpflichtung'), '');
-V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung'); return h('div', { class: 'stack' }, checkKarte(e, false), await anleitungSeite('vertrieb')); };
+V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung');
+  const offen = (c) => e.punkte.some(p => p.code === c && !p.erledigt);
+  const frueh = offen('vertrag') || offen('iban') ? h('div', { class: 'card' }, h('h2', {}, 'Früh erledigen: Vertrag und Bankverbindung'),
+    h('p', { class: 'small muted' }, 'Damit deine Provision später ohne Wartezeit abgerechnet werden kann, brauchst du zwei Dinge. Beides dauert nur ein, zwei Minuten.'),
+    h('ul', {}, offen('vertrag') ? h('li', {}, h('a', { href: '#vertrag' }, 'Handelsvertretervertrag'), ': lesen, bestätigen oder bei Markentrix anfordern.') : '', offen('iban') ? h('li', {}, h('a', { href: '#konto' }, 'Bankverbindung'), ': Kontoinhaber und IBAN unter „Mein Konto“ eintragen.') : '')) : '';
+  return h('div', { class: 'stack' }, checkKarte(e, false), frueh, await anleitungSeite('vertrieb')); };
 { const heuteOrig = V.heute;
   V.heute = async () => { const [el, e, k] = await Promise.all([heuteOrig(), api('/api/vertrieb/einarbeitung').catch(() => ({ fertig: true })), startKarten().catch(() => ({ oben: '', unten: '' }))]); return h('div', { class: 'stack' }, k.oben, el, e.fertig ? '' : checkKarte(e, true), k.unten); }; }
 const leitfadenSuche = async () => {

@@ -2076,6 +2076,21 @@
     "Der Satz sollte im Handelsvertretervertrag stehen.",
     "Der Vertriebler sieht seinen Satz unter „Provisionen“. Verbindlich ist die Abrechnung."
    ]
+  },
+  {
+   "t": "Einarbeitung: Aufgabe, wenn ein Vertriebler hängt",
+   "k": "einarbeitung stillstand hängt aufgabe nachfragen vertriebler tage fortschritt schalter",
+   "wo": "Vertrieb → Einarbeitung: Auswertung",
+   "l": "#vertrieb",
+   "s": [
+    "Unter Vertrieb die Karte „Einarbeitung: Auswertung“ öffnen.",
+    "Spalte „Ohne Fortschritt“ zeigt, wie lange ein Vertriebler nichts erledigt hat.",
+    "Haken „Aufgabe für mich anlegen …“ setzen, wenn du Erinnerungen als Aufgabe möchtest."
+   ],
+   "n": [
+    "Standard ist aus. Es entsteht nur eine Aufgabe für dich, keine Mail an den Vertriebler.",
+    "Je Vertriebler und Schritt gibt es höchstens eine Aufgabe."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",
