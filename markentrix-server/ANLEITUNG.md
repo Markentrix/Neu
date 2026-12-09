@@ -803,7 +803,10 @@ Erfassen (auch per Mail/Brief), Frist ein Monat mit Aufgabe und Erinnerung 7 Tag
 - Tabelle `shop_rabattcodes` (RLS, je Kunde): Code (nicht groß/klein unterschieden), Prozent oder Festbetrag, Gültig ab/bis, Mindestbestellwert, Einlösungslimit, aktiv, Notiz. `shop_bestellungen` merkt `rabatt_id`, `rabatt_code`, `rabatt_cent`.
 - Portal: Online-Shop → Rabattcodes (nur Inhaber, Modul „shop“). Kasse der Website: `POST /api/rabatt/pruefen` (stark begrenzt) und Feld `rabattcode` in `typ="bestellung"`. Rabatt nur auf den Warenwert; Versandfrei-Grenze zählt nach dem Rabatt; Mails, Quittung und Bestellansicht zeigen die Zeile „Rabatt CODE“. Storno gibt die Einlösung zurück. Kombinierbar mit Geschenkgutscheinen. Standard: kein Code vorhanden, also keine Wirkung. Siehe `docs/WEBSITE-API.md`.
 - **Rechtlich offen (Anwalt):** Preisangaben bei Rabattaktionen (PAngV, Bezug auf vorherigen Preis), Mindestbestellwert-Hinweis, Aktionsbedingungen auf der Website.
-- Test: `t238` (48 Prüfungen); Oberfläche läuft in `t126` mit.
+- Test: `t238` (48 Prüfungen); Oberfläche läuft in `t126` mit. Kassen-Baustein für Kundenseiten: `docs/KASSE-RABATTCODE.md` (auch im Skill „website-mit-portal-shop“).
+
+### Gutschein von Hand anlegen (Migration 209)
+- Website-Dienste → Gutschein-Anfragen → „Gutschein von Hand anlegen“ (`POST /api/kunde/website-dienste/gutscheine/manuell`, Modul `routes_gutscheinmanuell.py`, dort auch Code erzeugen und Code senden). Spalte `website_gutscheine.herkunft` ('website'|'manuell'). Schon bezahlt: sofort Code (eigener oder erzeugter), Mail nur mit Adresse und Haken. Nicht bezahlt: Status „angefragt“, danach Zahlungslink und Code wie gewohnt. Einlösung im Shop unverändert. Die Shop-Grenzen (min/max) gelten nur für Website-Gutscheine. Test `t239` (27 Prüfungen). Die Karte „Gutschein-Anfragen“ ist jetzt immer sichtbar.
 
 ## Anrede im Kundenportal: Sie
 Das Kundenportal (`/app`, `portal/static/js/kunde/`, gemeinsame Texte in `common.js`, `hilfe.js`, Kunden-Anleitung) und alle Texte, die Kunden aus dem Portal sehen (Fehlermeldungen, Briefing, Website-Dienste, Tipps, Wochenrückblick-Push), sprechen mit **Sie**. Admin und Vertrieb bleiben bei **du**. Der Portal-Assistent (`ki.py`) antwortet ebenfalls mit Sie. Noch nicht umgestellt: einzelne Kunden-Mails in `mailer.py`/`routes_betriebplus.py` (z. B. Kündigungsbestätigung); bei Gelegenheit prüfen.

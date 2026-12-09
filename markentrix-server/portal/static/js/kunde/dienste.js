@@ -311,8 +311,28 @@ const GUT_STATUS = { angefragt: ['warn', 'neu'], zahlungslink_gesendet: ['warn',
 /** Gutschein-Anfragen der Website: Zahlungslink (PayPal.Me) senden, nach dem Zahlungseingang den Code senden. */
 async function gutscheineKarte(neu) {
   let r; try { r = await api('/api/kunde/website-dienste/gutscheine'); } catch { return ''; }
-  if (!r.gutscheine.length) return '';
   const m = h('div');
+  const neuerGutschein = () => {
+    const nm = h('input', { maxlength: 120, placeholder: 'Wer kauft den Gutschein?' }), em = h('input', { type: 'email', maxlength: 200, placeholder: 'für die Mail, kann leer bleiben, wenn Sie den Code selbst übergeben' }), tel = h('input', { maxlength: 40 });
+    const bt = h('input', { placeholder: 'z. B. 50', maxlength: 20 }), fuer = h('input', { maxlength: 120, placeholder: 'Für wen? (optional)' }), wid = h('input', { maxlength: 500, placeholder: 'Widmung (optional)' });
+    const bez = h('input', { type: 'checkbox', checked: true, style: 'width:auto' }), mail = h('input', { type: 'checkbox', checked: true, style: 'width:auto' });
+    const cd = h('input', { maxlength: 40, placeholder: 'leer = wird erzeugt' });
+    const ok = h('div');
+    const speichern = async () => {
+      try {
+        const x = await api('/api/kunde/website-dienste/gutscheine/manuell', { method: 'POST', body: { name: nm.value, email: em.value, telefon: tel.value, betrag: bt.value, empfaenger: fuer.value, widmung: wid.value, bezahlt: bez.checked, code: cd.value, mail: mail.checked } });
+        toast(x.code ? 'Gutschein angelegt. Code: ' + x.code + (x.mail ? ' (Mail ist raus).' : '') : 'Gutschein angelegt.', 'ok'); neu();
+      } catch (e) { melde(ok, e.message); }
+    };
+    return h('details', { class: 'hilfe' }, h('summary', {}, '+ Gutschein von Hand anlegen (Kauf per Mail, Telefon oder im Laden)'),
+      h('div', { style: 'margin-top:8px' },
+        h('div', { class: 'form2' }, feld('Name', nm), feld('Betrag in Euro', bt), feld('E-Mail', em), feld('Telefon', tel), feld('Für', fuer), feld('Widmung', wid)),
+        h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-weight:400' }, bez, 'Schon bezahlt (bar, Überweisung, PayPal). Dann bekommt der Gutschein sofort einen Code.'),
+        h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-weight:400' }, mail, 'Code per Mail an den Käufer senden (nur mit E-Mail-Adresse)'),
+        h('div', { class: 'form2' }, feld('Eigener Code (optional)', cd)),
+        h('p', { class: 'small muted' }, 'Nicht bezahlt? Dann Haken weglassen: Der Gutschein steht wie eine Anfrage in der Liste, Sie senden den Zahlungslink und danach den Code. Der Gutschein lässt sich im Shop an der Kasse einlösen (Modul „Online-Shop“). Der Betrag wird nicht gegen die Shop-Grenzen für Website-Gutscheine geprüft.'), ok,
+        h('button', { class: 'btn', onclick: speichern }, 'Gutschein anlegen')));
+  };
   const zeile = (g) => {
     const betrag = h('input', { placeholder: 'Betrag in €', value: g.betrag.replace('.', ','), style: 'max-width:130px', maxlength: 20, 'aria-label': 'Betrag in Euro' });
     const code = h('input', { placeholder: 'Code', value: g.code, style: 'max-width:200px', maxlength: 40, 'aria-label': 'Gutschein-Code' });
@@ -320,7 +340,7 @@ async function gutscheineKarte(neu) {
     const offen = g.status === 'angefragt' || g.status === 'zahlungslink_gesendet';
     const st = GUT_STATUS[g.status] || ['', g.status];
     return h('div', { class: 'card', style: 'margin:8px 0' },
-      h('p', {}, h('b', {}, g.name), ' ', h('span', { class: 'pill ' + st[0] }, st[1]), g.betrag ? ' · ' + g.betrag.replace('.', ',') + ' €' : ' · Betrag fehlt noch'),
+      h('p', {}, h('b', {}, g.name), ' ', h('span', { class: 'pill ' + st[0] }, st[1]), g.herkunft === 'manuell' ? h('span', { class: 'pill' }, 'von Hand') : '', g.betrag ? ' · ' + g.betrag.replace('.', ',') + ' €' : ' · Betrag fehlt noch'),
       h('p', { class: 'small' }, (g.email || 'keine E-Mail') + (g.telefon ? ' · ' + g.telefon : '') + ' · ' + g.ref + ' · ' + datum(g.erstellt_am)),
       g.empfaenger || g.widmung ? h('p', { class: 'small muted' }, [g.empfaenger ? 'Für: ' + g.empfaenger : '', g.widmung ? 'Widmung: ' + g.widmung : ''].filter(Boolean).join(' · ')) : '',
       g.zahlungslink_am ? h('p', { class: 'small muted' }, 'Zahlungslink gesendet am ' + datum(g.zahlungslink_am)) : '',
@@ -335,7 +355,7 @@ async function gutscheineKarte(neu) {
   return h('div', { class: 'card' }, h('h2', {}, 'Gutschein-Anfragen'),
     h('p', { class: 'small muted' }, 'So läuft es: 1. „Zahlungslink senden“ schickt dem Kunden Ihren PayPal.Me-Link mit dem Betrag. 2. Sobald das Geld bei Ihnen angekommen ist, tragen Sie einen Code ein und klicken „Gutschein senden“. Das Portal sieht Ihre PayPal-Zahlungen nicht, deshalb prüfen Sie den Eingang selbst.'),
     r.paypal_bereit ? '' : h('p', { class: 'msg info' }, 'Für den Zahlungslink tragen Sie unten bei PayPal Ihren PayPal.Me-Link ein und schalten PayPal ein.'),
-    m, r.gutscheine.map(zeile));
+    m, r.gutscheine.length ? r.gutscheine.map(zeile) : h('p', { class: 'muted' }, 'Noch keine Gutscheine. Bestellt jemand über Ihre Website einen Gutschein, erscheint er hier.'), neuerGutschein());
 }
 
 // ---------------------------------------------------------------- Buchungsanfragen bestätigen

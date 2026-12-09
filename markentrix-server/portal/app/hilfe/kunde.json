@@ -1602,6 +1602,19 @@
     "Mit dem Schalter „aktiv“ nehmen Sie einen Code jederzeit wieder aus dem Verkauf. Stornieren Sie eine Bestellung, wird die Einlösung zurückgegeben.",
     "Ein Rabattcode ist etwas anderes als ein Geschenkgutschein: Der Rabatt senkt den Preis, der Gutschein ist ein bezahlter Betrag, den jemand einlöst."
    ]
+  },
+  {
+   "t": "Gutschein von Hand anlegen",
+   "k": "gutschein manuell hand telefon laden mail bar bezahlt code anlegen verkauft",
+   "wo": "Menü „Website-Dienste“ → Karte „Gutschein-Anfragen“",
+   "l": "#dienste",
+   "s": [
+    "Hat jemand einen Gutschein per Mail, Telefon oder im Laden gekauft, öffnen Sie in der Karte „Gutschein-Anfragen“ den Punkt „Gutschein von Hand anlegen“.",
+    "Tragen Sie Name und Betrag ein, bei Bedarf E-Mail, Empfänger und Widmung.",
+    "Ist schon bezahlt, lassen Sie den Haken bei „Schon bezahlt“. Der Gutschein bekommt sofort einen Code (oder Ihren eigenen) und geht auf Wunsch per Mail an den Käufer.",
+    "Noch nicht bezahlt? Haken weglassen. Der Gutschein steht dann wie eine Anfrage in der Liste, Sie senden den Zahlungslink und später den Code.",
+    "Der Gutschein lässt sich im Shop an der Kasse einlösen und zeigt sein Restguthaben in der Liste."
+   ]
   }
  ],
  "titel": "Anleitung Kundenportal",
