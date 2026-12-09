@@ -118,3 +118,7 @@ Das Portal stellt Rechnungen auch ohne Steuernummer oder USt-IdNr. aus (nur Warn
 ## Sprechen statt tippen und Kundenstimmen (Dezember 2026)
 - [ ] **Spracheingabe im Gesprächsbogen:** Die Erkennung läuft über den Browser (Google bzw. Apple). Dabei kann Sprache mit Angaben zu Leads (Personenbezug) an diese Anbieter gehen. Prüfen: Ist das zulässig, braucht es einen Hinweis oder eine Einwilligung des Vertrieblers, und muss der Lead informiert werden? Alternative: serverseitige Erkennung mit eigenem Anbieter und AVV.
 - [ ] **Kundenstimmen:** Wortlaut der Einwilligung (`kundenstimmen.py`, EINWILLIGUNG), Veröffentlichung mit Name und Firma, Widerruf (Text wird gelöscht, Nachweis bleibt), Aufbewahrung des Nachweises. Vor dem Einschalten freigeben lassen.
+
+
+## Bankverbindung der Vertriebler (Dezember 2026)
+- [ ] **IBAN im Portal:** Speicherung verschlüsselt (`bankverbindung.py`), Einsicht durch Admin wird protokolliert. Prüfen: Rechtsgrundlage und Hinweis in der Datenschutzerklärung bzw. im Handelsvertretervertrag, Löschfrist nach Vertragsende (Steuer-/Buchungsaufbewahrung der Provisionsabrechnungen bleibt davon getrennt), Verzeichnis der Verarbeitungstätigkeiten.

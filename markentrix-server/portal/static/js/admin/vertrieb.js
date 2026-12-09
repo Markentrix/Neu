@@ -91,6 +91,10 @@ async function aktivitaetKarte(pid) {
 
 export async function partnerDetail(pid) {
   const d = await api('/api/admin/vertrieb/partner/' + pid), p = d.partner, m = h('div'), mp = h('div');
+  // Bankverbindung: gekürzt anzeigen, volle IBAN nur auf Klick (wird protokolliert)
+  const bk = await api('/api/admin/vertrieb/partner/' + pid + '/bankverbindung').catch(() => null), bkAus = h('span', { 'aria-live': 'polite' });
+  const bankBlock = bk ? h('p', { class: 'small', style: 'margin:6px 0' }, bk.hinterlegt ? ['IBAN eingetragen (endet auf ' + bk.iban_ende + ', Kontoinhaber ' + bk.kontoinhaber + ') ',
+    h('button', { class: 'btn sec small', type: 'button', onclick: async (e) => { if (!confirm('Volle IBAN anzeigen? Der Abruf wird protokolliert.')) return; e.target.disabled = true; try { const r = await api('/api/admin/vertrieb/partner/' + pid + '/bankverbindung/anzeigen', { method: 'POST' }); bkAus.textContent = ' ' + r.iban + ' (' + r.kontoinhaber + ')'; } catch (x) { bkAus.textContent = ' ' + x.message; e.target.disabled = false; } } }, 'IBAN anzeigen'), bkAus] : 'Noch keine IBAN im Portal eingetragen.') : '';
   const stamm = h('form', { onsubmit: async (e) => { e.preventDefault(); const o = formular(e.target); o.iban_hinterlegt = e.target.iban.checked; o.vertrag_erforderlich = !e.target.praktikant.checked; if (!o.vereinbarung_am) delete o.vereinbarung_am; delete o.iban;
     bestaetigt(m, () => api('/api/admin/vertrieb/partner/' + pid, { method: 'PATCH', body: o })); } },
     h('div', { class: 'form2' }, feld('Name', 'name', p.name), feld('Firma', 'firma', p.firma), feld('E-Mail', 'email', p.email), feld('Telefon', 'telefon', p.telefon),
@@ -98,7 +102,8 @@ export async function partnerDetail(pid) {
       h('div', {}, h('label', {}, 'Rolle'), select('unterrolle', [['beides', 'Setter und Closer'], ['setter', 'Setter'], ['closer', 'Closer'], ['leiter', 'Vertriebsleiter']], p.unterrolle || 'beides')),
       h('div', {}, h('label', {}, 'Angeworben von'), select('angeworben_von', [['', '– niemand –'], ...(await api('/api/admin/vertrieb/partner')).filter(x => x.unterrolle === 'leiter' && x.id !== pid).map(x => [x.id, x.name + ' (Leiter)'])], p.angeworben_von || '')), feld('Vereinbarung am', 'vereinbarung_am', p.vereinbarung_am ? String(p.vereinbarung_am).slice(0, 10) : '', { type: 'date' })),
     h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, h('input', { type: 'checkbox', name: 'praktikant', checked: p.vertrag_erforderlich === false, style: 'width:auto' }), 'Praktikant / Test: kein Handelsvertretervertrag nötig'),
-    h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, h('input', { type: 'checkbox', name: 'iban', checked: p.iban_hinterlegt, style: 'width:auto' }), 'Bankverbindung für Auszahlung hinterlegt'),
+    h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, h('input', { type: 'checkbox', name: 'iban', checked: p.iban_hinterlegt, style: 'width:auto' }), 'Bankverbindung für Auszahlung hinterlegt (setzt sich von allein, wenn der Vertriebler seine IBAN im Portal einträgt)'),
+    bankBlock,
     h('label', {}, 'Notiz'), h('textarea', { name: 'notiz', rows: 2 }, p.notiz || ''), h('p', {}, h('button', { class: 'btn' }, 'Speichern')));
   const naechster = { berechnet: ['freigegeben', 'Freigeben'], freigegeben: ['ausgezahlt', 'Als ausgezahlt'] };
   const provAktion = (z) => h('span', { class: 'row' }, naechster[z.status] && knopf(naechster[z.status][1], () => bestaetigt(mp, () => api('/api/admin/vertrieb/provisionen/' + z.id + '/status', { method: 'POST', body: { status: naechster[z.status][0] } }))),

@@ -1141,6 +1141,22 @@
     "Termin buchen oder überspringen",
     "Abschluss: Zusammenfassung, dann nächster Lead"
    ]
+  },
+  {
+   "t": "Handelsvertretervertrag anfordern und Bankverbindung eintragen",
+   "k": "handelsvertretervertrag vertrag anfordern iban bankverbindung konto provision auszahlung kontoinhaber einarbeitung checkliste unterschreiben nicht gesehen",
+   "wo": "Menü „Mein Vertrag“ und „Mein Konto“",
+   "l": "#vertrag",
+   "s": [
+    "Öffne „Mein Vertrag“. Liegt dort noch kein Vertrag, steht dort eine Erklärung. Mit „Vertrag anfordern“ bekommt Markentrix eine Aufgabe und eine Mail; du bekommst den Vertrag, sobald er erstellt ist.",
+    "Den Vertrag liest du dort, bestätigst ihn online oder legst die unterschriebene Fassung ab.",
+    "Öffne „Mein Konto“ und trage unter „Bankverbindung für die Provision“ Kontoinhaber und IBAN ein. Die IBAN wird auf Tippfehler geprüft und danach nur gekürzt angezeigt.",
+    "Der Punkt „Bankverbindung hinterlegt“ in der Einarbeitung ist danach automatisch erledigt."
+   ],
+   "n": [
+    "Die IBAN liegt verschlüsselt. Du kannst sie jederzeit ändern oder löschen.",
+    "Das Portal zahlt nichts selbst aus, Markentrix überweist anhand deiner Angabe."
+   ]
   }
  ],
  "titel": "Anleitung Vertriebsportal",

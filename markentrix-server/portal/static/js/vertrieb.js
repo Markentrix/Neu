@@ -261,7 +261,11 @@ V.vertrag = async () => {
         await api('/api/vertrieb/vertrag/' + z.id + '/bestaetigen', { method: 'POST', body: { name: name.value, ort: ort.value, akzeptiert: ok.checked, angaben: { rechtsform: f.rechtsform.value, strasse: f.strasse.value, ort_anschrift: f.ort_anschrift.value, steuer: f.steuer.value,
           gew_seit: f.gew_seit.value, gew_amt: f.gew_amt.value, steuer_nr: f.steuer.value, beauftragung: art.value, haken: Object.fromEntries(Object.entries(hk).map(([c, x]) => [c, x.checked])), janein: { hilfspersonen: hp.value, einziger_auftraggeber: ea.value } } } }); location.reload(); } catch (x) { melde(m2, x.message); } } }, 'Vertrag bestätigen')));
   };
-  return h('div', { class: 'stack' }, m, d.dokumente.filter(z => z.offen).map(form),
+  const anfordern = !d.dokumente.length && d.erforderlich && !d.bestaetigt_am ? h('div', { class: 'card' }, h('h2', {}, 'Dein Handelsvertretervertrag'),
+    d.angefordert_am ? h('p', {}, 'Du hast den Vertrag am ' + datum(d.angefordert_am) + ' angefordert. Markentrix stellt ihn bereit, sobald er fertig ist. Er erscheint dann hier, und du bekommst eine Mail.')
+      : [h('p', {}, 'Der Vertrag ist noch nicht für dich bereitgestellt. Markentrix erstellt ihn mit deinen Angaben und schickt ihn dir. Wenn du ihn schneller brauchst, kannst du ihn hier anfordern.'),
+        h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async (e) => { e.target.disabled = true; try { await api('/api/vertrieb/vertrag/anfordern', { method: 'POST' }); toast('Angefordert. Markentrix kümmert sich darum.', 'ok'); location.reload(); } catch (x) { melde(m, x.message); e.target.disabled = false; } } }, 'Vertrag anfordern'))]) : '';
+  return h('div', { class: 'stack' }, m, anfordern, d.dokumente.filter(z => z.offen).map(form),
     h('div', { class: 'card' }, h('h2', {}, 'Mein Handelsvertretervertrag'),
       tabelle([['Bestätigt am', z => z.unterschrieben_am ? datum(z.unterschrieben_am) : 'noch offen'], ['Weg', z => z.online_am ? 'online im Portal' : z.hat_datei ? 'unterschrieben abgelegt' : 'wartet auf dich'],
         ['', z => z.hat_datei ? h('a', { class: 'btn sec small', href: '/api/vertrieb/vertrag/' + z.id + '/datei', target: '_blank', rel: 'noopener' }, 'Vertrag ansehen') : '']], d.dokumente.filter(z => !z.offen), d.dokumente.some(z => z.offen) ? 'Noch nicht bestätigt. Das Formular steht oben.' : 'Markentrix hat dir noch keinen Vertrag bereitgestellt. Er kommt per Mail und liegt dann hier.')));
@@ -589,7 +593,17 @@ V.konto = async () => {
     h('div', {}, h('label', {}, ' '), h('button', { class: 'btn' }, 'Passwort ändern')));
   const er = await api('/api/vertrieb/erinnerung').catch(() => ({ an: true })), em = h('div');
   const erBox = h('input', { type: 'checkbox', checked: er.an, style: 'width:auto', onchange: async () => { try { await api('/api/vertrieb/erinnerung', { method: 'PUT', body: { an: erBox.checked } }); melde(em, 'Gespeichert.', 'ok'); } catch (x) { erBox.checked = !erBox.checked; melde(em, x.message); } } });
-  return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h2', {}, 'Passwort ändern'), m, f),
+  const bank = await api('/api/vertrieb/bankverbindung').catch(() => null), bm = h('div', { 'aria-live': 'polite' });
+  const bankKarte = bank ? (() => {
+    const inh = h('input', { value: bank.kontoinhaber || '', maxlength: 100, autocomplete: 'name', 'aria-label': 'Kontoinhaber' }), iban = h('input', { placeholder: 'DE89 3704 0044 0532 0130 00', maxlength: 42, autocomplete: 'off', inputmode: 'text', 'aria-label': 'IBAN' });
+    return h('div', { class: 'card' }, h('h2', {}, 'Bankverbindung für die Provision'),
+      h('p', { class: 'small muted' }, 'Dein Konto für die Auszahlung der Provision. Die IBAN wird verschlüsselt gespeichert und dir nur gekürzt angezeigt. Das Portal zahlt nichts selbst aus, Markentrix überweist anhand dieser Angabe.'),
+      bank.hinterlegt ? h('p', {}, h('span', { class: 'pill ok' }, 'hinterlegt'), ' IBAN endet auf ' + bank.iban_ende + ', Kontoinhaber ' + bank.kontoinhaber + '. Zum Ändern einfach neu eintragen.') : h('p', {}, h('span', { class: 'pill warn' }, 'fehlt noch')),
+      bm, h('div', { class: 'form2' }, h('div', {}, h('label', {}, 'Kontoinhaber'), inh), h('div', {}, h('label', {}, 'IBAN'), iban)),
+      h('p', { class: 'row', style: 'gap:8px' }, h('button', { class: 'btn', type: 'button', onclick: async (e) => { e.target.disabled = true; try { await api('/api/vertrieb/bankverbindung', { method: 'PUT', body: { kontoinhaber: inh.value, iban: iban.value } }); toast('Gespeichert.', 'ok'); location.reload(); } catch (x) { melde(bm, x.message); e.target.disabled = false; } } }, 'Speichern'),
+        bank.hinterlegt ? h('button', { class: 'btn sec', type: 'button', onclick: async () => { if (!confirm('Bankverbindung löschen?')) return; try { await api('/api/vertrieb/bankverbindung', { method: 'DELETE' }); location.reload(); } catch (x) { melde(bm, x.message); } } }, 'Löschen') : ''));
+  })() : '';
+  return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h2', {}, 'Passwort ändern'), m, f), bankKarte,
     h('div', { class: 'card' }, h('h2', {}, 'Nachfass-Erinnerung'), h('p', { class: 'small muted' }, 'Werktags morgens bekommst du eine Mail und eine Mitteilung, wenn Leads auf dein Nachfassen warten.'), em,
       h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit' }, erBox, 'Tägliche Erinnerung per Mail')), await visitenkarteKarte('/api/vertrieb'), await videolinkKarte(), await kalenderKarte(), pushKarte('vertrieb'), passkeyKarte(), zweiFaktorKarte());
 };

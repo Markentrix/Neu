@@ -167,9 +167,9 @@ def partner_vertrag(user: dict = Depends(require_vertrieb)):
         cur.execute(f"""SELECT id, art, gesendet_am, unterschrieben_am, online_am, datei IS NOT NULL AS hat_datei, ({OFFEN}) AS offen
                         FROM vertragsdokumente WHERE partner_id=%s AND art='handelsvertreter' AND (gesendet_am IS NOT NULL OR datei IS NOT NULL) ORDER BY erstellt_am DESC""", (user["vertriebspartner_id"],))
         zeilen = cur.fetchall()
-        cur.execute("SELECT name, email FROM vertriebspartner WHERE id=%s", (user["vertriebspartner_id"],))
+        cur.execute("SELECT name, email, vertrag_angefordert_am, vertrag_erforderlich, vereinbarung_am FROM vertriebspartner WHERE id=%s", (user["vertriebspartner_id"],))
         p = cur.fetchone()
-    return {"dokumente": zeilen, "name": p["name"], "email": p["email"]}
+    return {"dokumente": zeilen, "name": p["name"], "email": p["email"], "angefordert_am": p["vertrag_angefordert_am"], "erforderlich": bool(p["vertrag_erforderlich"]), "bestaetigt_am": p["vereinbarung_am"]}
 
 
 @vertrieb.get("/vertrag/{zid}/vorlage.pdf")
