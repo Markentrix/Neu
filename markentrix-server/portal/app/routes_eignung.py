@@ -116,9 +116,10 @@ def einfuehrung_abschliessen(d: EinfuehrungIn, user: dict = Depends(require_vert
         verpflichtung.pflicht(cur, user["vertriebspartner_id"])
     if set(d.regeln) != {i for i, _ in REGELN}:
         raise HTTPException(400, "Bitte bestätige alle Regeln.")
-    falsch = [q["id"] for q in QUIZ if d.quiz.get(q["id"]) != q["richtig"]]
+    falsch = [i + 1 for i, q in enumerate(QUIZ) if d.quiz.get(q["id"]) != q["richtig"]]
     if falsch:
-        raise HTTPException(400, f"{len(falsch)} von {len(QUIZ)} Antworten stimmen noch nicht. Lies die Hinweise oben noch einmal und versuche es erneut.")
+        nummern = " und ".join(str(n) for n in falsch)
+        raise HTTPException(400, f"{len(falsch)} von {len(QUIZ)} Antworten stimmen noch nicht (Frage {nummern}). Lies die Hinweise oben noch einmal und versuche es erneut.")
     with tx("system") as cur:
         cur.execute("UPDATE vertriebspartner SET einfuehrung_am=COALESCE(einfuehrung_am, now()) WHERE id=%s", (user["vertriebspartner_id"],))
     return {"ok": True}

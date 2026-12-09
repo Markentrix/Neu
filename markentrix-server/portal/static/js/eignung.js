@@ -29,15 +29,22 @@ export async function einfuehrungSeite() {
   if (d.fertig) return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h1', {}, 'Einführung abgeschlossen'), h('p', {}, 'Du kannst jederzeit nachlesen, hier steht alles noch einmal.'), h('p', {}, h('a', { class: 'btn', href: '#heute' }, 'Zu „Heute“'))),
     ablaufKarten(d));
   const regeln = new Set(), quiz = {};
+  const karten = [], regelBox = h('div', { class: 'card' });
+  const zeige = (text) => { melde(m, text); m.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   const senden = h('button', { class: 'btn', onclick: async () => {
+    karten.forEach(k => { k.style.outline = ''; });
+    regelBox.style.outline = '';
+    if (regeln.size < d.regeln.length) { regelBox.style.outline = '2px solid #d9534f'; return zeige('Bitte hake alle ' + d.regeln.length + ' Regeln an (' + regeln.size + ' von ' + d.regeln.length + ' sind angehakt).'); }
+    const offen = d.quiz.map((q, i) => quiz[q.id] ? -1 : i).filter(i => i >= 0);
+    if (offen.length) { offen.forEach(i => { karten[i].style.outline = '2px solid #d9534f'; }); return zeige('Bitte beantworte noch ' + (offen.length === 1 ? 'Frage ' : 'die Fragen ') + offen.map(i => i + 1).join(' und ') + ' unten.'); }
     senden.disabled = true;
-    try { await api('/api/vertrieb/einfuehrung', { method: 'POST', body: { regeln: [...regeln], quiz } }); location.hash = '#heute'; location.reload(); } catch (x) { senden.disabled = false; melde(m, x.message); } } }, 'Einführung abschließen');
+    try { await api('/api/vertrieb/einfuehrung', { method: 'POST', body: { regeln: [...regeln], quiz } }); location.hash = '#heute'; location.reload(); } catch (x) { senden.disabled = false; zeige(x.message); const nr = [...String(x.message).matchAll(/Frage ([\d und]+)\)/g)].flatMap(t => t[1].match(/\d/g) || []); nr.forEach(n => { if (karten[n - 1]) karten[n - 1].style.outline = '2px solid #d9534f'; }); } } }, 'Einführung abschließen');
   return h('div', { class: 'stack' }, h('div', { class: 'card' }, h('h1', {}, 'Willkommen bei Markentrix'), h('p', {}, 'So läuft die Arbeit im Portal ab. Lies die Karten durch, bestätige die Regeln und beantworte drei kurze Fragen.')),
     ablaufKarten(d),
-    h('div', { class: 'card' }, h('h2', {}, 'Unsere Regeln'), d.regeln.map(r => h('label', { style: 'display:flex;gap:10px;align-items:flex-start;margin:10px 0;color:inherit;font-size:15px' },
-      h('input', { type: 'checkbox', style: 'width:auto;margin-top:4px', onchange: (e) => { if (e.target.checked) regeln.add(r.id); else regeln.delete(r.id); } }), h('span', {}, r.text)))),
-    d.quiz.map((q, i) => h('div', { class: 'card' }, h('p', { class: 'small muted' }, 'Verständnisfrage ' + (i + 1) + ' von ' + d.quiz.length), h('h2', {}, q.text),
-      q.optionen.map(o => h('label', { style: 'display:flex;gap:10px;align-items:flex-start;margin:10px 0;color:inherit;font-size:15px' }, h('input', { type: 'radio', name: 'q_' + q.id, style: 'width:auto;margin-top:4px', onchange: () => { quiz[q.id] = o.id; } }), h('span', {}, o.text))))),
+    (regelBox.append(h('h2', {}, 'Unsere Regeln'), ...d.regeln.map(r => h('label', { style: 'display:flex;gap:10px;align-items:flex-start;margin:10px 0;color:inherit;font-size:15px' },
+      h('input', { type: 'checkbox', style: 'width:auto;margin-top:4px', onchange: (e) => { if (e.target.checked) regeln.add(r.id); else regeln.delete(r.id); } }), h('span', {}, r.text)))), regelBox),
+    d.quiz.map((q, i) => { const k = h('div', { class: 'card' }, h('p', { class: 'small muted' }, 'Verständnisfrage ' + (i + 1) + ' von ' + d.quiz.length), h('h2', {}, q.text),
+      q.optionen.map(o => h('label', { style: 'display:flex;gap:10px;align-items:flex-start;margin:10px 0;color:inherit;font-size:15px' }, h('input', { type: 'radio', name: 'q_' + q.id, style: 'width:auto;margin-top:4px', onchange: () => { quiz[q.id] = o.id; } }), h('span', {}, o.text)))); karten[i] = k; return k; }),
     m, h('p', {}, senden));
 }
 
