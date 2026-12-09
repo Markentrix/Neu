@@ -55,7 +55,10 @@ def meine_anteile(cur, pid, kunden: list[dict]) -> None:
         if regel and not k.get("referenzkunde"):
             cur.execute("SELECT coalesce(sum(monatlich_cent - rabatt_cent),0)::bigint AS b FROM buchungen WHERE kunden_id=%s AND status IN ('beauftragt','in_einrichtung','aktiv') AND monatlich_cent > 0", (k["id"],))
             basis = cur.fetchone()["b"]
-            voll = basis * float(regel["prozent"]) / 100
+            cur.execute("SELECT provision_j1 FROM vertriebspartner WHERE id=%s", (k["vertriebspartner_id"],))
+            eigen = cur.fetchone()
+            satz = float(eigen["provision_j1"]) if eigen and eigen["provision_j1"] is not None else float(regel["prozent"])   # persönlicher Satz (Jahr 1), sonst Standardregel
+            voll = basis * satz / 100
             anteil = 1.0
             if e["aufteilung_aktiv"] and k["closer_id"] and str(k["closer_id"]) != str(k["vertriebspartner_id"]):
                 anteil = e["setter_anteil"] / 100 if setter else 1 - e["setter_anteil"] / 100

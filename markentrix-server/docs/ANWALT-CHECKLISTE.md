@@ -122,3 +122,7 @@ Das Portal stellt Rechnungen auch ohne Steuernummer oder USt-IdNr. aus (nur Warn
 
 ## Bankverbindung der Vertriebler (Dezember 2026)
 - [ ] **IBAN im Portal:** Speicherung verschlüsselt (`bankverbindung.py`), Einsicht durch Admin wird protokolliert. Prüfen: Rechtsgrundlage und Hinweis in der Datenschutzerklärung bzw. im Handelsvertretervertrag, Löschfrist nach Vertragsende (Steuer-/Buchungsaufbewahrung der Provisionsabrechnungen bleibt davon getrennt), Verzeichnis der Verarbeitungstätigkeiten.
+
+
+## Persönlicher Provisionssatz (Dezember 2026)
+- [ ] Abweichende Provisionssätze je Vertriebler müssen im jeweiligen Handelsvertretervertrag stehen (Ausgleichsanspruch § 89b HGB, Gleichbehandlung, Textform). Prüfen, ob die Vertragsvorlage Platz für einen individuellen Satz vorsieht.

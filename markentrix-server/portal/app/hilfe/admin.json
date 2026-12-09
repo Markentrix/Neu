@@ -2060,6 +2060,22 @@
    "n": [
     "Standard aus. Eingeschaltet sehen Kunden mit 9 oder 10 Punkten und Kommentar das Angebot, den Text freizugeben (mit Nachweis von Zeit, Wortlaut und IP). Du gibst jede Stimme einzeln frei oder lehnst ab; erst dann liefert /api/public/kundenstimmen sie aus. Widerruft ein Kunde, wird der Text sofort gelöscht, der Nachweis bleibt. Vor dem Einschalten Wortlaut und Veröffentlichung vom Anwalt prüfen lassen."
    ]
+  },
+  {
+   "t": "Provisionssatz für einen Vertriebler einstellen",
+   "k": "provision provisionssatz prozent vertriebler persönlich individuell satz abweichend unterschied jahr 1 jahr 2",
+   "wo": "Vertrieb → Vertriebler öffnen → Persönlicher Provisionssatz",
+   "l": "#vertrieb",
+   "s": [
+    "Vertriebler öffnen und zur Karte „Persönlicher Provisionssatz“ gehen.",
+    "Prozent für Jahr 1 (Monate 1–12) und Jahr 2 (Monate 13–24) eintragen. Leer lassen = Standardregel.",
+    "Optional eine Notiz zur Vereinbarung eintragen und speichern."
+   ],
+   "n": [
+    "Wirkt nur auf noch nicht berechnete Monate. Bereits berechnete Provisionen bleiben unverändert.",
+    "Der Satz sollte im Handelsvertretervertrag stehen.",
+    "Der Vertriebler sieht seinen Satz unter „Provisionen“. Verbindlich ist die Abrechnung."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",

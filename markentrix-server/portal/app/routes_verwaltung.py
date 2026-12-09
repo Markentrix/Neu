@@ -770,7 +770,7 @@ class BerechnenIn(BaseModel):
 BERECHNUNG = """
 WITH m AS (SELECT %(m)s::date AS tag),
 basis AS (
-  SELECT v.id AS pid, v.name AS partner, k.closer_id, c.name AS closer_name, v.angeworben_von AS leiter_setter_id, ls.name AS leiter_setter_name, c.angeworben_von AS leiter_closer_id, lc.name AS leiter_closer_name, k.id AS kunden_id, k.kundennummer, k.firma, b.id AS buchung_id,
+  SELECT v.id AS pid, v.name AS partner, v.provision_j1 AS p_j1, v.provision_j2 AS p_j2, k.closer_id, c.name AS closer_name, v.angeworben_von AS leiter_setter_id, ls.name AS leiter_setter_name, c.angeworben_von AS leiter_closer_id, lc.name AS leiter_closer_name, k.id AS kunden_id, k.kundennummer, k.firma, b.id AS buchung_id,
          ((extract(year FROM m.tag) - extract(year FROM b.beginn)) * 12 + extract(month FROM m.tag) - extract(month FROM b.beginn))::int + 1 AS vm,
          (mk_monatspreis(b.staffel, b.monatlich_cent, ((extract(year FROM m.tag) - extract(year FROM b.beginn)) * 12 + extract(month FROM m.tag) - extract(month FROM b.beginn))::int + 1) - b.rabatt_cent) AS basis_cent
   FROM m, buchungen b JOIN kunden k ON k.id = b.kunden_id JOIN vertriebspartner v ON v.id = k.vertriebspartner_id
@@ -778,7 +778,8 @@ basis AS (
   WHERE (v.status = 'aktiv' OR (v.status = 'beendet' AND v.beendet_am IS NOT NULL AND m.tag <= v.beendet_am + make_interval(months => %(nachlauf)s))) AND NOT k.referenzkunde AND b.status = 'aktiv' AND b.beginn IS NOT NULL AND b.monatlich_cent > 0
     AND b.beginn < (m.tag + interval '1 month') AND (b.ende IS NULL OR b.ende >= m.tag)
 )
-SELECT basis.*, r.id AS regel_id, r.prozent, round(basis.basis_cent * r.prozent / 100)::bigint AS betrag_cent
+SELECT basis.*, r.id AS regel_id, COALESCE(CASE WHEN basis.vm <= 12 THEN basis.p_j1 WHEN basis.vm <= 24 THEN basis.p_j2 END, r.prozent) AS prozent,
+       round(basis.basis_cent * COALESCE(CASE WHEN basis.vm <= 12 THEN basis.p_j1 WHEN basis.vm <= 24 THEN basis.p_j2 END, r.prozent) / 100)::bigint AS betrag_cent
 FROM basis JOIN provisionsregeln r ON r.art = 'laufend' AND r.status = 'freigegeben'
      AND basis.vm >= r.von_monat AND (r.bis_monat IS NULL OR basis.vm <= r.bis_monat)
 WHERE basis.vm >= 1 AND basis.basis_cent > 0

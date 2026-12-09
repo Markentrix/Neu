@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 61 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 249 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 250 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 77 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -28,7 +28,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 12 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 46 weitere |
-| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 150 weitere |
+| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 151 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
@@ -122,7 +122,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `leitfaden` | 2 | 173 | `routes_vertriebwerkzeuge` |
 | `mailtest` | 2 | 47 | `main` |
 | `naechsterschritt` | 2 | 30 | `main` |
-| `rollen` | 2 | 63 | `routes_rollen`, `routes_vertrieb`, `routes_verwaltung` |
+| `rollen` | 2 | 66 | `routes_rollen`, `routes_vertrieb`, `routes_verwaltung` |
 | `rollenstart` | 2 | 48 | `routes_eignung`, `vertriebsfeedback` |
 | `sperre` | 2 | 64 | `funnelcheck`, `funneldoi`, `jobs`, `leadkontakt` und 7 weitere |
 | `spielregeln` | 2 | 93 | `main`, `willkommen` |
@@ -259,6 +259,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `kundenstimmen` | 2 | 128 | `main` |
 | `kundenwerkzeuge` | 2 | 32 | `routes_kundenwerkzeuge` |
 | `onboarding` | 2 | 135 | `aufgabendetail`, `demo`, `routes_admin`, `routes_diagramme` und 4 weitere |
+| `partnersatz` | 2 | 67 | `main` |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
@@ -306,7 +307,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 | `routes_plattformstatus` | 3 | 182 | `main` |
 | `routes_push` | 3 | 81 | `main` |
 | `routes_system` | 3 | 314 | `jobs`, `main`, `t142.py`, `t73.py` |
-| `routes_verwaltung` | 3 | 814 | `jobs`, `main` |
+| `routes_verwaltung` | 3 | 815 | `jobs`, `main` |
 | `routes_werkzeuge` | 3 | 319 | `main` |
 
 ## Start und Hintergrund (`start`)
@@ -317,5 +318,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
 | `jobs` | 4 | 1372 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 415 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 417 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

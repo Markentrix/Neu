@@ -292,7 +292,9 @@ V.provisionen = async () => {
   const nachMonat = {};
   d.filter(z => z.status !== 'storniert').forEach(z => { const k = String(z.monat).slice(0, 7); nachMonat[k] = (nachMonat[k] || 0) + z.betrag_cent; });
   const ARTEN = { laufend: 'Laufend', verlaengerung: 'Verlängerung', volumen: 'Volumen', nachlauf: 'Nachlauf', abloese: 'Ablöse' };
-  const regelKarte = regeln.length ? h('div', { class: 'card' }, h('h2', {}, 'So wird deine Provision berechnet'),
+  const eigen = await api('/api/vertrieb/mein-provisionssatz', { leise: true }).catch(() => null);
+  const eigenHinweis = eigen && eigen.persoenlich ? h('p', { class: 'msg info' }, 'Für dich gilt ein persönlicher Satz: ' + String(eigen.j1 ?? '–').replace('.', ',') + ' % in den Vertragsmonaten 1 bis 12 und ' + String(eigen.j2 ?? '–').replace('.', ',') + ' % in den Monaten 13 bis 24. Die Tabelle unten zeigt die Standardregel. Verbindlich ist die Abrechnung.') : '';
+  const regelKarte = regeln.length ? h('div', { class: 'card' }, h('h2', {}, 'So wird deine Provision berechnet'), eigenHinweis,
     h('p', { class: 'small muted' }, 'Nur zur Information. Die Sätze legt Markentrix fest; maßgeblich ist dein Vertrag.'),
     tabelle([['Regel', r => r.name], ['Art', r => ARTEN[r.art] || r.art], ['Vertragsmonat', r => r.bis_monat ? r.von_monat + ' bis ' + r.bis_monat : 'ab ' + r.von_monat], ['Satz', r => String(Number(r.prozent)).replace('.', ',') + ' %']], regeln, '')) : '';
   return h('div', { class: 'stack' }, provisionsKopf(d), teamKarte, regelKarte,

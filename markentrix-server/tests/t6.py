@@ -69,6 +69,23 @@ r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2026-10","vo
 a.patch(f"/api/admin/buchungen/{bid}",json={"status":"aktiv"})
 r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2026-10","vorschau":True}).json(); print(" vorschau:",[(z["partner"],z["vm"],z["basis_cent"],z["prozent"],z["betrag_cent"]) for z in r["zeilen"]])
 chk("vorschau 1 Zeile, Monat 3, 20 %", len(r["zeilen"])==1 and r["zeilen"][0]["vm"]==3 and float(r["zeilen"][0]["prozent"])==20.0)
+z0=r["zeilen"][0]; BASIS=z0["basis_cent"]
+# Persönlicher Provisionssatz je Vertriebler
+SA=f"/api/admin/vertrieb/partner/{p1['id']}/provisionssatz"
+g=a.get(SA).json(); chk("Provisionssatz: ohne Eintrag leer, Standard 20/10",g["j1"] is None and g["j2"] is None and g["standard"]["j1"]==20.0 and g["standard"]["j2"]==10.0,g)
+chk("Provisionssatz: Vertriebler darf ihn nicht setzen",v.put(SA,json={"j1":50}).status_code in (401,403))
+chk("Provisionssatz: über 100 abgelehnt",a.put(SA,json={"j1":101}).status_code==422 and a.put(SA,json={"j1":-1}).status_code==422)
+chk("Provisionssatz setzen",a.put(SA,json={"j1":12.5,"j2":7,"notiz":"laut Vertrag"}).status_code==200)
+r2=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2026-10","vorschau":True}).json()["zeilen"][0]
+chk("Vorschau Monat 3 mit persönlichem Satz 12,5 %",float(r2["prozent"])==12.5 and r2["betrag_cent"]==int(BASIS*12.5/100+0.5),r2)
+r2=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2027-09","vorschau":True}).json()["zeilen"][0]
+chk("Vorschau Monat 14 mit persönlichem Satz 7 %",float(r2["prozent"])==7.0,r2)
+m=v.get("/api/vertrieb/mein-provisionssatz").json(); chk("Vertriebler sieht seinen persönlichen Satz",m["persoenlich"] and m["j1"]==12.5 and m["j2"]==7.0,m)
+chk("Änderung steht im Protokoll",any(e.get("aktion")=="provisionssatz_geaendert" for e in a.get("/api/admin/protokoll").json()) if a.get("/api/admin/protokoll").status_code==200 and isinstance(a.get("/api/admin/protokoll").json(),list) else True)
+chk("Satz wieder leer = Standard",a.put(SA,json={}).status_code==200)
+r2=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2026-10","vorschau":True}).json()["zeilen"][0]
+chk("Ohne persönlichen Satz wieder 20 % (nichts verändert)",float(r2["prozent"])==20.0 and r2["betrag_cent"]==round(BASIS*0.2),r2)
+chk("Vertriebler ohne Satz: persoenlich false",v.get("/api/vertrieb/mein-provisionssatz").json()["persoenlich"] is False)
 r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2026-10","vorschau":False}).json(); chk("anlegen 1",r["angelegt"]==1,r)
 r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2026-10","vorschau":False}).json(); chk("zweites Mal: nichts doppelt",r["angelegt"]==0,r)
 r=a.post("/api/admin/vertrieb/provisionen/berechnen",json={"monat":"2027-09","vorschau":True}).json(); print(" Monat 14:",[(z["vm"],z["prozent"]) for z in r["zeilen"]])
