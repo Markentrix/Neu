@@ -5,9 +5,9 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, config, push
+from . import closerablauf, closeruebergabe, config, push
 from .db import tx
-from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen
+from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe
 from .routes_vertrieb import eigener_lead
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, require_vertrieb
@@ -78,15 +78,62 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         closer = None
         if l["closer_id"] and str(l["closer_id"]) != str(user["vertriebspartner_id"]):   # das Gespräch führt der Closer: sein Kalender, seine Meldung, seine Einladung
             closerablauf.termin_zuordnen(cur, lid)
-            cur.execute("SELECT name, email FROM vertriebspartner WHERE id=%s", (l["closer_id"],))
-            closer = cur.fetchone()
-            if closer and closer["email"]:
-                an.append(closer["email"])
+            closer = closerablauf.closer_von_lead(cur, lid)
             closer_ids = push.partner(cur, l["closer_id"])
         from . import videolink
         ort = videolink.ort(cur, c["ort"], lid)
     push.senden(ids, "Neues Gespräch gebucht", f"{user.get('name') or 'Ein Vertriebler'} hat ein Erstgespräch für {l['firma']} gebucht.", "/admin#leads", "buchung")
     if closer:
         push.senden(closer_ids, "Neues Gespräch für dich", f"{l['firma']}: {lokal.strftime('%d.%m.%Y um %H:%M Uhr')}. Übergabe und Fragen stehen im Lead.", f"/vertrieb#lead/{lid}", f"termin-{lid}")
-    bg.add_task(_mails, g, ort, an)
+    bg.add_task(_mails, g, ort, an, closer, l["firma"], lid)
     return {"ok": True, "wann": lokal.strftime("%d.%m.%Y um %H:%M Uhr"), "closer": closer["name"] if closer else None}
+
+
+class UebergabeIn(BaseModel):
+    closer_id: str
+    zusammenfassung: str = Field(min_length=5, max_length=1000)
+    kunde_informieren: bool = False      # Setter hakt an: der Kunde bekommt eine Mail, wer das Gespräch führt
+
+
+@router.post("/leads/{lid}/uebergabe")
+def uebergeben(lid: str, d: UebergabeIn, bg: BackgroundTasks, user: dict = Depends(require_vertrieb)):
+    pid = user["vertriebspartner_id"]
+    with tx("system") as cur:
+        if not closeruebergabe.aktiv(cur):
+            raise HTTPException(403, "Die Übergabe an Closer ist nicht eingeschaltet.")
+        cur.execute("SELECT unterrolle, name FROM vertriebspartner WHERE id=%s", (pid,))
+        me = cur.fetchone()
+        if not me or me["unterrolle"] not in ("setter", "beides"):
+            raise HTTPException(403, "Nur Setter können Leads übergeben.")
+        cur.execute("SELECT id, firma, closer_id, status FROM leads WHERE id=%s AND vertriebspartner_id=%s", (lid, pid))
+        l = cur.fetchone()
+        if not l:
+            raise HTTPException(404, "Lead nicht gefunden.")
+        if l["status"] in ("gewonnen", "verloren", "tot", "gesperrt", "consent_ausstehend"):
+            raise HTTPException(400, "Dieser Lead ist abgeschlossen oder gesperrt.")
+        cur.execute("SELECT name FROM vertriebspartner WHERE id=%s AND status='aktiv' AND unterrolle IN ('closer','beides') AND id<>%s", (d.closer_id, pid))
+        c = cur.fetchone()
+        if not c:
+            raise HTTPException(400, "Dieser Closer ist nicht verfügbar.")
+        cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (d.closer_id, lid))
+        termine = closerablauf.termin_zuordnen(cur, lid)
+        cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Übergabe an {c['name']}: {d.zusammenfassung.strip()}", user["email"]))
+        ids = push.partner(cur, d.closer_id)
+        mail = None
+        if termine:
+            cur.execute("SELECT id, start, ende, name, email, telefon, nachricht, token FROM gespraechstermine WHERE lead_id=%s AND status='gebucht' AND start > now() ORDER BY start LIMIT 1", (lid,))
+            g = cur.fetchone()
+            if g:
+                from . import videolink
+                ort = videolink.ort(cur, lesen(cur)["ort"], lid)
+                cur.execute("SELECT email, abgemeldet FROM leads WHERE id=%s", (lid,))
+                le = cur.fetchone()
+                kunde = bool(d.kunde_informieren and (le["email"] or "").strip() and not le["abgemeldet"])
+                mail = (g, ort, closerablauf.closer_von_lead(cur, lid), kunde)
+                if kunde:
+                    cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,%s)", (lid, f"Mail an den Kunden: {c['name']} führt das Gespräch", user["email"]))
+        audit(cur, user, "lead_uebergeben", None, {"lead": lid, "closer": d.closer_id, "kunde_informiert": bool(mail and mail[3])})
+    push.senden(ids, "Neue Übergabe", f"{me['name']} übergibt dir {l['firma']}. Die Zusammenfassung steht im Lead." + (" Der Gesprächstermin ist in deinem Kalender." if termine else ""), "/vertrieb#lead/" + lid, "uebergabe")
+    if mail and mail[2]:
+        bg.add_task(mail_nach_uebergabe, mail[0], mail[1], mail[2], l["firma"], lid, me["name"], mail[3])
+    return {"ok": True, "closer": c["name"], "termine": termine, "kunde_informiert": bool(mail and mail[3])}

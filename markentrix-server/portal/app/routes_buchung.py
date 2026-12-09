@@ -142,15 +142,40 @@ def ics(g_id: str, start: datetime, ende: datetime, titel: str, ort: str, abgesa
     return ("\r\n".join(z) + "\r\n").encode()
 
 
-def _mails(g: dict, ort: str, an_team: list):
+def _mails(g: dict, ort: str, an_team: list, closer: dict | None = None, firma: str = "", lid=None):
+    """Bestätigung an den Interessenten (nennt den Closer, wenn schon bekannt), Hinweis ans Team, eigene Mail an den Closer mit Kalendereinladung."""
     lokal = g["start"].astimezone(TZ).strftime("%d.%m.%Y um %H:%M Uhr")
     absagen = f"{config.BASE_URL}/api/public/buchung/absagen?t={g['token']}"
     anhang = ("termin.ics", ics(str(g["id"]), g["start"], g["ende"], "Erstgespräch mit Markentrix", ort), "text/calendar")
+    fuehrt = f"\nIhr Gespräch führt {closer['name']} von Markentrix." if closer else ""
     mailer.senden(g["email"], "Ihr Gespräch mit Markentrix am " + lokal,
-                  f"Guten Tag {g['name']},\n\nIhr Termin ist gebucht: {lokal}.\n{ort}\n\nDie Kalendereinladung hängt an. Falls Sie nicht können, sagen Sie bitte hier ab: {absagen}" + mailer.SIGNATUR, anhang)
+                  f"Guten Tag {g['name']},\n\nIhr Termin ist gebucht: {lokal}.\n{ort}{fuehrt}\n\nDie Kalendereinladung hängt an. Falls Sie nicht können, sagen Sie bitte hier ab: {absagen}" + mailer.SIGNATUR, anhang)
     for a in an_team:
         mailer.senden(a, f"Neues Gespräch gebucht: {g['name']} am {lokal}",
                       f"{g['name']} ({g['email']}, {g.get('telefon') or 'keine Nummer'}) hat ein Erstgespräch gebucht: {lokal}.\n\n{g.get('nachricht') or ''}\n\nDer Lead wurde im Portal auf 'Termin' gesetzt: {config.BASE_URL}/admin", anhang)
+    if closer and closer.get("email"):
+        mail_closer(g, ort, closer, firma, lid)
+
+
+def mail_closer(g: dict, ort: str, closer: dict, firma: str, lid, setter: str = ""):
+    """Eine Mail an den Closer: wann, mit wem, wo, Link zum Lead, Kalendereinladung. Ersetzt die allgemeine Team-Mail für ihn."""
+    lokal = g["start"].astimezone(TZ).strftime("%d.%m.%Y um %H:%M Uhr")
+    anhang = ("termin.ics", ics(str(g["id"]), g["start"], g["ende"], f"Gespräch mit {firma or g['name']} (Markentrix)", ort), "text/calendar")
+    von = f" Der Lead kommt von {setter}." if setter else ""
+    mailer.senden(closer["email"], f"Gespräch für dich: {firma or g['name']} am {lokal}",
+                  f"Hallo {closer['name']},\n\ndu führst das Gespräch mit {firma or g['name']} ({g['name']}, {g.get('telefon') or 'keine Nummer'}):\n{lokal}\n{ort}\n\n{von.strip()}\nÜbergabe, Fragen und Gesprächsablauf findest du im Lead:\n{config.BASE_URL}/vertrieb#lead/{lid}\n\nDie Kalendereinladung hängt an."
+                  "\n\nViele Grüße\nDein Markentrix-Team", anhang)
+
+
+def mail_nach_uebergabe(g: dict, ort: str, closer: dict, firma: str, lid, setter: str, kunde_informieren: bool):
+    """Nach der Übergabe: Closer bekommt Mail mit Einladung; der Kunde nur, wenn der Setter das ausdrücklich angehakt hat."""
+    mail_closer(g, ort, closer, firma, lid, setter)
+    if kunde_informieren:
+        lokal = g["start"].astimezone(TZ).strftime("%d.%m.%Y um %H:%M Uhr")
+        absagen = f"{config.BASE_URL}/api/public/buchung/absagen?t={g['token']}"
+        anhang = ("termin.ics", ics(str(g["id"]), g["start"], g["ende"], "Erstgespräch mit Markentrix", ort, sequenz=1), "text/calendar")
+        mailer.senden(g["email"], "Ihr Gespräch mit Markentrix am " + lokal,
+                      f"Guten Tag {g['name']},\n\nIhr Gespräch am {lokal} führt {closer['name']} von Markentrix.\n{ort}\n\nDie Kalendereinladung hängt an. Falls Sie nicht können, sagen Sie bitte hier ab: {absagen}" + mailer.SIGNATUR, anhang)
 
 
 def _lead_partner(cur, lid):
@@ -199,6 +224,8 @@ def buchen(data: BuchenIn, bg: BackgroundTasks, request: Request):
         g = cur.fetchone()
         from . import closerablauf
         closerablauf.termin_zuordnen(cur, lid)
+        closer = closerablauf.closer_von_lead(cur, lid)
+        closer_ids = push.partner(cur, closer["id"]) if closer else []
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin',%s,'website')",
                     (lid, "Gespräch gebucht für " + start.astimezone(TZ).strftime("%d.%m.%Y %H:%M") + " Uhr"))
         an = [x for x in [admin_empfaenger(cur)] if x]
@@ -206,7 +233,9 @@ def buchen(data: BuchenIn, bg: BackgroundTasks, request: Request):
         ort = videolink.ort(cur, c["ort"], lid)
         ids = push.admins(cur) + leadeingang.bearbeiten(cur, lid, not l, "Terminbuchung")
     push.senden(ids, "Neues Gespräch gebucht", "Ein Interessent hat ein Erstgespräch gebucht.", "/admin#leads", "buchung")
-    bg.add_task(_mails, g, ort, an)
+    if closer:
+        push.senden(closer_ids, "Neues Gespräch für dich", f"{data.name.strip()}: {start.astimezone(TZ).strftime('%d.%m.%Y um %H:%M Uhr')}. Übergabe und Fragen stehen im Lead.", f"/vertrieb#lead/{lid}", f"termin-{lid}")
+    bg.add_task(_mails, g, ort, an, closer, data.name.strip(), lid)
     return {"ok": True, "wann": start.astimezone(TZ).strftime("%d.%m.%Y um %H:%M Uhr")}
 
 

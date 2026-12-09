@@ -13,14 +13,14 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `agb` | 1 | 35 | `angebotsseiten`, `belege`, `mailer`, `routes_agb` und 2 weitere |
 | `alarme` | 1 | 24 | `cli`, `fehlerhilfe`, `jobs` |
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
-| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 62 weitere |
+| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 63 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
 | `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 255 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 78 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 92 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
-| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `bankverbindung` und 58 weitere |
+| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `bankverbindung` und 59 weitere |
 | `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 2 weitere |
 | `mailqualitaet` | 1 | 61 | `mailer`, `routes_mailqualitaet` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
@@ -104,8 +104,8 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `erinnerungsautomat`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung` und 1 weitere |
-| `closerablauf` | 2 | 106 | `closeruebergabe`, `jobs`, `main`, `routes_buchung` und 2 weitere |
-| `closeruebergabe` | 2 | 81 | `main` |
+| `closerablauf` | 2 | 142 | `jobs`, `main`, `routes_buchung`, `routes_leadtermin` und 2 weitere |
+| `closeruebergabe` | 2 | 48 | `main`, `routes_leadtermin` |
 | `demo` | 2 | 92 | `cli`, `main` |
 | `eignung_fragen` | 2 | 153 | `routes_eignung`, `routes_vertriebsteam` |
 | `erinnerungsautomat` | 2 | 112 | `jobs`, `main`, `t212.py` |
@@ -142,7 +142,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 49 | `main` |
-| `routes_buchung` | 3 | 251 | `jobs`, `main`, `routes_angebottermin`, `routes_kalender` und 3 weitere |
+| `routes_buchung` | 3 | 280 | `jobs`, `main`, `routes_angebottermin`, `routes_kalender` und 3 weitere |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 61 | `main` |
 | `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
@@ -152,7 +152,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_leadimport` | 3 | 291 | `main` |
 | `routes_leadmerge` | 3 | 111 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
-| `routes_leadtermin` | 3 | 92 | `main` |
+| `routes_leadtermin` | 3 | 139 | `main` |
 | `routes_leitfaeden` | 3 | 99 | `main` |
 | `routes_mailqualitaet` | 3 | 22 | `main` |
 | `routes_mailverlauf` | 3 | 112 | `main` |
@@ -160,7 +160,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_partnerloeschen` | 3 | 63 | `main` |
 | `routes_rangliste` | 3 | 69 | `main` |
 | `routes_rollen` | 3 | 139 | `main` |
-| `routes_vertrieb` | 3 | 243 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
+| `routes_vertrieb` | 3 | 252 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
 | `routes_vertriebfluss` | 3 | 135 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
 | `routes_vertriebsplus` | 3 | 160 | `main` |

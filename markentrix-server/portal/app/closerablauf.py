@@ -6,7 +6,9 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException
 from psycopg import errors
 
-from . import push, uebergabe as ueb
+import re
+
+from . import config, mailer, push, uebergabe as ueb
 from .db import tx
 from .security import require_vertrieb
 
@@ -20,6 +22,22 @@ def termin_zuordnen(cur, lid) -> int:
     cur.execute("""UPDATE gespraechstermine g SET closer_id = l.closer_id FROM leads l
                    WHERE g.lead_id = l.id AND l.id = %s AND g.status = 'gebucht' AND g.start > now() AND g.closer_id IS DISTINCT FROM l.closer_id""", (str(lid),))
     return cur.rowcount
+
+
+def closer_von_lead(cur, lid) -> dict | None:
+    """Der Closer des Leads (Name, Mail, Id) oder None."""
+    cur.execute("SELECT c.id, c.name, c.email FROM leads l JOIN vertriebspartner c ON c.id = l.closer_id WHERE l.id = %s", (str(lid),))
+    return cur.fetchone()
+
+
+def rueckmeldung(cur, l: dict, user: dict, was: str):
+    """Hält der Closer ein Ergebnis fest, erfährt es der Setter. Rückgabe = Meldung für push.senden oder None (nicht der Closer, kein Setter, derselbe Mensch)."""
+    pid = str(user.get("vertriebspartner_id") or "")
+    if not pid or str(l.get("closer_id") or "") != pid or not l.get("vertriebspartner_id") or str(l["vertriebspartner_id"]) == pid:
+        return None
+    cur.execute("SELECT name FROM vertriebspartner WHERE id = %s", (pid,))
+    n = (cur.fetchone() or {}).get("name") or "Der Closer"
+    return (push.partner(cur, l["vertriebspartner_id"]), "Rückmeldung vom Closer", f"{l['firma']}: {n} hat festgehalten: {was}", f"/vertrieb#lead/{l['id']}", f"rueck-{l['id']}")
 
 
 def vorschlag(cur, lid) -> dict:
@@ -45,7 +63,10 @@ def vorschlag(cur, lid) -> dict:
         hinweise.append("Im Gesprächsbogen steht noch nichts. Der Closer weiß dann nur, was du hier schreibst.")
     if not u["termin"]:
         hinweise.append("Es ist noch kein Gespräch gebucht. Buche zuerst den Termin, dann steht er beim Closer im Kalender.")
-    return {"text": text, "hinweise": hinweise, "termin": u["termin"]}
+    cur.execute("SELECT email, abgemeldet FROM leads WHERE id = %s", (str(lid),))
+    l = cur.fetchone() or {}
+    mail_ok = bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", (l.get("email") or "").strip())) and not l.get("abgemeldet")
+    return {"text": text, "hinweise": hinweise, "termin": u["termin"], "kunde_mail_moeglich": bool(u["termin"]) and mail_ok}
 
 
 @router.get("/leads/{lid}/uebergabe-vorschlag")
@@ -104,3 +125,18 @@ def auto_lauf(stunde: int | None = None):
                 meldungen.append((push.partner(cur, g["wer"]), "Gespräch war: Ergebnis eintragen", f"{g['firma']}: Wie ist es gelaufen? Bitte Ergebnis, Angebot oder Wiedervorlage eintragen.", f"/vertrieb#lead/{g['id']}", f"nachgefragt-{g['gid']}"))
     for ids, titel, text, link, tag in meldungen:
         push.senden(ids, titel, text, link, tag)
+        _mail_ohne_push(ids, titel, text, link)
+
+
+def _mail_ohne_push(ids: list, titel: str, text: str, link: str):
+    """Hat der Empfänger kein Gerät für Push eingerichtet, bekommt er die Erinnerung stattdessen per Mail."""
+    if not ids:
+        return
+    with tx("system") as cur:
+        cur.execute("SELECT count(*) AS n FROM push_abos WHERE benutzer_id = ANY(%s::uuid[])", ([str(i) for i in ids],))
+        if cur.fetchone()["n"]:
+            return
+        cur.execute("SELECT email FROM benutzer WHERE id = ANY(%s::uuid[]) AND email IS NOT NULL", ([str(i) for i in ids],))
+        adressen = [r["email"] for r in cur.fetchall()]
+    for a in adressen:
+        mailer.senden(a, titel, f"Hallo,\n\n{text}\n\nZum Lead: {config.BASE_URL}{link}\n\nViele Grüße\nDein Markentrix-Team", art="erinnerung", automatisch=True)

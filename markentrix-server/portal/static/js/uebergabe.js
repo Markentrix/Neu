@@ -12,12 +12,14 @@ export function uebergabeKnopf(lid, l) {
       const wahl = h('select', { 'aria-label': 'Closer' }, s.closer.map(c => h('option', { value: c.id }, c.name)));
       const text = h('textarea', { rows: 8, maxlength: 1000, 'aria-label': 'Zusammenfassung für den Closer', placeholder: 'Was weiß der Closer schon? Ansprechpartner, Bedarf, Einwände, Terminwunsch …' }, v.text || (l.letzte_notizen || []).join('\n'));
       const m = h('div');
+      const info = h('input', { type: 'checkbox', id: 'ue-kunde' });
+      const infoZeile = v.kunde_mail_moeglich ? h('label', { class: 'row small', style: 'gap:8px;align-items:flex-start;font-weight:400' }, info, h('span', {}, 'Dem Kunden per Mail mitteilen, wer das Gespräch führt (nur ankreuzen, wenn du es am Telefon besprochen hast). Standard: aus.')) : '';
       dialog('Lead an Closer übergeben', h('div', { class: 'stack' },
         h('p', { class: 'small muted' }, v.text ? 'Der Text kommt aus deinem Gesprächsbogen. Bitte kurz prüfen und bei Bedarf ändern. Der Closer bekommt eine Meldung, sieht die Übergabe im Lead und bekommt den Gesprächstermin in seinen Kalender. Der Lead bleibt in deiner Liste. Die Provisionsaufteilung richtet sich nach den festgelegten Regeln.'
           : 'Der Closer bekommt eine Meldung und sieht deine Zusammenfassung im Lead. Der Lead bleibt in deiner Liste. Die Provisionsaufteilung richtet sich nach den festgelegten Regeln.'),
         (v.hinweise || []).map(x => h('p', { class: 'msg', role: 'note', style: 'margin:0' }, '⚠ ' + x)),
-        h('label', {}, 'Closer'), wahl, h('label', {}, 'Zusammenfassung'), text, m,
-        h('button', { class: 'btn', onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/vertrieb/leads/' + lid + '/uebergabe', { method: 'POST', body: { closer_id: wahl.value, zusammenfassung: text.value } }); toast('Übergeben an ' + r.closer + (r.termine ? ', Termin liegt bei ihm' : ''), 'ok'); setTimeout(() => location.reload(), 700); } catch (x) { e.target.disabled = false; melde(m, x.message); } } }, 'Übergeben')));
+        h('label', {}, 'Closer'), wahl, h('label', {}, 'Zusammenfassung'), text, infoZeile, m,
+        h('button', { class: 'btn', onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/vertrieb/leads/' + lid + '/uebergabe', { method: 'POST', body: { closer_id: wahl.value, zusammenfassung: text.value, kunde_informieren: !!info.checked } }); toast('Übergeben an ' + r.closer + (r.termine ? ', Termin liegt bei ihm' : '') + (r.kunde_informiert ? ', Kunde informiert' : ''), 'ok'); setTimeout(() => location.reload(), 700); } catch (x) { e.target.disabled = false; melde(m, x.message); } } }, 'Übergeben')));
     } }, '🤝 An Closer übergeben'));
   }).catch(() => { /* ohne Übergabe weiterarbeiten */ });
   return box;

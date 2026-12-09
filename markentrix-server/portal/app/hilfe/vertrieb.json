@@ -1092,7 +1092,9 @@
    "s": [
     "Der Knopf erscheint nur für Setter und nur, wenn das Team die Übergabe eingeschaltet hat. Wähle den Closer und schreibe kurz, was er wissen muss.",
     "Der Text kommt aus deinem Gesprächsbogen. Du prüfst ihn nur, ergänzt bei Bedarf und gibst ihn frei. Steht noch nichts im Bogen oder ist noch kein Termin gebucht, sagt dir das Fenster es vorher.",
-    "Der Closer bekommt eine Meldung, die Zusammenfassung steht im Verlauf des Leads. Ein bereits gebuchtes Gespräch liegt ab jetzt in seinem Kalender. Der Lead bleibt in deiner Liste."
+    "Der Closer bekommt eine Meldung, die Zusammenfassung steht im Verlauf des Leads. Ein bereits gebuchtes Gespräch liegt ab jetzt in seinem Kalender, er bekommt dazu eine Mail mit Einladung. Der Lead bleibt in deiner Liste.",
+    "Hast du dem Kunden am Telefon gesagt, wer ihn anruft, kannst du im Fenster ankreuzen, dass er das auch per Mail bekommt. Ohne Haken schreibt das Portal dem Kunden nichts.",
+    "Hält der Closer später ein Ergebnis fest, bekommst du eine Rückmeldung."
    ]
   },
   {

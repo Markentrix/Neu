@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from datetime import date
 
-from . import anrufzeiten, leadkontakt, leadpruefung, leadschritt, rollen, startfreigabe
+from . import anrufzeiten, closerablauf, leadkontakt, leadpruefung, leadschritt, push, rollen, startfreigabe
 from .db import tx
 from .security import audit, check_password_rules, hash_password, require_vertrieb, verify_password
 
@@ -178,6 +178,7 @@ class StatusIn(BaseModel):
 def lead_status(lid: str, data: StatusIn, user: dict = Depends(startfreigabe.frei)):
     if data.status not in LEAD_STATUS_ERLAUBT:
         raise HTTPException(400, "Dieser Status kann nur Markentrix setzen.")
+    meld = None
     with tx("system") as cur:
         l = eigener_lead(cur, lid, user["vertriebspartner_id"])
         if l["status"] in ("gewonnen", "gesperrt", "consent_ausstehend"):
@@ -187,6 +188,9 @@ def lead_status(lid: str, data: StatusIn, user: dict = Depends(startfreigabe.fre
                 raise HTTPException(400, "Unbekannter Grund.")
             cur.execute("UPDATE leads SET status=%s, verlust_grund=CASE WHEN %s='verloren' THEN %s ELSE verlust_grund END WHERE id=%s", (data.status, data.status, data.verlust_grund, lid))
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'statuswechsel',%s,%s)", (lid, f"{l['status']} → {data.status}", user["email"]))
+            meld = closerablauf.rueckmeldung(cur, l, user, f"Status jetzt „{data.status}“.")
+    if meld:
+        push.senden(*meld)
     return {"ok": True}
 
 
@@ -215,10 +219,15 @@ class KontaktIn(BaseModel):
 
 @router.post("/leads/{lid}/kontakt")
 def lead_kontakt(lid: str, data: KontaktIn, user: dict = Depends(startfreigabe.frei)):
+    meld = None
     with tx("system") as cur:
         l = eigener_lead(cur, lid, user["vertriebspartner_id"])
         r = leadkontakt.erfassen(cur, lid, data.ergebnis, data.notiz, data.wiedervorlage, user["email"], darf_status=l["status"] not in leadkontakt.GESPERRT, verlust_grund=data.verlust_grund, zeit=data.wiedervorlage_zeit)
         audit(cur, user, "lead_kontakt_vertrieb", None, {"id": lid, "ergebnis": data.ergebnis})
+        text = next((o["text"] for o in leadkontakt.optionen_fuer_oberflaeche() if o["code"] == data.ergebnis), data.ergebnis)
+        meld = closerablauf.rueckmeldung(cur, l, user, text + (f" – {data.notiz.strip()[:120]}" if data.notiz and data.notiz.strip() else ""))
+    if meld:
+        push.senden(*meld)
     return r
 
 

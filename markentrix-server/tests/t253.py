@@ -1,5 +1,5 @@
 """Closer-Ablauf: Übergabetext aus dem Gesprächsbogen, Termin gehört dem Closer, Liste „Neu übergeben“ mit Wartezeit, Erinnerungen (Job), Closer-Ablauf im Lead (Oberfläche)."""
-import httpx, time, subprocess, asyncio, os, sys, email
+import httpx, time, subprocess, asyncio, os, sys, email, email.header
 from playwright.async_api import async_playwright
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:500])
@@ -7,6 +7,13 @@ def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/
 def mails():
     try: return [email.message_from_string(x) for x in open("/var/tmp/pt/mails.txt").read().split("\n=====\n") if x.strip()]
     except FileNotFoundError: return []
+def betreff(m): return "".join(t.decode(c or "utf8") if isinstance(t,bytes) else t for t,c in email.header.decode_header(m["Subject"] or ""))
+def an(m,adr): return adr in str(m["To"])
+def ics_dran(m): return any(p.get_content_type()=="text/calendar" or (p.get_filename() or "").endswith(".ics") for p in m.walk())
+def text(m):
+    for p in m.walk():
+        if p.get_content_type()=="text/plain": return p.get_payload(decode=True).decode("utf8","replace")
+    return ""
 sys.path.insert(0,"/home/claude/markentrix-server/portal")
 os.environ.update(DATABASE_URL="postgresql://mk_app:apppw@localhost:54329/markentrix?host=/var/tmp/pgtest",PORTAL_SECRET="testgeheimnis123",PORTAL_JOBS="0")
 from app import db, closerablauf
@@ -40,6 +47,7 @@ r=cS.post(f"/api/vertrieb/leads/{l1}/termin",json={"start":slot(3),"zugestimmt":
 chk("Termin ohne Closer",sql(f"select coalesce(closer_id::text,'-') from gespraechstermine where lead_id='{l1}' and status='gebucht'")=="-")
 v=cS.get(f"/api/vertrieb/leads/{l1}/uebergabe-vorschlag").json()
 chk("Vorschlag enthält Termin, Verlust, Ziel, Einwände und Hinweise",all(x in v["text"] for x in ("Termin:","Verlust:","Ziel:","Einwände: Zu teuer","Hinweise: Nur vormittags","Gesehen: Abends geht keiner ran")),v)
+chk("Vorschlag: Kunden-Mail ist möglich (Termin und Adresse da)",v["kunde_mail_moeglich"] is True and v0["kunde_mail_moeglich"] is False,(v,v0))
 chk("Vorschlag höchstens 1000 Zeichen, keine Hinweise nötig",len(v["text"])<=1000 and v["hinweise"]==[],v)
 lang="x"*1900; cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={"u_hinweise":lang,"u_einwaende":lang,"u_zitate":lang,"u_gesehen":lang}); v2=cS.get(f"/api/vertrieb/leads/{l1}/uebergabe-vorschlag").json()
 chk("Auch bei sehr langen Antworten höchstens 1000 Zeichen",len(v2["text"])<=1000,len(v2["text"]))
@@ -50,6 +58,9 @@ chk("Ohne Anmeldung nichts",httpx.get(B+"/api/vertrieb/leads/"+l1+"/uebergabe-vo
 # --- Übergabe: Termin geht zum Closer
 r=cS.post(f"/api/vertrieb/leads/{l1}/uebergabe",json={"closer_id":C,"zusammenfassung":v["text"]}); chk("Übergabe klappt, Termin zugeordnet",r.status_code==200 and r.json()["termine"]==1,r.text)
 chk("Termin gehört dem Closer",sql(f"select closer_id from gespraechstermine where lead_id='{l1}' and status='gebucht'")==C)
+time.sleep(2); m1=[m for m in mails() if an(m,ca) and "Gespräch für dich: Closer Lead 1" in betreff(m)]
+chk("Closer bekommt nach der Übergabe eine Mail mit Einladung und Link zum Lead",len(m1)==1 and ics_dran(m1[0]) and f"/vertrieb#lead/{l1}" in text(m1[0]) and "csetter Test" in text(m1[0]),[betreff(m) for m in mails()][-6:])
+chk("Kunde ohne Haken: keine Mail über den Gesprächspartner",not any(an(m,f"cl1{sfx}@kunde.de") and "führt" in text(m) for m in mails()))
 chk("Zuteilung gemerkt, noch nicht gesehen",sql(f"select closer_zugeteilt_am is not null and closer_gesehen_am is null and not uebergabe_erinnert from leads where id='{l1}'")=="t")
 u=cC.get("/api/vertrieb/closer/uebersicht").json()
 chk("Closer sieht den Lead unter „Neu übergeben“ mit Setter und Termin",any(x["id"]==l1 and x["setter"]=="csetter Test" and x["termin"] and x["wartet_stunden"]==0 for x in u["neu"]),u)
@@ -67,7 +78,9 @@ l2=neuer_lead(2); assert a.put(f"/api/admin/leads/{l2}/closer",json={"closer_id"
 chk("Admin-Zuteilung: Closer noch nicht gesehen",sql(f"select closer_gesehen_am is null and closer_zugeteilt_am is not null from leads where id='{l2}'")=="t")
 vor=len(mails()); r=cS.post(f"/api/vertrieb/leads/{l2}/termin",json={"start":slot(5),"zugestimmt":True}); chk("Setter bucht, Closer wird genannt",r.status_code==200 and r.json()["closer"]=="ccloser Test",r.text)
 chk("Termin gehört dem Closer",sql(f"select closer_id from gespraechstermine where lead_id='{l2}' and status='gebucht'")==C)
-time.sleep(2); chk("Closer bekommt die Terminmail",any(ca in str(m["To"]) for m in mails()[vor:]),[str(m["To"]) for m in mails()[vor:]])
+time.sleep(2); chk("Kunde liest in der Bestätigung, wer das Gespräch führt",any(an(m,f"cl2{sfx}@kunde.de") and "Ihr Gespräch führt ccloser Test von Markentrix" in text(m) for m in mails()[vor:]))
+chk("Closer bekommt eine eigene Mail mit Einladung, keine Team-Mail",any(an(m,ca) and betreff(m).startswith("Gespräch für dich: Closer Lead 2") and ics_dran(m) for m in mails()[vor:]) and not any(an(m,ca) and betreff(m).startswith("Neues Gespräch gebucht") for m in mails()[vor:]))
+chk("Closer bekommt die Terminmail",any(ca in str(m["To"]) for m in mails()[vor:]),[str(m["To"]) for m in mails()[vor:]])
 chk("Closer-Glocke: neues Gespräch",int(sql(f"select count(*) from benachrichtigungen n join benutzer b on b.id=n.benutzer_id where b.vertriebspartner_id='{C}' and n.titel='Neues Gespräch für dich'") or 0)>=1)
 a.put(f"/api/admin/leads/{l2}/closer",json={"closer_id":None}); chk("Closer entfernt: Termin wieder ohne Closer",sql(f"select coalesce(closer_id::text,'-') from gespraechstermine where lead_id='{l2}' and status='gebucht'")=="-")
 
@@ -84,8 +97,24 @@ u=cC.get("/api/vertrieb/closer/uebersicht").json(); chk("Gespräch war, Ergebnis
 m0=lambda: int(sql(f"select count(*) from benachrichtigungen n join benutzer b on b.id=n.benutzer_id where b.vertriebspartner_id='{C}' and n.titel='Gespräch war: Ergebnis eintragen'") or 0)
 closerablauf.auto_lauf(stunde=10); chk("Meldung an den Closer zum Ergebnis",m0()==1)
 closerablauf.auto_lauf(stunde=10); chk("Nur einmal",m0()==1 and sql(f"select nachgefragt from gespraechstermine where lead_id='{l1}' and status='gebucht'")=="t")
-cC.post(f"/api/vertrieb/leads/{l1}/kontakt",json={"ergebnis":"kein_interesse"})
+time.sleep(1.5); chk("Ohne Push-Gerät kommt die Erinnerung per Mail",any(an(m,ca) and betreff(m)=="Übergabe wartet auf dich" for m in mails()) and any(an(m,ca) and betreff(m)=="Gespräch war: Ergebnis eintragen" for m in mails()))
+rk=lambda: int(sql(f"select count(*) from benachrichtigungen n join benutzer b on b.id=n.benutzer_id where b.vertriebspartner_id='{S}' and n.titel='Rückmeldung vom Closer'") or 0)
+r0=rk(); cS.post(f"/api/vertrieb/leads/{l3}/aktivitaet",json={"art":"notiz","inhalt":"Setter-Notiz"}); chk("Eigene Einträge des Setters lösen keine Rückmeldung aus",rk()==r0)
+cC.post(f"/api/vertrieb/leads/{l1}/kontakt",json={"ergebnis":"kein_interesse","notiz":"Passt nicht"})
+chk("Setter bekommt Rückmeldung zum Ergebnis des Closers",rk()==r0+1 and sql(f"select count(*) from benachrichtigungen n join benutzer b on b.id=n.benutzer_id where b.vertriebspartner_id='{S}' and n.titel='Rückmeldung vom Closer' and n.text like '%Passt nicht%'")=="1")
+cC.post(f"/api/vertrieb/leads/{l3}/status",json={"status":"angebot"}); chk("Statuswechsel des Closers: Rückmeldung an den Setter",rk()==r0+2)
+cS.post(f"/api/vertrieb/leads/{l3}/status",json={"status":"antwort"}); chk("Statuswechsel des Setters: keine Rückmeldung an sich selbst",rk()==r0+2)
 chk("Nach festgehaltenem Ergebnis nicht mehr in der Liste",not any(x["id"]==l1 for x in cC.get("/api/vertrieb/closer/uebersicht").json()["ergebnis_offen"]))
+
+# --- Übergabe mit ausdrücklicher Kunden-Mail
+l5=neuer_lead(5); cS.post(f"/api/vertrieb/leads/{l5}/termin",json={"start":slot(7),"zugestimmt":True}); time.sleep(2.5); vor=len(mails())
+r=cS.post(f"/api/vertrieb/leads/{l5}/uebergabe",json={"closer_id":C,"zusammenfassung":"Chef will Angebot","kunde_informieren":True}); chk("Übergabe mit Kunden-Info",r.status_code==200 and r.json()["kunde_informiert"] is True,r.text)
+time.sleep(2); km=[m for m in mails()[vor:] if an(m,f"cl5{sfx}@kunde.de")]
+chk("Kunde bekommt genau eine Mail mit Namen des Closers und Einladung",len(km)==1 and "ccloser Test von Markentrix" in text(km[0]) and ics_dran(km[0]) and "Claude" not in text(km[0]) and "Ihr Markentrix-Team" in text(km[0]),[text(m)[:80] for m in km])
+chk("Hinweis im Verlauf des Leads",int(sql(f"select count(*) from lead_aktivitaeten where lead_id='{l5}' and inhalt like 'Mail an den Kunden%'") or 0)==1)
+l6=neuer_lead(6); cS.post(f"/api/vertrieb/leads/{l6}/termin",json={"start":slot(9),"zugestimmt":True}); sql(f"update leads set abgemeldet=true where id='{l6}'"); time.sleep(2.5); vor=len(mails())
+r=cS.post(f"/api/vertrieb/leads/{l6}/uebergabe",json={"closer_id":C,"zusammenfassung":"Chef will Angebot","kunde_informieren":True}); time.sleep(2)
+chk("Abgemeldeter Lead: keine Kunden-Mail, Closer trotzdem informiert",r.json()["kunde_informiert"] is False and not any(an(m,f"cl6{sfx}@kunde.de") for m in mails()[vor:]) and any(an(m,ca) and "Closer Lead 6" in betreff(m) for m in mails()[vor:]),r.text)
 
 # --- Oberfläche: Closer-Ablauf und Setter-Ablauf
 l4=neuer_lead(4); a.put(f"/api/admin/leads/{l4}/closer",json={"closer_id":C}); cS.post(f"/api/vertrieb/leads/{l4}/uebergabe",json={"closer_id":C,"zusammenfassung":"Chef will Angebot, Rückruf Dienstag"})
