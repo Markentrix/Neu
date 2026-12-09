@@ -42,6 +42,7 @@ const SEITEN = [
   ['werbung', 'Werbung & Berichte', 'werbung_berichte'],
   ['automationen', 'Automatische Abläufe', 'automationen'],
   ['avv', 'Datenschutz-Vertrag', null],
+  ['betroffene', 'Datenschutz-Anfragen', null],
   ['vertraege', 'Referenzvertrag', null],
   ['team', 'Team', null],
   ['pakete', 'Pakete & Zusatzleistungen', null],
@@ -54,7 +55,7 @@ const GRUPPEN = [
   ['Täglich', ['heute', 'anfragen', 'termine', 'kalender', 'stamm', 'bewertungen', 'nachrichten', 'freigaben', 'anrufe'], true],
   ['Zahlen & Berichte', ['uebersicht', 'briefing', 'auswertung', 'berichte'], true],
   ['Mein Betrieb', ['assistent', 'wissen', 'website', 'einrichten', 'status', 'dienste', 'shop', 'aktuelles', 'wochenangebote', 'werbung', 'automationen', 'kontakte', 'dokumente', 'unterlagen'], false],
-  ['Verwaltung', ['willkommen', 'belege', 'ablage', 'beratung', 'avv', 'vertraege', 'team', 'pakete', 'hilfe', 'einstellungen'], false],
+  ['Verwaltung', ['willkommen', 'belege', 'ablage', 'beratung', 'avv', 'betroffene', 'vertraege', 'team', 'pakete', 'hilfe', 'einstellungen'], false],
 ];
 /** Ein Satz „Wozu ist das hier?“ unter der Kopfzeile jeder Seite. */
 const HINWEISE = {
@@ -82,6 +83,7 @@ const HINWEISE = {
   shop: 'Bestellungen, Artikel und Einstellungen Ihres Online-Shops.',
   aktuelles: 'Neuigkeiten für Ihre Website, mit Start- und Enddatum.',
   avv: 'Der Vertrag zum Datenschutz zwischen Ihnen und Markentrix. Bitte einmal prüfen und bestätigen.',
+  betroffene: 'Fragt jemand, welche Daten Sie über ihn speichern, oder will er sie gelöscht haben? Hier erfassen, finden, als Datei ausgeben oder anonymisieren (Frist: ein Monat).',
   team: 'Wer in Ihrem Betrieb das Portal nutzen darf, und was jeder sehen kann.',
   pakete: 'Ihr aktuelles Paket und was Sie dazubuchen können.',
   hilfe: 'Antworten auf häufige Fragen. Finden Sie nichts, schreiben Sie uns.',
@@ -90,7 +92,7 @@ const HINWEISE = {
 export const inhaber = () => start.kunden_rolle === 'inhaber';
 const BUERO = ['willkommen', 'belege', 'ablage', 'nachrichten', 'hilfe', 'einstellungen'];
 const EMPFANG = ['heute', 'anfragen', 'termine', 'kalender', 'stamm', 'nachrichten', 'hilfe', 'einstellungen'];
-export const sichtbar = () => SEITEN.filter(s => (!s[2] || hat(s[2])) && (!['belege', 'ablage', 'beratung', 'team', 'avv', 'einrichten', 'dienste', 'shop', 'vertraege', 'wissen', 'pakete'].includes(s[0]) || inhaber() || (start.kunden_rolle === 'buero' && ['belege', 'ablage'].includes(s[0]))) && (start.kunden_rolle !== 'buero' || BUERO.includes(s[0])) && (s[0] !== 'vertraege' || (start.badges && start.badges.vertraege_da > 0)) && (start.kunden_rolle !== 'empfang' || EMPFANG.includes(s[0])) && (s[0] !== 'stamm' || !start.personengebunden));
+export const sichtbar = () => SEITEN.filter(s => (!s[2] || hat(s[2])) && (!['belege', 'ablage', 'beratung', 'team', 'avv', 'einrichten', 'dienste', 'shop', 'betroffene', 'vertraege', 'wissen', 'pakete'].includes(s[0]) || inhaber() || (start.kunden_rolle === 'buero' && ['belege', 'ablage'].includes(s[0]))) && (start.kunden_rolle !== 'buero' || BUERO.includes(s[0])) && (s[0] !== 'vertraege' || (start.badges && start.badges.vertraege_da > 0)) && (start.kunden_rolle !== 'empfang' || EMPFANG.includes(s[0])) && (s[0] !== 'stamm' || !start.personengebunden));
 
 const zaehler = (id) => (start.badges && (id === 'nachrichten' ? start.badges.nachrichten : id === 'freigaben' ? start.badges.freigaben : id === 'briefing' ? start.badges.briefing : id === 'avv' ? start.badges.avv : id === 'vertraege' ? start.badges.vertraege : 0)) || 0;
 

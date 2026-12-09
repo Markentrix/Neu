@@ -107,8 +107,9 @@ async function checkKarte() {
   return h('div', { class: 'card' }, h('h2', {}, 'Website-Check'),
     h('p', { class: 'small muted' }, 'Ohne Google wird die Startseite vom Server aus gemessen. Mit Google PageSpeed kommen genauere Werte für Ladezeit und Google dazu; dabei geht die Website-Adresse an Google (in der Datenschutzerklärung nennen). Ein eigener Schlüssel ist freiwillig und erhöht nur das Tageskontingent.'),
     box('fc_ps', 'Google PageSpeed zusätzlich nutzen', c.pagespeed),
+    box('fc_doi', 'Double-Opt-In: Ergebnis-Mail und Nachfass-Mails erst nach Klick auf einen Bestätigungslink (empfohlen, Standard an)', c.doi),
     h('label', { for: 'fc_key' }, c.pagespeed_key_gesetzt ? 'PageSpeed-Schlüssel (hinterlegt; leer lassen = behalten, „-“ = löschen)' : 'PageSpeed-Schlüssel (freiwillig)'), h('input', { id: 'fc_key', type: 'password', autocomplete: 'off', maxlength: 200 }),
-    h('p', {}, knopf('Speichern', async () => { try { await api('/api/admin/funnel-check/einstellungen', { method: 'PUT', body: { pagespeed: val('fc_ps').checked, pagespeed_key: val('fc_key').value || null } }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { fehler(m, x); } }, 'btn')),
+    h('p', {}, knopf('Speichern', async () => { try { await api('/api/admin/funnel-check/einstellungen', { method: 'PUT', body: { pagespeed: val('fc_ps').checked, doi: val('fc_doi').checked, pagespeed_key: val('fc_key').value || null } }); melde(m, 'Gespeichert.', 'ok'); } catch (x) { fehler(m, x); } }, 'btn')),
     h('label', { for: 'fc_probe' }, 'Probe-Check: Website prüfen und das PDF ansehen (legt keinen Lead an)'), h('div', { class: 'row' }, probe,
       knopf('Prüfen', () => { if (probe.value.trim()) window.open('/api/admin/funnel-check/probe?website=' + encodeURIComponent(probe.value.trim()), '_blank', 'noopener'); })), m);
 }

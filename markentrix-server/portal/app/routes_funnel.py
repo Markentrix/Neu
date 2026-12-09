@@ -11,7 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
-from . import config, einstellungen, funnelcheck, leadeingang, mailer, push
+from . import config, einstellungen, funnelcheck, funneldoi, leadeingang, mailer, push
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import COOKIE, audit, client_ip, rate_limit, require_admin, require_kunde
@@ -197,6 +197,7 @@ def anmelden(slug: str, data: AnmeldungIn, request: Request, bg: BackgroundTasks
                     + "\n".join(f"{k}: {v}" for k, v in angaben if v) + f"\n\n{config.BASE_URL}/admin#lead/{lid}")
     if check_id:
         bg.add_task(funnelcheck.ausfuehren, check_id)
+    bg.add_task(funneldoi.anfordern, lid)
     return {"ok": True, "termin": termin, "neu": neu, "check": check_token}
 
 
@@ -212,12 +213,13 @@ def check_stand(slug: str, token: str, request: Request):
         c = cur.fetchone()
         if c:
             c["check_mail"] = bool(c["check_mail"]) and funnelcheck.mail_wird_verschickt(cur, c["lead_id"])
+            c["doi"] = c["check_mail"] and funneldoi.offen(cur, c["lead_id"])
     if not c:
         raise HTTPException(404, "Nicht gefunden.")
     if c["status"] != "fertig":
-        return {"status": c["status"], "mail": c["check_mail"]}
+        return {"status": c["status"], "mail": c["check_mail"], "doi": c["doi"]}
     e = c["ergebnis"] or {}
-    return {"status": "fertig", "mail": c["check_mail"], "ampel": e.get("ampel"), "score": e.get("score"), "zusammenfassung": e.get("zusammenfassung"),
+    return {"status": "fertig", "mail": c["check_mail"], "doi": c["doi"], "ampel": e.get("ampel"), "score": e.get("score"), "zusammenfassung": e.get("zusammenfassung"),
             "website": funnelcheck.host(e.get("website")), "punkte": [{"titel": x["titel"], "status": x["status"], "text": x["text"]} for x in e.get("punkte", [])]}
 
 
@@ -433,13 +435,14 @@ def neue_leads(user: dict = Depends(require_admin)):
 class CheckEinstIn(BaseModel):
     pagespeed: bool = False
     pagespeed_key: str | None = Field(default=None, max_length=200)
+    doi: bool = True
 
 
 @admin.get("/funnel-check/einstellungen")
 def check_einst(user: dict = Depends(require_admin)):
     with tx("admin") as cur:
         c = einstellungen.lesen(cur, "funnel_check") or {}
-    return {"pagespeed": bool(c.get("pagespeed")), "pagespeed_key_gesetzt": bool(c.get("pagespeed_key"))}
+    return {"pagespeed": bool(c.get("pagespeed")), "pagespeed_key_gesetzt": bool(c.get("pagespeed_key")), "doi": bool(c.get("doi", True))}
 
 
 @admin.put("/funnel-check/einstellungen")
@@ -449,8 +452,8 @@ def check_einst_speichern(d: CheckEinstIn, user: dict = Depends(require_admin)):
         key = (d.pagespeed_key or "").strip() or alt.get("pagespeed_key")
         if d.pagespeed_key is not None and d.pagespeed_key.strip() == "-":
             key = None
-        einstellungen.schreiben(cur, "funnel_check", {"pagespeed": d.pagespeed, "pagespeed_key": key})
-        audit(cur, user, "funnel_check_einstellungen", None, {"pagespeed": d.pagespeed})
+        einstellungen.schreiben(cur, "funnel_check", {"pagespeed": d.pagespeed, "pagespeed_key": key, "doi": d.doi})
+        audit(cur, user, "funnel_check_einstellungen", None, {"pagespeed": d.pagespeed, "doi": d.doi})
     return {"ok": True}
 
 

@@ -13,23 +13,25 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `agb` | 1 | 35 | `angebotsseiten`, `belege`, `mailer`, `routes_agb` und 2 weitere |
 | `alarme` | 1 | 24 | `cli`, `fehlerhilfe`, `jobs` |
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
-| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 59 weitere |
+| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `db` und 61 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 237 weitere |
-| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 72 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 245 weitere |
+| `einstellungen` | 1 | 54 | `angebotserinnerung`, `cli`, `closeruebergabe`, `domaincheck` und 75 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 92 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
-| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 54 weitere |
+| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `cli` und 56 weitere |
 | `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 1 weitere |
 | `mailqualitaet` | 1 | 61 | `mailer`, `routes_mailqualitaet` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
+| `passwortliste` | 1 | 26 | `security` |
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 12 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closeruebergabe` und 46 weitere |
-| `security` | 1 | 267 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `berechtigungen` und 143 weitere |
+| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `berechtigungen` und 148 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 97 | `mailer`, `routes_mailverlauf` |
+| `vertretung` | 1 | 164 | `jobs`, `main` |
 | `zustellung` | 1 | 114 | `jobs`, `mailer`, `mailtest`, `routes_betriebplus` und 2 weitere |
 
 ## Anmeldung und Zugänge (`zugang`)
@@ -66,7 +68,8 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `webbetrieb` | 2 | 566 | `berichte`, `domaincheck`, `jobs`, `routes_kundenampel` und 7 weitere |
 | `routes_aktuelles` | 3 | 201 | `main` |
 | `routes_angebotsinhalte` | 3 | 221 | `main` |
-| `routes_bewerbung` | 3 | 102 | `main` |
+| `routes_betroffene` | 3 | 232 | `main` |
+| `routes_bewerbung` | 3 | 102 | `jobs`, `main` |
 | `routes_buchungsvorlagen` | 3 | 47 | `main` |
 | `routes_domains` | 3 | 124 | `main` |
 | `routes_eigeneseite` | 3 | 63 | `main` |
@@ -87,10 +90,11 @@ Kampagnenseiten, Website-Check, Funnel-Mails und Folgemails an Leads.
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
-| `funnelcheck` | 2 | 627 | `funnelmail`, `jobs`, `routes_funnel` |
+| `funnelcheck` | 2 | 630 | `funneldoi`, `funnelmail`, `jobs`, `routes_funnel` |
+| `funneldoi` | 2 | 113 | `funnelcheck`, `jobs`, `main`, `routes_funnel` |
 | `funnelmail` | 2 | 161 | `funnelcheck`, `mailer` |
-| `routes_folgemails` | 3 | 98 | `funnelcheck`, `jobs`, `main` |
-| `routes_funnel` | 3 | 592 | `main` |
+| `routes_folgemails` | 3 | 98 | `funnelcheck`, `funneldoi`, `jobs`, `main` |
+| `routes_funnel` | 3 | 595 | `main` |
 | `routes_websitecheck` | 3 | 181 | `main` |
 
 ## Vertrieb (`vertrieb`)
@@ -120,7 +124,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `naechsterschritt` | 2 | 30 | `main` |
 | `rollen` | 2 | 63 | `routes_rollen`, `routes_vertrieb`, `routes_verwaltung` |
 | `rollenstart` | 2 | 48 | `routes_eignung`, `vertriebsfeedback` |
-| `sperre` | 2 | 64 | `funnelcheck`, `jobs`, `leadkontakt`, `leadpruefung` und 6 weitere |
+| `sperre` | 2 | 64 | `funnelcheck`, `funneldoi`, `jobs`, `leadkontakt` und 7 weitere |
 | `spielregeln` | 2 | 93 | `main`, `willkommen` |
 | `stammdatencheck` | 2 | 25 | `routes_kundengesundheit`, `routes_mailverlauf` |
 | `startcheck` | 2 | 48 | `main` |
@@ -202,6 +206,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_leadangebot` | 3 | 359 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 3 weitere |
 | `routes_pakete` | 3 | 214 | `main`, `tipps` |
 | `routes_paketverwaltung` | 3 | 189 | `main` |
+| `routes_partnerrechnung` | 3 | 198 | `main` |
 | `routes_planvertrag` | 3 | 69 | `main` |
 | `routes_postfach` | 3 | 177 | `jobs`, `main` |
 | `routes_provision` | 3 | 248 | `main` |
@@ -221,7 +226,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 |---|---|---|---|
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv`, `verzeichnis` |
-| `offboarding` | 2 | 185 | `routes_betriebplus`, `routes_offboarding` |
+| `offboarding` | 2 | 185 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
 | `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 22 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_signatur` und 1 weitere |
@@ -309,6 +314,6 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1368 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
-| `main` | 4 | 405 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `jobs` | 4 | 1372 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
+| `main` | 4 | 410 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 

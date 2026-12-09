@@ -104,3 +104,12 @@ Das Portal stellt Rechnungen auch ohne Steuernummer oder USt-IdNr. aus (nur Warn
 ## Website-Check ohne Kontaktwunsch und Kampagnen „nur Schnittstelle“ (Migration 186)
 - Jeder ausgefüllte Website-Check auf markentrix.de wird als Lead erfasst. Ohne Häkchen „Kontakt gewünscht“ steht er auf „consent_ausstehend“ (gesperrt, kein Anruf, keine Zuteilung, keine Nachfass-Aufgabe). Prüfen: Speicherung von E-Mail/Name ohne Kontaktwunsch, Datenschutzerklärung, Löschfrist (12 Monate).
 - Die Kampagnen `website-check` und `google-ads` nehmen Leads auch ohne „Rechtlich geprüft“ an, weil die Einwilligung das Formular der Website einholt. Wortlaut dort prüfen.
+
+## Double-Opt-In im Funnel, Bewerbungen, Passwörter (Migration 210)
+- Wortlaut der Bestätigungsmail und der Bestätigungsseite; reicht der Nachweis (Zeit, IP, Browser) und wie lange darf er gespeichert werden? Bestätigungsmail selbst: zulässig ohne vorherige Einwilligung?
+- Datenschutzhinweis auf der Bewerbungsseite (Art. 13) und feste Löschfrist von 180 Tagen für abgelehnte/offene Bewerbungen prüfen.
+
+## Datenschutz-Anfragen für Kunden, Vertriebler-Rechnungen, Vertretung (Migrationen 211/212)
+- Betroffenenanfragen: Aufbewahrungsfrist für Shop-Bestellungen (Richtwert 10 Jahre) und Umfang der Anonymisierung prüfen; Rollenverteilung Kunde (Verantwortlicher) und Markentrix (Auftragsverarbeiter) im AVV, Unterstützungspflicht. Aufbewahrungsdauer der erfassten Anfragen selbst offen (keine automatische Löschung).
+- Vertriebler: Pflichtangaben auf der Rechnung, Kleinunternehmer/Umsatzsteuer, Scheinselbständigkeit, Gutschriftverfahren statt Rechnung (Steuerberater). Aufbewahrung der hochgeladenen Rechnungen (Richtwert 10 Jahre) und Löschung bei Ende der Zusammenarbeit klären.
+- Vertretung: Vollmacht und Datenzugriff der Vertretung, Verschwiegenheit und AVV-Zugriffsregeln, Dokumentation der Freischaltung (Protokoll vorhanden).

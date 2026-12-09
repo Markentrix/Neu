@@ -1615,6 +1615,19 @@
     "Noch nicht bezahlt? Haken weglassen. Der Gutschein steht dann wie eine Anfrage in der Liste, Sie senden den Zahlungslink und später den Code.",
     "Der Gutschein lässt sich im Shop an der Kasse einlösen und zeigt sein Restguthaben in der Liste."
    ]
+  },
+  {
+   "t": "Datenschutz-Anfragen von Ihren Kunden bearbeiten",
+   "k": "auskunft löschung löschen betroffene datenschutz anfrage dsgvo art 15 art 17 besucher besteller daten finden export",
+   "wo": "Verwaltung → Datenschutz-Anfragen (nur Inhaber)",
+   "l": "#betroffene",
+   "s": [
+    "Wenn jemand wissen will, welche Daten Sie über ihn speichern, oder die Löschung verlangt: Anfrage hier erfassen (Frist: ein Monat).",
+    "Identität der Person prüfen (z. B. Antwort von der bekannten Adresse) und den Haken setzen. Ohne Haken gibt es keine Auskunft und keine Löschung.",
+    "„Was ist gespeichert?“ zeigt, in welchen Bereichen etwas liegt. „Auskunft als Datei“ lädt alles zur Person herunter, bitte prüfen und der Person schicken.",
+    "„Anonymisieren / löschen“ überschreibt Namen und Kontaktdaten. Bestellungen bleiben 10 Jahre erhalten (Aufbewahrungspflicht), danach anonymisieren Sie sie auf Anfrage.",
+    "Rechtsfragen dazu klärt Ihr Anwalt oder Datenschutzbeauftragter."
+   ]
   }
  ],
  "titel": "Anleitung Kundenportal",

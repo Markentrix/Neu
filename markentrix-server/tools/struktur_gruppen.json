@@ -26,7 +26,9 @@
     "pdf",
     "push",
     "security",
-    "zustellung"
+    "zustellung",
+    "passwortliste",
+    "vertretung"
    ]
   },
   "zugang": {
@@ -75,7 +77,8 @@
     "routes_webupload",
     "shop",
     "sitedienste",
-    "webbetrieb"
+    "webbetrieb",
+    "routes_betroffene"
    ]
   },
   "funnel": {
@@ -87,7 +90,8 @@
     "funnelmail",
     "routes_folgemails",
     "routes_funnel",
-    "routes_websitecheck"
+    "routes_websitecheck",
+    "funneldoi"
    ]
   },
   "vertrieb": {
@@ -207,7 +211,8 @@
     "routes_provision",
     "routes_zahlung",
     "vertriebangebot",
-    "zahlungsabgleich"
+    "zahlungsabgleich",
+    "routes_partnerrechnung"
    ]
   },
   "recht": {

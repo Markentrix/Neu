@@ -1,4 +1,5 @@
 import { schrittKarte } from './leadschritt.js';
+import { rechnungenSeite } from './rechnungen.js';
 import { mailKarte } from './mailverlauf.js';
 import { zeitleisteKarte } from './zeitleiste.js';
 import { terminvorschlagKarte } from './admin/terminvorschlag.js';
@@ -22,10 +23,10 @@ const root = document.getElementById('app');
 let start = null;
 /** Solange die Startschritte offen sind, zeigt das Menü nur das Wichtigste (Heute, Leads, Pipeline, Zahlen, So geht’s); der Rest steht unter „Mehr“. */
 let einsteiger = false;
-const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebotsanfragen'], ['leitfaden', 'Leitfaden'], ['spielregeln', 'Spielregeln'], ['verpflichtung', 'Verschwiegenheit'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['konto', 'Konto']];
+const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebotsanfragen'], ['leitfaden', 'Leitfaden'], ['spielregeln', 'Spielregeln'], ['verpflichtung', 'Verschwiegenheit'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['rechnungen', 'Rechnungen & Steuerdaten'], ['konto', 'Konto']];
 
 /** @type {[string, string[]][]} */
-const NAV_GRUPPEN = [['Mein Tag', ['heute', 'leads', 'pipeline', 'angebote']], ['Zahlen & Lernen', ['uebersicht', 'leitfaden', 'spielregeln', 'verpflichtung', 'uebung']], ['Kunden & Geld', ['kunden', 'provisionen', 'vertrag', 'konto', 'willkommen']]];
+const NAV_GRUPPEN = [['Mein Tag', ['heute', 'leads', 'pipeline', 'angebote']], ['Zahlen & Lernen', ['uebersicht', 'leitfaden', 'spielregeln', 'verpflichtung', 'uebung']], ['Kunden & Geld', ['kunden', 'provisionen', 'vertrag', 'rechnungen', 'konto', 'willkommen']]];
 
 function gerüst(aktiv, inhalt) {
   const gruppen = NAV_GRUPPEN.map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
@@ -229,6 +230,8 @@ V.leitfaden = async () => {
     h('div', { class: 'card' }, h('h2', {}, 'Wenn der Kunde sagt …'), d.einwaende.map(e => h('details', { style: 'margin:8px 0' }, h('summary', {}, h('b', {}, '„' + e.einwand + '“')), h('p', {}, e.antwort)))),
     h('div', { class: 'card' }, h('h2', {}, 'Branchen-Hinweise'), Object.values(d.branchen).map(b => h('details', { style: 'margin:8px 0' }, h('summary', {}, h('b', {}, b.name)), h('ul', {}, b.tipps.map(t => h('li', {}, t)))))));
 };
+
+V.rechnungen = rechnungenSeite;
 
 V.vertrag = async () => {
   const d = await api('/api/vertrieb/vertrag'), m = h('div');

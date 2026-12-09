@@ -586,6 +586,9 @@ def mail_senden(cid: int) -> bool:
         cur.execute("SELECT 1 FROM lead_aktivitaeten WHERE lead_id=%s AND art='consent'", (r["lead_id"],))
         if not cur.fetchone():
             return False
+        from . import funneldoi
+        if not funneldoi.freigegeben(cur, r["lead_id"]):     # Double-Opt-In: erst nach Klick auf den Bestätigungslink
+            return False
         grund = None
         if sperre.treffer(cur, email=r["email"]):
             grund = "Adresse steht auf der Sperrliste"

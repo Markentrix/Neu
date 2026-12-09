@@ -2011,6 +2011,41 @@
     "Auf der Vertriebsseite zeigt die Karte „Einarbeitung: Auswertung“, wie lange die Schritte dauern.",
     "„Hängen“ nennt Vertriebler, die seit über 3 Tagen nicht weitergekommen sind. Frage dort zuerst nach."
    ]
+  },
+  {
+   "t": "Double-Opt-In beim Website-Check",
+   "k": "double opt in doi bestätigung bestätigungsmail funnel website-check ergebnis-mail nachfassen einwilligung",
+   "wo": "Admin → Lead-Funnel → Karte „Website-Check“",
+   "l": "#funnel",
+   "s": [
+    "Ab Werk an: Wer den Check absendet, bekommt zuerst eine Mail mit Bestätigungslink.",
+    "Ergebnis-Mail mit PDF und Nachfass-Mails gehen erst nach dem Klick auf „Ja, bestätigen“ raus.",
+    "Zeit, IP und Browser der Bestätigung stehen am Lead (Verlauf).",
+    "Abschalten: Haken in der Karte „Website-Check“ entfernen und speichern. Rechtliche Frage dazu klärt der Anwalt."
+   ]
+  },
+  {
+   "t": "Vertretung im Notfall einrichten",
+   "k": "vertretung notfall notfallzugang ausfall urlaub krank totmann automatik admin zugang freischalten",
+   "wo": "Admin → Einstellungen → Vertretung im Notfall",
+   "l": "#einstellungen",
+   "s": [
+    "Zuerst unter „Team“ einen Admin-Zugang für die Vertretung anlegen und das Passwort setzen lassen.",
+    "Dann hier auswählen und speichern: der Zugang wird gesperrt und bleibt es, bis er gebraucht wird.",
+    "Freischalten von Hand mit „Jetzt freischalten“, oder die Automatik einschalten (nach 7 bis 90 Tagen ohne Lebenszeichen, mit Warnmail 3 Tage vorher).",
+    "„Wieder sperren“ beendet den Zugang und seine Sitzungen. Ab Werk ist alles aus."
+   ]
+  },
+  {
+   "t": "Steuerdaten und Rechnungen von Vertrieblern prüfen",
+   "k": "vertriebler rechnung steuerdaten gutschrift provision abrechnung prüfen bezahlt pflicht handelsvertreter",
+   "wo": "Admin → Vertriebler → Name → Steuerdaten und Rechnungen",
+   "l": "#vertrieb",
+   "s": [
+    "Hier siehst du Anschrift, Steuernummer/USt-IdNr. und die hochgeladenen Rechnungen je freigegebener Abrechnung.",
+    "Mit „Geprüft“, „Ablehnen“ (mit Grund) und „Als bezahlt markieren“ hältst du den Stand fest. Das Portal zahlt nichts aus.",
+    "Der Haken „Rechnung vor Auszahlung verlangen“ ist ab Werk aus und zeigt nur Hinweise an."
+   ]
   }
  ],
  "titel": "Anleitung Admin-Bereich",

@@ -19,6 +19,7 @@ import './kunde/auswertung.js';
 import './kunde/dokumente.js';
 import './kunde/website.js';
 import './kunde/dienste.js';
+import './kunde/betroffene.js';
 import './kunde/einrichten.js';
 import './kunde/shop.js';
 import './kunde/aktuelles.js';

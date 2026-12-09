@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from . import abo, alarme, datenpanne, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
+from . import abo, alarme, datenpanne, vertretung, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger, kunden_empfaenger
 
@@ -177,17 +177,18 @@ def funnel_folgemails(cfg, stunde: int | None = None):
     """Nachfass-Mails je Funnel-Kampagne (z. B. Tag 1, 3, 7) an Leads mit Einwilligung, solange kein Gespräch und keine Antwort da ist.
     Nur zwischen 8 und 19 Uhr, je Lead höchstens eine Mail in 20 Stunden, jede Stufe genau einmal."""
     from zoneinfo import ZoneInfo
-    from . import funnelcheck, sperre
+    from . import funnelcheck, funneldoi, sperre
     from .routes_folgemails import token_fuer
     if not 8 <= (datetime.now(ZoneInfo("Europe/Berlin")).hour if stunde is None else stunde) < 19:
         return
     auftraege = []
     with tx("system") as cur:
+        doi = "AND l.doi_bestaetigt_am IS NOT NULL" if funneldoi.pflicht(cur) else ""   # Double-Opt-In: nur bestätigte Adressen
         cur.execute("SELECT id, folge_tage, folge_betreffe, folge_texte FROM lead_kampagnen WHERE folge_aktiv AND cardinality(folge_tage) > 0")
         for k in cur.fetchall():
             for stufe, tag in enumerate(k["folge_tage"], start=1):
-                cur.execute("""SELECT l.id, l.firma, l.ansprechpartner, l.email, l.website FROM leads l
-                               WHERE l.kampagne_id=%s AND l.email IS NOT NULL AND NOT l.abgemeldet AND l.kunden_id IS NULL AND l.status IN ('neu','kontaktiert')
+                cur.execute(f"""SELECT l.id, l.firma, l.ansprechpartner, l.email, l.website FROM leads l
+                               WHERE l.kampagne_id=%s AND l.email IS NOT NULL AND NOT l.abgemeldet AND l.kunden_id IS NULL AND l.status IN ('neu','kontaktiert') {doi}
                                  AND EXISTS (SELECT 1 FROM lead_aktivitaeten a WHERE a.lead_id = l.id AND a.art = 'consent')
                                  AND NOT EXISTS (SELECT 1 FROM lead_aktivitaeten a WHERE a.lead_id = l.id AND a.art IN ('antwort','termin'))
                                  AND coalesce(l.kampagne_seit, l.erstellt_am) < now() - make_interval(days => %s) AND coalesce(l.kampagne_seit, l.erstellt_am) > now() - interval '90 days'
@@ -1132,6 +1133,9 @@ def fristen_ausfuehren() -> dict:
         protokoll("nutzung (Seitenzähler)", aufraeumen(cur))
         from . import loginlog
         protokoll("login_protokoll", loginlog.aufraeumen(cur))
+        from .routes_bewerbung import AUFBEWAHRUNG_TAGE    # Bewerbungen ohne Einladung: spätestens nach 180 Tagen, auch wenn niemand sich neu bewirbt
+        cur.execute("DELETE FROM vertrieb_bewerbungen WHERE status <> 'eingeladen' AND erstellt_am < now() - make_interval(days => %s)", (AUFBEWAHRUNG_TAGE,))
+        protokoll("vertrieb_bewerbungen", cur.rowcount)
     return ergebnis
 
 
@@ -1341,7 +1345,7 @@ def tick():
     betrieb.notieren("jobs")   # Herzschlag für die Betriebs-Ampel
     with tx("system") as cur:
         cfg = einstellungen_lesen(cur)
-    for job in (sla.lauf, datenpanne.lauf, push_spaeter_senden, wochenuebersicht.wochenuebersicht, erinnerungsautomat.lauf, tag_pushes, anruf_pushes, gespraechsnachlauf.gespraech_nachlauf, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, kalender_erinnerung, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
+    for job in (sla.lauf, vertretung.lauf, datenpanne.lauf, push_spaeter_senden, wochenuebersicht.wochenuebersicht, erinnerungsautomat.lauf, tag_pushes, anruf_pushes, gespraechsnachlauf.gespraech_nachlauf, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, kalender_erinnerung, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         return

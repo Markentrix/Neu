@@ -716,6 +716,7 @@ Beim Anlegen einer Seite „Vorlage: Website-Check“ wählen. Die Seite fragt W
 - **Nachfass-Mails**: je Seite bis zu 3 Stufen (Vorgabe Tag 1, 3, 7), ab Werk aus. Nur mit Einwilligung, 8 bis 19 Uhr, stoppen bei Termin, Antwort, Abmeldung oder Status ab „Antwort“. Die allgemeinen Folgemails lassen diese Leads aus.
 - **Google PageSpeed**: freiwillig (Karte „Website-Check“), ohne wird vom Server aus gemessen. Mit PageSpeed geht die Website-Adresse an Google: in der Datenschutzerklärung nennen.
 - **Probe-Check**: Karte „Website-Check“ → Adresse eingeben → PDF, ohne Lead.
+- **Double-Opt-In (Migration 210, Standard an)**: Schalter in der Karte „Website-Check“. Wer sich anmeldet, bekommt zuerst nur eine Bestätigungsmail (nur wenn die Seite Ergebnis- oder Nachfass-Mails vorsieht). Ergebnis-Mail mit PDF und Nachfass-Mails gehen erst nach Klick auf „Ja, bestätigen“ raus (Mail-Scanner lösen nichts aus). Nachweis (Zeit, IP, Browser) steht am Lead und im Verlauf. Aus = bisheriger Ablauf. Test: `t242`.
 - Eigene Landingpages statt der Vorlage: `docs/FUNNEL-LANDINGPAGE.md`.
 
 ## Empfehlungsprogramm
@@ -962,3 +963,12 @@ Der Vorschlag kombiniert Können (Punkte, sicher ab 8 von 12), Neigung und Wunsc
 - **Verarbeitungsverzeichnis** (Art. 30, Admin → Recht, `verzeichnis.py`, Test t236): Entwurf aus den tatsächlichen Abläufen, mit Notizen, eigenen Ergänzungen, Prüfvermerk und PDF. Rechtsgrundlagen und Fristen muss der Anwalt bestätigen.
 - **Einarbeitungs-Auswertung** (Admin → Vertrieb, `einarbeitung_auswertung.py`, Test t237): Median-Dauer je Schritt, Tage bis zum ersten Anruf, Hänger (über 3 Tage ohne Fortschritt).
 - Pakete: ausgeblendete Pakete stehen im Admin unter „Archiv“ eingeklappt.
+
+## Passwortprüfung und Bewerbungs-Löschfrist (Dezember 2026)
+- **Passwörter:** Neben Länge und Zeichenarten lehnt das Portal häufige Passwörter, Zahlen- und Tastaturfolgen ab (`passwortliste.py`, gilt bei Einladung, Passwortwechsel und Zurücksetzen). Test `t240`.
+- **Bewerbungen:** Der Tagesjob löscht Bewerbungen (außer eingeladene) nach 180 Tagen und trägt das ins Löschprotokoll ein. Die Bewerbungsseite enthält einen Datenschutzhinweis nach Art. 13 DSGVO. Test `t241`.
+
+## Datenschutz-Anfragen von Endkunden, Vertriebler-Rechnungen, Vertretung (Dezember 2026, Migrationen 211/212)
+- **Datenschutz-Anfragen (Kundenportal → Verwaltung, nur Inhaber):** Auskunft, Löschung u. a. für Besucher, Besteller und Terminbucher eines Kunden. Anfrage erfassen (Frist 30 Tage), Identität bestätigen, dann „Was ist gespeichert?“, „Auskunft als Datei“ (JSON) und „Anonymisieren / löschen“. Gesucht wird über exakte E-Mail oder Telefonnummer (nur Ziffern) in Anfragen, Kontakten, Terminen, Online-Terminen, Warteliste, Gutscheinen, Shop-Bestellungen und Bewertungsanfragen. Shop-Bestellungen bleiben 10 Jahre (Richtwert, Steuerberater bestätigt) vollständig, danach werden sie auf Anfrage anonymisiert. Test `t243`.
+- **Vertriebler: Steuerdaten und Rechnung (Migration 212):** Der Vertriebler trägt Anschrift, Gewerbe, Kleinunternehmer-Status, Steuernummer oder USt-IdNr. ein und lädt zu jeder freigegebenen Provisionsabrechnung seine Rechnung als PDF hoch (5 MB). Admin prüft in der Vertriebler-Akte (Geprüft, Ablehnen mit Grund, Bezahlt). Das Portal zahlt nichts aus. „Rechnung vor Auszahlung verlangen“ ist ab Werk aus und zeigt nur Hinweise. Test `t244`.
+- **Vertretung im Notfall (Admin → Einstellungen, nur Vollzugriff):** Ein von dir angelegter Admin-Zugang wird gesperrt und bleibt es, bis du ihn freischaltest oder die Automatik greift (7 bis 90 Tage ohne Lebenszeichen der anderen Vollzugriff-Admins, Warnmail 3 Tage vorher). Lebenszeichen = Anmeldung, protokollierte Aktion oder neue Sitzung. Beim Sperren werden die Sitzungen der Vertretung beendet. Ab Werk aus. Test `t245`.

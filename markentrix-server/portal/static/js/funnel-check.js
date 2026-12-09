@@ -187,7 +187,7 @@ async function abfragen(token, n) {
     el('liste').replaceChildren(...s.punkte.map(p => h('li', {}, h('span', { class: 'chip ' + p.status }, WORT[p.status] || p.status),
       h('span', {}, h('b', {}, p.titel), h('span', { class: 't' }, p.text)))));
     el('liste').hidden = false;
-    if (s.mail) el('dx').textContent = (kamp.danke_text ? kamp.danke_text + ' ' : '') + 'Der ausführliche Bericht kommt als PDF per E-Mail.';
+    if (s.mail) el('dx').textContent = (kamp.danke_text ? kamp.danke_text + ' ' : '') + (s.doi ? 'Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie dort Ihre Adresse mit einem Klick, dann senden wir Ihnen den ausführlichen Bericht als PDF.' : 'Der ausführliche Bericht kommt als PDF per E-Mail.');
     return;
   }
   if ((s && s.status === 'fehler') || n >= 40) { wert(null, 'Das Ergebnis ist gerade nicht verfügbar. Wir sehen uns Ihre Website trotzdem an und melden uns.'); return; }

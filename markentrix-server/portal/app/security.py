@@ -44,6 +44,9 @@ def check_password_rules(pw: str):
         raise HTTPException(400, "Das Passwort muss mindestens 10 Zeichen lang sein.")
     if len(pw) > 200:
         raise HTTPException(400, "Das Passwort ist zu lang.")
+    from .passwortliste import zu_einfach
+    if zu_einfach(pw):
+        raise HTTPException(400, "Dieses Passwort ist zu leicht zu erraten (häufiges Wort, Zahlenfolge oder Tastaturfolge). Bitte ein anderes wählen, am besten ein längerer Satz.")
 
 
 # einfache Begrenzung gegen Durchprobieren (pro Adresse)

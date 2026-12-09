@@ -58,6 +58,7 @@ db.open_pool()
 def cfg():
     with tx("system") as cur: return jobs.einstellungen_lesen(cur)
 
+a.put("/api/admin/funnel-check/einstellungen",json={"pagespeed":False,"doi":False})   # Double-Opt-In prüft t242; hier läuft der bisherige Weg
 # ---------------------------------------------------------------- Kampagne anlegen
 d=a.get("/api/admin/funnel").json(); v=d.get("vorgabe") or {}
 chk("Vorgaben für neue Seiten: 3 Nachfass-Mails (Tag 1, 3, 7) und Ergebnis-Mail",v.get("folge_tage")==[1,3,7] and len(v.get("folge_texte",[]))==3 and "{score}" in v.get("check_betreff",""),v)
@@ -142,9 +143,9 @@ chk("Versand im Verlauf vermerkt",int(sql(f"select count(*) from lead_aktivitaet
 chk("Ergebnis-Mail wird nicht doppelt geschickt",funnelcheck.mail_senden(int(sql(f"select id from lead_checks where lead_id='{lid}'")))==False and len([x for x in an(mail) if "Website-Check" in betreff(x)])==1)
 
 # ---------------------------------------------------------------- PageSpeed zuschalten, schlechte Seite
-chk("PageSpeed ist ab Werk aus",a.get("/api/admin/funnel-check/einstellungen").json()=={"pagespeed":False,"pagespeed_key_gesetzt":False})
-a.put("/api/admin/funnel-check/einstellungen",json={"pagespeed":True,"pagespeed_key":"geheimer-schluessel-123"})
-chk("Einstellung gespeichert, Schlüssel nur als „hinterlegt“ sichtbar",a.get("/api/admin/funnel-check/einstellungen").json()=={"pagespeed":True,"pagespeed_key_gesetzt":True})
+chk("PageSpeed ist ab Werk aus",a.get("/api/admin/funnel-check/einstellungen").json()=={"pagespeed":False,"pagespeed_key_gesetzt":False,"doi":False})
+a.put("/api/admin/funnel-check/einstellungen",json={"pagespeed":True,"doi":False,"pagespeed_key":"geheimer-schluessel-123"})
+chk("Einstellung gespeichert, Schlüssel nur als „hinterlegt“ sichtbar",a.get("/api/admin/funnel-check/einstellungen").json()=={"pagespeed":True,"pagespeed_key_gesetzt":True,"doi":False})
 mail2=f"check2{sfx}@lead.de"; r=pub.post(f"/api/public/funnel/{slug}",json={**kam,"email":mail2,"website":WEB+"/schlecht"}); tok2=r.json()["check"]
 for _ in range(40):
     st2=pub.get(f"/api/public/funnel/{slug}/check/{tok2}").json()
@@ -155,7 +156,7 @@ barr=[p for p in st2.get("punkte",[]) if p["titel"]=="Barrierefreiheit"]
 chk("Schlechte Seite: Rot, Ladezeit und Barrierefreiheit aus PageSpeed",st2.get("ampel")=="rot" and tempo and "PageSpeed" in tempo[0]["text"] and "6,8 s" in tempo[0]["text"] and barr and "77 von 100" in barr[0]["text"],st2)
 lid2=sql(f"select id from leads where email='{mail2}'")
 chk("Ergebnis vermerkt, dass PageSpeed genutzt wurde",sql(f"select ergebnis->>'pagespeed' from lead_checks where lead_id='{lid2}'")=="true")
-a.put("/api/admin/funnel-check/einstellungen",json={"pagespeed":False,"pagespeed_key":"-"})
+a.put("/api/admin/funnel-check/einstellungen",json={"pagespeed":False,"doi":False,"pagespeed_key":"-"})
 chk("Schlüssel lässt sich löschen",a.get("/api/admin/funnel-check/einstellungen").json()["pagespeed_key_gesetzt"]==False)
 
 # ---------------------------------------------------------------- Admin: Lead, PDF, Probe, Rechte
