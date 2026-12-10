@@ -46,11 +46,30 @@ def schluessel(email=None, tel=None, website=None) -> list[tuple[str, str]]:
     return out
 
 
+def termine_absagen(cur, schl: list[tuple[str, str]]) -> int:
+    """Kommende Erstgespräche einer gesperrten Person werden abgesagt (ohne Mail an sie), damit keine Erinnerung mehr geht. Der Verlauf des Leads nennt den Grund."""
+    mails = {w for a, w in schl if a == "email"}
+    tels = {w for a, w in schl if a == "telefon"}
+    if not (mails or tels):
+        return 0
+    cur.execute("SELECT id, lead_id, email, telefon FROM gespraechstermine WHERE status='gebucht' AND start > now()")
+    n = 0
+    for g in cur.fetchall():
+        if mail(g["email"]) in mails or (telefon(g["telefon"]) and telefon(g["telefon"]) in tels):
+            cur.execute("UPDATE gespraechstermine SET status='abgesagt' WHERE id=%s", (g["id"],))
+            if g["lead_id"]:
+                cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz','Gespräch abgesagt: Der Kontakt steht auf der Sperrliste.','system')", (g["lead_id"],))
+            n += 1
+    return n
+
+
 def eintragen(cur, grund: str, quelle: str = "", email=None, tel=None, website=None) -> int:
     n = 0
-    for art, wert in schluessel(email, tel, website):
+    schl = schluessel(email, tel, website)
+    for art, wert in schl:
         cur.execute("INSERT INTO sperrliste (art, wert, grund, quelle) VALUES (%s,%s,%s,%s) ON CONFLICT (art, wert) DO NOTHING", (art, wert, grund, quelle[:200]))
         n += cur.rowcount
+    termine_absagen(cur, schl)
     return n
 
 

@@ -264,7 +264,15 @@ def auto_lauf(stunde: int | None = None, jetzt: datetime | None = None):
     ergebnisse = []
     with tx("system") as cur:
         e = einstellung(cur)
+        cur.execute("""UPDATE aufgaben a SET status='erledigt', erledigt_am=now(), erledigt_von='automatik' WHERE a.status='offen' AND a.auto_schluessel LIKE 'uebergabe-offen-%%'
+                         AND NOT EXISTS (SELECT 1 FROM leads l WHERE a.auto_schluessel = 'uebergabe-offen-' || l.id || '-' || l.closer_id AND l.closer_gesehen_am IS NULL AND l.closer_id IS NOT NULL)""")
         if not e["aktiv"]:
+            meldungen = _markentrix_melden(cur, e, jetzt)
+            if meldungen:
+                with tx("system") as c2:
+                    ids = push.admins(c2)
+                for titel, text, lid in meldungen:
+                    push.senden(ids, titel, text, "/admin#lead/" + lid, "uebergabe-offen-" + lid)
             return
         cur.execute("""SELECT l.*, (SELECT min(g.start) FROM gespraechstermine g WHERE g.lead_id = l.id AND g.status = 'gebucht' AND g.start > now()) AS termin_am FROM leads l
                        WHERE l.closer_id IS NOT NULL AND l.closer_gesehen_am IS NULL AND l.closer_zugeteilt_am IS NOT NULL AND l.status <> ALL(%s)
@@ -277,6 +285,61 @@ def auto_lauf(stunde: int | None = None, jetzt: datetime | None = None):
                 ergebnisse.append(weitergeben(cur, l, "abwesend" if abwesend else "keine_reaktion", None, None))
     for r in ergebnisse:
         _senden(r)
+
+
+def _markentrix_melden(cur, e: dict, jetzt: datetime) -> list:
+    """Stufe „Markentrix“: Ist die automatische Verteilung aus und hat der Closer die Übergabe nach der Wartezeit noch nicht geöffnet, bekommt Markentrix eine Aufgabe und eine Meldung (einmal je Closer und Lead)."""
+    cur.execute("""SELECT l.id, l.firma, l.closer_id, l.closer_zugeteilt_am, v.name AS closer, (SELECT min(g.start) FROM gespraechstermine g WHERE g.lead_id = l.id AND g.status = 'gebucht' AND g.start > now()) AS termin_am
+                   FROM leads l JOIN vertriebspartner v ON v.id = l.closer_id WHERE l.closer_gesehen_am IS NULL AND l.closer_zugeteilt_am IS NOT NULL AND l.status <> ALL(%s) LIMIT 50""", (ABG,))
+    neu = []
+    for l in cur.fetchall():
+        dringend = bool(l["termin_am"] and l["termin_am"] - jetzt < timedelta(hours=24))
+        if _arbeitsstunden(l["closer_zugeteilt_am"], jetzt) < (e["stunden_dringend"] if dringend else e["stunden"]):
+            continue
+        titel = f"Übergabe offen: {l['firma']}"
+        cur.execute("""INSERT INTO aufgaben (titel, beschreibung, quelle, auto_schluessel) VALUES (%s,%s,'auto',%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
+                    (titel[:200], f"{l['closer']} hat die Übergabe nach der Wartezeit noch nicht geöffnet. Bitte nachfragen oder im Lead einen anderen Closer zuteilen.", f"uebergabe-offen-{l['id']}-{l['closer_id']}"))
+        if cur.fetchone():
+            neu.append((titel, f"{l['closer']} hat die Übergabe noch nicht geöffnet.", str(l["id"])))
+    return neu
+
+
+# ---- Zuteilung zurücknehmen (Admin)
+@auswertung_router.get("/leads/{lid}/closer-wechsel")
+def closer_wechsel_liste(lid: str, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        cur.execute("""SELECT w.id, w.art, w.grund, w.erstellt_am, w.von_closer, v.name AS von_name FROM closer_wechsel w LEFT JOIN vertriebspartner v ON v.id = w.von_closer
+                       WHERE w.lead_id = %s ORDER BY w.erstellt_am DESC LIMIT 10""", (lid,))
+        return {"wechsel": cur.fetchall()}
+
+
+@auswertung_router.post("/leads/{lid}/closer-zurueck")
+def closer_zurueck(lid: str, user: dict = Depends(require_admin)):
+    """Nimmt den letzten Closer-Wechsel zurück (z. B. versehentlich abgegeben): der frühere Closer bekommt den Lead und das Gespräch wieder, die Wartezeit beginnt neu."""
+    with tx("admin") as cur:
+        cur.execute("SELECT id, firma, vertriebspartner_id, kunden_id FROM leads WHERE id=%s", (lid,))
+        l = cur.fetchone()
+        if not l:
+            raise HTTPException(404, "Lead nicht gefunden.")
+        cur.execute("SELECT w.id, w.von_closer, v.name, v.status, v.unterrolle FROM closer_wechsel w JOIN vertriebspartner v ON v.id = w.von_closer WHERE w.lead_id=%s ORDER BY w.erstellt_am DESC LIMIT 1", (lid,))
+        w = cur.fetchone()
+        if not w:
+            raise HTTPException(400, "Für diesen Lead gibt es keinen Wechsel zum Zurücknehmen.")
+        if w["status"] != "aktiv" or w["unterrolle"] == "setter":
+            raise HTTPException(400, f"{w['name']} ist nicht mehr als Closer aktiv. Bitte einen Closer von Hand zuteilen.")
+        if str(l["vertriebspartner_id"] or "") == str(w["von_closer"]):
+            raise HTTPException(400, "Setter und Closer wären dieselbe Person.")
+        cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (w["von_closer"], lid))
+        cur.execute("DELETE FROM closer_wechsel WHERE id=%s", (w["id"],))
+        if l["kunden_id"]:
+            cur.execute("UPDATE kunden SET closer_id=%s WHERE id=%s", (w["von_closer"], l["kunden_id"]))
+        closerablauf.termin_zuordnen(cur, lid)
+        cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,'admin')", (lid, f"Zuteilung zurückgenommen: {w['name']} ist wieder Closer."))
+        audit(cur, user, "closer_zurueck", None, {"lead": lid, "closer": str(w["von_closer"])})
+        ids = push.partner(cur, w["von_closer"])
+    if ids:
+        push.senden(ids, "Neue Übergabe", f"{l['firma']}: Die Zuteilung an dich wurde wieder eingesetzt.", f"/vertrieb#lead/{lid}", f"zurueck-{lid}")
+    return {"ok": True, "closer": w["name"]}
 
 
 # ---- Auswertung je Closer (Admin)

@@ -220,6 +220,9 @@ def gespraech_erinnerungen(cfg):
     from .routes_buchung import TZ, lesen as buchung_lesen
     with tx("system") as cur:
         ort = buchung_lesen(cur)["ort"]
+        # Wer sich von Mails abgemeldet hat oder gesperrt ist, bekommt keine automatische Erinnerung (der Termin bleibt bestehen, der Vertriebler ruft ggf. an)
+        cur.execute("""UPDATE gespraechstermine g SET erinnert_24=true, erinnert_2=true FROM leads l WHERE g.lead_id = l.id AND g.status='gebucht' AND NOT (g.erinnert_24 AND g.erinnert_2)
+                         AND (l.abgemeldet OR l.status = 'gesperrt')""")
         cur.execute("""WITH f AS (SELECT id, 24 AS std FROM gespraechstermine WHERE status='gebucht' AND NOT erinnert_24 AND start > now() + interval '3 hours' AND start <= now() + interval '25 hours'
                                   UNION ALL SELECT id, 2 FROM gespraechstermine WHERE status='gebucht' AND NOT erinnert_2 AND start > now() AND start <= now() + interval '3 hours')
                        SELECT g.id, g.name, g.email, g.start, g.token, g.lead_id, g.video_link, f.std, l.vertriebspartner_id FROM f JOIN gespraechstermine g ON g.id = f.id LEFT JOIN leads l ON l.id = g.lead_id LIMIT 40""")

@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 63 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 258 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 259 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -106,7 +106,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `anrufzeiten` | 2 | 62 | `erinnerungsautomat`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung` und 1 weitere |
 | `closerablauf` | 2 | 155 | `jobs`, `main`, `routes_buchung`, `routes_closerverteilung` und 3 weitere |
 | `closeruebergabe` | 2 | 48 | `main`, `routes_leadtermin` |
-| `closerzeiten` | 2 | 42 | `routes_buchung`, `routes_closerverteilung`, `routes_leadtermin` |
+| `closerzeiten` | 2 | 42 | `routes_buchung`, `routes_closerverteilung`, `routes_leadtermin`, `t257.py` |
 | `demo` | 2 | 92 | `cli`, `main` |
 | `eignung_fragen` | 2 | 153 | `routes_eignung`, `routes_vertriebsteam` |
 | `erinnerungsautomat` | 2 | 112 | `jobs`, `main`, `t212.py` |
@@ -126,7 +126,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `naechsterschritt` | 2 | 30 | `main` |
 | `rollen` | 2 | 66 | `routes_rollen`, `routes_vertrieb`, `routes_verwaltung` |
 | `rollenstart` | 2 | 48 | `routes_eignung`, `vertriebsfeedback` |
-| `sperre` | 2 | 64 | `funnelcheck`, `funneldoi`, `jobs_vertrieb`, `leadkontakt` und 7 weitere |
+| `sperre` | 2 | 83 | `funnelcheck`, `funneldoi`, `jobs_vertrieb`, `leadkontakt` und 7 weitere |
 | `spielregeln` | 2 | 93 | `main`, `willkommen` |
 | `stammdatencheck` | 2 | 25 | `routes_kundengesundheit`, `routes_mailverlauf` |
 | `startcheck` | 2 | 48 | `main` |
@@ -144,7 +144,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 57 | `main` |
 | `routes_buchung` | 3 | 383 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 4 weitere |
-| `routes_closerverteilung` | 3 | 302 | `jobs`, `main` |
+| `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 61 | `main` |
 | `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
@@ -311,7 +311,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 | `routes_plattformstatus` | 3 | 182 | `main` |
 | `routes_push` | 3 | 81 | `main` |
 | `routes_system` | 3 | 314 | `jobs`, `main`, `t142.py`, `t73.py` |
-| `routes_verwaltung` | 3 | 815 | `jobs_vertrieb`, `main` |
+| `routes_verwaltung` | 3 | 819 | `jobs_vertrieb`, `main` |
 | `routes_werkzeuge` | 3 | 319 | `main` |
 
 ## Start und Hintergrund (`start`)
@@ -321,7 +321,7 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1181 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
+| `jobs` | 4 | 1184 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 206 | `jobs` |
 | `main` | 4 | 422 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |

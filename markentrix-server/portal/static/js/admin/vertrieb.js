@@ -342,7 +342,12 @@ function leadDatenDialog(lid, l) {
 async function closerKarte(lid, l) {
   const partner = (await api('/api/admin/vertrieb/partner')).filter(p => p.status === 'aktiv' && p.unterrolle !== 'setter');
   const m = h('div');
+  const wechsel = (await api('/api/admin/vertrieb/leads/' + lid + '/closer-wechsel').catch(() => ({ wechsel: [] }))).wechsel;
+  const GRUND = { abgelehnt: 'abgelehnt', keine_reaktion: 'keine Reaktion', abwesend: 'abwesend' };
+  const letzter = wechsel[0];
+  const verlauf = wechsel.length ? h('div', { class: 'stack', style: 'margin-top:10px' }, h('b', {}, 'Bisherige Wechsel'), h('ul', { style: 'margin:0;padding-left:18px' }, wechsel.map(w => h('li', { class: 'small' }, (w.von_name || 'Unbekannt') + ': ' + (GRUND[w.art] || w.art) + (w.grund ? ' (' + w.grund + ')' : '') + ', ' + datum(w.erstellt_am)))),
+    letzter && letzter.von_closer && letzter.von_closer !== l.closer_id ? knopf('Zurück an ' + letzter.von_name, async () => { try { await api('/api/admin/vertrieb/leads/' + lid + '/closer-zurueck', { method: 'POST' }); location.reload(); } catch (x) { melde(m, x.message); } }, 'sec') : '') : '';
   const sel = select('closer', [['', '– noch kein Closer –'], ...partner.map(p => [p.id, p.name + (p.unterrolle === 'leiter' ? ' (Leiter)' : '')])], l.closer_id || '', { onchange: async (e) => {
     try { await api('/api/admin/leads/' + lid + '/closer', { method: 'PUT', body: { closer_id: e.target.value || null } }); melde(m, e.target.value ? 'Closer zugeteilt.' : 'Zuteilung aufgehoben.', 'ok'); } catch (x) { melde(m, x.message); } } });
-  return h('div', { class: 'card' }, h('h2', {}, 'Closer'), h('p', { class: 'small muted' }, 'Der Setter hat den Termin gesetzt. Hier teilen Sie den Closer zu. Er bekommt sofort Push und Mail und sieht den Lead dann bei „Meine Leads“.'), m, sel);
+  return h('div', { class: 'card' }, h('h2', {}, 'Closer'), h('p', { class: 'small muted' }, 'Der Setter hat den Termin gesetzt. Hier teilen Sie den Closer zu. Er bekommt sofort Push und Mail und sieht den Lead dann bei „Meine Leads“.'), m, sel, verlauf);
 }

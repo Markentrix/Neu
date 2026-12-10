@@ -321,6 +321,8 @@ def leads_bulk(data: BulkIn, user: dict = Depends(require_admin)):
             if not ids:
                 return {"geaendert": 0}
             if data.aktion == "loeschen":
+                cur.execute("DELETE FROM terminvorschlaege WHERE lead_id IN (SELECT id FROM leads WHERE id = ANY(%s::uuid[]) AND kunden_id IS NULL)", (ids,))
+                cur.execute("DELETE FROM gespraechstermine WHERE lead_id IN (SELECT id FROM leads WHERE id = ANY(%s::uuid[]) AND kunden_id IS NULL)", (ids,))
                 cur.execute("DELETE FROM leads WHERE id = ANY(%s::uuid[]) AND kunden_id IS NULL", (ids,))
             elif data.aktion == "temperatur":
                 cur.execute("UPDATE leads SET temperatur=%s WHERE id = ANY(%s::uuid[])", (data.wert or None, ids))
@@ -456,6 +458,8 @@ def lead_loeschen(lid: str, user: dict = Depends(require_admin)):
     """Löscht den Lead samt Verlauf und Website-Check-Ergebnissen. Ein bereits angelegter Kunde bleibt bestehen."""
     try:
         with tx("admin") as cur:
+            cur.execute("DELETE FROM terminvorschlaege WHERE lead_id=%s AND lead_id IN (SELECT id FROM leads WHERE kunden_id IS NULL)", (lid,))
+            cur.execute("DELETE FROM gespraechstermine WHERE lead_id=%s AND lead_id IN (SELECT id FROM leads WHERE kunden_id IS NULL)", (lid,))
             cur.execute("DELETE FROM leads WHERE id=%s RETURNING firma", (lid,))
             r = cur.fetchone()
             if not r:

@@ -126,6 +126,7 @@ chk("Gespräch in unter 24 Stunden: kürzere Frist, geht weiter",akt_closer(J2)!
 chk("Lange gewartet: geht weiter, Wechsel „keine Reaktion“ protokolliert",akt_closer(J3)!=C1 and sql(f"select count(*) from closer_wechsel where lead_id='{J3}' and art='keine_reaktion'")=="1")
 chk("Gesehene Übergabe bleibt",akt_closer(J4)==C1)
 chk("Alter Closer wird informiert",glocke(C1,"Lead weitergegeben")>=2)
+sql(f"update leads set closer_zugeteilt_am='{(morgen-timedelta(hours=1)).isoformat()}' where id='{J3}'")   # frisch zugeteilt, unabhängig von der Tageszeit des Testlaufs
 rcv.auto_lauf(stunde=12,jetzt=morgen); chk("Zweiter Lauf ändert nichts",sql(f"select count(*) from closer_wechsel where lead_id='{J3}'")=="1")
 chk("Arbeitsstunden zählen nachts nicht",rcv._arbeitsstunden(morgen.replace(hour=18),morgen.replace(hour=18)+timedelta(hours=16))==4 and rcv._arbeitsstunden(morgen,morgen+timedelta(hours=3))==3)
 J5=lead(11,closer=C1); sql(f"update leads set closer_zugeteilt_am=now(), closer_gesehen_am=NULL where id='{J5}'")
