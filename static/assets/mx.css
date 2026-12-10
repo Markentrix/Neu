@@ -2698,3 +2698,4 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
   .grid--split:has(.hero-rr)>div:first-child>.sec-head>.eyebrow{order:1}
   .grid--split:has(.hero-rr)>div:first-child>.sec-head>h1{order:2}
 }
+.guarantee.guarantee--solo{display:block;max-width:900px}
