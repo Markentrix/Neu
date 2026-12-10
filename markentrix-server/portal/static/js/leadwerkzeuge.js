@@ -1,5 +1,6 @@
 // Bausteine für die Lead-Arbeit (Kontakt-Ergebnisse, Wiedervorlage, Notiz-Werkzeug, Reiter, Mehr-Menü, Skript). Aus common.js ausgelagert; common.js reicht alles weiter, bestehende Importe bleiben gültig.
 import { api, datum, dialog, el, h, melde, toast, vibriere, zeit } from './common.js';
+import { mitSymbol } from './symbole.js';
 
 const WV_SCHNELL = [['Morgen', 1], ['In 3 Tagen', 3], ['Nächste Woche', 7], ['In 2 Wochen', 14], ['Keine', 0]];
 /** Die drei Ergebnisse, die fast jeder Anruf braucht: stehen groß oben, der Rest unter „Weitere Ergebnisse“. */
@@ -28,17 +29,17 @@ export function notizWerkzeug(feld, m) {
     const vorher = feld.value ? feld.value.replace(/\s+$/, '') + ' ' : '';
     let gesamt = '';
     erkenner.onresult = (e) => { gesamt = Array.from(e.results).map(r => r[0].transcript).join(' '); feld.value = (vorher + gesamt).slice(0, Number(feld.maxLength) > 0 ? Number(feld.maxLength) : 1500); feld.dispatchEvent(new Event('input')); };
-    erkenner.onend = () => { laeuft = false; mik.textContent = '🎤 Diktieren'; mik.setAttribute('aria-pressed', 'false'); };
+    erkenner.onend = () => { laeuft = false; mik.replaceChildren(...mitSymbol('mikro', 'Diktieren')); mik.setAttribute('aria-pressed', 'false'); };
     erkenner.onerror = (e) => { melde(m, e.error === 'not-allowed' ? 'Bitte erlaube dem Browser den Zugriff aufs Mikrofon.' : 'Die Spracherkennung hat nicht geklappt. Sie können auch die Mikrofon-Taste Ihrer Handy-Tastatur benutzen.'); };
-    try { erkenner.start(); laeuft = true; mik.textContent = '⏹ Fertig'; mik.setAttribute('aria-pressed', 'true'); melde(m, 'Ich höre zu … Sprechen Sie jetzt. Nennen Sie keine Gesundheits- oder Zahlungsdaten.', 'info'); } catch { melde(m, 'Das Diktieren konnte nicht starten.'); }
-  } }, '🎤 Diktieren') : '';
+    try { erkenner.start(); laeuft = true; mik.replaceChildren(...mitSymbol('stopp', 'Fertig')); mik.setAttribute('aria-pressed', 'true'); melde(m, 'Ich höre zu … Sprechen Sie jetzt. Nennen Sie keine Gesundheits- oder Zahlungsdaten.', 'info'); } catch { melde(m, 'Das Diktieren konnte nicht starten.'); }
+  } }, mitSymbol('mikro', 'Diktieren')) : '';
   const ki = h('button', { type: 'button', class: 'btn sec small', onclick: async () => {
     if (feld.value.trim().length < 20) { melde(m, 'Die Notiz ist für eine Zusammenfassung noch zu kurz.'); return; }
     ki.disabled = true; melde(m, 'Wird zusammengefasst …', 'info');
     try { const r = await api('/api/vertrieb/notiz-zusammenfassen', { method: 'POST', body: { text: feld.value } }); feld.value = r.zusammenfassung.slice(0, Number(feld.maxLength) > 0 ? Number(feld.maxLength) : 1500); melde(m, 'Zusammengefasst. Bitte kurz prüfen. Dieser Text wurde mit KI-Unterstützung vorbereitet.', 'ok'); }
     catch (x) { melde(m, x.message); }
     ki.disabled = false;
-  } }, '✨ Zusammenfassen');
+  } }, mitSymbol('funke', 'Zusammenfassen'));
   return h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin:4px 0' }, mik, ki, h('span', { class: 'small muted' }, SR ? 'Diktieren geht über den Browser (Google bzw. Apple).' : 'Zum Diktieren die Mikrofon-Taste der Handy-Tastatur nutzen.'));
 }
 

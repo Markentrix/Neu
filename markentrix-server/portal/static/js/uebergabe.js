@@ -1,4 +1,5 @@
 import { h, api, dialog, melde, toast } from './common.js';
+import { mitSymbol } from './symbole.js';
 
 /** Knopf „An Closer übergeben“ im Lead (nur sichtbar, wenn der Admin die Übergabe eingeschaltet hat und du Setter bist).
  *  Der Text wird aus dem Gesprächsbogen vorgeschlagen; du prüfst ihn nur noch und gibst ihn frei. */
@@ -20,7 +21,7 @@ export function uebergabeKnopf(lid, l) {
         (v.hinweise || []).map(x => h('p', { class: 'msg', role: 'note', style: 'margin:0' }, '⚠ ' + x)),
         h('label', {}, 'Closer'), wahl, h('label', {}, 'Zusammenfassung'), text, infoZeile, m,
         h('button', { class: 'btn', onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/vertrieb/leads/' + lid + '/uebergabe', { method: 'POST', body: { closer_id: wahl.value, zusammenfassung: text.value, kunde_informieren: !!info.checked } }); toast('Übergeben an ' + r.closer + (r.termine ? ', Termin liegt bei ihm' : '') + (r.kunde_informiert ? ', Kunde informiert' : ''), 'ok'); setTimeout(() => location.reload(), 700); } catch (x) { e.target.disabled = false; melde(m, x.message); } } }, 'Übergeben')));
-    } }, '🤝 An Closer übergeben'));
+    } }, mitSymbol('handschlag', 'An Closer übergeben')));
   }).catch(() => { /* ohne Übergabe weiterarbeiten */ });
   return box;
 }

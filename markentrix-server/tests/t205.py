@@ -43,8 +43,9 @@ async def ui():
     async with async_playwright() as pw:
         br=await pw.chromium.launch(); ctx=await br.new_context(viewport={"width":390,"height":800},bypass_csp=True); pg=await ctx.new_page(); fehler=[]
         pg.on("pageerror",lambda e: fehler.append(str(e)))
-        await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*"); await pg.wait_for_selector("#hilfeknopf",timeout=10000)
-        await pg.click("#hilfeknopf"); await pg.click(".dlg button:has-text('Problem melden')"); await pg.wait_for_timeout(900)
+        await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*"); await pg.wait_for_selector(".kopfhilfe",timeout=10000)
+        await pg.click(".kopfhilfe");   # am Handy sitzt „?“ in der Kopfzeile
+        await pg.click(".dlg button:has-text('Problem melden')"); await pg.wait_for_timeout(900)
         await pg.wait_for_timeout(500); print(await pg.locator(".dlg").count(), await pg.locator("textarea").count()); await pg.fill(".dlg textarea",f"Browsertest Fehlermelder {sfx}"); await pg.click(".dlg >> text=Meldung senden"); await pg.wait_for_timeout(1500)
         chk("UI: Problem melden zeigt Bestätigung",await pg.locator("text=Team wurde informiert").count()>=1)
         o=[x for x in a.get("/api/admin/hilfe-rueckmeldungen").json()["offen"] if sfx in (x["text"] or "") and x["art"]=="fehler" and x["geraet"]=="Handy"]

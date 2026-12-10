@@ -1,4 +1,4 @@
-import { h, dialog, api } from './common.js'; import { problemMelden } from './fehlermelder.js';
+import { h, dialog, api } from './common.js'; import { mitSymbol, symbol } from './symbole.js'; import { problemMelden } from './fehlermelder.js';
 /** Artikel kommen vom Server (app/hilfe/<rolle>.json), dieselbe Quelle wie die PDF-Anleitung. */
 const ARTIKEL = {};
 async function laden(rolle) {
@@ -71,7 +71,7 @@ function hilfeKnopf(rolle) {
         : [h('p', { class: 'small muted' }, za('Dazu habe ich keine Anleitung gefunden. Versuchen Sie ein anderes Wort.', 'Dazu habe ich keine Anleitung gefunden. Versuche ein anderes Wort.'))]));
     };
     feld.addEventListener('input', zeige);
-    const d = dialog('Hilfe' + (passend.length ? ' zu dieser Seite' : ''), h('div', { class: 'stack' }, feld, ergebnis, h('p', { class: 'small' }, h('button', { type: 'button', class: 'btn sec small', style: 'margin-right:12px', onclick: () => { d.zu(); setTimeout(() => problemMelden(rolle === 'kunde'), 300); } }, '🐞 Problem melden'), (rolle === 'admin' ? [['vertrieb', 'Vertrieb'], ['kunde', 'Kunden'], ['admin', 'Admin']] : [[rolle, '']]).map(([r, n]) => h('a', { href: '/api/hilfe/anleitung.pdf?rolle=' + r, target: '_blank', rel: 'noopener', style: 'margin-right:12px' }, '📄 Anleitung' + (n ? ' ' + n : '') + ' als PDF')))));
+    const d = dialog('Hilfe' + (passend.length ? ' zu dieser Seite' : ''), h('div', { class: 'stack' }, feld, ergebnis, h('p', { class: 'small' }, h('button', { type: 'button', class: 'btn sec small', style: 'margin-right:12px', onclick: () => { d.zu(); setTimeout(() => problemMelden(rolle === 'kunde'), 300); } }, mitSymbol('warnung', 'Problem melden')), (rolle === 'admin' ? [['vertrieb', 'Vertrieb'], ['kunde', 'Kunden'], ['admin', 'Admin']] : [[rolle, '']]).map(([r, n]) => h('a', { href: '/api/hilfe/anleitung.pdf?rolle=' + r, target: '_blank', rel: 'noopener', style: 'margin-right:12px' }, '📄 Anleitung' + (n ? ' ' + n : '') + ' als PDF')))));
     zeige(); feld.focus();
   } }, '?');
   document.body.append(knopf);
@@ -85,8 +85,8 @@ export function hilfeSuche(rolle) {
   const liste = h('div', { class: 'hilfetreffer', role: 'list' });
   const pdfLinks = (rolle === 'admin' ? [['vertrieb', 'Vertrieb'], ['kunde', 'Kunden'], ['admin', 'Admin']] : [[rolle, '']])
     .map(([r, n]) => h('a', { href: '/api/hilfe/anleitung.pdf?rolle=' + r, target: '_blank', rel: 'noopener', style: 'margin-right:12px' }, '📄 Anleitung' + (n ? ' ' + n : '') + ' als PDF'));
-  const aufklappen = h('button', { type: 'button', class: 'hilfetoggle', 'aria-expanded': 'false', onclick: () => { box.classList.remove('zu'); aufklappen.setAttribute('aria-expanded', 'true'); feld.focus(); } }, h('span', { 'aria-hidden': 'true' }, '🔍'), ' Hilfe suchen');
-  const box = h('div', { class: 'hilfesuche zu', style: 'position:relative;margin:0 0 12px' }, aufklappen, feld, liste, h('p', { class: 'small pdflinks', style: 'margin:4px 0 0' }, h('button', { type: 'button', class: 'btn sec small', style: 'margin-right:12px', onclick: () => problemMelden(rolle === 'kunde') }, '🐞 Problem melden'), pdfLinks));
+  const aufklappen = h('button', { type: 'button', class: 'hilfetoggle', 'aria-expanded': 'false', onclick: () => { box.classList.remove('zu'); aufklappen.setAttribute('aria-expanded', 'true'); feld.focus(); } }, symbol('suche', 16), ' Hilfe suchen');
+  const box = h('div', { class: 'hilfesuche zu', style: 'position:relative;margin:0 0 12px' }, aufklappen, feld, liste, h('p', { class: 'small pdflinks', style: 'margin:4px 0 0' }, h('button', { type: 'button', class: 'btn sec small', style: 'margin-right:12px', onclick: () => problemMelden(rolle === 'kunde') }, mitSymbol('warnung', 'Problem melden')), pdfLinks));
   const zeigeArtikel = (a) => { const frage = feld.value.trim(); liste.replaceChildren(); feld.value = ''; dialog(a.t, artikelKarte(a, frage || a.t)); };
   feld.addEventListener('input', async () => {
     await laden(rolle);

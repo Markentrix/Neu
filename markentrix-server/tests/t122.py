@@ -47,6 +47,9 @@ async def swipe(pg,x0,x1,y=400):
     await c.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":x0,"y":y}]})
     for k in range(1,6): await c.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":x0+(x1-x0)*k/5,"y":y}]})
     await c.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+async def freiey(pg):
+    # Die Wischgeste gilt nicht auf Eingabefeldern, Tabellen und Reitern: eine freie Höhe suchen (Seitenaufbau ändert sich)
+    return await pg.evaluate("(()=>{for(let y=120;y<700;y+=8){const ok=[330,60].every(x=>{const e=document.elementFromPoint(x,y);return e&&!e.closest('input,textarea,select,.tabs,.tabbar,table,.pipeboard,[data-nicht-wischen],a,button')});if(ok)return y}return 400})()")
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch()
@@ -63,9 +66,9 @@ async def main():
         await pg.evaluate("sessionStorage.setItem('mk-anrufmodus',JSON.stringify({modus:'heiss',filter:'',erledigt:[],start:Date.now()}))")
         await pg.goto(B+f"/vertrieb#lead/{ids[0]}"); await pg.wait_for_selector(".card:has-text('Anruf-Modus')",timeout=8000); await pg.wait_for_timeout(500)
         chk("Anruf-Modus nennt die Wischgesten",await pg.locator("text=wischen").count()>=1)
-        await swipe(pg,330,60); await pg.wait_for_timeout(1500)
+        await swipe(pg,330,60,await freiey(pg)); await pg.wait_for_timeout(1500)
         h1=await pg.evaluate("location.hash"); chk("Nach links wischen: nächster Lead",h1.startswith("#lead/") and ids[0] not in h1,h1)
-        await swipe(pg,60,330); await pg.wait_for_timeout(1500)
+        await swipe(pg,60,330,await freiey(pg)); await pg.wait_for_timeout(1500)
         chk("Nach rechts wischen: zurück zum vorigen Lead",await pg.evaluate("location.hash")==f"#lead/{ids[0]}",await pg.evaluate("location.hash"))
         chk("Wischen löst Vibration aus",len(await pg.evaluate("window.__v"))>=2,await pg.evaluate("window.__v"))
         await swipe(pg,200,230); await pg.wait_for_timeout(500); chk("Kurzes Wischen tut nichts",await pg.evaluate("location.hash")==f"#lead/{ids[0]}")

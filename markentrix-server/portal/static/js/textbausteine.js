@@ -1,5 +1,6 @@
 // Textbausteine im Lead: fertige Nachricht wählen, anpassen, per WhatsApp, Mail-Programm oder Kopieren senden.
 import { h, api, dialog, melde, toast } from './common.js';
+import { mitSymbol } from './symbole.js';
 
 /** Deutsche Rufnummer in internationale Ziffern (für wa.me), sonst ''. */
 export function waNummer(tel) {
@@ -34,5 +35,5 @@ export function nachrichtKnopf(lid, l) {
         wa ? h('a', { class: 'btn', target: '_blank', rel: 'noopener', href: '#', onclick: (e) => { if (!braucht()) { e.preventDefault(); return; } e.currentTarget.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(feld.value); merke('per WhatsApp geöffnet'); } }, 'WhatsApp') : '',
         l.email ? h('a', { class: 'btn sec', href: '#', onclick: (e) => { if (!braucht()) { e.preventDefault(); return; } e.currentTarget.href = 'mailto:' + l.email + '?subject=' + encodeURIComponent('Markentrix') + '&body=' + encodeURIComponent(feld.value); merke('per Mail geöffnet'); } }, 'E-Mail') : '',
         h('button', { type: 'button', class: 'btn sec', onclick: async () => { if (!braucht()) return; try { await navigator.clipboard.writeText(feld.value); melde(m, 'Kopiert.', 'ok'); merke('kopiert'); } catch { melde(m, 'Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn von Hand.'); } } }, 'Kopieren'))));
-  } }, '💬 Nachricht');
+  } }, mitSymbol('sprechblase', 'Nachricht'));
 }

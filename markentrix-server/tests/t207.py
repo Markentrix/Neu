@@ -31,7 +31,8 @@ async def ui():
             ctx=await br.new_context(viewport={"width":w,"height":850},bypass_csp=True); pg=await ctx.new_page(); fe=[]; pg.on("pageerror",lambda e: fe.append(str(e)))
             await pg.goto(B+"/"); await pg.fill("#e",adr); await pg.fill("#p","StartPasswort2026xx"); await pg.click("#b"); await pg.wait_for_url("**/vertrieb*")
             await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
-            await pg.goto(B+"/vertrieb#konto"); await pg.reload(); await pg.wait_for_selector("[aria-label='Nächster Schritt']",timeout=10000)
+            await pg.goto(B+("/vertrieb#konto" if w>900 else "/vertrieb#heute")); await pg.reload();   # am Handy steht die Startkarte nur auf „Heute“
+            await pg.wait_for_selector("[aria-label='Nächster Schritt']",timeout=10000)
             t=await pg.locator("[aria-label='Nächster Schritt']").inner_text()
             chk(f"Banner zeigt nächsten Schritt und Sperrhinweis ({w}px)","Als Nächstes" in t and "freigeschaltet" in t,t)
             chk(f"Kein seitliches Überlaufen ({w}px)",not await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"))

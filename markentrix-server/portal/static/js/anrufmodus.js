@@ -1,6 +1,7 @@
 // Anruf-Modus: nach jedem festgehaltenen Gespräch springt das Portal zum nächsten heißen Lead.
 // Gemeinsam für Vertrieb und Admin; die Unterschiede (Adresse, Zielseite, Filter) kommen über `cfg`.
 import { h, api, melde, vibriere, toast } from './common.js';
+import { mitSymbol } from './symbole.js';
 
 const TEXT = { heiss: 'Heiße Leads der Reihe nach', zufall: 'Zufällig aus den heißen Leads', zeit: 'Heiße Leads, beste Uhrzeit zuerst', mittelstand: 'Mittelstand zuerst (auch ohne HOT), dann übrige' };
 
@@ -62,7 +63,7 @@ export function anrufModus(cfg) {
     const sel = h('select', { 'aria-label': 'Reihenfolge' }, Object.entries(TEXT).map(([k, t]) => h('option', { value: k }, t)));
     const fil = filterWerte ? h('select', { 'aria-label': 'Welche Leads' }, filterWerte.map(([k, t]) => h('option', { value: k }, t))) : null;
     let ende = null; try { ende = sessionStorage.getItem(cfg.schluessel + '-ende'); sessionStorage.removeItem(cfg.schluessel + '-ende'); } catch { /* egal */ }
-    return h('div', { class: 'card' }, h('h2', {}, '📞 Anruf-Modus'),
+    return h('div', { class: 'card' }, h('h2', {}, mitSymbol('anrufe', 'Anruf-Modus')),
       ende ? h('div', { class: 'msg ok' }, 'Anruf-Modus beendet: keine weiteren Leads in der Liste. ' + ende + ' abgearbeitet.') : '',
       h('p', { class: 'small muted anrufhinweis' }, 'Nach jedem festgehaltenen Gespräch springt das Portal automatisch zum nächsten heißen Lead. Sind keine heißen mehr übrig, folgen fällige Wiedervorlagen und neue Leads. Am Computer wählst du das Ergebnis mit den Tasten 1 bis 9, „N“ speichert und springt weiter.'),
       h('div', { class: 'row', style: 'gap:8px;align-items:center;flex-wrap:wrap' }, sel, fil || '', h('button', { class: 'btn', onclick: async () => {
@@ -85,7 +86,7 @@ export function anrufModus(cfg) {
       }
     }).catch(() => {});
     return h('div', { class: 'card', style: 'border-left:4px solid var(--akzent, #045268)' }, h('div', { class: 'row', style: 'align-items:center;gap:8px;flex-wrap:wrap' },
-      h('b', {}, '📞 Anruf-Modus'), stand, h('span', { class: 'small muted grow' }, TEXT[mo.modus] + ' · ' + mo.erledigt.length + ' abgearbeitet · ← wischen: nächster, → zurück'),
+      h('b', {}, mitSymbol('anrufe', 'Anruf-Modus', 16)), stand, h('span', { class: 'small muted grow' }, TEXT[mo.modus] + ' · ' + mo.erledigt.length + ' abgearbeitet · ← wischen: nächster, → zurück'),
       h('button', { class: 'btn sec small', onclick: () => naechster(lid) }, 'Überspringen'),
       h('button', { class: 'btn sec small', onclick: () => { schreiben(null); location.hash = cfg.heimHash; } }, 'Beenden')));
   }

@@ -457,7 +457,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid #964F08;outline-offset
 
 /* ===== App-Optik am Handy ===== */
 .zurueck{display:none}
-.mehrblatt.kachel a.nav::before{content:"•";font-size:26px;line-height:1}
 @media(max-width:900px){
   .shell.kundeapp:not(.adminapp) .main>.top:first-child{position:sticky;top:0;z-index:30;background:var(--surface);margin:-12px -12px 10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:nowrap;align-items:center;gap:8px}
   .shell.kundeapp:not(.adminapp) .main>.top:first-child h1{flex:1 1 auto;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -466,42 +465,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid #964F08;outline-offset
   .mehrblatt.kachel .navliste,.mehrblatt.kachel .navliste[hidden]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 0 4px}
   .mehrblatt.kachel a.nav{position:relative;flex-direction:column;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;text-align:center;font-size:12.5px;line-height:1.25;overflow-wrap:anywhere;background:var(--tint);border:1px solid var(--tintline);border-radius:16px}
   .mehrblatt.kachel a.nav .badge{position:absolute;top:6px;right:8px}
+  .mehrblatt.kachel a.nav .sym{color:var(--link)}
+  .mehrblatt.kachel a.nav.on .sym{color:#fff}
   .mehrblatt.kachel .navkopf{padding-top:14px}
 }
-.mehrblatt.kachel a.nav[href="#willkommen"]::before{content:"👋" / ""}
-.mehrblatt.kachel a.nav[href="#heute"]::before{content:"🏠" / ""}
 .mehrblatt.kachel a.nav[href="#anfragen"]::before,.mehrblatt.kachel a.nav[href="#anrufe"]::before{content:"📞" / ""}
-.mehrblatt.kachel a.nav[href="#termine"]::before{content:"📅" / ""}
-.mehrblatt.kachel a.nav[href="#kalender"]::before{content:"🗓️" / ""}
-.mehrblatt.kachel a.nav[href="#stamm"]::before{content:"⭐" / ""}
-.mehrblatt.kachel a.nav[href="#bewertungen"]::before{content:"💬" / ""}
-.mehrblatt.kachel a.nav[href="#nachrichten"]::before{content:"✉️" / ""}
-.mehrblatt.kachel a.nav[href="#freigaben"]::before{content:"✅" / ""}
-.mehrblatt.kachel a.nav[href="#mailfreigabe"]::before{content:"📤" / ""}
-.mehrblatt.kachel a.nav[href="#uebersicht"]::before{content:"📊" / ""}
-.mehrblatt.kachel a.nav[href="#briefing"]::before{content:"📰" / ""}
-.mehrblatt.kachel a.nav[href="#auswertung"]::before{content:"📈" / ""}
-.mehrblatt.kachel a.nav[href="#berichte"]::before{content:"📄" / ""}
-.mehrblatt.kachel a.nav[href="#assistent"]::before{content:"🤖" / ""}
-.mehrblatt.kachel a.nav[href="#wissen"]::before{content:"📚" / ""}
-.mehrblatt.kachel a.nav[href="#website"]::before{content:"🌐" / ""}
-.mehrblatt.kachel a.nav[href="#einrichten"]::before{content:"🚀" / ""}
-.mehrblatt.kachel a.nav[href="#status"]::before{content:"🟢" / ""}
-.mehrblatt.kachel a.nav[href="#dienste"]::before{content:"🎟️" / ""}
-.mehrblatt.kachel a.nav[href="#shop"]::before{content:"🛒" / ""}
-.mehrblatt.kachel a.nav[href="#wochenangebote"]::before{content:"🏷️" / ""}
-.mehrblatt.kachel a.nav[href="#werbung"]::before{content:"📣" / ""}
-.mehrblatt.kachel a.nav[href="#automationen"]::before{content:"⚙️" / ""}
-.mehrblatt.kachel a.nav[href="#kontakte"]::before{content:"👥" / ""}
-.mehrblatt.kachel a.nav[href="#dokumente"]::before{content:"📑" / ""}
-.mehrblatt.kachel a.nav[href="#unterlagen"]::before{content:"📁" / ""}
-.mehrblatt.kachel a.nav[href="#belege"]::before{content:"💶" / ""}
-.mehrblatt.kachel a.nav[href="#avv"]::before{content:"🔒" / ""}
-.mehrblatt.kachel a.nav[href="#vertraege"]::before{content:"📝" / ""}
-.mehrblatt.kachel a.nav[href="#team"]::before{content:"🧑‍🤝‍🧑" / ""}
-.mehrblatt.kachel a.nav[href="#pakete"]::before{content:"📦" / ""}
-.mehrblatt.kachel a.nav[href="#hilfe"]::before{content:"❓" / ""}
-.mehrblatt.kachel a.nav[href="#einstellungen"]::before{content:"🔧" / ""}
 
 /* Abschnitte, die sich am Handy einzeln aufklappen (Formulare & Buchung) */
 .schnell{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -528,31 +496,7 @@ details.abschnitt>.abschnittinhalt{padding:0 16px 16px}
 @media(max-width:900px){
   .appleiste{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:30;background:var(--surface);margin:-12px -12px 10px;padding:8px 12px;border-bottom:1px solid var(--line);min-height:52px}
   .appleiste b{font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mehrblatt.kachel a.nav[href="#meintag"]::before{content:"🏠" / ""}
-  .mehrblatt.kachel a.nav[href="#kunden"]::before{content:"👥" / ""}
-  .mehrblatt.kachel a.nav[href="#onboarding"]::before{content:"🚀" / ""}
-  .mehrblatt.kachel a.nav[href="#zufriedenheit"]::before{content:"😊" / ""}
-  .mehrblatt.kachel a.nav[href="#neu"]::before{content:"➕" / ""}
-  .mehrblatt.kachel a.nav[href="#websites"]::before{content:"🌐" / ""}
-  .mehrblatt.kachel a.nav[href="#vertrieb"]::before{content:"🧑‍💼" / ""}
-  .mehrblatt.kachel a.nav[href="#leads"]::before{content:"☎️" / ""}
-  .mehrblatt.kachel a.nav[href="#pipeline"]::before{content:"🪜" / ""}
-  .mehrblatt.kachel a.nav[href="#funnel"]::before{content:"🎯" / ""}
-  .mehrblatt.kachel a.nav[href="#kennzahlen"]::before{content:"📈" / ""}
-  .mehrblatt.kachel a.nav[href="#preise"]::before{content:"🏷️" / ""}
-  .mehrblatt.kachel a.nav[href="#katalog"]::before{content:"📦" / ""}
-  .mehrblatt.kachel a.nav[href="#compliance"]::before{content:"⚖️" / ""}
-  .mehrblatt.kachel a.nav[href="#sla"]::before{content:"⏱️" / ""}
-  .mehrblatt.kachel a.nav[href="#geldimblick"]::before{content:"💶" / ""}
-  .mehrblatt.kachel a.nav[href="#datenpannen"]::before{content:"🚨" / ""}
-  .mehrblatt.kachel a.nav[href="#aufbewahrung"]::before{content:"🗄️" / ""}
-  .mehrblatt.kachel a.nav[href="#verzeichnis"]::before{content:"📒" / ""}
-  .mehrblatt.kachel a.nav[href="#berechtigungen"]::before{content:"🔑" / ""}
-  .mehrblatt.kachel a.nav[href="#dsgvo"]::before{content:"🔒" / ""}
-  .mehrblatt.kachel a.nav[href="#protokoll"]::before{content:"📜" / ""}
 }
-.mehrblatt.kachel a.nav[href="#aufgaben"]::before{content:"☑️" / ""}
-.mehrblatt.kachel a.nav[href="#postfach"]::before{content:"✉️" / ""}
 
 /* Admin am Desktop: Symbole im Seitenmenü */
 @media(min-width:901px){
@@ -870,4 +814,24 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
   .leadkopf>select{grid-column:1/-1;order:5}
   .leadkopf>.btn,.leadkopf>button{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px}
   .nurdesktop{display:none!important}
+}
+
+/* Symbole in Knöpfen und Reitern (statt Emojis) */
+.btn .sym,.tabs button .sym,.mikroknopf .sym,.fotoknopf .sym{vertical-align:-4px}
+.btn .sym,.tabs button .sym{margin-right:2px}
+
+/* ===== Handy: kompakter und ruhiger (App-Listenstil) ===== */
+.erklmehr{display:none}
+@media(max-width:900px){
+  /* Karten ohne Rahmen: weiße Flächen auf Creme wie gruppierte Listen; ein farbiger linker Rand (z. B. „nächster Anruf“) bleibt */
+  .main .card{border-top-color:transparent;border-right-color:transparent;border-bottom-color:transparent;box-shadow:none;border-radius:14px}
+  .main .card .card{background:transparent;border-color:transparent}
+  /* Erklärtexte: zwei Zeilen, „mehr“ klappt auf */
+  .erkl:not(.erklauf){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .erklmehr{display:inline-block;margin:-4px 0 6px -8px;padding:10px 8px;min-height:44px;border:0;background:none;color:var(--link);font:600 13px "Source Sans 3",sans-serif;cursor:pointer}
+  /* Pipeline-Trichter: schmalere Balken, engere Zeilen */
+  .tstufe{row-gap:2px}
+  .tname{font-size:13px;color:var(--mut)}
+  .tbalken{height:12px}
+  .dtrichter{gap:10px}
 }

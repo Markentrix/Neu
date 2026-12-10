@@ -1,6 +1,7 @@
 // Sprechen statt tippen: Diktierknopf für ein Textfeld und Zahlenvorschläge aus dem Gesagten.
 // Die Erkennung macht der Browser des Geräts (Google bzw. Apple); das Portal speichert keine Aufnahme, nur den Text, den die Person danach selbst prüft.
 import { h } from './common.js';
+import { mitSymbol } from './symbole.js';
 
 const SR = () => /** @type {any} */ (window).SpeechRecognition || /** @type {any} */ (window).webkitSpeechRecognition;
 export const sprechenGeht = () => !!SR();
@@ -19,8 +20,8 @@ export function zahlenAus(text) {
 export function sprechKnopf(feld, bei) {
   const R = SR(); if (!R) return '';
   let erk = null;
-  const knopf = h('button', { type: 'button', class: 'btn sec small mikroknopf', 'aria-pressed': 'false', 'aria-label': 'Antwort sprechen' }, '🎙 Sprechen');
-  const aus = () => { if (erk) { try { erk.stop(); } catch { /* schon beendet */ } erk = null; } knopf.setAttribute('aria-pressed', 'false'); knopf.textContent = '🎙 Sprechen'; knopf.classList.remove('an'); };
+  const knopf = h('button', { type: 'button', class: 'btn sec small mikroknopf', 'aria-pressed': 'false', 'aria-label': 'Antwort sprechen' }, mitSymbol('mikro', 'Sprechen'));
+  const aus = () => { if (erk) { try { erk.stop(); } catch { /* schon beendet */ } erk = null; } knopf.setAttribute('aria-pressed', 'false'); knopf.replaceChildren(...mitSymbol('mikro', 'Sprechen')); knopf.classList.remove('an'); };
   knopf.addEventListener('click', () => {
     if (erk) { aus(); return; }
     erk = new R(); erk.lang = 'de-DE'; erk.continuous = true; erk.interimResults = false;

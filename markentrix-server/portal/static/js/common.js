@@ -192,7 +192,7 @@ export const rechtFuss = () => h('div', { class: 'rechtfuss small muted' }, h('a
 
 // Kontaktergebnis zu einem Lead festhalten (Admin und Vertriebler): Schnellauswahl, Notiz, Wiedervorlage
 import { kontaktKarte } from './leadwerkzeuge.js';
-import { symbol } from './symbole.js';
+import { symbol, MENUE_SYMBOL } from './symbole.js';
 export * from './leadwerkzeuge.js';
 export * from './passkey.js';
 
@@ -356,6 +356,7 @@ export function nutzung(seite) {
  * @param {{ ist: (id: string) => boolean, umschalten: (id: string) => void }} [stern] optional: Favoriten per Stern
  */
 export function navGruppen(gruppen, aktiv, schluessel, stern) {
+  const kachelSymbole = /-mehr$/.test(schluessel);   // nur im Menüblatt am Handy: Symbol über dem Namen
   const lies = (k) => { try { return localStorage.getItem('mk-nav-' + schluessel + '-' + k); } catch { return null; } };
   return gruppen.filter(g => g[1].length).map(([titel, punkte, standard]) => {
     const enthaelt = punkte.some(p => p[0] === aktiv);
@@ -363,7 +364,7 @@ export function navGruppen(gruppen, aktiv, schluessel, stern) {
     let offen = enthaelt || (gemerkt === null ? standard !== false : gemerkt === '1');
     const summe = punkte.reduce((n, p) => n + (p[2] || 0), 0);
     const eintrag = (p) => {
-      const a = h('a', { class: 'nav' + (p[0] === aktiv ? ' on' : ''), href: '#' + p[0] }, p[1], p[2] ? h('span', { class: 'badge' }, p[2]) : '');
+      const a = h('a', { class: 'nav' + (p[0] === aktiv ? ' on' : ''), href: '#' + p[0] }, kachelSymbole ? symbol(MENUE_SYMBOL[p[0]] || 'punkt', 26) : '', p[1], p[2] ? h('span', { class: 'badge' }, p[2]) : '');
       if (!stern) return a;
       const an = stern.ist(p[0]);
       return h('div', { class: 'navzeile' }, a, h('button', { type: 'button', class: 'sternknopf' + (an ? ' an' : ''), 'aria-pressed': String(an), 'aria-label': p[1] + (an ? ' aus den Favoriten entfernen' : ' zu den Favoriten'), title: an ? 'Aus Favoriten entfernen' : 'Zu Favoriten', onclick: () => stern.umschalten(p[0]) }, an ? '★' : '☆'));
@@ -604,11 +605,11 @@ export function stapelTabellen() {
  * Feste Menüleiste unten am Handy (Admin und Partnerportal): bis zu vier wichtigste Seiten plus „Mehr“ mit dem ganzen Menü.
  * gruppen: [[Titel, [[id, Name, Zähler]], offen]] wie bei navGruppen; feste: Seiten-IDs in Wunschreihenfolge.
  */
-export function mobilLeiste({ aktiv, gruppen, feste, icons, kurz = {}, schluessel, extra = [], kachel = false }) {
+export function mobilLeiste({ aktiv, gruppen, feste, icons, kurz = {}, schluessel, extra = [] }) {
   const alle = gruppen.flatMap(g => g[1]), ids = alle.map(p => p[0]);
   const fest = feste.filter(i => ids.includes(i)).slice(0, 4), zahl = (i) => (alle.find(p => p[0] === i) || [])[2] || 0;
   const rest = ids.filter(i => !fest.includes(i)), mehrZahl = rest.reduce((n, i) => n + zahl(i), 0);
-  const mehr = () => dialog('Menü', h('div', { class: 'mehrblatt' + (kachel ? ' kachel' : '') }, navGruppen(gruppen.map(([titel, p]) => [titel, p, true]), aktiv, schluessel + '-mehr'), extra,
+  const mehr = () => dialog('Menü', h('div', { class: 'mehrblatt kachel' }, navGruppen(gruppen.map(([titel, p]) => [titel, p, true]), aktiv, schluessel + '-mehr'), extra,
     h('div', { class: 'brandzeile', style: 'margin-top:10px;flex-wrap:wrap;gap:8px' }, themeKnopf(), dichteKnopf(), gestenKnopf(), spracheKnopf()), h('button', { class: 'btn sec', style: 'width:100%;margin-top:10px', onclick: () => abmelden() }, 'Abmelden')));
   return h('nav', { class: 'tabbar', 'aria-label': 'Hauptmenü' },
     fest.map(id => h('a', { href: '#' + id, class: id === aktiv ? 'on' : '', 'aria-current': id === aktiv ? 'page' : null },

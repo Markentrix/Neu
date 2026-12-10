@@ -1,5 +1,6 @@
 // Terminbestätigung an einen Lead: vorgeschriebener Text per WhatsApp, SMS oder E-Mail (öffnet die jeweilige App; gesendet wird dort).
 import { h, api, melde, dialog } from './common.js';
+import { mitSymbol } from './symbole.js';
 
 /** Telefonnummer für wa.me (nur Ziffern, 0… wird zu 49…). */
 function nummer(telefon, plus) {
@@ -17,7 +18,7 @@ function nummer(telefon, plus) {
  */
 export function bestaetigungKnopf(basis, lid, l, termin, absender) {
   if (!termin) return '';
-  return h('button', { class: 'btn sec small', onclick: () => oeffnen(basis, lid, l, termin, absender) }, '✉ Bestätigung senden');
+  return h('button', { class: 'btn sec small', onclick: () => oeffnen(basis, lid, l, termin, absender) }, mitSymbol('nachrichten', 'Bestätigung senden'));
 }
 
 function oeffnen(basis, lid, l, termin, absender) {

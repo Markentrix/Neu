@@ -25,7 +25,7 @@ async def ui():
             ueber=await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2")
             chk(f"Kein seitliches Überlaufen ({w}px)",not ueber)
             if w==390:
-                await pg.click("#hilfeknopf"); await pg.click(".dlg button:has-text('Problem melden')"); await pg.wait_for_timeout(900)
+                await pg.click("#hilfeknopf" if w>900 else ".kopfhilfe"); await pg.click(".dlg button:has-text('Problem melden')"); await pg.wait_for_timeout(900)
                 import zlib,struct
                 def ch(t,d): return struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d)&0xffffffff)
                 raw=b"".join(b"\x00"+b"\x40\x80\xc0"*20 for _ in range(20))

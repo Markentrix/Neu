@@ -39,7 +39,7 @@ async def ui():
             sichtbar=await pg.locator(".kontaktkarte > .row").first.locator("button").all_inner_texts()
             chk(f"Drei häufige Ergebnisse stehen zuerst ({w}px)",len(sichtbar)==3 and any("nicht erreicht" in t for t in sichtbar) and any("Termin" in t for t in sichtbar),sichtbar)
             chk(f"Weitere Ergebnisse eingeklappt ({w}px)",await pg.locator(".kontaktkarte details summary:has-text('Weitere Ergebnisse')").count()==1)
-            await pg.click("button:has-text('💬 Nachricht')"); await pg.wait_for_selector(".dlg textarea",timeout=8000)
+            await pg.click("button:has-text('Nachricht')"); await pg.wait_for_selector(".dlg textarea",timeout=8000)
             await pg.click(".dlg button:has-text('Eigener Gruß')" if False else ".dlg .row button >> nth=0"); txt=await pg.input_value(".dlg textarea")
             chk(f"Baustein füllt Platzhalter ({w}px)","Guten Tag Frau Muster" in txt and "{" not in txt,txt)
             chk(f"WhatsApp-, Mail- und Kopier-Knopf ({w}px)",await pg.locator(".dlg a:has-text('WhatsApp')").count()==1 and await pg.locator(".dlg a:has-text('E-Mail')").count()==1 and await pg.locator(".dlg button:has-text('Kopieren')").count()==1)

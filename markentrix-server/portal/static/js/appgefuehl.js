@@ -1,10 +1,12 @@
 // App-Gefühl am Handy: Lang drücken auf Listeneinträge, gemerkte Position, Foto aufnehmen und Spracheingabe an Eingabefeldern.
 import { h, dialog, vibriere, toast } from './common.js';
+import { mitSymbol } from './symbole.js';
 import { tastatur } from './tastatur.js';
 import { wischRegeln } from './wischregeln.js';
 import { kartenListen } from './kartenliste.js';
 import { blaetter } from './blatt.js';
 import { mobilKopf } from './mobilkopf.js';
+import { kompakt } from './kompakt.js';
 import { passkeyAngebotSpaeter } from './passkeyangebot.js';
 
 const LANG = 'a.btn, button, a[href]';
@@ -78,9 +80,10 @@ export const spracheGeht = () => !!SR();
 
 function fotoKnopf(feld) {
   if (feld.dataset.kamera) return; feld.dataset.kamera = '1';
+  if (feld.hidden) return;                          // die Seite hat einen eigenen Knopf für dieses Feld
   const acc = (feld.accept || '').toLowerCase();
   if (acc && !/image|\.(jpe?g|png|webp)|\*\/\*/.test(acc)) return;
-  const knopf = h('button', { type: 'button', class: 'btn sec small fotoknopf' }, '📷 Foto aufnehmen');
+  const knopf = h('button', { type: 'button', class: 'btn sec small fotoknopf' }, mitSymbol('kamera', 'Foto aufnehmen'));
   knopf.addEventListener('click', () => {
     const k = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
     k.addEventListener('change', () => {
@@ -97,8 +100,8 @@ function mikroKnopf(feld) {
   if (feld.dataset.mikro) return; feld.dataset.mikro = '1';
   if (feld.readOnly || feld.disabled) return;
   let erk = null;
-  const knopf = h('button', { type: 'button', class: 'btn sec small mikroknopf', 'aria-pressed': 'false', 'aria-label': 'Spracheingabe starten' }, '🎙 Sprechen');
-  const aus = () => { if (erk) { try { erk.stop(); } catch { /* schon beendet */ } erk = null; } knopf.setAttribute('aria-pressed', 'false'); knopf.textContent = '🎙 Sprechen'; knopf.classList.remove('an'); };
+  const knopf = h('button', { type: 'button', class: 'btn sec small mikroknopf', 'aria-pressed': 'false', 'aria-label': 'Spracheingabe starten' }, mitSymbol('mikro', 'Sprechen'));
+  const aus = () => { if (erk) { try { erk.stop(); } catch { /* schon beendet */ } erk = null; } knopf.setAttribute('aria-pressed', 'false'); knopf.replaceChildren(...mitSymbol('mikro', 'Sprechen')); knopf.classList.remove('an'); };
   knopf.addEventListener('click', () => {
     if (erk) { aus(); return; }
     const R = SR(); if (!R) return;
@@ -167,7 +170,7 @@ function kontaktMenue() {
       z = null; gerade = Date.now(); vibriere(20);
       const d = dialog(tel ? 'Telefon' : 'E-Mail', h('div', { class: 'langmenue' },
         h('p', { class: 'muted small' }, wert),
-        h('a', { class: 'btn', href, onclick: () => { gerade = 0; d.zu(); } }, tel ? '📞 Anrufen' : '✉ Mail schreiben'),
+        h('a', { class: 'btn', href, onclick: () => { gerade = 0; d.zu(); } }, tel ? mitSymbol('anrufe', 'Anrufen') : mitSymbol('nachrichten', 'Mail schreiben')),
         tel ? h('a', { class: 'btn sec', href: 'https://wa.me/' + nummerWa(wert), target: '_blank', rel: 'noopener', onclick: () => { gerade = 0; d.zu(); } }, '💬 WhatsApp') : '',
         h('button', { type: 'button', class: 'btn sec', onclick: () => { gerade = 0; d.zu(); kopieren(wert); } }, 'Kopieren')));
     }, 550) };
@@ -216,5 +219,5 @@ function gestenAutomatisch() {
 export function appGefuehl() {
   if (typeof document === 'undefined') return;
   meldungsSprung();
-  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter(); bildschirmWach(); kontaktMenue(); gestenAutomatisch(); mobilKopf();
+  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter(); bildschirmWach(); kontaktMenue(); gestenAutomatisch(); mobilKopf(); kompakt();
 }
