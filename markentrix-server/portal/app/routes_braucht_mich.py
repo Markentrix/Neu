@@ -82,8 +82,8 @@ def kunde_naechster_schritt(kid: str, user: dict = Depends(require_admin)):
         f = cur.fetchone()
         if f:
             return {"schritt": {"art": "freigabe", "titel": f"Freigabe „{f['titel']}“ wartet seit {f['tage']} Tagen", "text": "Beim Kunden nachfragen, damit es weitergeht.", "link": "#freigaben", "knopf": "Freigaben ansehen"}}
-        cur.execute("SELECT count(*) AS n FROM onboarding_punkte WHERE kunden_id=%s AND NOT erledigt", (kid,))
-        n = cur.fetchone()["n"]
+        from .onboarding import offene
+        n = len(offene(cur, kid))
         if k["status"] == "onboarding" and n:
             return {"schritt": {"art": "onboarding", "titel": f"Onboarding: {n} Punkt{'e' if n != 1 else ''} offen", "text": "Die offenen Punkte im Abschnitt „Onboarding“ weiter unten abarbeiten.", "link": "#onboarding", "knopf": "Onboarding-Übersicht"}}
         if any(str(x["id"]) == str(kid) for x in fehlende(cur)):

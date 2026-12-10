@@ -81,6 +81,33 @@ def auto_erkannt(cur, kid) -> set:
     return erkannt
 
 
+def offene(cur, kid) -> list:
+    """Codes der Punkte, die wirklich noch offen sind (weder abgehakt noch vom System erkannt). Nur lesen, schreibt nichts."""
+    erkannt = auto_erkannt(cur, kid)
+    auto = {c: a for c, _t, _h, _s, _m, a in VORLAGE if a}
+    cur.execute("SELECT code FROM onboarding_punkte WHERE kunden_id=%s AND NOT erledigt", (kid,))
+    return [r["code"] for r in cur.fetchall() if not (auto.get(r["code"]) and auto[r["code"]] in erkannt)]
+
+
+def abgleichen(cur, kid=None) -> int:
+    """Hakt Onboarding-Punkte ab, die das System selbst als erledigt erkennt (z. B. „DNS zeigt auf den Server“, wenn die Live-Website erreichbar ist).
+    Ohne das bleiben sie in der Datenbank offen, obwohl die Oberfläche sie als fertig zeigt, und Jobs (Erinnerungsmails, Stillstands-Aufgaben) melden sie fälschlich als offen."""
+    if kid:
+        ids = [kid]
+    else:
+        cur.execute("SELECT id FROM kunden WHERE status = 'onboarding'")
+        ids = [r["id"] for r in cur.fetchall()]
+    auto = {c: a for c, _t, _h, _s, _m, a in VORLAGE if a}
+    n = 0
+    for k in ids:
+        erkannt = auto_erkannt(cur, k)
+        codes = [c for c, a in auto.items() if a in erkannt]
+        if codes:
+            cur.execute("UPDATE onboarding_punkte SET erledigt = true, erledigt_am = coalesce(erledigt_am, now()) WHERE kunden_id = %s AND NOT erledigt AND code = ANY(%s)", (k, codes))
+            n += cur.rowcount
+    return n
+
+
 def lesen(cur, kid) -> list:
     anlegen(cur, kid)
     erkannt = auto_erkannt(cur, kid)

@@ -6,6 +6,7 @@ from psycopg import errors
 from pydantic import BaseModel, Field
 
 from . import mailer
+from . import onboarding as onb_modul
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger, nicht_gefunden, ticket_anlegen
 from .security import audit, require_admin, require_inhaber, require_kunde
@@ -232,8 +233,8 @@ def heute(user: dict = Depends(require_admin)):
                        WHERE f.status = 'wartet' AND f.veroeffentlichung_am IS NOT NULL AND f.veroeffentlichung_am <= current_date + 2 ORDER BY f.veroeffentlichung_am LIMIT 6""")
         freigaben_termin = cur.fetchall()
         cur.execute("""SELECT k.id, k.firma FROM kunden k WHERE k.status = 'onboarding' AND k.erstellt_am < now() - interval '5 days'
-                       AND EXISTS (SELECT 1 FROM onboarding_punkte p WHERE p.kunden_id = k.id AND NOT p.erledigt) ORDER BY k.erstellt_am LIMIT 6""")
-        onboarding = cur.fetchall()
+                       AND EXISTS (SELECT 1 FROM onboarding_punkte p WHERE p.kunden_id = k.id AND NOT p.erledigt) ORDER BY k.erstellt_am LIMIT 40""")
+        onboarding = [k for k in cur.fetchall() if onb_modul.offene(cur, k["id"])][:6]   # nur, was wirklich noch offen ist (System-erkannte Punkte zählen als erledigt)
         cur.execute("""SELECT b.id, b.nummer, k.firma, k.id AS kunden_id FROM belege b JOIN kunden k ON k.id = b.kunden_id
                        WHERE b.art = 'rechnung' AND b.status IN ('gestellt','versendet') AND b.faellig_am < current_date AND b.nummer IS NOT NULL ORDER BY b.faellig_am LIMIT 6""")
         rechnungen = cur.fetchall()

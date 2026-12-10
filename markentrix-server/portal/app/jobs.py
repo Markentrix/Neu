@@ -5,7 +5,7 @@ import threading
 import time
 from datetime import date, datetime, timezone
 
-from . import abo, alarme, datenpanne, vertretung, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
+from . import onboarding, abo, alarme, datenpanne, vertretung, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
 from .db import tx
 from .jobs_basis import _lauf_lokal, _marker, log
 from .jobs_vertrieb import anruf_pushes, funnel_folgemails, lead_folgemails, provisionsvorschau, vertrag_erinnern, vertrieb_erinnern
@@ -490,6 +490,7 @@ def aufgaben_automatisch(cfg):
     ]
     neu, erinnern, onb = [], [], []
     with tx("system") as cur:
+        onboarding.abgleichen(cur)   # erst den echten Stand übernehmen, danach entscheiden alle Regeln und Erinnerungen
         for sql_text in regeln:
             cur.execute(sql_text)
             gefunden = cur.fetchall()
@@ -513,8 +514,7 @@ def aufgaben_automatisch(cfg):
                          AND (k.onboarding_erinnert_am IS NULL OR k.onboarding_erinnert_am < now() - interval '7 days') LIMIT 30""")
         for k in cur.fetchall():
             offen = (["das Briefing ausfüllen"] if k["briefing_offen"] else []) + (["den Vertrag zur Auftragsverarbeitung bestätigen"] if k["avv_offen"] else [])
-            cur.execute("SELECT code FROM onboarding_punkte WHERE kunden_id = %s AND NOT erledigt AND code IN ('branding','konten','dns')", (k["id"],))
-            codes = {r["code"] for r in cur.fetchall()}
+            codes = {c for c in onboarding.offene(cur, k["id"]) if c in ("branding", "konten", "dns")}   # echter Stand, nicht nur das gespeicherte Häkchen
             offen += (["Ihr Logo und Fotos hochladen"] if "branding" in codes else []) + (["uns die Zugänge zu Ihren Konten (z. B. Google-Profil) senden"] if "konten" in codes else []) + (["die Domain auf unseren Server umstellen (wir erklären Ihnen im Portal, wie)"] if "dns" in codes else [])
             if not offen:
                 continue

@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 63 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 259 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 260 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -262,7 +262,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `gobd` | 2 | 96 | `routes_gobd` |
 | `kundenstimmen` | 2 | 128 | `main` |
 | `kundenwerkzeuge` | 2 | 32 | `routes_kundenwerkzeuge` |
-| `onboarding` | 2 | 135 | `aufgabendetail`, `demo`, `routes_admin`, `routes_diagramme` und 4 weitere |
+| `onboarding` | 2 | 162 | `aufgabendetail`, `demo`, `jobs`, `routes_admin` und 7 weitere |
 | `partnersatz` | 2 | 67 | `main` |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
@@ -273,7 +273,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `wartung` | 2 | 72 | `main` |
 | `routes_ablaeufe` | 3 | 111 | `jobs`, `main` |
 | `routes_abnahme` | 3 | 221 | `main` |
-| `routes_aufgaben` | 3 | 261 | `main`, `routes_admin` |
+| `routes_aufgaben` | 3 | 262 | `main`, `routes_admin` |
 | `routes_briefing` | 3 | 181 | `main` |
 | `routes_datenpanne` | 3 | 159 | `main` |
 | `routes_diagramme` | 3 | 131 | `main` |
