@@ -2690,3 +2690,11 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 /* Erster Abschnitt unter der Kopfzeile am Rechner: weniger Leerraum über dem Brotkrumenpfad (10.12.2026) */
 @media (min-width:901px){main>section.sec:first-of-type:not(.hero){padding-top:clamp(40px,3vw,64px)}}
 .hero-proof+p{margin-top:16px}
+
+/* Seiten, deren Überschrift und Einleitung in einem .sec-head stehen: am Handy ebenfalls Überschrift, Beweis, Formular, dann Text (10.12.2026) */
+@media (max-width:900px){
+  .grid--split:has(.hero-rr)>div:first-child>.sec-head{display:contents}
+  .grid--split:has(.hero-rr)>div:first-child>.sec-head>*{order:5}
+  .grid--split:has(.hero-rr)>div:first-child>.sec-head>.eyebrow{order:1}
+  .grid--split:has(.hero-rr)>div:first-child>.sec-head>h1{order:2}
+}

@@ -1043,3 +1043,10 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Geprüft:** Build; Gate 0 Fehler; axe 91 Seiten 0 auffällig; Website-Check und Formulare ohne neue Fehler; Bildschirmfotos der Kopfbereiche nachher angesehen.
 - **Nicht geprüft:** alle 94 Seiten einzeln mit Augen; echte Geräte. Bekannt, nicht geändert: Auf `/mittelstand` liegt das Rückruf-Formular am Handy unter Text und Knöpfen (nicht über dem Falz); Kopf der Startseite am Rechner ist textlastig (Überschrift, Unterzeile, zwei Absätze, zwei Knöpfe).
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (10.12.2026, Rückruf-Formular auf zehn Seiten nach oben gezogen):**
+- **Anlass:** Christian fragte, ob das Rückruf-Formular unter Text und Knöpfen (am Handy) besser stehen kann. Messung über alle Seiten mit Schnellanfrage (390 px): bei zehn Seiten (u. a. `/mittelstand`, `/leistungen/anfragen-system`, vier `ki-marketing-*`, `seo-celle`, `seo-braunschweig`, `geo-marketing`, `ki-checkliste`) begann das Formular erst bei 660 bis 740 px (bei `/ki-checkliste` 480 px), weil Überschrift und Einleitung in einem gemeinsamen Block stehen.
+- **Geändert:** CSS: dieser Block wird am Handy aufgelöst, Reihenfolge Überschrift, Vertrauenszeile, Formular, Text, Knöpfe. `/mittelstand` erhält zusätzlich die Vertrauenszeile (Foto, 11 Google-Bewertungen Stand November 2026, 3 Referenzen). Am Rechner unverändert. Formular beginnt jetzt bei allen 47 Seiten zwischen 247 und 355 px.
+- **Geprüft:** Build; Gate 0 Fehler; axe 91 Seiten 0 auffällig; Formulare ohne neue Fehler; Bildschirmfoto `/mittelstand` am Handy angesehen (Formular direkt unter der Vertrauenszeile).
+- **Nicht geprüft:** jede der zehn Seiten einzeln mit Augen; echte Geräte; ob die Umordnung mehr Anfragen bringt.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
