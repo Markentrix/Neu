@@ -834,3 +834,28 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
   .tbalken{height:12px}
   .dtrichter{gap:10px}
 }
+
+/* ===== Handy: aufgeräumte Listen und Karten (Rückmeldung vom echten Gerät) ===== */
+@media(max-width:900px){
+  /* kein Rand-Rest links an normalen Karten; Akzent-Karten (hero, top3karte) behalten ihren Streifen */
+  .main .card:not(.hero):not(.top3karte){border-left-color:transparent}
+  /* Kunden-, Lead- und Rechnungslisten: Name über die volle Breite, darunter Nr. und Kennzahl, darunter die Abzeichen */
+  table.stapel.kompakt tbody tr{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"av t t" "av u r" "av s s";row-gap:4px;align-items:start}
+  table.stapel.kompakt tbody tr::before{grid-row:1 / span 3;align-self:start}
+  table.stapel.kompakt td[data-rolle=titel]{white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:normal;line-height:1.3}
+  table.stapel.kompakt td[data-rolle=status]{justify-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  table.stapel.kompakt td[data-rolle=unter],table.stapel.kompakt td[data-rolle=rechts]{align-self:center}
+  /* Zeilen in Karten: flache Listenzeilen mit Trennlinie statt Kasten in Kasten */
+  .main .card .heutezeile{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;margin:0;background:transparent;box-shadow:none}
+  .main .card .heutezeile:first-of-type{border-top:0}
+  .ampel{gap:0}
+  .ampel .ap{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;background:transparent;align-items:flex-start}
+  .ampel .ap:last-child{border-bottom:0}
+  .ampel .ap .lampe{margin-top:5px}
+  /* „Was braucht heute mich?“: Einzug nur, wenn die Zeile wirklich einen Punkt davor hat */
+  .prio li:not(:has(>.punkt))>.pill,.prio li:not(:has(>.punkt))>.pt+.btn,.prio li:not(:has(>.punkt))>.pt+button,.prio li:not(:has(>.punkt))>.pt+a{margin-left:0}
+  /* Hinweisleiste (Zwei-Faktor): Link nicht mitten im Wort brechen, Schließen-Knopf tippgroß */
+  .zfhinweis{align-items:flex-start!important}
+  .zfhinweis a{white-space:nowrap}
+  .zfhinweis button{min-width:44px;min-height:44px;padding:0;flex:none}
+}

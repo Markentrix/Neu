@@ -76,6 +76,14 @@ async def ui():
         chk("Admin-Lead: großer Anruf-Knopf mit Symbol, „← Liste“ am Handy ausgeblendet, keine Emojis im Kopf",r and r["tel"] and r["breit"]>300 and r["liste"] and not r["emoji"],r)
         chk("Admin-Lead: Kopfzeile höchstens 230 px hoch (vorher viele Knopfzeilen)",r and r["hoch"]<=230,r)
         chk("Admin-Lead: kein seitliches Überlaufen",not await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"))
+        await pg.evaluate("fetch('/api/admin/kunden',{method:'POST',headers:{'X-MK':'1','Content-Type':'application/json'},body:JSON.stringify({firma:'Lohnunternehmen Linneweh '+Date.now(),ansprechpartner:'Tina',email:'lk'+Date.now()+'@k.de',telefon:'0511',strasse:'Weg 1',plz:'29221',ort:'Celle',paket_code:'KI_ONE'})})")
+        await pg.evaluate("location.hash='#kunden'"); await pg.wait_for_timeout(2500)
+        r=await pg.evaluate("""(()=>{const t=document.querySelector('table.kompakt td[data-rolle=titel]');const c=document.querySelector('.main .card:not(.hero)');if(!t)return null;const s=getComputedStyle(c);
+          return {breit:Math.round(t.getBoundingClientRect().width),links:s.borderLeftColor,zeilen:Math.round(t.getBoundingClientRect().height/parseFloat(getComputedStyle(t).lineHeight))}})()""")
+        chk("Kundenliste: Name hat die volle Breite (kein Umbruch mitten im Wort), Karte ohne Rand-Rest",r and r["breit"]>200 and r["links"] in ("rgba(0, 0, 0, 0)","transparent"),r)
+        await pg.evaluate("location.hash='#meintag'"); await pg.wait_for_timeout(2000)
+        r=await pg.evaluate("(()=>{const a=document.querySelector('.ampel .ap');return a?{r:getComputedStyle(a).borderTopWidth,lb:getComputedStyle(a).borderBottomWidth}:null})()")
+        chk("Mein Tag: Betriebs-Status als flache Zeilen (ohne Kasten)",r and r["r"]=="0px",r)
         chk("Keine JavaScript-Fehler (Admin)",not fe,fe)
         await br.close()
         # Rechner: nichts davon
