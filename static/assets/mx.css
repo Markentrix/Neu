@@ -2681,3 +2681,12 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
   .hero-rr>p.muted{font-size:.875rem;margin-bottom:0}
   .hero-rr .check{font-size:.8125rem;line-height:1.4}
 }
+
+/* Vertrauenszeile im Kopf: Text als Fließtext neben dem Foto, nicht als Spalten (10.12.2026) */
+.hero-proof{flex-wrap:nowrap}
+.hero-proof>span{display:block;flex:1 1 auto;min-width:0}
+.hero-proof>.proof-face{flex:none}
+
+/* Erster Abschnitt unter der Kopfzeile am Rechner: weniger Leerraum über dem Brotkrumenpfad (10.12.2026) */
+@media (min-width:901px){main>section.sec:first-of-type:not(.hero){padding-top:clamp(40px,3vw,64px)}}
+.hero-proof+p{margin-top:16px}
