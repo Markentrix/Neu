@@ -114,7 +114,7 @@ async def ui():
             await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*")
             await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
             ZL=LEADS[w]; await pg.goto(B+f"/admin#lead/{ZL}"); await pg.reload(); await pg.wait_for_timeout(1500)
-            await pg.click("main >> text='Gespräch'"); await pg.wait_for_selector("text=Bisherige Wechsel",timeout=10000)
+            await pg.wait_for_selector(".ablaufleiste",timeout=10000); await pg.locator(".ablaufleiste button").nth(1).click(); await pg.wait_for_timeout(1500); await pg.evaluate("document.querySelectorAll('.ablauffeld details').forEach(d=>d.open=true)"); await pg.wait_for_selector("text=Bisherige Wechsel",timeout=10000)
             chk(f"Admin-Lead zeigt den Wechselverlauf ({w}px)",await pg.locator("li:has-text('xcloserA Test: abgelehnt (krank)')").count()==1)
             chk(f"Knopf „Zurück an xcloserA Test“ ({w}px)",await pg.locator("button:has-text('Zurück an xcloserA Test')").count()==1)
             chk(f"Kein seitliches Überlaufen ({w}px)",not await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"))

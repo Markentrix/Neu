@@ -28,7 +28,7 @@ export function ablauf(lid, fabrik) {
     if (!schritte.some(s => s.k === k)) return;
     aktiv = k; merken(lid, k, fertig);
     const i = schritte.findIndex(s => s.k === k), s = schritte[i];
-    leiste.replaceChildren(...schritte.map((x, j) => h('li', {}, h('button', { type: 'button', class: (x.k === k ? 'on ' : '') + (fertig.has(x.k) ? 'fertig' : ''), 'aria-current': x.k === k ? 'step' : 'false', onclick: () => gehe(x.k) },
+    leiste.replaceChildren(...schritte.map((x, j) => h('li', {}, h('button', { type: 'button', class: (x.k === k ? 'on ' : '') + (fertig.has(x.k) ? 'fertig' : ''), 'aria-label': (j + 1) + '. ' + x.titel + (fertig.has(x.k) && x.k !== k ? ' (erledigt)' : ''), 'aria-current': x.k === k ? 'step' : 'false', onclick: () => gehe(x.k) },
       h('span', { class: 'nr', 'aria-hidden': 'true' }, fertig.has(x.k) && x.k !== k ? '✓' : String(j + 1)), h('span', { class: 'txt' }, x.titel)))));
     if (!gebaut[k]) gebaut[k] = s.bauen();
     feld.replaceChildren(s.hinweis ? h('p', { class: 'small muted', style: 'margin:0' }, s.hinweis) : '', gebaut[k]);

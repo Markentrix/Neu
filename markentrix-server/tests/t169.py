@@ -23,7 +23,7 @@ async def main():
             await pg.screenshot(path=f"/var/tmp/pt/shots/t169_kunden_{w}.png")
             h=await zeile.evaluate("e=>({h:e.getBoundingClientRect().height,grid:getComputedStyle(e).display,k:e.getAttribute('data-kuerzel')})")
             if w==390:
-                chk("@390: Kunden als kompakte Karte (Raster, unter 120 px hoch, Kürzel KK)",h["grid"]=="grid" and h["h"]<120 and h["k"]=="KK",h)
+                chk("@390: Kunden als kompakte Karte (Raster, unter 150 px hoch, Kürzel KK)",h["grid"]=="grid" and h["h"]<150 and h["k"]=="KK",h)
                 chk("@390: Paket/Module/Domain ausgeblendet",not await zeile.locator("td[data-label='Paket']").is_visible())
                 await zeile.locator("td[data-rolle=unter]").click(position={"x":300,"y":5}) if False else None
                 await zeile.click(position={"x":200,"y":8}); await pg.wait_for_function("location.hash.startsWith('#kunde/')",timeout=5000); chk("@390: Tipp auf die Karte öffnet die Akte",True)

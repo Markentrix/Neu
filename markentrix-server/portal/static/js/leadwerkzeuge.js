@@ -98,7 +98,7 @@ export function leadDatenAnsicht(l, zusatz = []) {
     : art === 'mail' ? h('a', { href: 'mailto:' + w }, w)
       : art === 'web' ? h('a', { href: /^https?:/.test(w) ? w : 'https://' + w, target: '_blank', rel: 'noopener' }, String(w).replace(/^https?:\/\//, '').replace(/\/$/, '')) : String(w);
   const lang = l.notiz && l.notiz.length > 140;
-  return h('div', {}, felder.length ? h('div', { class: 'form2' }, felder.map(f => h('div', {}, h('div', { class: 'small muted' }, f[0]), h('div', {}, wert(f))))) : h('p', { class: 'muted' }, 'Noch keine Kontaktdaten. Mit „Daten bearbeiten“ ergänzen.'),
+  return h('div', {}, felder.length ? h('div', { class: 'form2 leaddaten' }, felder.map(f => h('div', {}, h('div', { class: 'small muted' }, f[0]), h('div', {}, wert(f))))) : h('p', { class: 'muted' }, 'Noch keine Kontaktdaten. Mit „Daten bearbeiten“ ergänzen.'),
     l.notiz ? (lang ? h('details', { class: 'leadnotiz' }, h('summary', { class: 'small muted' }, 'Notiz: ' + l.notiz.slice(0, 90) + ' …'), h('p', { class: 'muted' }, l.notiz)) : h('p', { class: 'muted leadnotiz' }, l.notiz)) : '');
 }
 

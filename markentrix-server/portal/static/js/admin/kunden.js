@@ -4,6 +4,7 @@ import { belegeKarte } from './belege.js';
 import { planVertragKnoepfe, vertragText } from './planvertrag.js';
 import { abnahmeKarte } from './abnahme.js';
 import { V, abschnitte, auswahl, fehler, feld, filterKarte, fmtEuro, knopf, kopf, leerzu, mailHinweis, paketListe, pill, select, sicher, tabelle, zeige } from './kern.js';
+import { mitSymbol } from '../symbole.js';
 import { erklaerungBox } from './fehlerhilfe.js';
 import { naechsterSchrittKarte } from './kundenschritt.js';
 import { DATEN_TABS, STATI, freigabenKundeKarte, nachrichtenKundeKarte, unterlagenKarte } from './postfach.js';
@@ -551,9 +552,18 @@ export async function kundeDetail(kid) {
     } catch (x) { melde(mdaten, x.message); }
   }
 
+  const paket = paketListe.find(p => p.code === k.paket_code), partner = partnerListe.find(p => p.id === k.vertriebspartner_id), aktivM = d.module.filter(x => x.aktiv).length;
+  const tel = k.telefon ? 'tel:' + String(k.telefon).replace(/[^+\d]/g, '') : '';
+  const uebersicht = h('div', { class: 'card kundenuebersicht' },
+    h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('div', { class: 'grow' }, h('b', {}, k.ansprechpartner || 'Kein Ansprechpartner'), h('div', { class: 'small muted' }, [k.ort, k.branche].filter(Boolean).join(' · '))),
+      tel ? h('a', { class: 'btn small', href: tel }, mitSymbol('anrufe', 'Anrufen', 16)) : '', k.email ? h('a', { class: 'btn sec small', href: 'mailto:' + k.email }, mitSymbol('nachrichten', 'E-Mail', 16)) : ''),
+    h('div', { class: 'form2 leaddaten' }, [['Paket', paket ? paket.name : '–'], ['Domain', k.domain || '–'], ['Vertriebler', partner ? partner.name : '–'], ['Module', aktivM + ' von ' + d.module.length + ' aktiv'], ['Buchungen', d.buchungen.filter(x => x.status === 'aktiv').length + ' aktiv'], ['Zugänge', String(d.benutzer.length)]].map(([t, v]) => h('div', {}, h('div', { class: 'small muted' }, t), h('div', {}, v)))));
+  const kk = kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), ansichtKnopf({ kunden_id: kid }, '👁 Ansehen als Kunde'), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden'));
+  kk.classList.add('kundenkopf');
   return abschnitte(h('div', { class: 'stack' },
-    kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), ansichtKnopf({ kunden_id: kid }, '👁 Ansehen als Kunde'), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden')),
+    kk,
     await sicher(() => naechsterSchrittKarte(kid)),
+    uebersicht,
     await websiteProblemKarte(kid),
     await zeitachseKarte(kid),
     await sicher(() => kundenUebergabeKarte(kid)),
@@ -601,6 +611,6 @@ export async function kundeDetail(kid) {
     leistungsKarte(kid),
     aufgabenpaketKarte(kid),
     h('div', { class: 'card' }, h('h2', {}, 'Daten des Kunden'), tabs, mdaten)),
-    [['👤', 'Stammdaten', 'Stammdaten'], ['🧩', 'Module', 'Module des Kunden'], ['🔑', 'Portal-Zugang', 'Portal-Zugang'], ['📅', 'Buchungen', 'Buchungen'], ['🌐', 'Websites', 'Websites'], ['📑', 'Dokumente', 'Dokumente'], ['🛠️', 'Website-Dienste', 'Website-Dienste'], ['🕘', 'Historie', 'Änderungshistorie']], /^Stammdaten/);
+    [['person', 'Stammdaten', 'Stammdaten'], ['paket', 'Module', 'Module des Kunden'], ['schluessel', 'Portal-Zugang', 'Portal-Zugang'], ['termine', 'Buchungen', 'Buchungen'], ['globus', 'Websites', 'Websites'], ['dokument', 'Dokumente', 'Dokumente'], ['zahnrad', 'Website-Dienste', 'Website-Dienste'], ['uhr', 'Historie', 'Änderungshistorie']], /^Stammdaten/);
 }
 

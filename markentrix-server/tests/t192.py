@@ -23,7 +23,7 @@ async def lauf(br,w,h):
         open("/tmp/t192.sql","w").write("update leads set skript=$j$"+json.dumps(skript,ensure_ascii=False)+"$j$::jsonb, skript_am=now() where id='"+lid+"';")
         subprocess.run(["chmod","644","/tmp/t192.sql"]); subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -f /tmp/t192.sql"],capture_output=True,text=True)
         chk(f"{w}px {art}: Entwurf gespeichert",sql(f"select skript is not null from leads where id='{lid}'")=="t")
-        await pg.goto(B+"/admin#lead/"+lid); await pg.wait_for_selector("button:text-is('Gespräch')",timeout=8000); await pg.click("button:text-is('Gespräch')"); await pg.wait_for_selector("h2:text('Gesprächsleitfaden (KI-Entwurf)')",timeout=8000)
+        await pg.goto(B+"/admin#lead/"+lid); await pg.wait_for_selector(".ablaufleiste",timeout=8000); await pg.locator(".ablaufleiste button").nth(1).click(); await pg.wait_for_timeout(1500); await pg.evaluate("document.querySelectorAll('.ablauffeld details').forEach(d=>d.open=true)"); await pg.wait_for_selector("h2:text('Gesprächsleitfaden (KI-Entwurf)')",timeout=8000)
         await pg.wait_for_function("!document.querySelector('.main.laedt')",timeout=8000); await pg.wait_for_timeout(600)
         t=await pg.inner_text("main")
         chk(f"{w}px {art}: kein „[object“ im Text","[object" not in t,t[:300])

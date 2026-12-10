@@ -778,7 +778,7 @@ export function abschnitte(wurzel, schnell = [], offen = null) {
     liste.push({ titel, det }); k.replaceWith(det);
   });
   const kacheln = schnell.map(([ic, text, t]) => ({ ic, text, ziel: liste.find(x => x.titel.startsWith(t)) })).filter(x => x.ziel).map(({ ic, text, ziel }) =>
-    h('button', { type: 'button', onclick: () => { if (!ziel) return; ziel.det.open = true; ziel.det.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, h('span', { 'aria-hidden': 'true' }, ic), text));
+    h('button', { type: 'button', onclick: () => { if (!ziel) return; ziel.det.open = true; ziel.det.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, h('span', { 'aria-hidden': 'true' }, /^[a-z]+$/.test(ic) ? symbol(ic, 20) : ic), text));
   if (kacheln.length) wurzel.children[0].after(h('div', { class: 'schnell' }, kacheln));
   return wurzel;
 }

@@ -859,3 +859,32 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
   .zfhinweis a{white-space:nowrap}
   .zfhinweis button{min-width:44px;min-height:44px;padding:0;flex:none}
 }
+
+/* Lead/Kunde: ruhige Datenzeilen, Übersicht, Ablauf am Handy */
+.leaddaten{display:block}
+.leaddaten>div{display:grid;grid-template-columns:minmax(90px,34%) 1fr;gap:4px 12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.leaddaten>div:first-child{border-top:0}
+.leaddaten>div>div{margin:0;min-width:0;overflow-wrap:anywhere}
+.leadfakten{margin:-4px 0 0}
+@media (max-width:900px){
+  .leadfakten:empty{display:none}
+  .ablaufleiste{top:0;padding:6px 0;margin:0 0 6px}
+  .kundenuebersicht .row{align-items:center}
+  .main .card>.row>h2.grow{margin:0}
+  .main .card>.row{gap:8px;flex-wrap:wrap}
+}
+
+/* Lead/Kunde am Handy: Firmenname sichtbar, Statusfelder nebeneinander, Abschnitte als Chip-Leiste */
+@media (max-width:700px){
+  .adminapp .main .top.leadkopf>h1,.adminapp .main .top.kundenkopf>h1{position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+  .adminapp .main .top.leadkopf:not(:has(> :not(h1))),.adminapp .main .top.kundenkopf:not(:has(> :not(h1))){height:auto;min-height:0}
+  .leadkopf>select:nth-of-type(1){grid-column:span 2}
+  .leadkopf>select:nth-of-type(2){grid-column:span 1}
+  .kundenkopf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .kundenkopf>h1{flex:1 1 100%}
+  .kundenkopf>select{flex:1 1 auto;width:auto}
+  .schnell{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+  .schnell button{flex:none;flex-direction:row;min-height:44px;padding:8px 14px;border-radius:999px;gap:8px;scroll-snap-align:start;white-space:nowrap}
+  .schnell button span{display:inline-flex;font-size:inherit}
+}
+@media (max-width:700px){.kundenuebersicht>.row>.grow{flex:1 1 100%}.kundenuebersicht>.row>.btn{flex:1 1 0}}
