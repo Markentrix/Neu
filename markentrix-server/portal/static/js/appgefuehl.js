@@ -1,5 +1,5 @@
 // App-Gefühl am Handy: Lang drücken auf Listeneinträge, gemerkte Position, Foto aufnehmen und Spracheingabe an Eingabefeldern.
-import { h, dialog, vibriere } from './common.js';
+import { h, dialog, vibriere, toast } from './common.js';
 import { tastatur } from './tastatur.js';
 import { wischRegeln } from './wischregeln.js';
 import { kartenListen } from './kartenliste.js';
@@ -131,8 +131,54 @@ function meldungsSprung() {
   });
 }
 
+// ---------------------------------------------------------------- Display bleibt im Anruf-Modus an
+/** Solange der Anruf-Modus läuft und ein Lead offen ist, geht der Bildschirm nicht aus (nur wo der Browser das kann). */
+function bildschirmWach() {
+  const wl = /** @type {any} */ (navigator).wakeLock;
+  if (!wl || typeof wl.request !== 'function') return;
+  /** @type {any} */ let sperre = null;
+  const modus = () => { try { return !!(sessionStorage.getItem('mk-anrufmodus') || sessionStorage.getItem('mk-anrufmodus-admin')); } catch { return false; } };
+  const soll = () => modus() && location.hash.startsWith('#lead/') && document.visibilityState === 'visible';
+  const pruefen = async () => {
+    try {
+      if (soll() && !sperre) { sperre = await wl.request('screen'); sperre.addEventListener('release', () => { sperre = null; }); }
+      else if (!soll() && sperre) { const s = sperre; sperre = null; await s.release(); }
+    } catch { sperre = null; /* ohne Erlaubnis bleibt alles wie bisher */ }
+  };
+  window.addEventListener('hashchange', pruefen); document.addEventListener('visibilitychange', pruefen);
+  window.setInterval(pruefen, 5000); pruefen();
+}
+
+// ---------------------------------------------------------------- Lang drücken auf Telefon, Mail und Adresse
+/** Kontakt-Menü: Telefonnummern (Anrufen, WhatsApp, Kopieren), Mails (Schreiben, Kopieren). Normales Tippen bleibt unverändert. */
+function kontaktMenue() {
+  let z = null, gerade = 0;
+  const stop = () => { if (z) { clearTimeout(z.t); z = null; } };
+  const nummerWa = (n) => { const d = String(n).replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, ''); return d.startsWith('0') ? '49' + d.slice(1) : d; };
+  const kopieren = async (text) => { try { await navigator.clipboard.writeText(text); toast('Kopiert', 'ok'); } catch { toast('Kopieren geht hier nicht.'); } };
+  document.addEventListener('touchstart', (e) => {
+    stop();
+    const t = e.target instanceof Element ? e.target : null, a = t && t.closest('a[href^="tel:"], a[href^="mailto:"]');
+    if (!a || e.touches.length !== 1 || t.closest('.dlg, input, textarea')) return;
+    const href = a.getAttribute('href') || '', tel = href.startsWith('tel:'), wert = decodeURIComponent(href.replace(/^(tel|mailto):/, '').split('?')[0]);
+    if (!wert) return;
+    z = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: window.setTimeout(() => {
+      z = null; gerade = Date.now(); vibriere(20);
+      const d = dialog(tel ? 'Telefon' : 'E-Mail', h('div', { class: 'langmenue' },
+        h('p', { class: 'muted small' }, wert),
+        h('a', { class: 'btn', href, onclick: () => { gerade = 0; d.zu(); } }, tel ? '📞 Anrufen' : '✉ Mail schreiben'),
+        tel ? h('a', { class: 'btn sec', href: 'https://wa.me/' + nummerWa(wert), target: '_blank', rel: 'noopener', onclick: () => { gerade = 0; d.zu(); } }, '💬 WhatsApp') : '',
+        h('button', { type: 'button', class: 'btn sec', onclick: () => { gerade = 0; d.zu(); kopieren(wert); } }, 'Kopieren')));
+    }, 550) };
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => { if (z && (Math.abs(e.touches[0].clientX - z.x) > 10 || Math.abs(e.touches[0].clientY - z.y) > 10)) stop(); }, { passive: true });
+  document.addEventListener('touchend', stop); document.addEventListener('touchcancel', stop);
+  document.addEventListener('click', (e) => { if (gerade && Date.now() - gerade < 700 && !(e.target instanceof Element && e.target.closest('.dlg'))) { gerade = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', (e) => { const t = e.target instanceof Element ? e.target : null; if (t && t.closest('a[href^="tel:"], a[href^="mailto:"]') && matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
+}
+
 export function appGefuehl() {
   if (typeof document === 'undefined') return;
   meldungsSprung();
-  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter();
+  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter(); bildschirmWach(); kontaktMenue();
 }

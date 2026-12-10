@@ -805,3 +805,20 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
 .ergebnisraster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ergebnisraster .btn{width:100%;justify-content:center;white-space:normal;text-align:center}
 .videostart{display:inline-block;width:100%;text-align:center;padding:14px 16px;font-size:1.05rem}
+
+/* Weiche Seitenwechsel am Handy (View Transitions, nur wenn seitenWechsel() eine Richtung setzt) */
+@media(max-width:900px) and (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:ease-out}
+  html[data-richtung="vor"]::view-transition-old(root){animation-name:mk-raus-links}
+  html[data-richtung="vor"]::view-transition-new(root){animation-name:mk-rein-rechts}
+  html[data-richtung="zurueck"]::view-transition-old(root){animation-name:mk-raus-rechts}
+  html[data-richtung="zurueck"]::view-transition-new(root){animation-name:mk-rein-links}
+  html[data-richtung="blende"]::view-transition-old(root){animation-name:mk-aus}
+  html[data-richtung="blende"]::view-transition-new(root){animation-name:mk-ein}
+  @keyframes mk-rein-rechts{from{transform:translateX(24%);opacity:0}}
+  @keyframes mk-raus-links{to{transform:translateX(-12%);opacity:0}}
+  @keyframes mk-rein-links{from{transform:translateX(-24%);opacity:0}}
+  @keyframes mk-raus-rechts{to{transform:translateX(12%);opacity:0}}
+  @keyframes mk-ein{from{opacity:0}}
+  @keyframes mk-aus{to{opacity:0}}
+}

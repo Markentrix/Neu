@@ -1,5 +1,5 @@
 import { einfachesMenue } from '../menue.js';
-import { h, api, datum, toast, nutzung, leerZustand, themeKnopf, dichteKnopf, spracheKnopf, navGruppen, dialog, abmelden, sparkline, rechtFuss, glocke, abschnitte } from '../common.js';
+import { seitenWechsel, h, api, datum, toast, nutzung, leerZustand, themeKnopf, dichteKnopf, spracheKnopf, navGruppen, dialog, abmelden, sparkline, rechtFuss, glocke, abschnitte } from '../common.js';
 export { abschnitte };
 import { hilfeSuche } from '../hilfe.js';
 import { installBanner } from '../anleitung.js';
@@ -180,7 +180,7 @@ export async function zeige() {
   let inhalt;
   try { inhalt = await V[seite](param); } catch (e) { inhalt = h('div', { class: 'msg err' }, e.message); }
   if (dieser !== aufruf) return;   // inzwischen wurde eine andere Seite geöffnet
-  root.replaceChildren(gerüst(seite, inhalt));
+  seitenWechsel(root, gerüst(seite, inhalt));
 }
 
 

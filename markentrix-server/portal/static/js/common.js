@@ -610,6 +610,27 @@ export function mobilLeiste({ aktiv, gruppen, feste, icons, kurz = {}, schluesse
     h('button', { type: 'button', class: !fest.includes(aktiv) ? 'on' : '', onclick: mehr }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '☰', mehrZahl ? h('span', { class: 'badge' }, mehrZahl) : ''), h('span', {}, 'Menü')));
 }
 
+let letzterHash = null;
+/**
+ * Seitenwechsel am Handy mit Gleiten (View Transitions): tiefer hinein von rechts, zurück von links, sonst weiches Überblenden.
+ * Am Rechner, ohne Browser-Unterstützung, bei „Bewegung reduzieren“ und beim ersten Aufbau wird sofort ersetzt.
+ * @param {Element} wurzel
+ * @param {Node} inhalt
+ */
+export function seitenWechsel(wurzel, inhalt) {
+  const tiefe = (hs) => (hs || '').replace(/^#/, '').split('?')[0].split('/').filter(Boolean).length;
+  const vorher = letzterHash, jetzt = location.hash;
+  letzterHash = jetzt;
+  const ok = vorher !== null && vorher !== jetzt && typeof document.startViewTransition === 'function'
+    && window.matchMedia && window.matchMedia('(max-width: 900px)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!ok) { wurzel.replaceChildren(inhalt); return; }
+  document.documentElement.dataset.richtung = tiefe(jetzt) > tiefe(vorher) ? 'vor' : tiefe(jetzt) < tiefe(vorher) ? 'zurueck' : 'blende';
+  try {
+    const t = document.startViewTransition(() => { wurzel.replaceChildren(inhalt); });
+    t.finished.catch(() => {}).finally(() => { delete document.documentElement.dataset.richtung; });
+  } catch (e) { wurzel.replaceChildren(inhalt); }
+}
+
 /** Kurze Meldung unten im Bild (statt alert): verschwindet von selbst, wird vorgelesen. */
 /** @param {number|number[]} [muster] */
 export function vibriere(muster = 15) {

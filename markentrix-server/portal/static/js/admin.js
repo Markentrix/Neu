@@ -1,4 +1,4 @@
-import { appStil, anrufNachfrage, toast, h, api, nutzung, zweiFaktorKarte, stapelTabellen, pushNachfrage, zielFuerRolle, startFehler } from './common.js';
+import { seitenWechsel, appStil, anrufNachfrage, toast, h, api, nutzung, zweiFaktorKarte, stapelTabellen, pushNachfrage, zielFuerRolle, startFehler } from './common.js';
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => ['uebersicht', 'meintag', 'kunden', 'leads', 'postfach', 'belege'].includes(seite) ? { text: '＋ Neu', ereignis: 'mk-palette' } : null });
 import { appGefuehl } from './appgefuehl.js';
@@ -50,7 +50,7 @@ async function seiteZeigen() {
     else { seite = 'uebersicht'; inhalt = await V.uebersicht(); }
   } catch (e) { inhalt = h('div', { class: 'msg err' }, e.message); }
   if (nr !== aufruf) return;
-  root.replaceChildren(gerüst(seite === 'kunde' ? 'kunden' : (seite === 'partner' || seite === 'monatsabschluss') ? 'vertrieb' : seite === 'lead' ? 'leads' : ['compliance', 'dsgvo', 'datenpannen', 'aufbewahrung', 'verzeichnis'].includes(seite) ? 'datenschutz' : (seite === 'beleg' || seite === 'neubeleg') ? 'belege' : seite, inhalt));
+  seitenWechsel(root, gerüst(seite === 'kunde' ? 'kunden' : (seite === 'partner' || seite === 'monatsabschluss') ? 'vertrieb' : seite === 'lead' ? 'leads' : ['compliance', 'dsgvo', 'datenpannen', 'aufbewahrung', 'verzeichnis'].includes(seite) ? 'datenschutz' : (seite === 'beleg' || seite === 'neubeleg') ? 'belege' : seite, inhalt));
 }
 
 setzeZeige(seiteZeigen);

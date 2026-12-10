@@ -10,7 +10,7 @@ import { nummerBereinigen, ortZurVorwahl, ausText } from './vorwahl.js';
 import { bestaetigungKnopf } from './terminbestaetigung.js';
 import { pipelineBoard } from './pipeline.js';
 import { visitenkarteKarte, visitenkarteKnopf } from './visitenkarte.js';
-import { appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast, stapelTabellen, listenKnopf, leadReiter, leadReiterSetzen, mehrMenue, leadDatenAnsicht } from './common.js';
+import { seitenWechsel, appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast, stapelTabellen, listenKnopf, leadReiter, leadReiterSetzen, mehrMenue, leadDatenAnsicht } from './common.js';
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
 import { leitfadenKarte } from './leitfaeden.js';
@@ -647,7 +647,7 @@ async function zeige() {
   let inhalt;
   try { inhalt = seite === 'lead' ? await leadDetail(hash.split('/')[1]) : await (V[seite] || V.heute)(); } catch (e) { inhalt = h('div', { class: 'msg err' }, e.message); }
   if (dieser !== aufruf) return;   // inzwischen wurde eine andere Seite geöffnet
-  root.replaceChildren(gerüst(seite === 'lead' ? 'leads' : (V[seite] ? seite : 'heute'), inhalt));
+  seitenWechsel(root, gerüst(seite === 'lead' ? 'leads' : (V[seite] ? seite : 'heute'), inhalt));
 }
 // Nach dem Anruf: App fragt „Wie lief es?“ (gemeinsamer Baustein)
 anrufNachfrage({ leadApi: '/api/vertrieb/leads/', leadHash: '#lead/', angebot: true });
