@@ -1,7 +1,8 @@
-import { h, api, datum } from '../common.js';
+import { h, api, datum, rueckgaengig } from '../common.js';
 import { erinnerungsDialog } from './belege.js';
 import { V, ich, kopf, sicherApi, zeige } from './kern.js';
 import { betriebsKarte } from './start.js';
+import { braucheMichKarte } from './cockpit.js';
 
 /** „Mein Tag“: alles, was heute für dich ansteht, an einem Ort, plus deine gespeicherten Filter. */
 V.meintag = async () => {
@@ -13,7 +14,7 @@ V.meintag = async () => {
   const block = (titel, liste, zeile, leer, kurz) => { if (!liste.length) { nichts.push(kurz || titel); return ''; } return h('div', { class: 'tagblock' }, h('h3', {}, titel, h('span', { class: 'badge', style: 'margin-left:8px' }, liste.length)), h('ul', { class: 'prio' }, liste.map(zeile))); };
   const zeile = (titel, text, aktion, knopfText) => h('li', {}, h('span', { class: 'punkt', 'aria-hidden': 'true' }), h('div', { class: 'pt' }, h('b', {}, titel), h('span', { class: 'small muted' }, text)),
     typeof aktion === 'function' ? h('button', { class: 'btn sec small', onclick: aktion }, knopfText) : h('a', { class: 'btn sec small', href: aktion }, knopfText));
-  const erledigt = async (a, li) => { if (li) li.classList.add('weg'); try { await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'erledigt' } }); zeige(); } catch (x) { if (li) li.classList.remove('weg'); alert(x.message); } };
+  const erledigt = async (a, li) => { if (li) li.classList.add('weg'); try { await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'erledigt' } }); zeige(); rueckgaengig('Aufgabe „' + a.titel + '“ erledigt.', async () => { await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'offen' } }); zeige(); }); } catch (x) { if (li) li.classList.remove('weg'); alert(x.message); } };
   const bezahlt = async (z) => { if (!confirm('Zahlungseingang für Rechnung ' + z.nummer + ' (' + z.firma + ') in voller Höhe bestätigen?')) return; try { await api('/api/admin/belege/' + z.id + '/bezahlt', { method: 'POST', body: {} }); zeige(); } catch (x) { alert(x.message); } };
   const BEREICH = { leads: 'Leads', kunden: 'Kunden', belege: 'Rechnungen' };
   const summe = (heute.gespraeche || []).length + (heute.vorschlaege || []).length + meine.length + heute.wiedervorlagen.length + heute.nachrichten.length + heute.rechnungen.length + heute.freigaben.length + heute.avv_fehlt.length;
@@ -35,7 +36,7 @@ V.meintag = async () => {
       filter.length ? h('ul', { class: 'prio' }, filter.map(f => zeile(f.name, BEREICH[f.bereich] || f.bereich, '#' + f.bereich + (f.abfrage ? '?' + f.abfrage : ''), 'Öffnen')))
         : h('p', { class: 'small muted' }, 'Noch keine gespeicherten Filter. In den Listen Kunden, Leads und Rechnungen kannst du eine Auswahl mit „Aktuelle Auswahl speichern“ ablegen und hier mit einem Klick öffnen.'));
   const ampel = sys && sys.ampel ? (sys.gesamt === 'ok' ? h('p', { class: 'small' }, h('span', { class: 'pill ok' }, '● System in Ordnung'), ' ', h('a', { href: '#uebersicht' }, 'Details')) : betriebsKarte(sys)) : '';
-  return h('div', { class: 'stack' }, kopf('Mein Tag'), ampel,
+  return h('div', { class: 'stack' }, kopf('Mein Tag'), h('p', { class: 'small muted startrolle' }, 'Die Liste zum Abarbeiten. Den Überblick mit Zahlen findest du in der ', h('a', { href: '#uebersicht' }, 'Übersicht'), '.'), await braucheMichKarte(), ampel,
     h('div', { class: 'card' }, h('h2', {}, 'Heute'), h('p', { class: 'muted' }, tag + ' · ' + (summe ? summe + (summe === 1 ? ' Ding steht' : ' Dinge stehen') + ' an.' : 'Alles erledigt. Gute Gelegenheit für Neukunden. 🎉')),
       blocke,
       nichts.length && summe ? h('p', { class: 'small muted', style: 'margin:10px 0 0' }, '✓ Nichts offen bei: ' + nichts.join(', ') + '.') : '',

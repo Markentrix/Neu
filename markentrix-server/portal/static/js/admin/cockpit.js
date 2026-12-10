@@ -1,4 +1,4 @@
-import { h, api } from '../common.js';
+import { h, api, rueckgaengig } from '../common.js';
 import { sicherApi, zeige } from './kern.js';
 
 /** Start-Karte „Was braucht heute mich?“: nur Dinge mit Entscheidungsbedarf, je mit einem Knopf. Leer = „Alles erledigt“. */
@@ -12,7 +12,10 @@ export async function braucheMichKarte() {
       e.target.disabled = true;
       try {
         if (a.typ === 'erinnern') await api('/api/admin/vertrieb/partner/' + a.id + '/erinnern', { method: 'POST', body: { per_mail: false } });
-        else await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'erledigt' } });
+        else {
+          await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'erledigt' } });
+          rueckgaengig('Aufgabe erledigt.', async () => { await api('/api/admin/aufgaben/' + a.id, { method: 'PATCH', body: { status: 'offen' } }); zeige(); });
+        }
         e.target.closest('li').classList.add('weg'); e.target.textContent = 'Erledigt ✓';
       } catch (x) { e.target.disabled = false; alert(x.message); }
     } }, a.text);

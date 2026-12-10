@@ -142,7 +142,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zusammenfassung` | 2 | 176 | `routes_zusammenfassung` |
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
-| `routes_braucht_mich` | 3 | 57 | `main` |
+| `routes_braucht_mich` | 3 | 91 | `main` |
 | `routes_buchung` | 3 | 383 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 4 weitere |
 | `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
@@ -232,7 +232,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 | `offboarding` | 2 | 185 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
 | `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 22 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
-| `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_signatur` und 1 weitere |
+| `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_braucht_mich` und 2 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |
 | `routes_offboarding` | 3 | 63 | `main` |
 | `routes_public` | 3 | 13 | `main` |

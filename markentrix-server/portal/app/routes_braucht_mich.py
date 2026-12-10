@@ -1,5 +1,5 @@
 """Admin-Cockpit „Was braucht heute mich?“: nur Dinge, die eine Entscheidung oder einen Anstoß von dir brauchen, je mit einer Aktion."""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from .db import tx
 from .routes_vertriebsteam import team
@@ -55,3 +55,37 @@ def braucht_mich(user: dict = Depends(require_admin)):
             punkte.append(_punkt("fehler", f"{f} Fehlermeldung{'' if f == 1 else 'en'} von Nutzern", "Jemand ist im Portal auf einen Fehler gestoßen.", 1, {"typ": "link", "href": "#uebersicht", "text": "Ansehen"}))
     punkte.sort(key=lambda p: p["prio"])
     return {"punkte": punkte, "anzahl": len(punkte)}
+
+
+@admin.get("/kunden/{kid}/naechster-schritt")
+def kunde_naechster_schritt(kid: str, user: dict = Depends(require_admin)):
+    """Der eine nächste Schritt für diesen Kunden (der erste Treffer von oben): überfällige Rechnung, wartende Freigabe, ungelesene Nachricht, Onboarding, fehlender Datenschutz-Vertrag."""
+    from .routes_avv import fehlende
+    with tx("admin") as cur:
+        try:
+            cur.execute("SELECT id, firma, status FROM kunden WHERE id=%s", (kid,))
+        except Exception:
+            raise HTTPException(404, "Kunde nicht gefunden.")
+        k = cur.fetchone()
+        if not k:
+            raise HTTPException(404, "Kunde nicht gefunden.")
+        cur.execute("""SELECT id, nummer, (current_date - faellig_am) AS tage FROM belege WHERE kunden_id=%s AND art='rechnung' AND status IN ('gestellt','versendet')
+                       AND faellig_am < current_date AND nummer IS NOT NULL ORDER BY faellig_am LIMIT 1""", (kid,))
+        r = cur.fetchone()
+        if r:
+            return {"schritt": {"art": "rechnung", "titel": f"Rechnung {r['nummer']} ist seit {r['tage']} Tagen überfällig", "text": "Zahlungserinnerung prüfen oder Zahlungseingang bestätigen.", "link": "#beleg/" + str(r["id"]), "knopf": "Rechnung öffnen"}}
+        cur.execute("""SELECT id FROM tickets WHERE kunden_id=%s AND status <> 'erledigt' AND team_ungelesen ORDER BY geaendert_am LIMIT 1""", (kid,))
+        t = cur.fetchone()
+        if t:
+            return {"schritt": {"art": "nachricht", "titel": "Eine Nachricht des Kunden wartet auf Antwort", "text": "Ungelesen im Postfach.", "link": "#postfach/" + str(t["id"]), "knopf": "Antworten"}}
+        cur.execute("""SELECT titel, (current_date - angefragt_am::date) AS tage FROM kundenfreigaben WHERE kunden_id=%s AND status='wartet' AND angefragt_am < now() - interval '3 days' ORDER BY angefragt_am LIMIT 1""", (kid,))
+        f = cur.fetchone()
+        if f:
+            return {"schritt": {"art": "freigabe", "titel": f"Freigabe „{f['titel']}“ wartet seit {f['tage']} Tagen", "text": "Beim Kunden nachfragen, damit es weitergeht.", "link": "#freigaben", "knopf": "Freigaben ansehen"}}
+        cur.execute("SELECT count(*) AS n FROM onboarding_punkte WHERE kunden_id=%s AND NOT erledigt", (kid,))
+        n = cur.fetchone()["n"]
+        if k["status"] == "onboarding" and n:
+            return {"schritt": {"art": "onboarding", "titel": f"Onboarding: {n} Punkt{'e' if n != 1 else ''} offen", "text": "Die offenen Punkte im Abschnitt „Onboarding“ weiter unten abarbeiten.", "link": "#onboarding", "knopf": "Onboarding-Übersicht"}}
+        if any(str(x["id"]) == str(kid) for x in fehlende(cur)):
+            return {"schritt": {"art": "avv", "titel": "Der Datenschutz-Vertrag (AVV) fehlt", "text": "Im Abschnitt „Datenschutz-Vertrag“ weiter unten erstellen und senden.", "link": "", "knopf": ""}}
+    return {"schritt": None}

@@ -125,7 +125,7 @@ export async function leadAngebotKarte(lid, lead, m) {
         a.status === 'angenommen' && !lead.kunden_id ? h('span', { class: 'small' }, 'Nächster Schritt: oben „Zum Kunden machen“.') : '',
         a.status === 'entwurf' ? knopf('Entwurf löschen', async () => { if (!confirm('Entwurf löschen?')) return; try { await api('/api/admin/leads/' + lid + '/angebote/' + a.id, { method: 'DELETE' }); location.reload(); } catch (x) { melde(m, x.message); } }, 'bad') : ''));
   };
-  return h('div', { class: 'card' }, h('h2', {}, 'Angebote'), liste.length ? liste.map(zeile) : h('p', { class: 'muted' }, 'Noch kein Angebot. Mit „Angebot senden“ oben geht es in wenigen Klicks.'));
+  return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Angebote'), h('a', { class: 'small', href: '#belege?art=angebot&status=', id: 'alle-angebote' }, 'Alle Angebote ansehen')), liste.length ? liste.map(zeile) : h('p', { class: 'muted' }, 'Noch kein Angebot. Mit „Angebot senden“ oben geht es in wenigen Klicks.'));
 }
 
 /** Angebot für jemanden, der noch nicht im System ist: Kontakt kurz erfassen, dann gleich das Angebot schreiben. */

@@ -5,6 +5,7 @@ import { planVertragKnoepfe, vertragText } from './planvertrag.js';
 import { abnahmeKarte } from './abnahme.js';
 import { V, abschnitte, auswahl, fehler, feld, filterKarte, fmtEuro, knopf, kopf, leerzu, mailHinweis, paketListe, pill, select, sicher, tabelle, zeige } from './kern.js';
 import { erklaerungBox } from './fehlerhilfe.js';
+import { naechsterSchrittKarte } from './kundenschritt.js';
 import { DATEN_TABS, STATI, freigabenKundeKarte, nachrichtenKundeKarte, unterlagenKarte } from './postfach.js';
 import { zeitachseKarte } from './start.js';
 import { terminvorschlagKarte } from './terminvorschlag.js';
@@ -552,6 +553,7 @@ export async function kundeDetail(kid) {
 
   return abschnitte(h('div', { class: 'stack' },
     kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), ansichtKnopf({ kunden_id: kid }, '👁 Ansehen als Kunde'), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden')),
+    await sicher(() => naechsterSchrittKarte(kid)),
     await websiteProblemKarte(kid),
     await zeitachseKarte(kid),
     await sicher(() => kundenUebergabeKarte(kid)),
