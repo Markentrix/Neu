@@ -710,6 +710,11 @@
   }
 
   /* ── Stufenwahl am Handy: Vergleichstabellen und Stufenkarten zeigen nur die gewählte Stufe (Umschalter), ohne Skript alle untereinander ── */
+  /* Nebeninhalte am Handy zugeklappt (details.fold ist im HTML offen, am Rechner und ohne Skript bleibt alles sichtbar) */
+  function initFold() {
+    if (!w.matchMedia || !w.matchMedia('(max-width:720px)').matches) return;
+    $$('details.fold').forEach(function (x) { x.removeAttribute('open'); });
+  }
   function initPicker() {
     function build(kind, anchor, labels, rec, apply) {
       var box = d.createElement('div'); box.className = 'pick pick--' + kind; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Stufe wählen');
@@ -848,6 +853,6 @@
     io.observe(f);
   }
 
-  function init() { initKarte(); initDanke(); initDeal(); initAktion(); initStufe(); initNav(); initChecklist(); initGlow(); initTransitions(); initMore(); initSwipe(); initReveal(); initCampaign(); initForms(); initCheck(); initPartner(); initCalendar(); initPicker(); initModal(); initQuickCheck(); initRoi(); initBlogFilter(); initA11y(); initTabbar(); initYear(); initCountUp(); initSysmaps(); initSequence(); initDeviceToggle(); initSeoProof(); initAccordion(); initScroll(); initReviews(); initBooking(); initReal(); }
+  function init() { initKarte(); initDanke(); initDeal(); initAktion(); initStufe(); initNav(); initChecklist(); initGlow(); initTransitions(); initMore(); initSwipe(); initReveal(); initCampaign(); initForms(); initCheck(); initPartner(); initCalendar(); initPicker(); initFold(); initModal(); initQuickCheck(); initRoi(); initBlogFilter(); initA11y(); initTabbar(); initYear(); initCountUp(); initSysmaps(); initSequence(); initDeviceToggle(); initSeoProof(); initAccordion(); initScroll(); initReviews(); initBooking(); initReal(); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();

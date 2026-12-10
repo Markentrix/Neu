@@ -2622,3 +2622,62 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .real-tabs button{font:600 .9375rem/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 14px;border:1px solid #8a9496;border-radius:4px;background:#fff;color:#0C2128;cursor:pointer}
 .real-tabs button[aria-pressed=true]{background:#0C2128;border-color:#0C2128;color:#fff}
 .real-tabs button:hover:not([aria-pressed=true]){border-color:#0C2128}
+
+/* ── Handy-Straffung und Kopfbereich (10.12.2026) ── */
+/* Kleinere Abstände zwischen den Abschnitten am Handy (bisher rund 156 px je Übergang) */
+@media (max-width:720px){:root{--sec:clamp(36px,1.6rem + 4vw,52px);--sec-sm:32px}}
+
+/* Einklappbare Nebeninhalte: im HTML offen; am Rechner und ohne Skript bleibt alles sichtbar, am Handy schließt site.js sie */
+.fold>summary{list-style:none;cursor:default}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h3{margin:0}
+@media (min-width:721px){.fold>summary{pointer-events:none}.fold>.fold-s--m{display:none}}
+@media (max-width:720px){
+  .fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border-top:1px solid var(--border);cursor:pointer}
+  .fold>summary::after{content:"+";flex:none;width:32px;height:32px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;line-height:1;font-weight:600}
+  .fold[open]>summary::after{content:"\2013"}
+  .fold[open]>summary{margin-bottom:12px}
+  .fold>.fold-s--m{font-weight:600;color:var(--pfau)}
+  .fold>summary:focus-visible{outline:2px solid var(--pfau);outline-offset:2px}
+  .fold--light>summary{border-top-color:rgba(255,255,255,.45);color:#FFFFFF}
+  /* Bewertungen: am Handy die ersten beiden, der Link zu allen steht darunter */
+  .rev-grid>*:nth-child(n+3){display:none}
+}
+
+/* Kopf der Startseite am Handy: Überschrift, Aufgabe, Schaltflächen und Beweis zuerst, der lange Text danach */
+@media (max-width:900px){
+  .hero-copy{display:flex;flex-direction:column}
+  .hero-copy>h1{order:1}.hero-copy>.h1-sub{order:2}.hero-copy>.hero-actions{order:3}.hero-copy>.hero-proof{order:4}
+  .hero-copy>.lead{order:5}.hero-copy>.hero-for{order:6}
+}
+
+/* Seiten mit Schnellanfrage im Kopf: am Handy Überschrift, Beweis, Formular, danach der längere Text */
+@media (max-width:900px){
+  .grid--split:has(.hero-rr){gap:16px}
+  .grid--split:has(.hero-rr)>div:first-child,.grid--split:has(.hero-rr)>.hero-side{display:contents}
+  .grid--split:has(.hero-rr)>div:first-child>*{order:5}
+  .grid--split:has(.hero-rr)>div:first-child>.eyebrow,.grid--split:has(.hero-rr)>div:first-child>.sec-head{order:1}
+  .grid--split:has(.hero-rr)>div:first-child>h1{order:2}
+  .grid--split:has(.hero-rr)>div:first-child>.hero-proof{order:3;margin:0;padding:0;border:0}
+  .grid--split:has(.hero-rr) .hero-rr{order:4}
+  .grid--split:has(.hero-rr)>.hero-side>.card:not(.hero-rr){order:9}
+}
+
+/* Cookie-Hinweis am Rechner: kleine Karte unten links statt breiter Kasten in der Mitte (Auswahl bleibt gleichrangig) */
+@media (min-width:601px){
+  #mx-consent{left:24px!important;right:auto!important;bottom:24px!important;margin:0!important;max-width:460px!important;padding:14px 16px!important;max-height:60vh!important}
+  #mx-consent #mxc-t{outline:none!important;margin:0 0 4px!important;font-size:15px!important}
+  #mx-consent:not(.mxc-open) #mxc-t{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+  #mx-consent #mxc-d{margin:0 0 10px!important;font-size:14px!important;line-height:1.45!important}
+  #mx-consent .mxc-rest{display:none}
+  #mx-consent.mxc-open .mxc-rest{display:inline}
+  #mx-consent button[id^=mxc-]:not(#mxc-more){flex:1 1 0!important;min-height:42px!important;padding:8px 12px!important;font-size:15px!important}
+}
+
+/* Schnellanfrage am Handy: etwas kompakter, damit mehr vom Formular im ersten Bildschirm liegt */
+@media (max-width:720px){
+  .hero-rr .field label{font-size:.9375rem;margin-bottom:2px}
+  .hero-rr input:not([type=checkbox]),.hero-rr select{min-height:46px;padding:8px 12px}
+  .hero-rr>p.muted{font-size:.875rem;margin-bottom:0}
+  .hero-rr .check{font-size:.8125rem;line-height:1.4}
+}
