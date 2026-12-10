@@ -4,6 +4,7 @@ import { tastatur } from './tastatur.js';
 import { wischRegeln } from './wischregeln.js';
 import { kartenListen } from './kartenliste.js';
 import { blaetter } from './blatt.js';
+import { mobilKopf } from './mobilkopf.js';
 import { passkeyAngebotSpaeter } from './passkeyangebot.js';
 
 const LANG = 'a.btn, button, a[href]';
@@ -215,5 +216,5 @@ function gestenAutomatisch() {
 export function appGefuehl() {
   if (typeof document === 'undefined') return;
   meldungsSprung();
-  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter(); bildschirmWach(); kontaktMenue(); gestenAutomatisch();
+  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter(); bildschirmWach(); kontaktMenue(); gestenAutomatisch(); mobilKopf();
 }

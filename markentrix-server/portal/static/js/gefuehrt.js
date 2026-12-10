@@ -23,7 +23,7 @@ export function naechsterSchritt() {
     if (!offen.length) return;
     const n = offen[0], erledigt = e.punkte.length - offen.length;
     if (n.link.replace(/^#/, '') === seite) return;
-    box.replaceChildren(h('div', { class: 'card', role: 'region', 'aria-label': 'Nächster Schritt', style: 'border-left:4px solid var(--accent, #045268);display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px' },
+    box.replaceChildren(h('div', { class: 'card startkarte', role: 'region', 'aria-label': 'Nächster Schritt', style: 'border-left:4px solid var(--accent, #045268);display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px' },
       h('div', { class: 'grow', style: 'min-width:220px' }, h('span', { class: 'small muted' }, 'Dein Start: Schritt ' + (erledigt + 1) + ' von ' + e.punkte.length), h('div', {}, h('b', {}, 'Als Nächstes: '), n.text),
         e.gesperrt && e.gesperrt.length ? h('div', { class: 'small', style: 'margin-top:4px' }, 'Deine Leads werden freigeschaltet, sobald erledigt ist: ' + e.gesperrt.join(', ') + '.') : ''),
       h('a', { class: 'btn', href: n.link }, 'Los geht’s')));

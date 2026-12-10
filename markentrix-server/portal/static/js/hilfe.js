@@ -67,7 +67,7 @@ function hilfeKnopf(rolle) {
     const feld = h('input', { type: 'search', placeholder: za('Wobei brauchen Sie Hilfe?', 'Wobei brauchst du Hilfe?'), 'aria-label': 'Hilfe durchsuchen' }), ergebnis = h('div', { class: 'stack' });
     const zeige = () => {
       const t = feld.value.trim() ? suchen(rolle, feld.value) : passend;
-      ergebnis.replaceChildren(...(t.length ? t.slice(0, 8).map(a => h('button', { class: 'btn sec', style: 'display:block;width:100%;text-align:left', onclick: () => { d.zu(); dialog(a.t, artikelKarte(a, feld.value.trim() || a.t)); } }, a.t))
+      ergebnis.replaceChildren(...(t.length ? t.slice(0, 8).map(a => h('button', { class: 'btn sec', style: 'display:block;width:100%;text-align:left', onclick: () => { d.zu(); setTimeout(() => dialog(a.t, artikelKarte(a, feld.value.trim() || a.t)), 60); } }, a.t))
         : [h('p', { class: 'small muted' }, za('Dazu habe ich keine Anleitung gefunden. Versuchen Sie ein anderes Wort.', 'Dazu habe ich keine Anleitung gefunden. Versuche ein anderes Wort.'))]));
     };
     feld.addEventListener('input', zeige);

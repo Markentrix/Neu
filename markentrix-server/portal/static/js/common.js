@@ -192,6 +192,7 @@ export const rechtFuss = () => h('div', { class: 'rechtfuss small muted' }, h('a
 
 // Kontaktergebnis zu einem Lead festhalten (Admin und Vertriebler): Schnellauswahl, Notiz, Wiedervorlage
 import { kontaktKarte } from './leadwerkzeuge.js';
+import { symbol } from './symbole.js';
 export * from './leadwerkzeuge.js';
 export * from './passkey.js';
 
@@ -473,7 +474,7 @@ export function sucheKnopf(befehle = []) {
   const ruf = (e) => { if (knopf.isConnected) oeffnen(Boolean(e.detail && e.detail.nurNeu)); };
   document.addEventListener('keydown', taste);
   document.addEventListener('mk-palette', ruf);
-  const knopf = h('button', { class: 'suchknopf', onclick: () => oeffnen(), 'aria-label': 'Suche öffnen' }, '🔍 Suchen', h('kbd', {}, 'Strg K'));
+  const knopf = h('button', { class: 'suchknopf', onclick: () => oeffnen(), 'aria-label': 'Suche öffnen' }, symbol('suche', 18), ' Suchen', h('kbd', {}, 'Strg K'));
   return knopf;
 }
 
@@ -611,8 +612,8 @@ export function mobilLeiste({ aktiv, gruppen, feste, icons, kurz = {}, schluesse
     h('div', { class: 'brandzeile', style: 'margin-top:10px;flex-wrap:wrap;gap:8px' }, themeKnopf(), dichteKnopf(), gestenKnopf(), spracheKnopf()), h('button', { class: 'btn sec', style: 'width:100%;margin-top:10px', onclick: () => abmelden() }, 'Abmelden')));
   return h('nav', { class: 'tabbar', 'aria-label': 'Hauptmenü' },
     fest.map(id => h('a', { href: '#' + id, class: id === aktiv ? 'on' : '', 'aria-current': id === aktiv ? 'page' : null },
-      h('span', { class: 'ic', 'aria-hidden': 'true' }, icons[id] || '•', zahl(id) ? h('span', { class: 'badge' }, zahl(id)) : ''), h('span', {}, kurz[id] || alle.find(p => p[0] === id)[1]))),
-    h('button', { type: 'button', class: !fest.includes(aktiv) ? 'on' : '', onclick: mehr }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '☰', mehrZahl ? h('span', { class: 'badge' }, mehrZahl) : ''), h('span', {}, 'Menü')));
+      h('span', { class: 'ic', 'aria-hidden': 'true' }, icons[id] || symbol('mehr'), zahl(id) ? h('span', { class: 'badge' }, zahl(id)) : ''), h('span', {}, kurz[id] || alle.find(p => p[0] === id)[1]))),
+    h('button', { type: 'button', class: !fest.includes(aktiv) ? 'on' : '', onclick: mehr }, h('span', { class: 'ic', 'aria-hidden': 'true' }, symbol('menue'), mehrZahl ? h('span', { class: 'badge' }, mehrZahl) : ''), h('span', {}, 'Menü')));
 }
 
 let letzterHash = null;

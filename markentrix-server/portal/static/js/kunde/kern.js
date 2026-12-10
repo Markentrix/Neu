@@ -1,4 +1,5 @@
 import { einfachesMenue } from '../menue.js';
+import { symbol } from '../symbole.js';
 import { seitenWechsel, h, api, datum, toast, nutzung, leerZustand, themeKnopf, dichteKnopf, gestenKnopf, spracheKnopf, navGruppen, dialog, abmelden, sparkline, rechtFuss, glocke, abschnitte } from '../common.js';
 export { abschnitte };
 import { hilfeSuche } from '../hilfe.js';
@@ -99,13 +100,13 @@ const zaehler = (id) => (start.badges && (id === 'nachrichten' ? start.badges.na
 /** Feste Leiste unten am Handy: Heute, Anfragen, Termine, Nachrichten und „Mehr“ mit dem ganzen Menü (Freigaben stehen dort mit Zähler). */
 function tabbar(aktiv) {
   const ids = sichtbar().map(x => x[0]), feste = [...new Set(['heute', ids.includes('anfragen') ? 'anfragen' : 'nachrichten', ids.includes('termine') ? 'termine' : 'uebersicht', 'nachrichten'])].filter(i => i === 'heute' || ids.includes(i)).slice(0, 4);
-  const ICON = { heute: '⌂', anfragen: '☎', termine: '▦', nachrichten: '✉', uebersicht: '◔' };
+  const ICON = { heute: symbol('heute'), anfragen: symbol('anfragen'), termine: symbol('termine'), nachrichten: symbol('nachrichten'), uebersicht: symbol('zahlen') };
   const rest = ids.filter(i => !feste.includes(i)), mehrZahl = rest.reduce((n, i) => n + zaehler(i), 0);
   const mehr = () => dialog('Menü', h('div', { class: 'mehrblatt kachel' }, navGruppen(GRUPPEN.map(([titel, g]) => [titel, sichtbar().filter(x => g.includes(x[0])).map(x => [x[0], x[1], zaehler(x[0])]), true]), aktiv, 'kunde-mehr'),
     h('div', { class: 'brandzeile', style: 'margin-top:10px;flex-wrap:wrap;gap:8px' }, themeKnopf(), dichteKnopf(), gestenKnopf(), spracheKnopf()), h('button', { class: 'btn sec', style: 'width:100%;margin-top:10px', onclick: () => abmelden() }, 'Abmelden')));
   return h('nav', { class: 'tabbar', 'aria-label': 'Schnellzugriff' },
-    feste.map(id => h('a', { href: '#' + id, class: id === aktiv ? 'on' : '', 'aria-current': id === aktiv ? 'page' : null }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ICON[id] || '•', zaehler(id) ? h('span', { class: 'badge' }, zaehler(id)) : ''), h('span', {}, (SEITEN.find(x => x[0] === id) || [id, id])[1].replace('Angebote & Rechnungen', 'Rechnungen')))),
-    h('button', { type: 'button', class: !feste.includes(aktiv) ? 'on' : '', onclick: mehr }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '☰', mehrZahl ? h('span', { class: 'badge' }, mehrZahl) : ''), h('span', {}, 'Mehr')));
+    feste.map(id => h('a', { href: '#' + id, class: id === aktiv ? 'on' : '', 'aria-current': id === aktiv ? 'page' : null }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ICON[id] || symbol('mehr'), zaehler(id) ? h('span', { class: 'badge' }, zaehler(id)) : ''), h('span', {}, (SEITEN.find(x => x[0] === id) || [id, id])[1].replace('Angebote & Rechnungen', 'Rechnungen')))),
+    h('button', { type: 'button', class: !feste.includes(aktiv) ? 'on' : '', onclick: mehr }, h('span', { class: 'ic', 'aria-hidden': 'true' }, symbol('menue'), mehrZahl ? h('span', { class: 'badge' }, mehrZahl) : ''), h('span', {}, 'Mehr')));
 }
 
 export function gerüst(aktiv, inhalt) {
@@ -119,7 +120,7 @@ export function gerüst(aktiv, inhalt) {
       h('div', { class: 'grow' }),
       h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
     h('main', { class: 'main' },
-      h('div', { class: 'top' },
+      h('div', { class: 'top gerueststop' },
         aktiv === 'heute' ? '' : h('button', { type: 'button', class: 'zurueck', 'aria-label': 'Zurück', onclick: () => { if (history.length > 1) history.back(); else location.hash = '#heute'; } }, '‹'),
         h('h1', {}, k.firma),
         h('span', { class: 'pill' }, 'Kundennr. ' + k.kundennummer),

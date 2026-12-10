@@ -1,3 +1,4 @@
+import { symbol } from '../symbole.js';
 import { einfachesMenue } from '../menue.js';
 import { h, leerZustand, themeKnopf, navGruppen, api, euro, melde, abmelden, rechtFuss, glocke, sucheKnopf, neuKnopf, mobilLeiste, abschnitte } from '../common.js';
 export { abschnitte };
@@ -61,7 +62,7 @@ export function gerüst(aktiv, inhalt) {
       h('div', { class: 'grow' }),
       h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
     h('main', { class: 'main' }, appleiste(aktiv), hilfeSuche('admin'), ich && !ich.zwei_faktor && !zweiFaktorWeg() ? h('div', { class: 'msg info row small zfhinweis' + (aktiv === 'meintag' ? ' heute' : ''), style: 'align-items:center;gap:8px;padding:6px 10px' }, h('span', { class: 'grow' }, 'Noch keine Zwei-Faktor-Anmeldung. ', h('a', { href: '#einstellungen' }, 'Jetzt einrichten')), h('button', { class: 'btn sec small', 'aria-label': 'Hinweis ausblenden', onclick: (e) => { try { sessionStorage.setItem('mk-2fa-weg', '1'); } catch { /* egal */ } e.target.closest('.msg').remove(); } }, '×')) : '', inhalt, rechtFuss()),
-    mobilLeiste({ aktiv, gruppen: gruppen0, feste: ['meintag', 'postfach', 'kunden', 'leads'], kachel: true, icons: { meintag: '⌂', postfach: '✉', kunden: '▦', leads: '☎', freigaben: '✔', aufgaben: '☑' }, kurz: { meintag: 'Heute', postfach: 'Nachrichten' }, schluessel: 'admin' }));
+    mobilLeiste({ aktiv, gruppen: gruppen0, feste: ['meintag', 'postfach', 'kunden', 'leads'], kachel: true, icons: { meintag: symbol('heute'), postfach: symbol('nachrichten'), kunden: symbol('kunden'), leads: symbol('anrufe'), freigaben: symbol('freigaben'), aufgaben: symbol('aufgaben') }, kurz: { meintag: 'Heute', postfach: 'Nachrichten' }, schluessel: 'admin' }));
 }
 /** @param {any} [aktion] Knopf oder Link für den leeren Zustand („Ersten Eintrag anlegen“) */
 export function tabelle(spalten, zeilen, leer = 'Nichts vorhanden.', aktion) {

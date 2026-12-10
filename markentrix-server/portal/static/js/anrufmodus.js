@@ -64,7 +64,7 @@ export function anrufModus(cfg) {
     let ende = null; try { ende = sessionStorage.getItem(cfg.schluessel + '-ende'); sessionStorage.removeItem(cfg.schluessel + '-ende'); } catch { /* egal */ }
     return h('div', { class: 'card' }, h('h2', {}, '📞 Anruf-Modus'),
       ende ? h('div', { class: 'msg ok' }, 'Anruf-Modus beendet: keine weiteren Leads in der Liste. ' + ende + ' abgearbeitet.') : '',
-      h('p', { class: 'small muted' }, 'Nach jedem festgehaltenen Gespräch springt das Portal automatisch zum nächsten heißen Lead. Sind keine heißen mehr übrig, folgen fällige Wiedervorlagen und neue Leads. Am Computer wählst du das Ergebnis mit den Tasten 1 bis 9, „N“ speichert und springt weiter.'),
+      h('p', { class: 'small muted anrufhinweis' }, 'Nach jedem festgehaltenen Gespräch springt das Portal automatisch zum nächsten heißen Lead. Sind keine heißen mehr übrig, folgen fällige Wiedervorlagen und neue Leads. Am Computer wählst du das Ergebnis mit den Tasten 1 bis 9, „N“ speichert und springt weiter.'),
       h('div', { class: 'row', style: 'gap:8px;align-items:center;flex-wrap:wrap' }, sel, fil || '', h('button', { class: 'btn', onclick: async () => {
         schreiben({ modus: sel.value, filter: fil ? fil.value : '', erledigt: [], start: Date.now() }); await naechster(null);
         if (!lesen()) melde(m, 'Es gibt gerade keinen Lead zum Anrufen.', 'info'); } }, 'Anruf-Modus starten')));

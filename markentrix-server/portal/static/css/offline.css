@@ -1,0 +1,6 @@
+html,body{margin:0;height:100%;background:#0C2128;color:#F7F4EE;font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{min-height:100%;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));text-align:center}
+h1{margin:8px 0 0;font:700 24px Archivo,system-ui,sans-serif}
+p{margin:0;max-width:30em;color:#C9CFCB}
+button{margin-top:12px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#62B2D0;color:#0C2128;font:700 16px inherit;cursor:pointer}
+button:active{opacity:.85}

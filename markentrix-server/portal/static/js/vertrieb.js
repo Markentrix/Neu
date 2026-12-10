@@ -10,6 +10,7 @@ import { nummerBereinigen, ortZurVorwahl, ausText } from './vorwahl.js';
 import { bestaetigungKnopf } from './terminbestaetigung.js';
 import { pipelineBoard } from './pipeline.js';
 import { visitenkarteKarte, visitenkarteKnopf } from './visitenkarte.js';
+import { symbol } from './symbole.js';
 import { seitenWechsel, appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast, stapelTabellen, listenKnopf, leadReiter, leadReiterSetzen, mehrMenue, leadDatenAnsicht } from './common.js';
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
@@ -37,8 +38,8 @@ function gerüst(aktiv, inhalt) {
       h('div', { class: 'brandzeile' }, glocke(), themeKnopf()),
       navGruppen(einfach || gruppen, aktiv, 'vertrieb'),
       h('div', { class: 'grow' }), h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
-    h('main', { class: 'main' }, h('div', { class: 'top' }, h('h1', {}, start.partner.name), h('span', { class: 'pill ' + (start.partner.status === 'aktiv' ? 'ok' : 'warn') }, start.partner.status)), hilfeSuche('vertrieb'), naechsterSchritt(), installBanner(), inhalt, rechtFuss()),
-    mobilLeiste({ aktiv, gruppen: einfach || gruppen, feste: einsteiger && start.partner.unterrolle === 'closer' ? ['heute', 'leads', 'pipeline', 'angebote'] : ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: '☎', leads: '☰', pipeline: '▦', uebersicht: '▥' }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
+    h('main', { class: 'main' }, h('div', { class: 'top gerueststop' }, h('h1', {}, start.partner.name), h('span', { class: 'pill ' + (start.partner.status === 'aktiv' ? 'ok' : 'warn') }, start.partner.status)), hilfeSuche('vertrieb'), naechsterSchritt(), installBanner(), inhalt, rechtFuss()),
+    mobilLeiste({ aktiv, gruppen: einfach || gruppen, feste: einsteiger && start.partner.unterrolle === 'closer' ? ['heute', 'leads', 'pipeline', 'angebote'] : ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: symbol('anrufe'), leads: symbol('leads'), pipeline: symbol('pipeline'), uebersicht: symbol('zahlen'), angebote: symbol('dokument') }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
 }
 function tabelle(spalten, zeilen, leer) {
   if (!zeilen.length) return leerZustand(leer);
@@ -536,7 +537,7 @@ async function leadDetail(lid) {
     h('div', { class: 'row' }, h('div', { style: 'width:170px' }, h('select', { name: 'art' }, ['notiz', 'anruf', 'mail_gesendet', 'antwort', 'termin'].map(a => h('option', { value: a }, a.replace(/_/g, ' '))))),
       h('div', { class: 'grow' }, h('input', { name: 'inhalt', placeholder: 'Was ist passiert?', required: true })), h('button', { class: 'btn' }, 'Eintragen')));
   const mehr = mehrMenue(['gesperrt', 'consent_ausstehend', 'tot', 'verloren'].includes(l.status) ? '' : visitenkarteKnopf('/api/vertrieb', lid, l));
-  return h('div', { class: 'stack' }, modusLeiste(lid), h('div', { class: 'top' }, h('h1', {}, l.firma), l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, '📞 Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/vertrieb', lid, l, '#leitfaden'), gesperrt || !(l.telefon || l.email) ? '' : nachrichtKnopf(lid, l), st, mehr, listenKnopf(['leads', 'heute', 'pipeline'])), m,
+  return h('div', { class: 'stack' }, modusLeiste(lid), h('div', { class: 'top leadkopf' }, h('h1', {}, l.firma), l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, symbol('anrufe', 20), ' Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/vertrieb', lid, l, '#leitfaden'), gesperrt || !(l.telefon || l.email) ? '' : nachrichtKnopf(lid, l), st, mehr, (() => { const k = listenKnopf(['leads', 'heute', 'pipeline']); k.classList.add('nurdesktop'); return k; })()), m,
     leadReiter(lid, [
       ['ablauf', 'Ablauf', ablauf(lid, (ctrl) => {
         const basis = '/api/vertrieb/leads/' + lid, tel = l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : '';

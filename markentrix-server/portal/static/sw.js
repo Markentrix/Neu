@@ -1,7 +1,7 @@
 // Service Worker: macht das Portal als App installierbar und zeigt Push-Nachrichten an.
 // Zwischengespeichert werden nur die statischen Programmdateien (/static/…: Skripte, Styles, Symbole), nie /api und nie Seiten mit Daten.
-const CACHE = 'mk-shell-v2';
-self.addEventListener('install', () => self.skipWaiting());
+const CACHE = 'mk-shell-v3';
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/static/offline.html', '/static/css/offline.css', '/static/js/offline.js', '/static/brand/markentrix-bildmarke-farbe-dunkel.svg'])).catch(() => {})); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k.startsWith('mk-shell')).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 // „Teilen mit Markentrix“ aus anderen Apps: Die geteilten Inhalte landen kurz im Zwischenspeicher, die Seite /teilen zeigt sie zur Auswahl des Ziels
 async function teilenAnnehmen(r) {
@@ -18,6 +18,8 @@ async function teilenAnnehmen(r) {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method === 'POST' && u.origin === self.location.origin && u.pathname === '/teilen') { e.respondWith(teilenAnnehmen(r)); return; }
+  // Seitenaufruf ohne Netz: eigene Hinweisseite statt Browser-Fehler (Seiten selbst werden nie zwischengespeichert)
+  if (r.method === 'GET' && r.mode === 'navigate' && u.origin === self.location.origin) { e.respondWith(fetch(r).catch(() => caches.match('/static/offline.html').then((a) => a || Response.error()))); return; }
   if (r.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith('/static/')) return;
   // Zuerst Netz (immer aktuell), bei Ausfall die letzte gespeicherte Datei
   e.respondWith(fetch(r).then((a) => { if (a.ok) { const k = a.clone(); caches.open(CACHE).then((c) => c.put(r, k)); } return a; }).catch(() => caches.match(r).then((c) => c || Response.error())));
