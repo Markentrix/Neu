@@ -2639,7 +2639,7 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
   .fold[open]>summary{margin-bottom:12px}
   .fold>.fold-s--m{font-weight:600;color:var(--pfau)}
   .fold>summary:focus-visible{outline:2px solid var(--pfau);outline-offset:2px}
-  .fold--light>summary{border-top-color:rgba(255,255,255,.45);color:#FFFFFF}
+  .fold--light>summary,.fold--light>.fold-s--m{border-top-color:rgba(255,255,255,.45);color:#FFFFFF}
   /* Bewertungen: am Handy die ersten beiden, der Link zu allen steht darunter */
   .rev-grid>*:nth-child(n+3){display:none}
 }
