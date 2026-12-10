@@ -177,8 +177,43 @@ function kontaktMenue() {
   document.addEventListener('contextmenu', (e) => { const t = e.target instanceof Element ? e.target : null; if (t && t.closest('a[href^="tel:"], a[href^="mailto:"]') && matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
 }
 
+// ---------------------------------------------------------------- Gesten-Hilfe
+const GESTEN = [
+  ['⬇', 'Runterziehen', 'ganz oben auf der Seite: aktualisiert sie'],
+  ['👆', 'Eintrag lang drücken', 'zeigt alle Aktionen des Eintrags'],
+  ['↔', 'Eintrag zur Seite wischen', 'führt die Schnellaktion aus, wo eine angezeigt wird'],
+  ['📞', 'Telefonnummer oder Mail lang drücken', 'Anrufen, WhatsApp oder Kopieren'],
+  ['⬇', 'Fenster nach unten ziehen', 'schließt es'],
+  ['◀', 'Vom linken Rand wischen', 'geht eine Seite zurück'],
+];
+const GESTEN_KEY = 'mk-gesten';
+/** Kleine Übersicht der Gesten; öffnet sich einmal von selbst (nur am Handy) und danach über Menü → „Gesten“. */
+function gestenHilfe() {
+  try { localStorage.setItem(GESTEN_KEY, '1'); } catch { /* egal */ }
+  if (document.querySelector('.dlg .gestenliste')) return;
+  const d = dialog('Gesten und Tipps', h('div', { class: 'gestenliste' },
+    h('ul', { style: 'list-style:none;padding:0;margin:0;display:grid;gap:10px' }, GESTEN.map(([ic, was, wirkung]) =>
+      h('li', { style: 'display:flex;gap:12px;align-items:flex-start' }, h('span', { 'aria-hidden': 'true', style: 'font-size:22px;width:28px;text-align:center' }, ic), h('span', {}, h('b', {}, was), h('br'), h('span', { class: 'muted small' }, wirkung))))),
+    h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => d.zu() }, 'Verstanden')));
+}
+function gestenAutomatisch() {
+  document.addEventListener('mk-gesten', gestenHilfe);
+  if (!grob()) return;
+  let schon = false; try { schon = localStorage.getItem(GESTEN_KEY) === '1'; } catch { schon = true; }
+  // Automatisierte Browser (Tests) öffnen nichts von selbst, außer es ist ausdrücklich eingeschaltet
+  let test = false; try { test = localStorage.getItem('mk-gesten-auto') === '1'; } catch { /* egal */ }
+  if (schon || (navigator.webdriver && !test)) return;
+  let n = 0;
+  const t = window.setInterval(() => {
+    n++;
+    const bereit = document.querySelector('main.main') && !document.querySelector('.dlg') && !/^#(willkommen|anrufen)/.test(location.hash);
+    if (bereit && n >= 3) { window.clearInterval(t); gestenHilfe(); }
+    if (n > 40) window.clearInterval(t);
+  }, 2000);
+}
+
 export function appGefuehl() {
   if (typeof document === 'undefined') return;
   meldungsSprung();
-  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter(); bildschirmWach(); kontaktMenue();
+  langDruck(); ortMerken(); eingabeKnoepfe(); tastatur(); wischRegeln(); kartenListen(); blaetter(); passkeyAngebotSpaeter(); bildschirmWach(); kontaktMenue(); gestenAutomatisch();
 }

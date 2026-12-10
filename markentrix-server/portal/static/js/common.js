@@ -307,6 +307,11 @@ export function themeKnopf() {
 }
 
 /** Schalter „Bequem“: größere Schrift, größere Tippflächen und mehr Abstand (nur auf diesem Gerät). */
+/** Knopf „Gesten“ im Handy-Menü: öffnet die Übersicht der Gesten (Baustein in appgefuehl.js). */
+export function gestenKnopf() {
+  return h('button', { type: 'button', class: 'themeknopf', onclick: () => document.dispatchEvent(new CustomEvent('mk-gesten')) }, 'Gesten');
+}
+
 export function dichteKnopf() {
   const an = () => document.documentElement.classList.contains('bequem');
   const k = h('button', { type: 'button', class: 'themeknopf dichteknopf', 'aria-pressed': String(an()) });
@@ -603,7 +608,7 @@ export function mobilLeiste({ aktiv, gruppen, feste, icons, kurz = {}, schluesse
   const fest = feste.filter(i => ids.includes(i)).slice(0, 4), zahl = (i) => (alle.find(p => p[0] === i) || [])[2] || 0;
   const rest = ids.filter(i => !fest.includes(i)), mehrZahl = rest.reduce((n, i) => n + zahl(i), 0);
   const mehr = () => dialog('Menü', h('div', { class: 'mehrblatt' + (kachel ? ' kachel' : '') }, navGruppen(gruppen.map(([titel, p]) => [titel, p, true]), aktiv, schluessel + '-mehr'), extra,
-    h('div', { class: 'brandzeile', style: 'margin-top:10px;flex-wrap:wrap;gap:8px' }, themeKnopf(), dichteKnopf(), spracheKnopf()), h('button', { class: 'btn sec', style: 'width:100%;margin-top:10px', onclick: () => abmelden() }, 'Abmelden')));
+    h('div', { class: 'brandzeile', style: 'margin-top:10px;flex-wrap:wrap;gap:8px' }, themeKnopf(), dichteKnopf(), gestenKnopf(), spracheKnopf()), h('button', { class: 'btn sec', style: 'width:100%;margin-top:10px', onclick: () => abmelden() }, 'Abmelden')));
   return h('nav', { class: 'tabbar', 'aria-label': 'Hauptmenü' },
     fest.map(id => h('a', { href: '#' + id, class: id === aktiv ? 'on' : '', 'aria-current': id === aktiv ? 'page' : null },
       h('span', { class: 'ic', 'aria-hidden': 'true' }, icons[id] || '•', zahl(id) ? h('span', { class: 'badge' }, zahl(id)) : ''), h('span', {}, kurz[id] || alle.find(p => p[0] === id)[1]))),
