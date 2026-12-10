@@ -2699,3 +2699,12 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
   .grid--split:has(.hero-rr)>div:first-child>.sec-head>h1{order:2}
 }
 .guarantee.guarantee--solo{display:block;max-width:900px}
+
+/* Kurzfassung der drei Stufen auf Leistungsseiten (Einzelheiten und Preise nur auf /preise) */
+.stufen-mini{list-style:none;margin:20px 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stufen-mini li{padding:14px 16px;border:1px solid var(--border);border-radius:var(--r-md,8px);background:#fff;display:flex;flex-direction:column;gap:4px}
+.stufen-mini li b{font-family:var(--font-head,inherit);font-size:1.0625rem;color:var(--tiefsee)}
+.stufen-mini li b i{display:block;font-style:normal;font-family:inherit;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pfau)}
+.stufen-mini li span{color:var(--muted);font-size:.9375rem;line-height:1.45}
+.stufen-mini li.is-rec{border:2px solid var(--kupfer)}
+@media (max-width:900px){.stufen-mini{grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0 10px}.stufen-mini li{padding:10px 14px}}
