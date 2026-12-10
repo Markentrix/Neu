@@ -2613,3 +2613,12 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .hero-rr .form{margin-top:8px}
 .hero-rr .btn--block{margin-top:6px}
 @media (max-width:720px){.hero-rr{padding:18px 16px}}
+
+/* Startseite: Ablauf am Handy einspaltig (die Zweispalten-Regel galt bisher auch bei 390 px und quetschte die Überschrift auf 150 px) */
+@media (max-width:900px){.page-home .flow-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Reiter über dem Projektbild (Hero): bisher ohne Gestaltung, daher graue Standard-Schaltflächen */
+.real-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.real-tabs button{font:600 .9375rem/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 14px;border:1px solid #8a9496;border-radius:4px;background:#fff;color:#0C2128;cursor:pointer}
+.real-tabs button[aria-pressed=true]{background:#0C2128;border-color:#0C2128;color:#fff}
+.real-tabs button:hover:not([aria-pressed=true]){border-color:#0C2128}
