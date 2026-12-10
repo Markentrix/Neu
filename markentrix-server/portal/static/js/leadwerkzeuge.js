@@ -86,7 +86,7 @@ export function leitfadenKnopf(basis, lid, l, allgemein = '') {
   return h('button', { type: 'button', class: 'btn sec small', onclick: () => dialog('Leitfaden: ' + l.firma, h('div', { class: 'stack' },
     skriptKarte(l.skript, l.skript_am, basis + '/leads/' + lid + '/skript'),
     h('p', { class: 'small muted' }, 'Merkhilfe: freundlich einsteigen, zuerst zuhören und fragen, dann einen konkreten Nutzen nennen, am Ende einen kleinen nächsten Schritt vorschlagen (Rückruf oder Termin). Bei „kein Interesse“ höflich verabschieden.'),
-    allgemein ? h('p', {}, h('a', { href: allgemein, onclick: () => { document.querySelector('.dlgoverlay')?.remove(); } }, 'Allgemeiner Leitfaden mit Einwand-Antworten')) : '')) }, '📋 Leitfaden');
+    allgemein ? h('p', {}, h('a', { href: allgemein, onclick: () => { document.querySelector('.dlgoverlay')?.remove(); } }, 'Allgemeiner Leitfaden mit Einwand-Antworten')) : '')) }, mitSymbol('buch', 'Leitfaden', 16));
 }
 
 /** Lead-Daten in Kurzform: nur ausgefüllte Felder, Telefon und E-Mail zum Anklicken, lange Notizen eingeklappt. */

@@ -69,6 +69,13 @@ async def ui():
         pg.on("pageerror",lambda e: fe.append(str(e)))
         await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*"); await pg.wait_for_timeout(2500)
         await menue(pg,"Admin")
+        lid=await pg.evaluate("""(async()=>{const r=await fetch('/api/admin/leads',{method:'POST',headers:{'X-MK':'1','Content-Type':'application/json'},body:JSON.stringify({firma:'Kopf Lead '+Date.now(),ansprechpartner:'Max Muster',telefon:'0511'+String(Date.now()).slice(-6),ort:'Celle'})});return (await r.json()).id})()""")
+        await pg.evaluate("location.hash='#lead/%s'"%lid); await pg.wait_for_timeout(2200)
+        r=await pg.evaluate("""(()=>{const k=document.querySelector('.leadkopf');if(!k)return null;const t=k.querySelector('a[href^="tel:"]');const l=[...k.querySelectorAll('.nurdesktop')];
+          return {tel:!!t&&!!t.querySelector('svg'),breit:t?Math.round(t.getBoundingClientRect().width):0,emoji:/"""+EMOJI+"""/u.test([...k.querySelectorAll('a,button')].map(x=>x.textContent).join(' ')),liste:l.length>0&&l.every(e=>getComputedStyle(e).display==='none'),hoch:Math.round(k.getBoundingClientRect().height)}})()""")
+        chk("Admin-Lead: großer Anruf-Knopf mit Symbol, „← Liste“ am Handy ausgeblendet, keine Emojis im Kopf",r and r["tel"] and r["breit"]>300 and r["liste"] and not r["emoji"],r)
+        chk("Admin-Lead: Kopfzeile höchstens 230 px hoch (vorher viele Knopfzeilen)",r and r["hoch"]<=230,r)
+        chk("Admin-Lead: kein seitliches Überlaufen",not await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"))
         chk("Keine JavaScript-Fehler (Admin)",not fe,fe)
         await br.close()
         # Rechner: nichts davon

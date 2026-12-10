@@ -3,6 +3,7 @@ import { rechnungenAdminKarte } from '../rechnungen.js';
 import { eingangKarte } from './eingang.js'; import { loeschKarte } from './partnerloeschen.js'; import { ansichtKnopf } from './ansicht.js';
 import { terminKarte } from './kalender_plus.js';
 import { signaturKarteHv } from './signatur.js';
+import { mitSymbol } from '../symbole.js';
 import { listenKnopf, listenZiel, leadReiter, mehrMenue, leadDatenAnsicht } from '../common.js';
 import { anrufModus } from '../anrufmodus.js';
 import { bestaetigungKnopf } from '../terminbestaetigung.js';
@@ -285,6 +286,9 @@ function anfragenKarte(liste) {
 
 export const modus = anrufModus({ schluessel: 'mk-anrufmodus-admin', url: '/api/admin/anrufmodus/naechster', leadHash: '#lead/', heimHash: '#leads' });
 
+/** Klasse an ein Element hängen (Handy-Layout der Lead-Kopfzeile). */
+const mitKlasse = (e, k) => { e.classList.add(k); return e; };
+
 export async function leadDetail(lid) {
   const [d, anfragen, sch] = await Promise.all([api('/api/admin/leads/' + lid), api('/api/admin/leads/' + lid + '/angebotsanfragen'), api('/api/admin/leads/' + lid + '/naechster-schritt').catch(() => ({ schritt: null }))]), l = d.lead, m = h('div');
   const st = h('select', { onchange: (e) => bestaetigt(m, () => api('/api/admin/leads/' + lid, { method: 'PATCH', body: { status: e.target.value } }), 'Status geändert.') }, LEAD_ST.map(s => h('option', { value: s, selected: s === l.status }, s.replace(/_/g, ' '))));
@@ -295,8 +299,8 @@ export async function leadDetail(lid) {
   const gesperrt = ['gesperrt', 'consent_ausstehend', 'tot', 'verloren'].includes(l.status);
   const ang = gesperrt ? '' : h('button', { class: 'btn small', onclick: () => angebotDialog(lid, () => location.reload()) }, 'Angebot senden');
   const tw = tempWahl(l, m); tw.style.width = 'auto';
-  const mehr = mehrMenue(knopf('Dubletten prüfen', () => dublettenDialog(lid, l.firma), 'sec small'), gesperrt || l.kunden_id ? '' : knopf('📅 Termine vorschlagen', () => terminDialog(lid, l.email), 'sec small'), gesperrt ? '' : visitenkarteKnopf('/api/admin', lid, l, 'btn sec small'), zuK, leadLoeschen(l, m, () => { location.hash = listenZiel('leads'); }));
-  return h('div', { class: 'stack' }, modus.leiste(lid), kopf(l.firma, l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, '📞 Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/admin', lid, l), st, tw, ang, mehr, listenKnopf('leads')), m,
+  const mehr = mehrMenue(knopf('Dubletten prüfen', () => dublettenDialog(lid, l.firma), 'sec small'), gesperrt || l.kunden_id ? '' : knopf(mitSymbol('termine', 'Termine vorschlagen', 16), () => terminDialog(lid, l.email), 'sec small'), gesperrt ? '' : visitenkarteKnopf('/api/admin', lid, l, 'btn sec small'), zuK, leadLoeschen(l, m, () => { location.hash = listenZiel('leads'); }));
+  return h('div', { class: 'stack' }, modus.leiste(lid), mitKlasse(kopf(l.firma, l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, mitSymbol('anrufe', 'Anrufen', 20)) : '', gesperrt ? '' : leitfadenKnopf('/api/admin', lid, l), st, tw, ang, mehr, mitKlasse(listenKnopf('leads'), 'nurdesktop')), 'leadkopf'), m,
     leadReiter(lid, [
       ['anrufen', 'Anrufen', h('div', { class: 'stack' },
         await zeitleisteKarte('/api/admin/leads/' + lid + '/zeitleiste'),
