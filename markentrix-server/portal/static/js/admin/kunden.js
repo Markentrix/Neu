@@ -96,7 +96,7 @@ V.kunden = async () => {
     box.replaceChildren(h('p', { class: 'small muted' }, d.length + (d.length === 1 ? ' Kunde' : ' Kunden'), status.value === '' && archiv ? [' · ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); status.value = 'beendet'; lade(); } }, archiv + ' beendete im Archiv anzeigen')] : ''), tabelle([
       [sel.alle, z => sel.haken(z.id)],
       ['Nr.', z => h('a', { href: '#kunde/' + z.id }, z.kundennummer)], ['Firma', z => h('span', {}, z.firma, z.referenzkunde ? [' ', h('span', { class: 'pill warn' }, 'Referenz')] : '')], ['Paket', z => z.paket || '–'],
-      ['Status', z => h('span', {}, pill(z.status), z.onboarding ? h('div', { class: 'small muted' }, 'Start: ' + z.onboarding.fertig + ' von ' + z.onboarding.gesamt) : '')], ['Module', z => modulZelle(z)], ['Zugang', z => z.zugang_aktiv ? 'ja' : 'nein'], ['AVV', z => z.avv_ok ? h('span', { class: 'pill ok' }, 'ja') : h('span', { class: 'pill warn' }, 'fehlt')], ['Domain', z => z.domain]], d, 'Keine Kunden zu diesem Filter.'));
+      ['Status', z => h('span', {}, pill(z.status), z.onboarding ? h('div', { class: 'small muted' }, 'Start: ' + z.onboarding.fertig + ' von ' + z.onboarding.gesamt) : '')], ['Module', z => modulZelle(z)], ['Zugang', z => z.zugang_aktiv ? 'ja' : 'nein'], ['AVV', z => z.avv_ok ? h('span', { class: 'pill ok' }, 'ja') : h('span', { class: 'pill warn' }, 'fehlt')], ['Domain', z => z.domain]], d, 'Keine Kunden zu diesem Filter.', h('a', { class: 'btn', href: '#neu' }, 'Neuen Kunden anlegen')));
   };
   let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(lade, 250); });
   await lade();

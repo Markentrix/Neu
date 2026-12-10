@@ -11,6 +11,7 @@ import './admin/monatsabschluss.js';
 import './admin/geldimblick.js';
 import './admin/sla.js';
 import './admin/datenpannen.js';
+import './admin/datenschutz.js';
 import './admin/berechtigungen.js';
 import './admin/verzeichnis.js';
 import './admin/aufbewahrung.js';
@@ -49,7 +50,7 @@ async function seiteZeigen() {
     else { seite = 'uebersicht'; inhalt = await V.uebersicht(); }
   } catch (e) { inhalt = h('div', { class: 'msg err' }, e.message); }
   if (nr !== aufruf) return;
-  root.replaceChildren(gerüst(seite === 'kunde' ? 'kunden' : (seite === 'partner' || seite === 'monatsabschluss') ? 'vertrieb' : seite === 'lead' ? 'leads' : (seite === 'beleg' || seite === 'neubeleg') ? 'belege' : seite, inhalt));
+  root.replaceChildren(gerüst(seite === 'kunde' ? 'kunden' : (seite === 'partner' || seite === 'monatsabschluss') ? 'vertrieb' : seite === 'lead' ? 'leads' : ['compliance', 'dsgvo', 'datenpannen', 'aufbewahrung', 'verzeichnis'].includes(seite) ? 'datenschutz' : (seite === 'beleg' || seite === 'neubeleg') ? 'belege' : seite, inhalt));
 }
 
 setzeZeige(seiteZeigen);

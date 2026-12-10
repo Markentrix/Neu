@@ -12,7 +12,7 @@ const NAV_GRUPPEN = [
   ['Kunden', ['kunden', 'onboarding', 'vertraege', 'zufriedenheit', 'sla', 'neu', 'websites'], true],
   ['Vertrieb', ['vertrieb', 'leads', 'pipeline', 'auswertung', 'funnel'], true],
   ['Geld', ['kennzahlen', 'geldimblick', 'belege', 'preise', 'katalog'], false],
-  ['Recht', ['compliance', 'dsgvo', 'datenpannen', 'aufbewahrung', 'verzeichnis', 'berechtigungen'], false],
+  ['Recht', ['datenschutz', 'berechtigungen'], false],
   ['System', ['protokoll', 'einstellungen'], false],
 ];
 export let paketListe = [], ich = null;
@@ -29,7 +29,7 @@ function ampelPunkt() {
 }
 export const zaehlerAdmin = {};
 
-export const NAV_RECHT = { kalender: 'leads', postfach: 'nachrichten', freigaben: 'kunden', mailfreigabe: 'kunden', kennzahlen: 'finanzen', sla: 'nachrichten', geldimblick: 'finanzen', kunden: 'kunden', onboarding: 'kunden', vertraege: 'kunden', zufriedenheit: 'kunden', pipeline: 'leads', neu: 'kunden', vertrieb: 'leads', leads: 'leads', auswertung: 'leads', websites: 'kunden', belege: 'finanzen', preise: 'finanzen', compliance: 'einstellungen', datenpannen: 'einstellungen', aufbewahrung: 'finanzen', berechtigungen: 'einstellungen', verzeichnis: 'einstellungen', funnel: 'leads', dsgvo: 'einstellungen', katalog: 'finanzen', einstellungen: 'einstellungen', protokoll: 'einstellungen' };
+export const NAV_RECHT = { kalender: 'leads', postfach: 'nachrichten', freigaben: 'kunden', mailfreigabe: 'kunden', kennzahlen: 'finanzen', sla: 'nachrichten', geldimblick: 'finanzen', kunden: 'kunden', onboarding: 'kunden', vertraege: 'kunden', zufriedenheit: 'kunden', pipeline: 'leads', neu: 'kunden', vertrieb: 'leads', leads: 'leads', auswertung: 'leads', websites: 'kunden', belege: 'finanzen', preise: 'finanzen', compliance: 'einstellungen', datenschutz: 'einstellungen', datenpannen: 'einstellungen', aufbewahrung: 'finanzen', berechtigungen: 'einstellungen', verzeichnis: 'einstellungen', funnel: 'leads', dsgvo: 'einstellungen', katalog: 'finanzen', einstellungen: 'einstellungen', protokoll: 'einstellungen' };
 export const erlaubt = (seite) => !ich || !ich.admin_rechte || !NAV_RECHT[seite] || ich.admin_rechte.includes(NAV_RECHT[seite]);
 
 /** Aktionen für die Befehlspalette, nur für Bereiche, für die das Konto Rechte hat. */
@@ -63,8 +63,9 @@ export function gerüst(aktiv, inhalt) {
     h('main', { class: 'main' }, appleiste(aktiv), hilfeSuche('admin'), ich && !ich.zwei_faktor && !zweiFaktorWeg() ? h('div', { class: 'msg info row small zfhinweis' + (aktiv === 'meintag' ? ' heute' : ''), style: 'align-items:center;gap:8px;padding:6px 10px' }, h('span', { class: 'grow' }, 'Noch keine Zwei-Faktor-Anmeldung. ', h('a', { href: '#einstellungen' }, 'Jetzt einrichten')), h('button', { class: 'btn sec small', 'aria-label': 'Hinweis ausblenden', onclick: (e) => { try { sessionStorage.setItem('mk-2fa-weg', '1'); } catch { /* egal */ } e.target.closest('.msg').remove(); } }, '×')) : '', inhalt, rechtFuss()),
     mobilLeiste({ aktiv, gruppen: gruppen0, feste: ['meintag', 'postfach', 'kunden', 'leads'], kachel: true, icons: { meintag: '⌂', postfach: '✉', kunden: '▦', leads: '☎', freigaben: '✔', aufgaben: '☑' }, kurz: { meintag: 'Heute', postfach: 'Nachrichten' }, schluessel: 'admin' }));
 }
-export function tabelle(spalten, zeilen, leer = 'Nichts vorhanden.') {
-  if (!zeilen.length) return leerZustand(leer);
+/** @param {any} [aktion] Knopf oder Link für den leeren Zustand („Ersten Eintrag anlegen“) */
+export function tabelle(spalten, zeilen, leer = 'Nichts vorhanden.', aktion) {
+  if (!zeilen.length) return leerZustand(leer, aktion);
   return h('div', { class: 'tablewrap' }, h('table', {},
     h('thead', {}, h('tr', {}, spalten.map(s => h('th', {}, s[0])))),
     h('tbody', {}, zeilen.map(z => h('tr', {}, spalten.map(s => h('td', {}, s[1](z))))))));

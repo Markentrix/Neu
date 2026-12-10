@@ -42,7 +42,7 @@ const SEITEN = [
   ['werbung', 'Werbung & Berichte', 'werbung_berichte'],
   ['automationen', 'Automatische Abläufe', 'automationen'],
   ['avv', 'Datenschutz-Vertrag', null],
-  ['betroffene', 'Datenschutz-Anfragen', null],
+  ['betroffene', 'Auskunft & Löschung (DSGVO)', null],
   ['vertraege', 'Referenzvertrag', null],
   ['team', 'Team', null],
   ['pakete', 'Pakete & Zusatzleistungen', null],
