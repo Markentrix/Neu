@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 63 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 260 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 261 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -110,7 +110,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `demo` | 2 | 92 | `cli`, `main` |
 | `eignung_fragen` | 2 | 153 | `routes_eignung`, `routes_vertriebsteam` |
 | `erinnerungsautomat` | 2 | 112 | `jobs`, `main`, `t212.py` |
-| `gespraechsbogen` | 2 | 105 | `routes_gespraechsbogen` |
+| `gespraechsbogen` | 2 | 117 | `routes_gespraechsbogen`, `routes_leadtermin` |
 | `gespraechsnachlauf` | 2 | 37 | `jobs`, `t200.py` |
 | `heissleads` | 2 | 46 | `routes_vertriebsplus` |
 | `kalender_regeln` | 2 | 96 | `routes_kalender_plus`, `t165.py` |
@@ -146,7 +146,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_buchung` | 3 | 383 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 4 weitere |
 | `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
-| `routes_gespraechsbogen` | 3 | 61 | `main` |
+| `routes_gespraechsbogen` | 3 | 65 | `main` |
 | `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
 | `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |
 | `routes_kundenbild` | 3 | 43 | `main` |
@@ -154,7 +154,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_leadimport` | 3 | 291 | `main` |
 | `routes_leadmerge` | 3 | 111 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
-| `routes_leadtermin` | 3 | 186 | `main` |
+| `routes_leadtermin` | 3 | 194 | `main` |
 | `routes_leitfaeden` | 3 | 99 | `main` |
 | `routes_mailqualitaet` | 3 | 22 | `main` |
 | `routes_mailverlauf` | 3 | 112 | `main` |

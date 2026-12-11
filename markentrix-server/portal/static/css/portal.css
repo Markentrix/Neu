@@ -889,3 +889,7 @@ details.datenzu>summary{cursor:pointer;min-height:44px;display:flex;align-items:
 /* Kundenseite: vier Reiter in einer Zeile */
 .tabs.kundenreiter{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:4px 0}
 .tabs.kundenreiter button{flex:1 0 auto;white-space:nowrap;padding:10px 12px;min-height:44px}
+
+/* Gesprächsbogen: drei Zahlenfelder (Wert) nebeneinander statt untereinander */
+.bogenzahlen:has(label:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bogenzahlen label{font-size:.8rem}

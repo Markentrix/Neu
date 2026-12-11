@@ -32,6 +32,7 @@ chk("Closer speichert seinen Link",cc.put("/api/vertrieb/videolink",json={"video
 chk("Allgemeiner Link nur https",a.put("/api/admin/einstellungen/buchung",json={**E,"video_link":"ftp://x"}).status_code==400)
 def lead(n):
     lid=a.post("/api/admin/leads",json={"firma":f"Video {n} {sfx} GmbH","telefon":f"0511 83{n}{sfx[-4:]}","ort":"Celle","plz":"29221","email":f"video{n}{sfx}@lead.de","ansprechpartner":"Herr Video"}).json()["id"]
+    sql(f"insert into lead_gespraechsbogen(lead_id,antworten,geaendert_von) values ('{lid}',jsonb_build_object('verlust','x','W',1,'entscheidung','y'),'test') on conflict do nothing")
     a.patch(f"/api/admin/leads/{lid}",json={"vertriebspartner_id":S}); return lid
 lid=lead(1)
 assert a.put(f"/api/admin/leads/{lid}/closer",json={"closer_id":C}).status_code==200

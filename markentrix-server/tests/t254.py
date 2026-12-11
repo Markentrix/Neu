@@ -35,6 +35,7 @@ S,cS,sa=partner("vsetter","setter"); C1,c1,a1=partner("vcloserA","closer"); C2,c
 sql(f"update vertriebspartner set unterrolle='setter' where unterrolle in ('closer','beides') and id not in ('{C1}','{C2}','{C3}')")   # andere Closer aus früheren Tests stören die Auswahl
 def lead(n,closer=None,mit_termin=False,mail=True):
     lid=a.post("/api/admin/leads",json={"firma":f"Verteil Lead {n} {sfx}","telefon":f"0514{n}{sfx}","ansprache_grundlage":"anfrage","vertriebspartner_id":S}).json()["id"]
+    sql(f"insert into lead_gespraechsbogen(lead_id,antworten,geaendert_von) values ('{lid}',jsonb_build_object('verlust','x','W',1,'entscheidung','y'),'test') on conflict do nothing")
     if mail: sql(f"update leads set email='vl{n}{sfx}@kunde.de', ansprechpartner='Herr Test' where id='{lid}'")
     if closer: assert a.put(f"/api/admin/leads/{lid}/closer",json={"closer_id":closer}).status_code==200
     if mit_termin:
@@ -173,7 +174,7 @@ chk("Zähler des Closers zählt seine Leads",sum(lc["zaehler"].values())>=1)
 
 # --- Oberfläche
 U=lead(20,closer=C1,mit_termin=True); sql(f"update leads set email='vl20{sfx}@kunde.de' where id='{U}'")
-cS.put(f"/api/vertrieb/leads/{U}/gespraechsbogen",json={"verlust":"Anfragen gehen abends unter","A":"5","u_einwaende":"Zu teuer"})
+cS.put(f"/api/vertrieb/leads/{U}/gespraechsbogen",json={"W":"3000","entscheidung":"Chef","verlust":"Anfragen gehen abends unter","A":"5","u_einwaende":"Zu teuer"})
 async def ui():
     async with async_playwright() as pw:
         br=await pw.chromium.launch()

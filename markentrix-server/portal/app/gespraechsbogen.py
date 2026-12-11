@@ -24,6 +24,9 @@ UEBERGABE = [
     {"id": "u_hinweise", "label": "Hinweise", "hinweis": "Wer entscheidet, Vorlieben, Stolpersteine"},
 ]
 MAX_TEXT = 2000
+PFLICHT = ["verlust", "wert", "entscheidung"]   # ohne diese drei kann der Closer nicht sinnvoll einsteigen; die übrigen drei sind freiwillig
+for _f in FRAGEN:
+    _f["pflicht"] = _f["id"] in PFLICHT
 _ZAHLEN = {z["id"]: z for f in FRAGEN for z in f["zahlen"]}
 _KANAL = next(f["auswahl"] for f in FRAGEN if f.get("auswahl"))["optionen"]
 
@@ -81,6 +84,15 @@ def pruefen(roh: dict) -> dict:
     return sauber
 
 
+def fehlende(a: dict) -> list:
+    """Titel der Pflichtfragen, die noch keine Antwort haben (Text oder eine der Zahlen)."""
+    fehlt = []
+    for f in FRAGEN:
+        if f["id"] in PFLICHT and not (str(a.get(f["id"]) or "").strip() or any(a.get(z["id"]) not in (None, "") for z in f["zahlen"])):
+            fehlt.append(f["titel"])
+    return fehlt
+
+
 def beantwortet(a: dict) -> int:
     """Wie viele der sechs Fragen haben eine Antwort (Text oder Zahl)."""
     n = 0
@@ -94,7 +106,7 @@ def lesen(cur, lid: str) -> dict:
     cur.execute("SELECT antworten, geaendert_am, geaendert_von FROM lead_gespraechsbogen WHERE lead_id=%s", (lid,))
     r = cur.fetchone()
     a = (r["antworten"] if r else {}) or {}
-    return {"fragen": FRAGEN, "uebergabe": UEBERGABE, "antworten": a, "beantwortet": beantwortet(a), "geaendert_am": r["geaendert_am"].isoformat() if r else None, "geaendert_von": r["geaendert_von"] if r else None}
+    return {"fragen": FRAGEN, "uebergabe": UEBERGABE, "antworten": a, "beantwortet": beantwortet(a), "pflicht": PFLICHT, "fehlt": fehlende(a), "geaendert_am": r["geaendert_am"].isoformat() if r else None, "geaendert_von": r["geaendert_von"] if r else None}
 
 
 def speichern(cur, lid: str, roh: dict, von: str) -> dict:

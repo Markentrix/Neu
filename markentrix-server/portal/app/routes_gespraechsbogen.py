@@ -48,7 +48,11 @@ def vertrieb_lesen(lid: str, user: dict = Depends(require_vertrieb)):
     lid = _id(lid)
     with tx("system") as cur:
         eigener_lead(cur, lid, user["vertriebspartner_id"])
-        return gb.lesen(cur, lid)
+        r = gb.lesen(cur, lid)
+        cur.execute("SELECT unterrolle FROM vertriebspartner WHERE id=%s", (user["vertriebspartner_id"],))
+        me = cur.fetchone()
+        r["pflicht_aktiv"] = bool(me and me["unterrolle"] == "setter")   # nur der Setter muss vor dem Termin die Pflichtfragen haben
+        return r
 
 
 @vertrieb.put("/{lid}/gespraechsbogen")

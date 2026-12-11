@@ -34,15 +34,16 @@ def partner(name,rolle):
 S,cS,sa=partner("csetter","setter"); C,cC,ca=partner("ccloser","closer")
 def neuer_lead(n):
     lid=a.post("/api/admin/leads",json={"firma":f"Closer Lead {n} {sfx}","telefon":f"0513{n}{sfx}","ansprache_grundlage":"anfrage","vertriebspartner_id":S}).json()["id"]
+    sql(f"insert into lead_gespraechsbogen(lead_id,antworten,geaendert_von) values ('{lid}',jsonb_build_object('verlust','x','W',1,'entscheidung','y'),'test') on conflict do nothing")
     sql(f"update leads set email='cl{n}{sfx}@kunde.de', ansprechpartner='Frau Muster' where id='{lid}'"); return lid
 def slot(i):
     d=httpx.get(B+"/api/public/buchung/slots",headers=H).json(); alle=[s["start"] for t in d["tage"] for s in t["slots"]]; return alle[i]
 
 # --- Vorschlag aus dem Bogen
-l1=neuer_lead(1)
+l1=neuer_lead(1); sql(f"delete from lead_gespraechsbogen where lead_id='{l1}'")
 v0=cS.get(f"/api/vertrieb/leads/{l1}/uebergabe-vorschlag").json()
 chk("Ohne Bogen und Termin: Text leer, zwei Hinweise",v0["text"]=="" and len(v0["hinweise"])==2,v0)
-r=cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={"verlust":"Anfragen gehen abends unter","A":"6","ziel":"Mehr Aufträge ohne Telefonstress","entscheidung":"Chef entscheidet allein","u_gesehen":"Abends geht keiner ran","u_zitate":"Ich komme nicht hinterher","u_einwaende":"Zu teuer","u_hinweise":"Nur vormittags erreichbar"}); chk("Bogen gespeichert",r.status_code==200,r.text)
+r=cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={"W":"3000","verlust":"Anfragen gehen abends unter","A":"6","ziel":"Mehr Aufträge ohne Telefonstress","entscheidung":"Chef entscheidet allein","u_gesehen":"Abends geht keiner ran","u_zitate":"Ich komme nicht hinterher","u_einwaende":"Zu teuer","u_hinweise":"Nur vormittags erreichbar"}); chk("Bogen gespeichert",r.status_code==200,r.text)
 r=cS.post(f"/api/vertrieb/leads/{l1}/termin",json={"start":slot(3),"zugestimmt":True}); chk("Setter bucht Termin (noch ohne Closer)",r.status_code==200 and r.json().get("closer") is None,r.text)
 chk("Termin ohne Closer",sql(f"select coalesce(closer_id::text,'-') from gespraechstermine where lead_id='{l1}' and status='gebucht'")=="-")
 v=cS.get(f"/api/vertrieb/leads/{l1}/uebergabe-vorschlag").json()
@@ -51,7 +52,7 @@ chk("Vorschlag: Kunden-Mail ist möglich (Termin und Adresse da)",v["kunde_mail_
 chk("Vorschlag höchstens 1000 Zeichen, keine Hinweise nötig",len(v["text"])<=1000 and v["hinweise"]==[],v)
 lang="x"*1900; cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={"u_hinweise":lang,"u_einwaende":lang,"u_zitate":lang,"u_gesehen":lang}); v2=cS.get(f"/api/vertrieb/leads/{l1}/uebergabe-vorschlag").json()
 chk("Auch bei sehr langen Antworten höchstens 1000 Zeichen",len(v2["text"])<=1000,len(v2["text"]))
-cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={"verlust":"Anfragen gehen abends unter","ziel":"Mehr Aufträge ohne Telefonstress","u_gesehen":"Abends geht keiner ran","u_hinweise":"Nur vormittags erreichbar","u_einwaende":"Zu teuer","u_zitate":"","entscheidung":"Chef entscheidet allein"})
+cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={"W":"3000","verlust":"Anfragen gehen abends unter","ziel":"Mehr Aufträge ohne Telefonstress","u_gesehen":"Abends geht keiner ran","u_hinweise":"Nur vormittags erreichbar","u_einwaende":"Zu teuer","u_zitate":"","entscheidung":"Chef entscheidet allein"})
 chk("Fremder Vertriebler kommt nicht an den Vorschlag",cC.get(f"/api/vertrieb/leads/{l1}/uebergabe-vorschlag").status_code==404)
 chk("Ohne Anmeldung nichts",httpx.get(B+"/api/vertrieb/leads/"+l1+"/uebergabe-vorschlag",headers=H).status_code in (401,403))
 

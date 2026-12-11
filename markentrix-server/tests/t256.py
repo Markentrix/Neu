@@ -30,6 +30,7 @@ def partner(name,rolle):
 S,cS,sa=partner("xsetter","setter"); C1,c1,a1=partner("xcloserA","closer"); C2,c2,a2=partner("xcloserB","closer")
 def lead(n,closer=None):
     lid=a.post("/api/admin/leads",json={"firma":f"Sicher Lead {n} {sfx}","telefon":f"0516{n}{sfx}","ansprache_grundlage":"anfrage","vertriebspartner_id":S}).json()["id"]
+    sql(f"insert into lead_gespraechsbogen(lead_id,antworten,geaendert_von) values ('{lid}',jsonb_build_object('verlust','x','W',1,'entscheidung','y'),'test') on conflict do nothing")
     sql(f"update leads set email='xl{n}{sfx}@kunde.de', ansprechpartner='Herr Test' where id='{lid}'")
     if closer: assert a.put(f"/api/admin/leads/{lid}/closer",json={"closer_id":closer}).status_code==200
     return lid

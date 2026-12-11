@@ -18,7 +18,11 @@ export async function bogenKarte(basis) {
     catch (x) { stand.textContent = 'Nicht gespeichert'; melde(meldung, x.message); }
     laufend = false;
   };
-  const geaendert = (k, v) => { if (v === '' || v === null) delete a[k]; else a[k] = v; clearTimeout(timer); stand.textContent = 'Ungespeichert …'; timer = setTimeout(speichern, 1200); };
+  const offenePflicht = () => d.fragen.filter(f => f.pflicht && !(String(a[f.id] || '').trim() || f.zahlen.some(z => a[z.id] !== undefined && a[z.id] !== ''))).map(f => f.titel);
+  const pflichtHinweis = h('p', { class: 'small muted', style: 'margin:0 0 6px' });
+  const hinweisNeu = () => { const o = offenePflicht(); pflichtHinweis.textContent = o.length ? 'Pflicht vor dem Termin, noch offen: ' + o.join(', ') + '.' : 'Pflichtfragen beantwortet, Termin möglich.'; };
+  hinweisNeu();
+  const geaendert = (k, v) => { setTimeout(hinweisNeu, 0); if (v === '' || v === null) delete a[k]; else a[k] = v; clearTimeout(timer); stand.textContent = 'Ungespeichert …'; timer = setTimeout(speichern, 1200); };
   const text = (k, label, zeilen, bei) => {
     const feld = h('textarea', { rows: zeilen || 3, style: ZEILEN, maxlength: 2000, value: a[k] || '', oninput: (e) => geaendert(k, e.target.value) });
     return h('label', { class: 'small' }, label, feld, sprechKnopf(feld, bei));
@@ -46,7 +50,7 @@ export async function bogenKarte(basis) {
     const zahlenFelder = [...f.zahlen.map(zahl), f.auswahl ? h('label', { class: 'small' }, f.auswahl.label, h('select', { onchange: (e) => geaendert(f.auswahl.id, e.target.value) },
       h('option', { value: '' }, '– wählen –'), f.auswahl.optionen.map(o => h('option', { value: o, selected: a[f.auswahl.id] === o }, o)))) : ''].filter(Boolean);
     return h('div', { class: 'stack' },
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Frage ' + (i + 1) + ' von ' + d.fragen.length + ' · ' + f.titel),
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Frage ' + (i + 1) + ' von ' + d.fragen.length + ' · ' + f.titel + (f.pflicht ? ' · Pflicht' : ' · freiwillig')),
       h('p', { class: 'bogenfragetext' }, f.frage),
       text(f.id, 'Antwort', 4, v.zeige), v.box,
       zahlenFelder.length ? h('div', { class: 'form2 bogenzahlen' }, zahlenFelder) : '',
@@ -59,7 +63,7 @@ export async function bogenKarte(basis) {
   const gehe = (n) => { clearTimeout(timer); if (stand.textContent.startsWith('Ungespeichert')) speichern(); pos = Math.min(Math.max(n, 0), stufen.length - 1); zeichne(); };
   const zeichne = () => {
     punkte.replaceChildren(...stufen.map((st, n) => { const ok = st.f ? fertigFrage(st.f) : d.uebergabe.some(u => a[u.id]);
-      return h('button', { type: 'button', class: (n === pos ? 'on ' : '') + (ok ? 'ok' : ''), 'aria-current': n === pos ? 'step' : 'false', 'aria-label': st.f ? 'Frage ' + (n + 1) + ': ' + st.f.titel + (ok ? ' (beantwortet)' : '') : 'Übergabe an den Closer', onclick: () => gehe(n) }, st.f ? String(n + 1) : 'C'); }));
+      return h('button', { type: 'button', class: (n === pos ? 'on ' : '') + (ok ? 'ok' : ''), 'aria-current': n === pos ? 'step' : 'false', 'aria-label': st.f ? 'Frage ' + (n + 1) + ': ' + st.f.titel + (st.f.pflicht ? ' (Pflicht)' : ' (freiwillig)') + (ok ? ' (beantwortet)' : '') : 'Übergabe an den Closer', onclick: () => gehe(n) }, st.f ? String(n + 1) : 'C'); }));
     const st = stufen[pos];
     inhalt.replaceChildren(st.f ? frage(st.f, st.i) : uebergabe());
     nav.replaceChildren(pos > 0 ? h('button', { type: 'button', class: 'btn sec', onclick: () => gehe(pos - 1) }, '← Zurück') : '', h('span', { class: 'grow' }),
@@ -67,6 +71,7 @@ export async function bogenKarte(basis) {
   };
   zeichne();
   return h('div', { class: 'card bogenkarte' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Gesprächsbogen'), stand),
+    pflichtHinweis,
     sprechenGeht() ? h('p', { class: 'small muted', style: 'margin:0 0 8px' }, 'Antworten speichern sich automatisch. Mit dem Mikrofon einsprechen geht auch, bitte danach kurz prüfen.') : h('p', { class: 'small muted', style: 'margin:0 0 8px' }, 'Antworten speichern sich automatisch.'),
     meldung, punkte, inhalt, nav);
 }

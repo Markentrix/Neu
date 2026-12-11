@@ -504,6 +504,13 @@ function terminKarte(lid, opt = {}) {
   const m = h('div'), box = h('div', { class: 'stack' });
   const laden = async () => {
     try {
+      // Setter: ohne die drei Pflichtfragen (Verlust, Wert, Entscheidung) kein Termin, sonst fehlt dem Closer das Nötigste
+      const bg = await api('/api/vertrieb/leads/' + lid + '/gespraechsbogen', { leise: true }).catch(() => null);
+      if (bg && bg.pflicht_aktiv && (bg.fehlt || []).length) {
+        box.replaceChildren(h('div', { class: 'msg warn' }, 'Vor dem Termin bitte noch beantworten: ' + bg.fehlt.join(', ') + '. So hat der Closer alles, was er zum Abschluss braucht.'),
+          opt.zuFragen ? h('p', {}, h('button', { class: 'btn', type: 'button', onclick: opt.zuFragen }, 'Zu den Fragen')) : '');
+        return;
+      }
       const [s, b] = await Promise.all([api('/api/vertrieb/leads/' + lid + '/slots'), api('/api/vertrieb/buchungslink')]);
       const zust = h('input', { type: 'checkbox', id: 'tz', style: 'width:auto' });
       const buchen = async (x) => {
@@ -581,7 +588,7 @@ async function leadDetail(lid) {
             h('details', {}, h('summary', { class: 'small muted' }, 'Vorwissen und Übergabe ansehen'), await uebergabeKarte(basis)),
             await gespraechsHilfen())) },
           { k: 'termin', titel: 'Termin', hinweis: 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Kein Termin gewünscht? Einfach weiter zum Abschluss.', bauen: () => h('div', { class: 'stack' },
-            terminKarte(lid, { auto: true, nach: () => { ctrl.fertig('termin'); ctrl.gehe('abschluss'); } }),
+            terminKarte(lid, { auto: true, zuFragen: () => ctrl.gehe('fragen'), nach: () => { ctrl.fertig('termin'); ctrl.gehe('abschluss'); } }),
             gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, mitSymbol('termine', 'Stattdessen Termine per Mail vorschlagen', 16))),
             !gesperrt && l.status === 'termin' ? h('details', {}, h('summary', { class: 'small muted' }, 'Termin hat nicht geklappt?'), neuTerminKnopf(lid)) : '') },
           { k: 'abschluss', titel: 'Abschluss', hinweis: 'Zusammenfassung an den Kunden und Dankes-Mail vorbereiten, dann zum nächsten Lead.', bauen: () => spaeter(async () => h('div', { class: 'stack' },

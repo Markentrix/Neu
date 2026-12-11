@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, closeruebergabe, closerzeiten, config, mailer, push
+from . import closerablauf, closeruebergabe, closerzeiten, config, gespraechsbogen, mailer, push
 from .db import tx
 from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe
 from .routes_vertrieb import eigener_lead
@@ -75,6 +75,14 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         l = eigener_lead(cur, lid, user["vertriebspartner_id"])
         if l["status"] in ("gewonnen", "gesperrt", "consent_ausstehend", "tot", "verloren"):
             raise HTTPException(400, "Für diesen Lead kann kein Termin gebucht werden.")
+        cur.execute("SELECT unterrolle FROM vertriebspartner WHERE id=%s", (user["vertriebspartner_id"],))
+        me = cur.fetchone()
+        if me and me["unterrolle"] == "setter":
+            cur.execute("SELECT antworten FROM lead_gespraechsbogen WHERE lead_id=%s", (lid,))
+            r = cur.fetchone()
+            fehlt = gespraechsbogen.fehlende((r["antworten"] if r else {}) or {})
+            if fehlt:
+                raise HTTPException(400, "Bitte zuerst die Pflichtfragen beantworten, damit der Closer gut vorbereitet ist. Es fehlt: " + ", ".join(fehlt) + ".")
         email = (l["email"] or "").strip().lower()
         if not EMAIL.match(email):
             raise HTTPException(400, "Bitte zuerst die E-Mail-Adresse des Leads ergänzen (Bestätigung und Kalendereinladung gehen dorthin).")

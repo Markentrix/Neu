@@ -11,6 +11,7 @@ t=a.post(f"/api/admin/vertrieb/partner/{pid}/einladung",json={"email":adr,"per_m
 httpx.post(B+"/api/einladung",headers=H,json={"token":t,"password":"CloserPasswort2026x"})
 lid=a.post("/api/admin/leads",json={"firma":f"SetterAb Lead {sfx}","telefon":f"0519{sfx}","ansprache_grundlage":"anfrage","vertriebspartner_id":pid}).json()["id"]
 sql(f"update leads set email='dl{sfx}@kunde.de', wiedervorlage_am=current_date where id='{lid}'")
+sql(f"insert into lead_gespraechsbogen(lead_id,antworten,geaendert_von) values ('{lid}',jsonb_build_object('verlust','x','W',1,'entscheidung','y'),'test') on conflict do nothing")
 
 
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:400])
@@ -18,6 +19,7 @@ async def pruefe(pg,name):
     await pg.goto(B+f"/vertrieb#lead/{lid}"); await pg.reload(); await pg.wait_for_selector(".ablaufleiste",timeout=15000); await pg.wait_for_timeout(800)
     await pg.locator(".ablaufleiste button").nth(1).click(); await pg.wait_for_timeout(1500)
     chk(name+": Fragen zeigen nur eine Frage, Vorwissen zugeklappt",await pg.locator(".bogenfragetext").count()==1 and await pg.locator(".ablauffeld details[open]").count()==0)
+    await pg.locator(".bogenpunkte button").first.click(); await pg.wait_for_timeout(300)
     h1=await pg.evaluate("document.querySelector('.bogenkarte').getBoundingClientRect().height")
     chk(name+": Bogenkarte kompakt (unter 740 px)",h1<740,h1)
     await pg.locator(".bogenpunkte button").first.click(); await pg.wait_for_timeout(300); await pg.locator(".bogenkarte textarea").first.fill("Antwort eins"); await pg.locator(".bogennav button:has-text('Nächste Frage')").click(); await pg.wait_for_timeout(500)
