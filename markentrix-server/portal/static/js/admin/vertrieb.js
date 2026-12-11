@@ -16,7 +16,7 @@ import { mailKarte } from '../mailverlauf.js';
 import { zeitleisteKarte } from '../zeitleiste.js';
 import { eignungKarte } from './eignung.js'; import { teamKarte } from './team.js'; import { feedbackKarte } from './feedback.js';
 import { leitfadenKarte } from '../leitfaeden.js';
-import { ablauf, detailsAbschnitte, spaeter, schrittNachAnruf } from '../leadablauf.js';
+import { ablauf, spaeter, schrittNachAnruf } from '../leadablauf.js';
 import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from '../gespraechsbogen.js';
 import { visitenkarteKnopf } from '../visitenkarte.js';
 import { steuerungKarte, zuKundeDialog } from './leadsteuerung.js';
@@ -130,7 +130,7 @@ export async function partnerDetail(pid) {
     h('div', { class: 'row', style: 'margin-top:12px' }, mail, h('label', { class: 'small', style: 'display:flex;gap:6px;align-items:center;white-space:nowrap' }, perMail, 'per E-Mail senden'),
       knopf('Einladung erzeugen', async () => { try { const r = await api('/api/admin/vertrieb/partner/' + pid + '/einladung', { method: 'POST', body: { email: mail.value, per_mail: perMail.checked } });
         mz.replaceChildren(h('div', { class: 'msg info' }, 'Einladungslink (' + r.gueltig_tage + ' Tage gültig): ', h('br'), r.einladungslink), mailHinweis(r.mail)); } catch (x) { fehler(mz, x); } }, 'btn')));
-  return h('div', { class: 'stack' }, kopf(p.name, pill(p.status), ansichtKnopf({ vertriebspartner_id: pid }, '👁 Ansehen als Vertriebler'), h('a', { class: 'btn sec small', href: '#vertrieb' }, '← Liste')),
+  return h('div', { class: 'stack' }, kopf(p.name, pill(p.status), ansichtKnopf({ vertriebspartner_id: pid }, 'Ansehen als Vertriebler'), h('a', { class: 'btn sec small', href: '#vertrieb' }, '← Liste')),
     h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), m, stamm), satzKarte, await aktivitaetKarte(pid), await eignungKarte(pid), await feedbackKarte(pid), await handelsvertreterKarte(pid, p), await signaturKarteHv(pid), await einarbeitungKarte(pid), zugang, await qrKarte('vertrieb', (p.name || '').split(' ')[0]),
     h('div', { class: 'card' }, h('h2', {}, 'Zugeordnete Kunden (' + d.kunden.length + ')'), tabelle([['Nr.', z => h('a', { href: '#kunde/' + z.id }, z.kundennummer)], ['Firma', z => z.firma], ['Paket', z => z.paket || '–'], ['Status', z => pill(z.status)], ['Monatlich', z => fmtEuro(z.monatlich_cent)]], d.kunden, 'Noch keine Kunden. Zuordnung im Kunden unter Stammdaten (Feld Vertriebler).')),
     h('div', { class: 'card' }, h('h2', {}, 'Provisionen'), h('p', { class: 'small muted' }, 'Offen (berechnet/freigegeben): ' + fmtEuro(summe)), mp,
@@ -141,7 +141,7 @@ export async function partnerDetail(pid) {
 }
 
 // ---------------------------------------------------------------- Leads
-export const TEMPS = [['', '–'], ['kalt', '❄ Cold'], ['warm', '☀ Warm'], ['heiss', '🔥 HOT']];
+export const TEMPS = [['', '–'], ['kalt', 'Cold'], ['warm', 'Warm'], ['heiss', 'HOT']];
 export const tempWahl = (z, m) => select('t', TEMPS, z.temperatur || '', { onchange: async (e) => {
   try { await api('/api/admin/leads/' + z.id, { method: 'PATCH', body: { temperatur: e.target.value } }); z.temperatur = e.target.value; melde(m, 'Einstufung gespeichert.', 'ok'); } catch (x) { fehler(m, x); } } });
 export const leadLoeschen = (z, m, danach) => knopf('Löschen', () => confirm('Lead "' + z.firma + '" endgültig löschen (inkl. Verlauf und Website-Check)?') &&
@@ -161,7 +161,7 @@ V.leads = async () => {
   const filterLeiste = h('div', { class: 'lfilter' },
     h('div', { class: 'lsuche' }, suche, knopf('Suchen', () => setze('q', suche.value.trim()), 'small')),
     fsel('quelle', [['', 'Alle Quellen'], 'manuell', 'empfehlung', 'lead_finder', 'website', 'akquise', 'messe', 'google_ads', 'website_check', 'roi_rechner', 'linkedin', 'partner'], g('quelle')),
-    fsel('temperatur', [['', 'Alle Einstufungen'], ['heiss', '🔥 HOT'], ['warm', '☀ Warm'], ['kalt', '❄ Cold'], ['keine', 'Ohne Einstufung']], g('temperatur')),
+    fsel('temperatur', [['', 'Alle Einstufungen'], ['heiss', 'HOT'], ['warm', 'Warm'], ['kalt', 'Cold'], ['keine', 'Ohne Einstufung']], g('temperatur')),
     fsel('vertriebler', [['', 'Alle Vertriebler'], ['keiner', 'Nicht zugeordnet'], ...partner.map(p => [p.id, p.name])], g('vertriebler')),
     d.gruppen.length ? fsel('gruppe', [['', 'Alle Branchengruppen'], ...d.gruppen.map(l => [l.gruppe, l.gruppe + ' (' + l.n + ')'])], g('gruppe')) : '',
     fsel('groessenklasse', [['', 'Alle Größenklassen'], 'Mittelstand wahrscheinlich', 'prüfen', 'eher klein', ['keine', 'Ohne Größenangabe']], g('groessenklasse')),
@@ -190,7 +190,7 @@ V.leads = async () => {
     const wahl = (name, opt, aktion, text) => select(name, [['__', text], ...opt], '__', { onchange: (e) => { const v = e.target.value; e.target.value = '__'; if (v !== '__') bulk(aktion, v, text + ' → ' + (opt.find(o => o[0] === v) || [0, v])[1]); } });
     leiste.replaceChildren(h('b', {}, n + ' ausgewählt'),
       !alleTreffer && d.gesamt > d.leads.length ? knopf('Alle ' + d.gesamt + ' Treffer des Filters auswählen', () => { alleTreffer = true; aktualisiere(); }, 'sec small') : '',
-      wahl('b_t', [['', 'ohne Einstufung'], ['kalt', '❄ Cold'], ['warm', '☀ Warm'], ['heiss', '🔥 HOT']], 'temperatur', 'Einstufung setzen'),
+      wahl('b_t', [['', 'ohne Einstufung'], ['kalt', 'Cold'], ['warm', 'Warm'], ['heiss', 'HOT']], 'temperatur', 'Einstufung setzen'),
       wahl('b_v', [['', 'niemand'], ...partner.map(p => [p.id, p.name])], 'vertriebler', 'Vertriebler zuordnen'),
       wahl('b_s', ['neu', 'kontaktiert', 'antwort', 'termin', 'angebot', 'verloren', 'tot'].map(x => [x, x]), 'status', 'Status setzen'), ...bulkPlus(gewaehlt, partner, m),
       knopf('Löschen', () => bulk('loeschen', null, 'endgültig löschen (inkl. Verlauf; bereits angelegte Kunden bleiben)'), 'bad small'),
@@ -300,8 +300,8 @@ export async function leadDetail(lid) {
   const gesperrt = ['gesperrt', 'consent_ausstehend', 'tot', 'verloren'].includes(l.status);
   const ang = gesperrt ? '' : h('button', { class: 'btn small', onclick: () => angebotDialog(lid, () => location.reload()) }, 'Angebot senden');
   const tw = tempWahl(l, m); tw.style.width = 'auto';
-  const mehr = mehrMenue(knopf('Dubletten prüfen', () => dublettenDialog(lid, l.firma), 'sec small'), gesperrt || l.kunden_id ? '' : knopf(mitSymbol('termine', 'Termine vorschlagen', 16), () => terminDialog(lid, l.email), 'sec small'), gesperrt ? '' : visitenkarteKnopf('/api/admin', lid, l, 'btn sec small'), zuK, leadLoeschen(l, m, () => { location.hash = listenZiel('leads'); }));
-  return h('div', { class: 'stack' }, modus.leiste(lid), mitKlasse(kopf(l.firma, l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, mitSymbol('anrufe', 'Anrufen', 20)) : '', gesperrt ? '' : leitfadenKnopf('/api/admin', lid, l), st, tw, ang, mehr, mitKlasse(listenKnopf('leads'), 'nurdesktop')), 'leadkopf'), h('p', { class: 'small muted leadfakten' }, [l.ort, l.branche, l.wiedervorlage_am ? 'Wiedervorlage ' + datum(l.wiedervorlage_am) : ''].filter(Boolean).join(' · ')), m,
+  const mehr = mehrMenue(h('label', { class: 'small' }, 'Status (ändert sich nach jedem Anruf von selbst)', st), h('label', { class: 'small' }, 'Temperatur', tw), knopf('Dubletten prüfen', () => dublettenDialog(lid, l.firma), 'sec small'), gesperrt || l.kunden_id ? '' : knopf(mitSymbol('termine', 'Termine vorschlagen', 16), () => terminDialog(lid, l.email), 'sec small'), gesperrt ? '' : visitenkarteKnopf('/api/admin', lid, l, 'btn sec small'), zuK, leadLoeschen(l, m, () => { location.hash = listenZiel('leads'); }));
+  return h('div', { class: 'stack' }, modus.leiste(lid), mitKlasse(kopf(l.firma, l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, mitSymbol('anrufe', 'Anrufen', 20)) : '', gesperrt ? '' : leitfadenKnopf('/api/admin', lid, l), ang, mehr, mitKlasse(listenKnopf('leads'), 'nurdesktop')), 'leadkopf'), h('p', { class: 'small muted leadfakten' }, [l.ort, l.branche, l.wiedervorlage_am ? 'Wiedervorlage ' + datum(l.wiedervorlage_am) : ''].filter(Boolean).join(' · ')), m,
     leadReiter(lid, [
       ['ablauf', 'Ablauf', ablauf(lid, (ctrl) => {
         const basis = '/api/admin/leads/' + lid, tel = l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : '';
@@ -309,9 +309,9 @@ export async function leadDetail(lid) {
         const naechster = () => { if (modus.aktiv()) modus.naechster(lid); else location.hash = listenZiel('leads'); };
         return [
           { k: 'anrufen', titel: 'Anrufen', bauen: () => h('div', { class: 'stack' },
-            tel ? h('p', { style: 'margin:0' }, h('a', { class: 'btn anrufgross', href: tel, 'data-lead': lid, 'data-firma': l.firma }, mitSymbol('anrufe', l.telefon + ' anrufen', 20))) : h('p', { class: 'muted' }, gesperrt ? 'Dieser Lead ist gesperrt, es wird nicht angerufen.' : 'Keine Telefonnummer hinterlegt. Unter „Daten bearbeiten“ ergänzen.'),
+            tel ? h('p', { class: 'small muted', style: 'margin:0' }, 'Nummer: ' + l.telefon + '. Zum Anrufen oben auf „Anrufen“ tippen.') : h('p', { class: 'muted' }, gesperrt ? 'Dieser Lead ist gesperrt, es wird nicht angerufen.' : 'Keine Telefonnummer hinterlegt. Unter „Daten bearbeiten“ ergänzen.'),
             schrittKarte(sch.schritt, { anrufen: undefined, terminvorschlag: () => terminDialog(lid, l.email) }),
-            h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Daten'), bestaetigungKnopf('/api/admin', lid, l, d.termin, (ich && (ich.name || ich.email)) || ''), h('button', { class: 'btn sec small', onclick: () => leadDatenDialog(lid, l) }, 'Daten bearbeiten')), leadDatenAnsicht(l, [['Quelle', l.quelle], ['Vertriebler', l.vertriebler]]), d.anrufzeit ? h('p', { class: 'small' }, mitSymbol('uhr', d.anrufzeit.text, 16)) : ''),
+            h('details', { class: 'datenzu' }, h('summary', { class: 'small' }, 'Daten ansehen oder ergänzen'), h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Daten'), bestaetigungKnopf('/api/admin', lid, l, d.termin, (ich && (ich.name || ich.email)) || ''), h('button', { class: 'btn sec small', onclick: () => leadDatenDialog(lid, l) }, 'Daten bearbeiten')), leadDatenAnsicht(l, [['Quelle', l.quelle], ['Vertriebler', l.vertriebler]]), d.anrufzeit ? h('p', { class: 'small' }, mitSymbol('uhr', d.anrufzeit.text, 16)) : '')),
             gesperrt ? '' : kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Wie ging der Anruf?', hinweis: 'Ein Klick auf das Ergebnis genügt. Bei „erreicht“ geht es gleich mit den Fragen weiter.', verlustgruende: d.verlustgruende, naechster: modus.aktiv() ? () => modus.naechster(lid) : undefined, kurzwahl: modus.aktiv(), nach: weiterNach })) },
           { k: 'fragen', titel: 'Fragen', hinweis: 'Die Fragen der Reihe nach stellen. Alles wird automatisch gespeichert.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
             h('details', {}, h('summary', { class: 'small muted' }, 'Vorwissen und Übergabe ansehen'), await uebergabeKarte(basis)),
@@ -326,7 +326,7 @@ export async function leadDetail(lid) {
         ];
       })],
       ['angebot', 'Angebot' + (anfragen.length ? ' (' + anfragen.length + ')' : ''), h('div', { class: 'stack' }, anfragenKarte(anfragen), await leadAngebotKarte(lid, l, m))],
-      ['details', 'Details & Verlauf', detailsAbschnitte(h('div', { class: 'stack' },
+      ['details', 'Details & Verlauf', h('div', { class: 'stack' },
         await zeitleisteKarte('/api/admin/leads/' + lid + '/zeitleiste'),
         await eingangKarte('/api/admin/leads/' + lid),
         await mailKarte('/api/admin/leads/' + lid + '/mails', true),
@@ -336,7 +336,7 @@ export async function leadDetail(lid) {
         tabelle([['', z => h('span', { class: 'pill ' + (z.status === 'gut' ? 'ok' : z.status === 'mittel' ? 'warn' : 'bad') }, z.status)], ['Prüfpunkt', z => z.titel], ['Ergebnis', z => z.text]], c.ergebnis.punkte),
         h('p', {}, h('a', { class: 'btn sec small', href: '/api/admin/leads/' + lid + '/checks/' + c.id + '/pdf', target: '_blank', rel: 'noopener' }, 'PDF ansehen')))
         : h('div', { class: 'freitext' }, JSON.stringify(c.ergebnis, null, 2))))) : '',
-        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt], ['Von', z => z.von]], d.aktivitaeten, 'Noch keine Einträge.'))))]
+        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt], ['Von', z => z.von]], d.aktivitaeten, 'Noch keine Einträge.')))]
     ]));
 }
 

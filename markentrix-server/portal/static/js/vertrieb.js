@@ -1,5 +1,5 @@
 import { schrittKarte } from './leadschritt.js';
-import { ablauf, detailsAbschnitte, schrittNachAnruf, spaeter } from './leadablauf.js';
+import { ablauf, schrittNachAnruf, spaeter } from './leadablauf.js';
 import { rechnungenSeite } from './rechnungen.js';
 import { mailKarte } from './mailverlauf.js';
 import { zeitleisteKarte } from './zeitleiste.js';
@@ -67,14 +67,14 @@ function gespraechDialog(z, optionen, vorwahl, fertig) {
 
 V.heute = async () => {
   const [d, z] = await Promise.all([api('/api/vertrieb/heute'), api('/api/vertrieb/zahlen')]);
-  const TEMP = { kalt: '❄', warm: '☀', heiss: '🔥' }, opt = d.kontakt_optionen;
+  const TEMP = { kalt: 'Kalt', warm: 'Warm', heiss: 'Heiß' }, opt = d.kontakt_optionen;
   let heuteAnrufe = d.anrufe_heute, woche = z.anrufe_woche, offen = d.gesamt;
   const kopfKarte = h('div', { class: 'card' }), meldung = h('div');
   const kopfNeu = () => kopfKarte.replaceChildren(
     h('p', {}, 'Heute schon ', h('b', {}, heuteAnrufe), ' Anrufe festgehalten. ', offen ? 'Noch ' + offen + ' Leads auf deiner Liste.' : 'Deine Liste ist leer, melde dich bei Markentrix für neue Leads.'),
     fortschrittBalken(heuteAnrufe, tagesZiel(z.wochenziel), 'Tagesziel'), h('p', { class: 'small muted' }, 'Heute ' + heuteAnrufe + ' von ' + tagesZiel(z.wochenziel) + ' Anrufen (Tagesziel: Wochenziel geteilt durch 5).'),
     fortschrittBalken(woche, z.wochenziel), h('p', { class: 'small muted' }, 'Diese Woche ' + woche + ' von ' + z.wochenziel + ' Anrufen (dein Wochenziel).'),
-    d.termine.length ? h('p', { class: 'small' }, '📅 Gebuchte Gespräche in den nächsten 3 Tagen: ' + d.termine.map(t => t.name + ' (' + zeit(t.start) + ')').join(', ')) : '');
+    d.termine.length ? h('p', { class: 'small' }, mitSymbol('termine', 'Gebuchte Gespräche in den nächsten 3 Tagen: ' + d.termine.map(t => t.name + ' (' + zeit(t.start) + ')').join(', '), 16)) : '');
   kopfNeu();
   const erledigt = (zeile, r, anruf) => {
     zeile.remove(); offen = Math.max(0, offen - 1); if (anruf) { heuteAnrufe++; woche++; } kopfNeu();
@@ -82,20 +82,21 @@ V.heute = async () => {
     setTimeout(() => meldung.replaceChildren(), 4000);
   };
   const schnell = async (lead, code, zeile, anruf = true) => { try { erledigt(zeile, await api('/api/vertrieb/leads/' + lead.id + '/kontakt', { method: 'POST', body: { ergebnis: code } }), anruf); } catch (x) { melde(meldung, x.message); } };
-  const zeile = (l) => {
+  const zeile = (l, gross = false) => {
     const el = h('div', { class: 'heutezeile' });
     el.append(
-      h('div', { class: 'heutekopf' }, h('div', { class: 'grow' }, h('a', { class: 'leadlink', href: '#lead/' + l.id, style: 'font-weight:600;text-decoration:none' }, (TEMP[l.temperatur] || '') + ' ' + l.firma),
+      h('div', { class: 'heutekopf' }, h('div', { class: 'grow' }, h('a', { class: 'leadlink', href: '#lead/' + l.id, style: 'font-weight:600;text-decoration:none' }, l.firma), TEMP[l.temperatur] ? h('span', { class: 'badge', style: 'margin-left:8px' }, TEMP[l.temperatur]) : '',
         h('div', { class: 'small muted' }, [l.ansprechpartner, l.gruppe || l.branche, l.ort].filter(Boolean).join(' · ') + (l.wiedervorlage_am ? ' · Wiedervorlage ' + datum(l.wiedervorlage_am) + (l.rueckruf_am ? ', Rückruf ' + new Date(l.rueckruf_am).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '') : '')),
         (l.gruende || []).length ? h('ul', { class: 'small', style: 'margin:4px 0 0;padding-left:18px' }, l.gruende.map(g => h('li', {}, g))) : ''),
-        l.telefon ? h('a', { class: 'btn small', 'data-wisch': 'links', 'data-wisch-text': '📞 Anrufen', href: 'tel:' + l.telefon.replace(/[^+\d]/g, ''), 'data-lead': l.id, 'data-firma': l.firma }, symbol('anrufe', 20), ' ' + l.telefon) : h('span', { class: 'small muted' }, 'keine Nummer')),
+        l.telefon ? h('a', { class: gross ? 'btn anrufgross' : 'btn small', 'data-wisch': 'links', 'data-wisch-text': 'Anrufen', href: 'tel:' + l.telefon.replace(/[^+\d]/g, ''), 'data-lead': l.id, 'data-firma': l.firma }, symbol('anrufe', 20), ' ' + l.telefon) : h('span', { class: 'small muted' }, 'keine Nummer')),
       h('div', { class: 'heuteknoepfe' },
-        h('button', { class: 'btn sec small', 'data-wisch': 'rechts', 'data-sofort': '1', 'data-wisch-text': '✗ Nicht erreicht', onclick: () => schnell(l, 'anruf_nicht_erreicht', el) }, 'Nicht erreicht'),
+        h('button', { class: 'btn sec small', 'data-wisch': 'rechts', 'data-sofort': '1', 'data-wisch-text': 'Nicht erreicht', onclick: () => schnell(l, 'anruf_nicht_erreicht', el) }, 'Nicht erreicht'),
         h('button', { class: 'btn sec small', onclick: () => gespraechDialog(l, opt.filter(o => o.code !== 'anruf_nicht_erreicht'), 'anruf_erreicht', (r) => erledigt(el, r, true)) }, 'Gesprochen …'),
-        h('button', { class: 'btn sec small', onclick: () => gespraechDialog(l, opt, 'termin', (r) => erledigt(el, r, false)) }, 'Termin …'),
-        h('button', { class: 'btn sec small', onclick: () => { if (confirm(l.firma + ': Kein Interesse eintragen? Der Lead wird nicht mehr angerufen.')) schnell(l, 'kein_interesse', el); } }, 'Kein Interesse'),
-        ['termin', 'antwort', 'angebot', 'kontaktiert'].includes(l.status) ? h('button', { class: 'btn sec small', onclick: () => angebotSchnell(l) }, 'Angebot anfragen …') : '',
-        h('a', { class: 'btn sec small', href: '#lead/' + l.id }, 'Öffnen')));
+        h('a', { class: 'btn sec small', href: '#lead/' + l.id }, 'Öffnen'),
+        mehrMenue(
+          h('button', { class: 'btn sec small', onclick: () => gespraechDialog(l, opt, 'termin', (r) => erledigt(el, r, false)) }, 'Termin …'),
+          h('button', { class: 'btn sec small', onclick: () => { if (confirm(l.firma + ': Kein Interesse eintragen? Der Lead wird nicht mehr angerufen.')) schnell(l, 'kein_interesse', el); } }, 'Kein Interesse'),
+          ['termin', 'antwort', 'angebot', 'kontaktiert'].includes(l.status) ? h('button', { class: 'btn sec small', onclick: () => angebotSchnell(l) }, 'Angebot anfragen …') : '')));
     return el;
   };
   /** Angebot direkt aus der Anrufliste anfragen: Paket wählen, Notiz, fertig. Markentrix bekommt die Anfrage. */
@@ -108,10 +109,10 @@ V.heute = async () => {
         try { await api('/api/vertrieb/leads/' + l.id + '/angebotsanfrage', { method: 'POST', body: { paket_code: paket.value || null, notiz: notiz.value || null } }); melde(m, 'Anfrage ist bei Markentrix angekommen.', 'ok'); }
         catch (x) { melde(m, x.message); e.target.disabled = false; } } }, 'Anfrage senden'))));
   };
-  const block = (titel, liste, leer) => h('div', { class: 'card' }, h('h2', {}, titel, liste.length ? h('span', { class: 'badge', style: 'margin-left:8px' }, liste.length) : ''), liste.length ? liste.map(zeile) : h('p', { class: 'muted' }, leer));
+  const block = (titel, liste, leer) => h('details', { class: 'card abschnitt', open: liste.length > 0 }, h('summary', {}, h('h2', {}, titel, liste.length ? h('span', { class: 'badge', style: 'margin-left:8px' }, liste.length) : '')), liste.length ? liste.map(l => zeile(l)) : h('p', { class: 'muted' }, leer));
   // Der nächste Anruf steht ganz oben, dann die Provision, dann die Listen
   const erster = d.wiedervorlagen[0] || d.heiss[0] || d.neu[0], ohne = (liste) => liste.filter(x => !erster || x.id !== erster.id);
-  const hero = erster ? h('div', { class: 'card hero' }, h('span', { class: 'pill' }, 'Dein nächster Anruf'), zeile(erster)) : h('div', { class: 'card hero' }, h('span', { class: 'pill' }, 'Dein nächster Anruf'), h('h2', {}, 'Die Liste ist leer'), h('p', { class: 'muted' }, 'Sobald Leads fällig sind, stehen sie hier. Neue Leads bekommst du von Markentrix.'));
+  const hero = erster ? h('div', { class: 'card hero' }, h('span', { class: 'pill' }, 'Dein nächster Anruf'), zeile(erster, true)) : h('div', { class: 'card hero' }, h('span', { class: 'pill' }, 'Dein nächster Anruf'), h('h2', {}, 'Die Liste ist leer'), h('p', { class: 'muted' }, 'Sobald Leads fällig sind, stehen sie hier. Neue Leads bekommst du von Markentrix.'));
   const prov = z.provision ? h('div', { class: 'card' }, h('h2', {}, 'Meine Provision'),
     h('p', {}, 'Diesen Monat berechnet: ', h('b', {}, euro(z.provision.monat_cent)), ' · noch nicht ausgezahlt: ', h('b', {}, euro(z.provision.offen_cent))),
     h('p', { class: 'small' }, h('a', { href: '#provisionen' }, 'Alle Provisionen ansehen'))) : '';
@@ -484,7 +485,7 @@ function datenKarte(lid, l, d, m) {
     zeigen.replaceChildren(leadDatenAnsicht(l),
     h('p', { class: 'small' }, 'Grundlage der Ansprache: ', h('b', {}, GRUNDLAGEN[l.ansprache_grundlage] || 'nicht festgehalten'), !l.ansprache_grundlage ? ' – bitte ergänzen' : ''),
     l.website_check ? h('p', { class: 'small muted' }, 'Website-Check liegt vor, im Gespräch nutzbar.') : '',
-    d.anrufzeit ? h('p', { class: 'small' }, '🕒 ' + d.anrufzeit.text) : '',
+    d.anrufzeit ? h('p', { class: 'small' }, d.anrufzeit.text) : '',
     h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn sec small', onclick: bearbeiten }, 'Daten ergänzen'), bestaetigungKnopf('/api/vertrieb', lid, l, d.termin, start && start.partner ? start.partner.name : '')));
   };
   const bearbeiten = () => {
@@ -545,8 +546,8 @@ async function leadDetail(lid) {
   const akt = h('form', { onsubmit: async (e) => { e.preventDefault(); try { await api('/api/vertrieb/leads/' + lid + '/aktivitaet', { method: 'POST', body: formular(e.target) }); location.reload(); } catch (x) { melde(m, x.message); } } },
     h('div', { class: 'row' }, h('div', { style: 'width:170px' }, h('select', { name: 'art' }, ['notiz', 'anruf', 'mail_gesendet', 'antwort', 'termin'].map(a => h('option', { value: a }, a.replace(/_/g, ' '))))),
       h('div', { class: 'grow' }, h('input', { name: 'inhalt', placeholder: 'Was ist passiert?', required: true })), h('button', { class: 'btn' }, 'Eintragen')));
-  const mehr = mehrMenue(['gesperrt', 'consent_ausstehend', 'tot', 'verloren'].includes(l.status) ? '' : visitenkarteKnopf('/api/vertrieb', lid, l));
-  return h('div', { class: 'stack' }, modusLeiste(lid), h('div', { class: 'top leadkopf' }, h('h1', {}, l.firma), l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, symbol('anrufe', 20), ' Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/vertrieb', lid, l, '#leitfaden'), gesperrt || !(l.telefon || l.email) ? '' : nachrichtKnopf(lid, l), st, mehr, (() => { const k = listenKnopf(['leads', 'heute', 'pipeline']); k.classList.add('nurdesktop'); return k; })()), m,
+  const mehr = mehrMenue(h('label', { class: 'small' }, 'Status (ändert sich nach jedem Anruf von selbst)', st), ['gesperrt', 'consent_ausstehend', 'tot', 'verloren'].includes(l.status) ? '' : visitenkarteKnopf('/api/vertrieb', lid, l));
+  return h('div', { class: 'stack' }, modusLeiste(lid), h('div', { class: 'top leadkopf' }, h('h1', {}, l.firma), l.telefon && !gesperrt ? h('a', { class: 'btn', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, symbol('anrufe', 20), ' Anrufen') : '', gesperrt ? '' : leitfadenKnopf('/api/vertrieb', lid, l, '#leitfaden'), gesperrt || !(l.telefon || l.email) ? '' : nachrichtKnopf(lid, l), mehr, (() => { const k = listenKnopf(['leads', 'heute', 'pipeline']); k.classList.add('nurdesktop'); return k; })()), m,
     leadReiter(lid, [
       ['ablauf', 'Ablauf', ablauf(lid, (ctrl) => {
         const basis = '/api/vertrieb/leads/' + lid, tel = l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : '';
@@ -572,9 +573,9 @@ async function leadDetail(lid) {
         }
         return [
           { k: 'anrufen', titel: 'Anrufen', bauen: () => h('div', { class: 'stack' },
-            tel ? h('p', { style: 'margin:0' }, h('a', { class: 'btn anrufgross', href: tel, 'data-lead': lid, 'data-firma': l.firma }, symbol('anrufe', 20), ' ' + l.telefon + ' anrufen')) : h('p', { class: 'muted' }, gesperrt ? 'Dieser Lead ist gesperrt, es wird nicht angerufen.' : 'Keine Telefonnummer hinterlegt. Unter „Details“ ergänzen oder per E-Mail kontaktieren.'),
+            tel ? h('p', { class: 'small muted', style: 'margin:0' }, 'Nummer: ' + l.telefon + '. Zum Anrufen oben auf „Anrufen“ tippen.') : h('p', { class: 'muted' }, gesperrt ? 'Dieser Lead ist gesperrt, es wird nicht angerufen.' : 'Keine Telefonnummer hinterlegt. Unter „Details“ ergänzen oder per E-Mail kontaktieren.'),
             schrittKarte(d.schritt, { terminvorschlag: gesperrt ? undefined : async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }),
-            datenKarte(lid, l, d, m),
+            h('details', { class: 'datenzu' }, h('summary', { class: 'small' }, 'Daten ansehen oder ergänzen'), datenKarte(lid, l, d, m)),
             gesperrt ? '' : kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Wie ging der Anruf?', hinweis: 'Ein Klick auf das Ergebnis genügt. Bei „erreicht“ geht es gleich mit den Fragen weiter.', naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv(), nach: weiterNach })) },
           { k: 'fragen', titel: 'Fragen', hinweis: 'Stellen Sie die Fragen der Reihe nach. Alles wird automatisch gespeichert, Sprechen statt Tippen geht mit dem Knopf unter der Antwort.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
             h('details', {}, h('summary', { class: 'small muted' }, 'Vorwissen und Übergabe ansehen'), await uebergabeKarte(basis)),
@@ -590,8 +591,8 @@ async function leadDetail(lid) {
         ];
       })],
       ['angebot', 'Angebot & Termin', h('div', { class: 'stack' }, terminKarte(lid), h('div', { id: 'angebotbereich', class: 'stack' }, direktAngebotKarte(lid, l), angebotKarte(lid, l)))],
-      ['details', 'Details & Verlauf', detailsAbschnitte(h('div', { class: 'stack' }, await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'),
-        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.'))))]
+      ['details', 'Details & Verlauf', h('div', { class: 'stack' }, await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'),
+        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.')))]
     ]));
 }
 

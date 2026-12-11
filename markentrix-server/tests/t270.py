@@ -31,9 +31,8 @@ async def pruefe(pg,name):
     if tage>=2:
         await pg.locator(".tagleiste button").nth(1).click(); await pg.wait_for_timeout(300)
         chk(name+": Tagwechsel markiert den Tag",await pg.locator(".tagleiste button.on").count()==1 and await pg.locator(".tagleiste button").nth(1).get_attribute("aria-pressed")=="true")
-    await pg.locator(".tabs button:has-text('Details')").click(); await pg.wait_for_timeout(1200)
-    n=await pg.locator("details.abschnitt").count()
-    chk(name+": Details am Handy aufklappbar, erster Abschnitt offen" if name=="Handy" else name+": Details am Desktop als offene Karten",(n>=2 and await pg.locator("details.abschnitt[open]").count()==1) if name=="Handy" else n==0,n)
+    await pg.locator("summary:has-text('Details')").click(); await pg.wait_for_timeout(1200)
+    chk(name+": Angebot und Details als zugeklappte Abschnitte, Details offen",await pg.locator("details.leadabschnitt").count()==2 and await pg.locator("details.leadabschnitt[open]").count()==1 and await pg.locator("h2:has-text('Zeitleiste')").is_visible())
     chk(name+": kein seitliches Überlaufen",await pg.evaluate("document.documentElement.scrollWidth-innerWidth")<=1)
     await pg.screenshot(path=f"/tmp/s_{name}.png")
 async def ui():

@@ -7,13 +7,13 @@ import { V, kopf, pill, sicherApi, tabelle, zeige } from './kern.js';
 
 export function heuteKarte(t) {
   const abschnitt = (titel, liste, zeile) => liste.length ? h('div', { style: 'margin-bottom:12px' }, h('h3', {}, titel), liste.map(z => h('div', { class: 'row', style: 'padding:4px 0;border-bottom:1px solid var(--line)' }, zeile(z)))) : '';
-  const TEMP = { kalt: '❄', warm: '☀', heiss: '🔥' };
+  const TEMP = { kalt: 'Kalt', warm: 'Warm', heiss: 'Heiß' };
   return h('div', { class: 'card' }, h('h2', {}, 'Heute zu tun', t.gesamt ? h('span', { class: 'badge', style: 'margin-left:8px' }, t.gesamt) : ''),
-    t.gesamt ? '' : h('p', { class: 'muted' }, 'Alles erledigt. Nichts Dringendes offen. 🎉'),
+    t.gesamt ? '' : h('p', { class: 'muted' }, 'Alles erledigt. Nichts Dringendes offen.'),
     abschnitt('Nachrichten ohne Antwort', t.nachrichten, z => [h('a', { class: 'grow', href: '#postfach/' + z.id }, z.firma + ': ' + z.betreff)]),
     abschnitt('Aufgaben fällig oder überfällig', t.aufgaben, z => [h('a', { class: 'grow', href: '#aufgaben' }, z.titel), h('span', { class: 'small muted' }, datum(z.faellig_am))]),
     abschnitt('Leads: Wiedervorlage fällig', t.wiedervorlagen, z => [h('a', { class: 'grow', href: '#lead/' + z.id }, z.firma), h('span', { class: 'small muted' }, (z.vertriebler ? z.vertriebler + ' · ' : '') + datum(z.wiedervorlage_am))]),
-    abschnitt('Neue Leads' + (t.leads_gesamt > t.leads.length ? ' (' + t.leads_gesamt + ')' : ''), t.leads, z => [h('a', { class: 'grow', href: '#lead/' + z.id }, (TEMP[z.temperatur] || '') + ' ' + z.firma), h('span', { class: 'small muted' }, z.quelle)]),
+    abschnitt('Neue Leads' + (t.leads_gesamt > t.leads.length ? ' (' + t.leads_gesamt + ')' : ''), t.leads, z => [h('a', { class: 'grow', href: '#lead/' + z.id }, z.firma + (TEMP[z.temperatur] ? ' · ' + TEMP[z.temperatur] : '')), h('span', { class: 'small muted' }, z.quelle)]),
     abschnitt('Freigaben warten seit über 3 Tagen', t.freigaben, z => [h('a', { class: 'grow', href: '#kunde/' + z.kunden_id }, z.firma + ': ' + z.titel)]),
     abschnitt('Onboarding hängt', t.onboarding, z => [h('a', { class: 'grow', href: '#kunde/' + z.id }, z.firma)]),
     abschnitt('Rechnungen überfällig', t.rechnungen, z => [h('a', { class: 'grow', href: '#kunde/' + z.kunden_id }, z.firma + ': ' + z.nummer)]),
@@ -156,7 +156,7 @@ export function heuteZuerstKarte(heute, sys, fw) {
   return h('div', { class: 'card hero' }, h('h2', {}, gruss + '. Das ist heute am wichtigsten'),
     L.length ? h('div', { class: 'top3' }, L.map((z, i) => h('div', { class: 'top3karte ' + z.ton }, h('span', { class: 'top3nr', 'aria-hidden': 'true' }, i + 1), h('div', { class: 'pt' }, h('b', {}, z.titel), h('span', { class: 'small muted' }, z.kat + ' · ' + z.text)),
       typeof z.link === 'function' ? h('button', { class: 'btn small', onclick: z.link }, z.knopf) : h('a', { class: 'btn small', href: z.link }, z.knopf))))
-      : h('p', { class: 'muted' }, 'Nichts Dringendes offen. Gute Gelegenheit für die ', h('a', { href: '#pipeline' }, 'Lead-Pipeline'), ' oder einen Anruf bei einem Bestandskunden. 🎉'));
+      : h('p', { class: 'muted' }, 'Nichts Dringendes offen. Gute Gelegenheit für die ', h('a', { href: '#pipeline' }, 'Lead-Pipeline'), ' oder einen Anruf bei einem Bestandskunden.'));
 }
 
 /** Alles Dringende in einer Liste, nach Wichtigkeit sortiert. */
@@ -177,7 +177,7 @@ export function prioritaetenKarte(heute, sys, fw) {
       typeof z.link === 'function' ? h('button', { class: 'btn sec small', onclick: z.link }, z.knopf) : h('a', { class: 'btn sec small', href: z.link }, z.knopf),
       h('button', { class: 'btn sec small', title: 'Für 7 Tage ausblenden', 'aria-label': 'Hinweis „' + z.titel + '“ für 7 Tage ausblenden', onclick: () => { const k = schluessel(z); aus[k] = Date.now() + TAGE7; sichern(aus); zeichnen(); rueckgaengig('„' + z.titel + '“ für 7 Tage ausgeblendet.', () => { delete aus[k]; sichern(aus); zeichnen(); }); } }, 'Ausblenden'))));
     ul.hidden = !sichtbar.length;
-    leer.hidden = !!sichtbar.length; leer.textContent = versteckt ? 'Alles Offene ist ausgeblendet. Nichts Neues dringend.' : 'Alles erledigt. Nichts Dringendes offen. 🎉';
+    leer.hidden = !!sichtbar.length; leer.textContent = versteckt ? 'Alles Offene ist ausgeblendet. Nichts Neues dringend.' : 'Alles erledigt. Nichts Dringendes offen.';
     mehr.replaceChildren(sichtbar.length > 8 ? h('button', { class: 'btn sec small', onclick: () => { alle = !alle; zeichnen(); } }, alle ? 'Weniger anzeigen' : 'Alle ' + sichtbar.length + ' anzeigen') : '');
     zurueck.replaceChildren(versteckt ? h('span', {}, versteckt + ' ausgeblendet · ', h('button', { class: 'btn sec small', onclick: () => { aus = {}; sichern(aus); zeichnen(); } }, 'Wieder anzeigen')) : '');
   };

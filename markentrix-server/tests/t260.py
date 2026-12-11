@@ -45,7 +45,7 @@ async def ui():
             chk(f"Kein seitliches Überlaufen ({w}px)",not await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"))
             chk(f"Keine JavaScript- oder Serverfehler ({w}px)",not fe,fe)
             await pg.goto(B+f"/admin#lead/{lid}"); await pg.reload(); await pg.wait_for_timeout(1500); await pg.click("main >> text='Angebot' >> nth=-1") if False else None
-            await pg.locator("[role=tab], .tabs button, .tabs a").filter(has_text="Angebot").first.click(); await pg.wait_for_selector("#alle-angebote",timeout=10000)
+            await pg.locator("summary").filter(has_text="Angebot").first.click(); await pg.wait_for_selector("#alle-angebote",timeout=10000)
             await pg.click("#alle-angebote"); await pg.wait_for_selector("h1:has-text('Angebote')",timeout=10000)
             chk(f"Lead: „Alle Angebote ansehen“ führt zur gemeinsamen Liste ({w}px)","#belege" in pg.url and "art=angebot" in pg.url,pg.url)
             await ctx.close()

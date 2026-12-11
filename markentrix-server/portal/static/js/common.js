@@ -327,7 +327,7 @@ export function spracheKnopf() {
   if (!(w.SpeechRecognition || w.webkitSpeechRecognition)) return '';
   const an = () => { try { return localStorage.getItem('mk-sprache') === '1'; } catch { return false; } };
   const k = h('button', { type: 'button', class: 'themeknopf spracheknopf', 'aria-pressed': String(an()) });
-  const zeigen = () => { k.textContent = an() ? '🎙 Sprache: an' : '🎙 Sprache: aus'; k.setAttribute('aria-pressed', String(an())); };
+  const zeigen = () => { k.textContent = an() ? 'Sprache: an' : 'Sprache: aus'; k.setAttribute('aria-pressed', String(an())); };
   const setze = (v) => { try { localStorage.setItem('mk-sprache', v ? '1' : '0'); } catch { /* nur bis zum Neuladen */ } zeigen(); };
   k.addEventListener('click', () => {
     if (an()) { setze(false); return; }
@@ -355,6 +355,9 @@ export function nutzung(seite) {
  * @param {string} schluessel
  * @param {{ ist: (id: string) => boolean, umschalten: (id: string) => void }} [stern] optional: Favoriten per Stern
  */
+/** Kleines Liniensymbol vor dem Menüpunkt (nur am Desktop sichtbar). */
+const navSymbol = (k) => { const e = symbol(MENUE_SYMBOL[k] || 'punkt', 18); e.classList.add('navsym'); return e; };
+
 export function navGruppen(gruppen, aktiv, schluessel, stern) {
   const kachelSymbole = /-mehr$/.test(schluessel);   // nur im Menüblatt am Handy: Symbol über dem Namen
   const lies = (k) => { try { return localStorage.getItem('mk-nav-' + schluessel + '-' + k); } catch { return null; } };
@@ -364,7 +367,7 @@ export function navGruppen(gruppen, aktiv, schluessel, stern) {
     let offen = enthaelt || (gemerkt === null ? standard !== false : gemerkt === '1');
     const summe = punkte.reduce((n, p) => n + (p[2] || 0), 0);
     const eintrag = (p) => {
-      const a = h('a', { class: 'nav' + (p[0] === aktiv ? ' on' : ''), href: '#' + p[0] }, kachelSymbole ? symbol(MENUE_SYMBOL[p[0]] || 'punkt', 26) : '', p[1], p[2] ? h('span', { class: 'badge' }, p[2]) : '');
+      const a = h('a', { class: 'nav' + (p[0] === aktiv ? ' on' : ''), href: '#' + p[0] }, kachelSymbole ? symbol(MENUE_SYMBOL[p[0]] || 'punkt', 26) : navSymbol(p[0]), p[1], p[2] ? h('span', { class: 'badge' }, p[2]) : '');
       if (!stern) return a;
       const an = stern.ist(p[0]);
       return h('div', { class: 'navzeile' }, a, h('button', { type: 'button', class: 'sternknopf' + (an ? ' an' : ''), 'aria-pressed': String(an), 'aria-label': p[1] + (an ? ' aus den Favoriten entfernen' : ' zu den Favoriten'), title: an ? 'Aus Favoriten entfernen' : 'Zu Favoriten', onclick: () => stern.umschalten(p[0]) }, an ? '★' : '☆'));

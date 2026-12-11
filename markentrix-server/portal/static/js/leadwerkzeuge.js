@@ -12,7 +12,7 @@ export function wiedervorlageWahl(start = '') {
   const tag = h('input', { type: 'date', style: 'max-width:170px', value: start, 'aria-label': 'Wiedervorlage' });
   const zeit = h('input', { type: 'time', style: 'max-width:120px', 'aria-label': 'Uhrzeit für die Erinnerung (freiwillig)' });
   const chips = h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-top:4px' }, WV_SCHNELL.map(([t, n]) => h('button', { type: 'button', class: 'btn sec small', onclick: () => { tag.value = tagIn(n); } }, t)));
-  return { tag, zeit, el: h('div', {}, h('label', { style: 'margin:0' }, 'Wiedervorlage'), h('div', { class: 'row', style: 'gap:8px;align-items:center;flex-wrap:wrap' }, tag, zeit, h('span', { class: 'small muted' }, 'Uhrzeit = Push 1 Std. und 5 Min. vorher')), chips) };
+  return { tag, zeit, el: h('div', { class: 'wvblock' }, h('label', { style: 'margin:0' }, 'Wiedervorlage'), h('div', { class: 'row', style: 'gap:8px;align-items:center;flex-wrap:wrap' }, tag, zeit, h('span', { class: 'small muted' }, 'Uhrzeit = Push 1 Std. und 5 Min. vorher')), chips) };
 }
 
 /**
@@ -44,11 +44,11 @@ export function notizWerkzeug(feld, m) {
 }
 
 export function kontaktKarte(optionen, url, wiedervorlage, extra = {}) {
-  const m = h('div'), notiz = h('textarea', { rows: 2, placeholder: 'Kurze Notiz (freiwillig) – Sie können sie auch diktieren', maxlength: 1500, 'aria-label': 'Notiz' }), wv = wiedervorlageWahl();
+  const m = h('div'), notiz = h('textarea', { rows: 2, placeholder: 'Kurze Notiz (freiwillig) – Sie können sie auch diktieren', maxlength: 1500, 'aria-label': 'Notiz' }), wv = wiedervorlageWahl(); wv.el.hidden = true;
   let wahl = null; const knoepfe = [];
   const speichern = h('button', { class: 'btn', disabled: true }, 'Speichern'), weiter = extra.naechster ? h('button', { class: 'btn sec', disabled: true }, 'Speichern & nächster Lead') : '';
   const grund = h('select', { 'aria-label': 'Grund für die Absage', style: 'display:none;width:auto' }, h('option', { value: '' }, 'Grund wählen …'), Object.entries(extra.verlustgruende || {}).map(([c, t]) => h('option', { value: c }, t)));
-  const waehle = (o, b) => { wahl = o; knoepfe.forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt'); const mehr = b.closest('details'); if (mehr) mehr.open = true; speichern.disabled = false; if (weiter) weiter.disabled = false;
+  const waehle = (o, b) => { wahl = o; wv.el.hidden = false; knoepfe.forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt'); const mehr = b.closest('details'); if (mehr) mehr.open = true; speichern.disabled = false; if (weiter) weiter.disabled = false;
     wv.tag.value = tagIn(o.wiedervorlage_tage); grund.style.display = o.code === 'kein_interesse' && extra.verlustgruende ? '' : 'none'; };
   optionen.forEach((o, i) => { const b = h('button', { type: 'button', class: 'btn sec' + (HAEUFIG.includes(o.code) ? '' : ' small'), 'data-code': o.code, onclick: () => waehle(o, b) }, extra.kurzwahl && i < 9 ? h('span', { class: 'muted', style: 'margin-right:4px' }, (i + 1) + ' ·') : '', o.text); knoepfe.push(b); });
   const los = async (danach) => { if (!wahl) return;
@@ -102,19 +102,18 @@ export function leadDatenAnsicht(l, zusatz = []) {
     l.notiz ? (lang ? h('details', { class: 'leadnotiz' }, h('summary', { class: 'small muted' }, 'Notiz: ' + l.notiz.slice(0, 90) + ' …'), h('p', { class: 'muted' }, l.notiz)) : h('p', { class: 'muted leadnotiz' }, l.notiz)) : '');
 }
 
-/** Reiter für die Lead-Seite: zeigt immer nur einen Bereich. Der gewählte Reiter bleibt je Lead erhalten (auch nach dem Neuladen). */
-export function leadReiter(lid, reiter, standard) {
-  const KEY = 'mk-leadreiter';
-  const lesen = () => { try { const o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); return o && o.lid === lid ? o.k : null; } catch { return null; } };
-  let aktiv = lesen(); if (!reiter.some(r => r[0] === aktiv)) aktiv = standard || reiter[0][0];
-  const leiste = h('div', { class: 'tabs', role: 'tablist' }), felder = h('div', { class: 'stack' });
-  const zeige = (k) => {
-    aktiv = k; try { sessionStorage.setItem(KEY, JSON.stringify({ lid, k })); } catch { /* egal */ }
-    leiste.replaceChildren(...reiter.map(([key, text]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(key === k), class: key === k ? 'on' : '', onclick: () => zeige(key) }, text)));
-    felder.replaceChildren(...reiter.filter(r => r[0] === k).map(r => r[2]));
-  };
-  zeige(aktiv);
-  return h('div', { class: 'stack' }, leiste, felder);
+/**
+ * Lead-Seite: der erste Bereich (der Ablauf) ist immer sichtbar, alle weiteren (Angebot, Details und Verlauf) liegen als einzeilige, zugeklappte Abschnitte darunter.
+ * Ein vorher gemerkter Bereich (z. B. „Angebot“ nach dem Anruf-Dialog) wird aufgeklappt.
+ */
+export function leadReiter(lid, reiter) {
+  let gemerkt = null; try { const o = JSON.parse(sessionStorage.getItem('mk-leadreiter') || 'null'); if (o && o.lid === lid) gemerkt = o.k; sessionStorage.removeItem('mk-leadreiter'); } catch { /* egal */ }
+  const [haupt, ...weitere] = reiter;
+  return h('div', { class: 'stack' }, haupt[2], ...weitere.map(([key, text, inhalt]) => {
+    const d = /** @type {HTMLDetailsElement} */ (h('details', { class: 'card abschnitt leadabschnitt', 'data-bereich': key }, h('summary', {}, h('h2', {}, text)), h('div', { class: 'abschnittinhalt' }, inhalt)));
+    if (gemerkt === key) { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600); }
+    return d;
+  }));
 }
 /** Merkt den Reiter vor dem Öffnen eines Leads (z. B. „Angebot“ direkt nach dem Anruf-Dialog). */
 export function leadReiterSetzen(lid, k) { try { sessionStorage.setItem('mk-leadreiter', JSON.stringify({ lid, k })); } catch { /* egal */ } }

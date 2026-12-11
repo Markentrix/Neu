@@ -478,6 +478,30 @@ async function websiteProblemKarte(kid) {
       h('div', { class: 'small muted', style: 'word-break:break-word' }, 'Technische Meldung: ' + (p.fehler || 'keine')))));
 }
 
+// Kundenseite in vier Reiter: Übersicht, Einrichtung, Abrechnung, Verlauf. Die ersten drei Elemente (Kopf, Nächster Schritt, Übersicht) bleiben immer sichtbar.
+const REITER = [
+  ['einrichtung', 'Einrichtung', /^(Stammdaten$|Vertriebler|Module des|Portal-Zugang|Websites|Domains|Website-Dienste|Portal aufs Handy|Branding|Branchenvorlage|Wissensbasis|Leistungen und Preise|Zahlen für die Auswertung|Anmeldungen der Zugänge|Daten des Kunden|Daten aus der Sicherung|Vertragsende)/],
+  ['abrechnung', 'Abrechnung', /^(Buchungen|Angebote|Kosten pro Monat|Wartungsvertrag|Zeit und Rentabilität|Dokumente|Monatsberichte)/],
+  ['verlauf', 'Verlauf', /^(Zeitleiste|Abläufe|Gespräche und Nachrichten|Gesendete E-Mails|Terminvorschläge|Briefing|Nachrichten|Neue Freigabe|Änderungshistorie)/]
+];
+function kundenReiter(kid, wurzel) {
+  const kinder = [...wurzel.children], fest = kinder.slice(0, 3), rest = kinder.slice(3);
+  const gruppen = { uebersicht: [], einrichtung: [], abrechnung: [], verlauf: [] };
+  rest.forEach((c) => { const t = ((c.querySelector('h2') || {}).textContent || '').trim(); const r = REITER.find(x => /** @type {RegExp} */ (x[2]).test(t)); gruppen[r ? r[0] : 'uebersicht'].push(c); });
+  const namen = [['uebersicht', 'Übersicht'], ...REITER.map(r => [r[0], r[1]])];
+  let aktiv = 'uebersicht'; try { const o = JSON.parse(sessionStorage.getItem('mk-kundenreiter') || 'null'); if (o && o.kid === kid && gruppen[o.k]) aktiv = o.k; } catch { /* egal */ }
+  const leiste = h('div', { class: 'tabs kundenreiter', role: 'tablist' }), feld = h('div', { class: 'stack' });
+  const inhalte = {};
+  const zeige = (k) => {
+    aktiv = k; try { sessionStorage.setItem('mk-kundenreiter', JSON.stringify({ kid, k })); } catch { /* egal */ }
+    leiste.replaceChildren(...namen.map(([key, text]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(key === k), class: key === k ? 'on' : '', onclick: () => zeige(key) }, text)));
+    if (!inhalte[k]) inhalte[k] = k === 'uebersicht' ? h('div', { class: 'stack' }, ...gruppen[k]) : abschnitte(h('div', { class: 'stack' }, ...gruppen[k]));
+    feld.replaceChildren(inhalte[k]);
+  };
+  zeige(aktiv);
+  return h('div', { class: 'stack' }, ...fest, leiste, feld);
+}
+
 export async function kundeDetail(kid) {
   const d = await api('/api/admin/kunden/' + kid), k = d.kunde;
   const neu = () => { const s = location.hash; location.hash = ''; setTimeout(() => { location.hash = s; }, 0); };
@@ -558,9 +582,9 @@ export async function kundeDetail(kid) {
     h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('div', { class: 'grow' }, h('b', {}, k.ansprechpartner || 'Kein Ansprechpartner'), h('div', { class: 'small muted' }, [k.ort, k.branche].filter(Boolean).join(' · '))),
       tel ? h('a', { class: 'btn small', href: tel }, mitSymbol('anrufe', 'Anrufen', 16)) : '', k.email ? h('a', { class: 'btn sec small', href: 'mailto:' + k.email }, mitSymbol('nachrichten', 'E-Mail', 16)) : ''),
     h('div', { class: 'form2 leaddaten' }, [['Paket', paket ? paket.name : '–'], ['Domain', k.domain || '–'], ['Vertriebler', partner ? partner.name : '–'], ['Module', aktivM + ' von ' + d.module.length + ' aktiv'], ['Buchungen', d.buchungen.filter(x => x.status === 'aktiv').length + ' aktiv'], ['Zugänge', String(d.benutzer.length)]].map(([t, v]) => h('div', {}, h('div', { class: 'small muted' }, t), h('div', {}, v)))));
-  const kk = kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), ansichtKnopf({ kunden_id: kid }, '👁 Ansehen als Kunde'), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden'));
+  const kk = kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), ansichtKnopf({ kunden_id: kid }, 'Ansehen als Kunde'), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden'));
   kk.classList.add('kundenkopf');
-  return abschnitte(h('div', { class: 'stack' },
+  return kundenReiter(kid, h('div', { class: 'stack' },
     kk,
     await sicher(() => naechsterSchrittKarte(kid)),
     uebersicht,
@@ -610,7 +634,6 @@ export async function kundeDetail(kid) {
     wissenKarte(kid),
     leistungsKarte(kid),
     aufgabenpaketKarte(kid),
-    h('div', { class: 'card' }, h('h2', {}, 'Daten des Kunden'), tabs, mdaten)),
-    [['person', 'Stammdaten', 'Stammdaten'], ['paket', 'Module', 'Module des Kunden'], ['schluessel', 'Portal-Zugang', 'Portal-Zugang'], ['termine', 'Buchungen', 'Buchungen'], ['globus', 'Websites', 'Websites'], ['dokument', 'Dokumente', 'Dokumente'], ['zahnrad', 'Website-Dienste', 'Website-Dienste'], ['uhr', 'Historie', 'Änderungshistorie']], /^Stammdaten/);
+    h('div', { class: 'card' }, h('h2', {}, 'Daten des Kunden'), tabs, mdaten)));
 }
 

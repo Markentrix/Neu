@@ -1019,3 +1019,9 @@ Der Lead öffnet jetzt im Reiter **Ablauf** mit vier Schritten: 1 Anrufen (Anruf
 - Gesprächsbogen: eine Frage pro Bildschirm mit Punkten 1 bis 6 und C (Übergabe an den Closer), Zahlenfelder kompakt, Nachfrage zum Aufklappen, Autospeichern auch beim Weiterklicken.
 - Terminbuchung: Zustimmung als eigene Zeile, Tag wählen, Uhrzeit antippen. Buchungslink unter „Anderer Weg“. Behoben: Anzeige „[object HTMLDivElement]“ (Liste wurde als Text eingesetzt).
 - Fragen-Schritt: Vorwissen/Übergabe zugeklappt. Zusammenfassung: Entwurf zum Aufklappen. Details & Verlauf am Handy als aufklappbare Abschnitte. Ablauf am Desktop max. 860 px breit. Test t270 (Setter), t269 (Admin).
+
+### App-Optik Teil 6: nur noch zwei Ebenen, weniger Knöpfe, keine Emojis
+- Lead-Seite (Setter, Closer, Admin): keine Reiter mehr. Oben der Ablauf 1 bis 4, darunter „Angebot“ und „Details“ als einzeilige, zugeklappte Abschnitte. Ein Anrufen-Knopf pro Seite (oben). Daten zugeklappt („Daten ansehen oder ergänzen“). Wiedervorlage erscheint erst nach der Ergebniswahl. Status (und im Admin Temperatur) liegt unter „Mehr“, weil er sich nach jedem Anruf von selbst ändert.
+- Admin-Kunde: vier Reiter Übersicht, Einrichtung, Abrechnung, Verlauf (Zuordnung der Karten nach Überschrift in `kundenReiter`, `admin/kunden.js`). Kopf, nächster Schritt und Übersichtskarte bleiben immer sichtbar. Der gewählte Reiter bleibt pro Kunde erhalten.
+- Vertrieb „Heute anrufen“: der nächste Lead mit großem „Anrufen“, weitere Aktionen (Termin, Kein Interesse, Angebot) unter „Mehr“; die Listen darunter sind aufklappbare Abschnitte.
+- Emojis ersetzt: Admin-Seitenmenü am Desktop zeigt Liniensymbole (`navSymbol`), Knöpfe „Ansehen als …“, Temperaturen (Cold/Warm/HOT als Text), Sprachknopf, Hinweise. Test t271.

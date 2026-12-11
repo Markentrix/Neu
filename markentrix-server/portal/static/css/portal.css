@@ -497,42 +497,9 @@ details.abschnitt>.abschnittinhalt{padding:0 16px 16px}
   .appleiste b{font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
-/* Admin am Desktop: Symbole im Seitenmenü */
-@media(min-width:901px){
-  .adminapp .side .navliste a.nav::before{display:inline-block;width:1.6em;text-align:center;margin-right:4px;opacity:.9}
-  .adminapp .side .navliste a.nav[href="#uebersicht"]::before{content:"📊" / ""}
-  .adminapp .side .navliste a.nav[href="#meintag"]::before{content:"🏠" / ""}
-  .adminapp .side .navliste a.nav[href="#kalender"]::before{content:"🗓️" / ""}
-  .adminapp .side .navliste a.nav[href="#postfach"]::before{content:"✉️" / ""}
-  .adminapp .side .navliste a.nav[href="#freigaben"]::before{content:"✅" / ""}
-  .adminapp .side .navliste a.nav[href="#mailfreigabe"]::before{content:"📤" / ""}
-  .adminapp .side .navliste a.nav[href="#aufgaben"]::before{content:"☑️" / ""}
-  .adminapp .side .navliste a.nav[href="#kennzahlen"]::before{content:"📈" / ""}
-  .adminapp .side .navliste a.nav[href="#kunden"]::before{content:"👥" / ""}
-  .adminapp .side .navliste a.nav[href="#onboarding"]::before{content:"🚀" / ""}
-  .adminapp .side .navliste a.nav[href="#vertraege"]::before{content:"📝" / ""}
-  .adminapp .side .navliste a.nav[href="#zufriedenheit"]::before{content:"😊" / ""}
-  .adminapp .side .navliste a.nav[href="#neu"]::before{content:"➕" / ""}
-  .adminapp .side .navliste a.nav[href="#vertrieb"]::before{content:"🧑‍💼" / ""}
-  .adminapp .side .navliste a.nav[href="#leads"]::before{content:"☎️" / ""}
-  .adminapp .side .navliste a.nav[href="#pipeline"]::before{content:"🪜" / ""}
-  .adminapp .side .navliste a.nav[href="#auswertung"]::before{content:"📉" / ""}
-  .adminapp .side .navliste a.nav[href="#websites"]::before{content:"🌐" / ""}
-  .adminapp .side .navliste a.nav[href="#belege"]::before{content:"💶" / ""}
-  .adminapp .side .navliste a.nav[href="#preise"]::before{content:"🏷️" / ""}
-  .adminapp .side .navliste a.nav[href="#compliance"]::before{content:"⚖️" / ""}
-  .adminapp .side .navliste a.nav[href="#sla"]::before{content:"⏱️" / ""}
-  .adminapp .side .navliste a.nav[href="#geldimblick"]::before{content:"💶" / ""}
-  .adminapp .side .navliste a.nav[href="#datenpannen"]::before{content:"🚨" / ""}
-  .adminapp .side .navliste a.nav[href="#aufbewahrung"]::before{content:"🗄️" / ""}
-  .adminapp .side .navliste a.nav[href="#verzeichnis"]::before{content:"📒" / ""}
-  .adminapp .side .navliste a.nav[href="#berechtigungen"]::before{content:"🔑" / ""}
-  .adminapp .side .navliste a.nav[href="#funnel"]::before{content:"🎯" / ""}
-  .adminapp .side .navliste a.nav[href="#dsgvo"]::before{content:"🔒" / ""}
-  .adminapp .side .navliste a.nav[href="#katalog"]::before{content:"📦" / ""}
-  .adminapp .side .navliste a.nav[href="#einstellungen"]::before{content:"🔧" / ""}
-  .adminapp .side .navliste a.nav[href="#protokoll"]::before{content:"📜" / ""}
-}
+/* Seitenmenü am Desktop: Liniensymbole statt Emojis */
+.navsym{flex:none;margin-right:8px;opacity:.85;vertical-align:-4px}
+@media(max-width:900px){.navsym{display:none}}
 
 /* Meldung mit Folgeschritt */
 .toast .toastaktion{margin-left:8px;padding:4px 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-block}
@@ -910,3 +877,15 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
 .zeitenraster .zeit{min-height:48px;font-weight:700}
 .entwurfdetails>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 @media (max-width:900px){.ablauf{max-width:none}.bogenfragetext{font-size:17px}}
+
+/* Lead-Seite: ein Bereich, weitere einzeilig; Daten zugeklappt */
+.leadabschnitt>summary{min-height:48px}
+.leadabschnitt>summary h2{font-size:15px;font-weight:600;margin:0}
+details.datenzu>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--link)}
+.mehr-liste label{display:block;margin:6px 0}
+.mehr-liste label select{width:100%}
+.wvblock[hidden]{display:none}
+
+/* Kundenseite: vier Reiter in einer Zeile */
+.tabs.kundenreiter{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:4px 0}
+.tabs.kundenreiter button{flex:1 0 auto;white-space:nowrap;padding:10px 12px;min-height:44px}
