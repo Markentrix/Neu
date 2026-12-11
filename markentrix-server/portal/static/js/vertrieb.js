@@ -1,5 +1,5 @@
 import { schrittKarte } from './leadschritt.js';
-import { ablauf, schrittNachAnruf, spaeter } from './leadablauf.js';
+import { ablauf, detailsAbschnitte, schrittNachAnruf, spaeter } from './leadablauf.js';
 import { rechnungenSeite } from './rechnungen.js';
 import { mailKarte } from './mailverlauf.js';
 import { zeitleisteKarte } from './zeitleiste.js';
@@ -498,23 +498,32 @@ function datenKarte(lid, l, d, m) {
   return h('div', { class: 'card' }, zeigen);
 }
 
-/** Erstgespräch direkt buchen: freie Zeiten, Zustimmung des Kunden, Buchungslink zum Kopieren. */
+/** Erstgespräch direkt buchen: Zustimmung, Tag wählen, Uhrzeit antippen. Der Buchungslink liegt unter „Anderer Weg“. */
 function terminKarte(lid, opt = {}) {
-  const m = h('div'), box = h('div');
+  const m = h('div'), box = h('div', { class: 'stack' });
   const laden = async () => {
     try {
       const [s, b] = await Promise.all([api('/api/vertrieb/leads/' + lid + '/slots'), api('/api/vertrieb/buchungslink')]);
       const zust = h('input', { type: 'checkbox', id: 'tz', style: 'width:auto' });
       const buchen = async (x) => {
-        if (!zust.checked) { melde(m, 'Bitte erst die Zustimmung bestätigen.'); return; }
+        if (!zust.checked) { melde(m, 'Bitte erst bestätigen, dass der Kunde dem Termin zugestimmt hat.'); zust.focus(); return; }
         try { await api('/api/vertrieb/leads/' + lid + '/termin', { method: 'POST', body: { start: x.start, zugestimmt: true } }); if (opt.nach) { toast('Termin gebucht.', 'ok'); opt.nach(); } else location.reload(); } catch (e) { melde(m, e.message); }
       };
-      const tage = (s.tage || []).slice(0, 7);
-      box.replaceChildren(s.email_ok === false ? h('div', { class: 'msg err', role: 'alert' }, 'Für diesen Lead fehlt die E-Mail-Adresse. Bitte erst unter „Daten ergänzen“ eintragen, sonst kann keine Bestätigung mit Kalendereinladung gehen.') : '', h('p', { class: 'small muted' }, 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Er bekommt eine Bestätigung per Mail.'),
-        h('label', { style: 'display:flex;align-items:center;gap:8px' }, zust, 'Kunde hat dem Termin zugestimmt'),
-        tage.length ? tage.map(t => h('div', {}, h('div', { class: 'small muted', style: 'margin-top:8px' }, new Date(t.datum + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })),
-          h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, t.slots.map(x => h('button', { class: 'btn sec small', onclick: () => buchen(x) }, x.uhr))))) : h('p', { class: 'muted' }, s.aktiv ? 'Aktuell keine freien Zeiten.' : 'Terminbuchung ist nicht eingerichtet.'),
-        b.link ? h('p', {}, h('button', { class: 'btn sec small', onclick: async () => { try { await navigator.clipboard.writeText(b.link); melde(m, 'Link kopiert.', 'ok'); } catch { melde(m, b.link, 'info'); } } }, 'Buchungslink kopieren')) : '');
+      const tage = (s.tage || []).slice(0, 7); let sel = 0;
+      const kurz = (t) => new Date(t.datum + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+      const lang = (t) => new Date(t.datum + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+      const leiste = h('div', { class: 'tagleiste', role: 'group', 'aria-label': 'Tag wählen' }), zeiten = h('div', { class: 'zeitenraster' }), tagName = h('p', { class: 'small muted', style: 'margin:0' });
+      const zeichne = () => {
+        leiste.replaceChildren(...tage.map((t, i) => h('button', { type: 'button', class: i === sel ? 'on' : '', 'aria-pressed': String(i === sel), onclick: () => { sel = i; zeichne(); } }, kurz(t))));
+        tagName.textContent = lang(tage[sel]);
+        zeiten.replaceChildren(...tage[sel].slots.map(x => h('button', { type: 'button', class: 'btn sec zeit', onclick: () => buchen(x) }, x.uhr)));
+      };
+      const kopf = [];
+      if (s.email_ok === false) kopf.push(h('div', { class: 'msg err', role: 'alert' }, 'Für diesen Lead fehlt die E-Mail-Adresse. Bitte erst unter „Daten ergänzen“ eintragen, sonst kann keine Bestätigung mit Kalendereinladung gehen.'));
+      kopf.push(h('label', { class: 'zustimmung' }, zust, h('span', {}, 'Der Kunde hat dem Termin am Telefon zugestimmt')));
+      if (tage.length) { zeichne(); kopf.push(leiste, tagName, zeiten); } else kopf.push(h('p', { class: 'muted' }, s.aktiv ? 'Aktuell keine freien Zeiten.' : 'Terminbuchung ist nicht eingerichtet.'));
+      if (b.link) kopf.push(h('details', {}, h('summary', { class: 'small muted' }, 'Anderer Weg: Buchungslink'), h('p', {}, h('button', { type: 'button', class: 'btn sec small', onclick: async () => { try { await navigator.clipboard.writeText(b.link); melde(m, 'Link kopiert.', 'ok'); } catch { melde(m, b.link, 'info'); } } }, 'Buchungslink kopieren'))));
+      box.replaceChildren(...kopf);
     } catch (x) { melde(m, x.message); }
   };
   const karte = h('div', { class: 'card' }, h('h2', {}, 'Erstgespräch buchen'), m, box, opt.auto ? '' : h('button', { class: 'btn sec', onclick: laden }, 'Freie Zeiten zeigen'));
@@ -568,11 +577,11 @@ async function leadDetail(lid) {
             datenKarte(lid, l, d, m),
             gesperrt ? '' : kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Wie ging der Anruf?', hinweis: 'Ein Klick auf das Ergebnis genügt. Bei „erreicht“ geht es gleich mit den Fragen weiter.', naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, kurzwahl: modus.aktiv(), nach: weiterNach })) },
           { k: 'fragen', titel: 'Fragen', hinweis: 'Stellen Sie die Fragen der Reihe nach. Alles wird automatisch gespeichert, Sprechen statt Tippen geht mit dem Knopf unter der Antwort.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
-            h('details', { open: true }, h('summary', { class: 'small muted' }, 'Übergabe und Vorwissen'), await uebergabeKarte(basis)),
+            h('details', {}, h('summary', { class: 'small muted' }, 'Vorwissen und Übergabe ansehen'), await uebergabeKarte(basis)),
             await gespraechsHilfen())) },
           { k: 'termin', titel: 'Termin', hinweis: 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Kein Termin gewünscht? Einfach weiter zum Abschluss.', bauen: () => h('div', { class: 'stack' },
             terminKarte(lid, { auto: true, nach: () => { ctrl.fertig('termin'); ctrl.gehe('abschluss'); } }),
-            gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, '📅 Termine per Mail vorschlagen')),
+            gesperrt ? '' : h('p', {}, h('button', { class: 'btn sec small', type: 'button', onclick: async () => { dialog('Termine vorschlagen', await terminvorschlagKarte({ lead_id: lid }, l.email, true)); } }, mitSymbol('termine', 'Stattdessen Termine per Mail vorschlagen', 16))),
             !gesperrt && l.status === 'termin' ? h('details', {}, h('summary', { class: 'small muted' }, 'Termin hat nicht geklappt?'), neuTerminKnopf(lid)) : '') },
           { k: 'abschluss', titel: 'Abschluss', hinweis: 'Zusammenfassung an den Kunden und Dankes-Mail vorbereiten, dann zum nächsten Lead.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
             await zusammenfassungKarte(basis), nachgespraechKarte(lid),
@@ -581,8 +590,8 @@ async function leadDetail(lid) {
         ];
       })],
       ['angebot', 'Angebot & Termin', h('div', { class: 'stack' }, terminKarte(lid), h('div', { id: 'angebotbereich', class: 'stack' }, direktAngebotKarte(lid, l), angebotKarte(lid, l)))],
-      ['details', 'Details & Verlauf', h('div', { class: 'stack' }, await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'),
-        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.')))]
+      ['details', 'Details & Verlauf', detailsAbschnitte(h('div', { class: 'stack' }, await zeitleisteKarte('/api/vertrieb/leads/' + lid + '/zeitleiste'), await mailKarte('/api/vertrieb/leads/' + lid + '/mails'),
+        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt]], d.aktivitaeten, 'Noch keine Einträge.'))))]
     ]));
 }
 

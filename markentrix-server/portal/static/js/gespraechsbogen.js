@@ -18,7 +18,7 @@ export async function bogenKarte(basis) {
     catch (x) { stand.textContent = 'Nicht gespeichert'; melde(meldung, x.message); }
     laufend = false;
   };
-  const geaendert = (k, v) => { if (v === '' || v === null) delete a[k]; else a[k] = v; clearTimeout(timer); stand.textContent = 'Ungespeicherte Änderung …'; timer = setTimeout(speichern, 1200); };
+  const geaendert = (k, v) => { if (v === '' || v === null) delete a[k]; else a[k] = v; clearTimeout(timer); stand.textContent = 'Ungespeichert …'; timer = setTimeout(speichern, 1200); };
   const text = (k, label, zeilen, bei) => {
     const feld = h('textarea', { rows: zeilen || 3, style: ZEILEN, maxlength: 2000, value: a[k] || '', oninput: (e) => geaendert(k, e.target.value) });
     return h('label', { class: 'small' }, label, feld, sprechKnopf(feld, bei));
@@ -37,21 +37,38 @@ export async function bogenKarte(basis) {
     return { box, zeige };
   };
   const zahl = (z) => h('label', { class: 'small' }, z.label + ' (' + z.einheit + ')', h('input', { type: 'number', 'data-zahl': z.id, inputmode: 'decimal', min: 0, step: 'any', value: a[z.id] ?? '', placeholder: z.hinweis, onchange: (e) => geaendert(z.id, e.target.value === '' ? '' : Number(e.target.value)) }));
-  const frage = (f, i) => { const v = vorschlag(f); return h('div', { class: 'stack', style: 'padding:12px 0;border-top:1px solid var(--line)' },
-    h('h3', { style: 'margin:0' }, (i + 1) + '. ' + f.titel), h('p', { style: 'margin:0' }, f.frage),
-    text(f.id, 'Antwort', 3, v.zeige), v.box,
-    f.nachfrage ? text(f.id + '_nach', 'Nachfrage: ' + f.nachfrage, 2, v.zeige) : '',
-    f.zahlen.length ? h('div', { class: 'stack' }, f.zahlen.map(zahl)) : '',
-    f.auswahl ? h('label', { class: 'small' }, f.auswahl.label, h('select', { onchange: (e) => geaendert(f.auswahl.id, e.target.value) },
-      h('option', { value: '' }, '– bitte wählen –'), f.auswahl.optionen.map(o => h('option', { value: o, selected: a[f.auswahl.id] === o }, o)))) : ''); };
-  return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Gesprächsbogen'), stand),
-    h('p', { class: 'small muted' }, 'Sechs feste Fragen für das Gespräch. Die Antworten werden automatisch gespeichert und sind die Grundlage für die Zusammenfassung.'),
-    sprechenGeht() ? h('p', { class: 'small muted' }, 'Tipp: Mit „Sprechen“ können Sie die Antwort einsprechen. Die Erkennung macht Ihr Browser (Google bzw. Apple), das Portal speichert keine Aufnahme. Bitte den Text danach kurz prüfen und nur Dinge sprechen, die Sie auch tippen würden.') : '',
-    meldung, d.fragen.map(frage),
-    h('div', { class: 'stack', style: 'padding:12px 0;border-top:1px solid var(--line)' }, h('h3', { style: 'margin:0' }, 'Übergabe an den Closer'),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Diese vier Felder sieht der Closer vor dem Gespräch. Er fragt nicht noch einmal dasselbe, sondern knüpft daran an.'),
-      d.uebergabe.map(u => text(u.id, u.label + ' (' + u.hinweis + ')', 3))),
-    h('p', {}, h('button', { class: 'btn sec', onclick: () => { clearTimeout(timer); speichern(); } }, 'Jetzt speichern')));
+  const fertigFrage = (f) => !!(a[f.id] && String(a[f.id]).trim());
+  const stufen = [...d.fragen.map((f, i) => ({ f, i })), { uebergabe: true }];
+  let pos = Math.max(0, d.fragen.findIndex(f => !fertigFrage(f))); if (pos < 0 || d.fragen.every(fertigFrage)) pos = 0;
+  const punkte = h('div', { class: 'bogenpunkte', role: 'group', 'aria-label': 'Fragen' }), inhalt = h('div', { class: 'stack bogenfrage' }), nav = h('div', { class: 'row bogennav' });
+  const frage = (f, i) => {
+    const v = vorschlag(f), nach = f.nachfrage ? text(f.id + '_nach', 'Antwort zur Nachfrage', 2, v.zeige) : null;
+    const zahlenFelder = [...f.zahlen.map(zahl), f.auswahl ? h('label', { class: 'small' }, f.auswahl.label, h('select', { onchange: (e) => geaendert(f.auswahl.id, e.target.value) },
+      h('option', { value: '' }, '– wählen –'), f.auswahl.optionen.map(o => h('option', { value: o, selected: a[f.auswahl.id] === o }, o)))) : ''].filter(Boolean);
+    return h('div', { class: 'stack' },
+      h('p', { class: 'small muted', style: 'margin:0' }, 'Frage ' + (i + 1) + ' von ' + d.fragen.length + ' · ' + f.titel),
+      h('p', { class: 'bogenfragetext' }, f.frage),
+      text(f.id, 'Antwort', 4, v.zeige), v.box,
+      zahlenFelder.length ? h('div', { class: 'form2 bogenzahlen' }, zahlenFelder) : '',
+      nach ? h('details', { open: !!a[f.id + '_nach'] }, h('summary', { class: 'small muted' }, 'Nachfrage: ' + f.nachfrage), nach) : '');
+  };
+  const uebergabe = () => h('div', { class: 'stack' },
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Zum Schluss · Übergabe an den Closer'),
+    h('p', { class: 'bogenfragetext' }, 'Vier kurze Notizen für den Closer. Er fragt dann nicht noch einmal dasselbe.'),
+    d.uebergabe.map(u => text(u.id, u.label + ' (' + u.hinweis + ')', 2)));
+  const gehe = (n) => { clearTimeout(timer); if (stand.textContent.startsWith('Ungespeichert')) speichern(); pos = Math.min(Math.max(n, 0), stufen.length - 1); zeichne(); };
+  const zeichne = () => {
+    punkte.replaceChildren(...stufen.map((st, n) => { const ok = st.f ? fertigFrage(st.f) : d.uebergabe.some(u => a[u.id]);
+      return h('button', { type: 'button', class: (n === pos ? 'on ' : '') + (ok ? 'ok' : ''), 'aria-current': n === pos ? 'step' : 'false', 'aria-label': st.f ? 'Frage ' + (n + 1) + ': ' + st.f.titel + (ok ? ' (beantwortet)' : '') : 'Übergabe an den Closer', onclick: () => gehe(n) }, st.f ? String(n + 1) : 'C'); }));
+    const st = stufen[pos];
+    inhalt.replaceChildren(st.f ? frage(st.f, st.i) : uebergabe());
+    nav.replaceChildren(pos > 0 ? h('button', { type: 'button', class: 'btn sec', onclick: () => gehe(pos - 1) }, '← Zurück') : '', h('span', { class: 'grow' }),
+      pos < stufen.length - 1 ? h('button', { type: 'button', class: 'btn', onclick: () => gehe(pos + 1) }, pos === stufen.length - 2 ? 'Weiter: Übergabe →' : 'Nächste Frage →') : '');
+  };
+  zeichne();
+  return h('div', { class: 'card bogenkarte' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Gesprächsbogen'), stand),
+    sprechenGeht() ? h('p', { class: 'small muted', style: 'margin:0 0 8px' }, 'Antworten speichern sich automatisch. Mit dem Mikrofon einsprechen geht auch, bitte danach kurz prüfen.') : h('p', { class: 'small muted', style: 'margin:0 0 8px' }, 'Antworten speichern sich automatisch.'),
+    meldung, punkte, inhalt, nav);
 }
 
 const leerListe = (l) => Array.isArray(l) ? l : [];
@@ -93,14 +110,14 @@ export async function zusammenfassungKarte(basis) {
       catch (x) { melde(meldung, x.message); ev.target.disabled = false; await laden().catch(() => {}); melde(meldung, x.message); }
     } }, 'Per E-Mail senden');
     box.replaceChildren(hinweis,
-      h('div', { class: 'stack' },
+      h('details', { class: 'entwurfdetails', open: s.offene_platzhalter.length > 0 }, h('summary', { class: 'small' }, 'Entwurf lesen und bearbeiten'), h('div', { class: 'stack', style: 'margin-top:10px' },
         feld('gespraechspartner', 'Gesprächspartner'), feld('thema', 'Thema'), feld('naechster_schritt', 'Nächster Schritt'),
         feld('zusammenfassung', 'Gesprächszusammenfassung', 6),
         paare('probleme', 'Problempunkt', 'titel', 'text', 'Titel', 'Beschreibung'),
         feld('auf_dem_spiel', 'Was auf dem Spiel steht', 4),
         paare('loesung', 'Lösungsansatz', 'titel', 'text', 'Titel', 'Beschreibung'),
         paare('rahmen', 'Rahmen', 'label', 'wert', 'Bezeichnung', 'Wert'),
-        h('label', { class: 'small' }, 'Nächste Schritte (eine Zeile pro Schritt)', schritte)),
+        h('label', { class: 'small' }, 'Nächste Schritte (eine Zeile pro Schritt)', schritte))),
       h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;margin-top:12px' },
         h('button', { class: 'btn sec', onclick: async (ev) => { ev.target.disabled = true; try { const r = await speichern(); melde(meldung, 'Gespeichert.' + (r.offene_platzhalter.length ? ' Noch ' + r.offene_platzhalter.length + ' Stelle(n) in ⟦…⟧ offen.' : ''), 'ok'); await laden(); melde(meldung, 'Gespeichert.', 'ok'); } catch (x) { melde(meldung, x.message); ev.target.disabled = false; } } }, 'Speichern'),
         h('button', { class: 'btn sec', onclick: async () => { try { await speichern(); window.open(basis + '/zusammenfassung/pdf', '_blank', 'noopener'); } catch (x) { melde(meldung, x.message); } } }, 'PDF ansehen'),

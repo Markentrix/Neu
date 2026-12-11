@@ -16,7 +16,7 @@ import { mailKarte } from '../mailverlauf.js';
 import { zeitleisteKarte } from '../zeitleiste.js';
 import { eignungKarte } from './eignung.js'; import { teamKarte } from './team.js'; import { feedbackKarte } from './feedback.js';
 import { leitfadenKarte } from '../leitfaeden.js';
-import { ablauf, spaeter, schrittNachAnruf } from '../leadablauf.js';
+import { ablauf, detailsAbschnitte, spaeter, schrittNachAnruf } from '../leadablauf.js';
 import { bogenKarte, zusammenfassungKarte, uebergabeKarte } from '../gespraechsbogen.js';
 import { visitenkarteKnopf } from '../visitenkarte.js';
 import { steuerungKarte, zuKundeDialog } from './leadsteuerung.js';
@@ -314,7 +314,7 @@ export async function leadDetail(lid) {
             h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Daten'), bestaetigungKnopf('/api/admin', lid, l, d.termin, (ich && (ich.name || ich.email)) || ''), h('button', { class: 'btn sec small', onclick: () => leadDatenDialog(lid, l) }, 'Daten bearbeiten')), leadDatenAnsicht(l, [['Quelle', l.quelle], ['Vertriebler', l.vertriebler]]), d.anrufzeit ? h('p', { class: 'small' }, mitSymbol('uhr', d.anrufzeit.text, 16)) : ''),
             gesperrt ? '' : kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Wie ging der Anruf?', hinweis: 'Ein Klick auf das Ergebnis genügt. Bei „erreicht“ geht es gleich mit den Fragen weiter.', verlustgruende: d.verlustgruende, naechster: modus.aktiv() ? () => modus.naechster(lid) : undefined, kurzwahl: modus.aktiv(), nach: weiterNach })) },
           { k: 'fragen', titel: 'Fragen', hinweis: 'Die Fragen der Reihe nach stellen. Alles wird automatisch gespeichert.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
-            h('details', { open: true }, h('summary', { class: 'small muted' }, 'Übergabe und Vorwissen'), await uebergabeKarte(basis)),
+            h('details', {}, h('summary', { class: 'small muted' }, 'Vorwissen und Übergabe ansehen'), await uebergabeKarte(basis)),
             await bogenKarte(basis),
             h('details', {}, h('summary', { class: 'small muted' }, 'Gesprächshilfen: Leitfaden, Skript, Closer'), h('div', { class: 'stack' }, await leitfadenKarte(basis), skriptKarte(l.skript, l.skript_am, basis + '/skript'), await closerKarte(lid, l))))) },
           { k: 'termin', titel: 'Termin', hinweis: 'Nur buchen, wenn der Kunde am Telefon zugestimmt hat. Kein Termin gewünscht? Einfach weiter zum Abschluss.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
@@ -326,7 +326,7 @@ export async function leadDetail(lid) {
         ];
       })],
       ['angebot', 'Angebot' + (anfragen.length ? ' (' + anfragen.length + ')' : ''), h('div', { class: 'stack' }, anfragenKarte(anfragen), await leadAngebotKarte(lid, l, m))],
-      ['details', 'Details & Verlauf', h('div', { class: 'stack' },
+      ['details', 'Details & Verlauf', detailsAbschnitte(h('div', { class: 'stack' },
         await zeitleisteKarte('/api/admin/leads/' + lid + '/zeitleiste'),
         await eingangKarte('/api/admin/leads/' + lid),
         await mailKarte('/api/admin/leads/' + lid + '/mails', true),
@@ -336,7 +336,7 @@ export async function leadDetail(lid) {
         tabelle([['', z => h('span', { class: 'pill ' + (z.status === 'gut' ? 'ok' : z.status === 'mittel' ? 'warn' : 'bad') }, z.status)], ['Prüfpunkt', z => z.titel], ['Ergebnis', z => z.text]], c.ergebnis.punkte),
         h('p', {}, h('a', { class: 'btn sec small', href: '/api/admin/leads/' + lid + '/checks/' + c.id + '/pdf', target: '_blank', rel: 'noopener' }, 'PDF ansehen')))
         : h('div', { class: 'freitext' }, JSON.stringify(c.ergebnis, null, 2))))) : '',
-        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt], ['Von', z => z.von]], d.aktivitaeten, 'Noch keine Einträge.')))]
+        h('div', { class: 'card' }, h('h2', {}, 'Verlauf'), akt, h('div', { style: 'height:10px' }), tabelle([['Wann', z => zeit(z.zeit)], ['Art', z => z.art.replace(/_/g, ' ')], ['Inhalt', z => z.inhalt], ['Von', z => z.von]], d.aktivitaeten, 'Noch keine Einträge.'))))]
     ]));
 }
 

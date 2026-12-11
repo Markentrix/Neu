@@ -89,7 +89,7 @@ async def main():
             chk(f"Vertrieb @{w}px: Anruflink vorhanden",await pg.locator("a[href^='tel:']").count()>=1)
             await pg.click("button:text('Daten ergänzen')"); await pg.fill("input[name=ansprechpartner]","Frau Browser"); await pg.select_option("select[name=ansprache_grundlage]","einwilligung"); await pg.click("button:text('Speichern')"); await pg.wait_for_timeout(900)
             chk(f"Vertrieb @{w}px: Daten ergänzen speichert",sql(f"select ansprechpartner||'|'||ansprache_grundlage from leads where id='{lid}'")=="Frau Browser|einwilligung")
-            await pg.click("button[role=tab]:text('Angebot')"); await pg.click("button:text('Freie Zeiten zeigen')"); await pg.wait_for_timeout(900); chk(f"Vertrieb @{w}px: Terminkarte lädt",await pg.locator("text=Kunde hat dem Termin zugestimmt").count()==1)
+            await pg.click("button[role=tab]:text('Angebot')"); await pg.click("button:text('Freie Zeiten zeigen')"); await pg.wait_for_timeout(900); chk(f"Vertrieb @{w}px: Terminkarte lädt",await pg.locator("text=Kunde hat dem Termin am Telefon zugestimmt").count()==1)
             chk(f"Vertrieb @{w}px: kein „undefined“/„null“ im Lead",not re.search(r"\b(undefined|null)\b",await pg.locator("main, #main, body").first.inner_text()));
             await pg.screenshot(path=f"/var/tmp/pt/shots/lead_vertrieb_{w}.png"); chk(f"Vertrieb @{w}px: keine JavaScript-Fehler",not errs,errs); await ctx.close()
             # Kunde

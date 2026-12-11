@@ -50,3 +50,19 @@ export function spaeter(fn) {
   Promise.resolve().then(fn).then(n => box.replaceChildren(n)).catch(x => box.replaceChildren(h('p', { class: 'msg err', role: 'alert' }, (x && x.message) || 'Konnte nicht geladen werden.')));
   return box;
 }
+
+/** Am Handy werden die Karten zu aufklappbaren Abschnitten (erster offen), am Desktop bleibt alles sichtbar. */
+export function detailsAbschnitte(wurzel) {
+  if (!window.matchMedia('(max-width: 700px)').matches) return wurzel;
+  let erste = true;
+  [...wurzel.children].forEach((c) => {
+    const kopf = c.classList.contains('card') ? c.querySelector('h2') : null;
+    if (!kopf) return;
+    const titel = (kopf.textContent || '').trim(), inhalt = h('div', { class: 'abschnittinhalt' }, ...[...c.childNodes]);
+    kopf.remove();
+    const det = /** @type {HTMLDetailsElement} */ (h('details', { class: 'card abschnitt' }, h('summary', {}, h('h2', {}, titel)), inhalt));
+    if (erste) { det.open = true; erste = false; }
+    c.replaceWith(det);
+  });
+  return wurzel;
+}

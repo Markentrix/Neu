@@ -1014,3 +1014,8 @@ Der Lead öffnet jetzt im Reiter **Ablauf** mit vier Schritten: 1 Anrufen (Anruf
 - Admin-Lead (Handy und Desktop): Reiter „Ablauf“ mit denselben Schritten wie beim Setter: 1 Anrufen, 2 Fragen, 3 Termin, 4 Abschluss. Der Reiter „Details & Verlauf“ bündelt Zeitleiste, Mails, Website-Check und Verlauf. Nach „erreicht“ springt der Ablauf zu den Fragen.
 - Kunde (Admin): Übersichtskarte unter „Nächster Schritt“ (Ansprechpartner mit Anrufen/E-Mail, Paket, Domain, Vertriebler, Module, Buchungen, Zugänge). Abschnitte am Handy als Chip-Leiste mit Linien-Symbolen.
 - Firmenname steht am Handy wieder über Lead und Kunde. Schrittleiste hat Namen für Screenreader (axe-Fehler behoben, galt auch für den Setter). Test t269.
+
+### App-Optik Teil 5: Ablauf schlanker (Setter und Admin)
+- Gesprächsbogen: eine Frage pro Bildschirm mit Punkten 1 bis 6 und C (Übergabe an den Closer), Zahlenfelder kompakt, Nachfrage zum Aufklappen, Autospeichern auch beim Weiterklicken.
+- Terminbuchung: Zustimmung als eigene Zeile, Tag wählen, Uhrzeit antippen. Buchungslink unter „Anderer Weg“. Behoben: Anzeige „[object HTMLDivElement]“ (Liste wurde als Text eingesetzt).
+- Fragen-Schritt: Vorwissen/Übergabe zugeklappt. Zusammenfassung: Entwurf zum Aufklappen. Details & Verlauf am Handy als aufklappbare Abschnitte. Ablauf am Desktop max. 860 px breit. Test t270 (Setter), t269 (Admin).

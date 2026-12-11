@@ -888,3 +888,25 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
   .schnell button span{display:inline-flex;font-size:inherit}
 }
 @media (max-width:700px){.kundenuebersicht>.row>.grow{flex:1 1 100%}.kundenuebersicht>.row>.btn{flex:1 1 0}}
+
+/* Ablauf, Gesprächsbogen und Terminwahl: eine Sache pro Bildschirm */
+.ablauf{max-width:860px}
+.bogenpunkte{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.bogenpunkte button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--txt);font:700 15px inherit;cursor:pointer;padding:0}
+.bogenpunkte button.ok{border-color:var(--link);color:var(--link)}
+.bogenpunkte button.ok::after{content:"";}
+.bogenpunkte button.on{background:var(--link);border-color:var(--link);color:#fff}
+.bogenfragetext{margin:0;font-size:18px;line-height:1.35;font-weight:600}
+.bogenkarte textarea{min-height:96px}
+.bogenkarte .mikroknopf{margin-top:8px}
+.bogenzahlen{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.bogennav{margin-top:14px;gap:8px}
+.zustimmung{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;min-height:48px;cursor:pointer;color:inherit}
+.zustimmung input{width:22px;height:22px;flex:none}
+.tagleiste{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.tagleiste button{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--txt);font:600 14px inherit;cursor:pointer;scroll-snap-align:start;white-space:nowrap}
+.tagleiste button.on{background:var(--link);border-color:var(--link);color:#fff}
+.zeitenraster{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.zeitenraster .zeit{min-height:48px;font-weight:700}
+.entwurfdetails>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+@media (max-width:900px){.ablauf{max-width:none}.bogenfragetext{font-size:17px}}
