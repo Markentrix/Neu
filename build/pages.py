@@ -47,7 +47,8 @@ def figure(site, img, prefix, sizes="(min-width: 900px) 600px, 92vw"):
     if img.get("credit"):
         cap += f' <span class="fig-credit">Bild: {ESC(img["credit"])}</span>'
     pos = f' style="--fig-pos: {ESC(img["position"])}"' if img.get("position") else ""
-    return f'<figure class="fig"{pos}>{pic}' + (f"<figcaption>{cap}</figcaption>" if cap else "") + "</figure>"
+    cls = "fig fig--doc" if img.get("doc") else "fig"   # Dokument (z. B. Zertifikat): ganz zeigen, nicht zuschneiden
+    return f'<figure class="{cls}"{pos}>{pic}' + (f"<figcaption>{cap}</figcaption>" if cap else "") + "</figure>"
 
 
 def hero_bg(site, name, prefix):

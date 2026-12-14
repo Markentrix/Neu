@@ -1866,3 +1866,7 @@ html.lb-open { overflow: hidden; }
 .summary-rabatt { margin: 10px 0 0; }
 .summary-rabatt > div { display: flex; justify-content: space-between; gap: 12px; }
 .thanks-rabatt { font-weight: 600; }
+
+/* Dokumente (Zertifikat) in Leistungsseiten: vollständig zeigen */
+.fig--doc .fig-img { max-width: 440px; }
+.fig--doc .fig-img img { aspect-ratio: auto; object-fit: contain; background: #fff; border: 1px solid var(--line); }
