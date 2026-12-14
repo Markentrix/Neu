@@ -79,12 +79,17 @@
   "keramikversiegelung-celle"
  ],
  "image": {
-  "file": "zertifikat-koch-chemie-lederseminar.jpg",
+  "file": "rene-lederseminar-zertifikat.jpg",
   "alt": "René Triechelt mit dem Zertifikat „Praxisorientiertes Lederseminar“ von Koch-Chemie und Colourlock",
   "caption": "René nach dem Lederseminar bei Koch-Chemie und Colourlock in Unna, Dezember 2026.",
   "position": "50% 30%"
  },
  "photos": [
+  {
+   "file": "zertifikat-koch-chemie-lederseminar.jpg",
+   "alt": "Zertifikat „Praxisorientiertes Lederseminar“ für René Triechelt, Koch-Chemie CompetenceCenter mit Colourlock, Unna, 04.12.2026",
+   "caption": "Zertifikat Lederseminar: Reinigung, Reparatur, Färbung, Pflege"
+  },
   {
    "file": "leder-audi-q7-sitz.jpg",
    "alt": "Rautengesteppter Ledersitz eines Audi Q7",
