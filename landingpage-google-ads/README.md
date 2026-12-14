@@ -65,13 +65,13 @@ Nach dem Skill: eine Leistung = eine Anzeigengruppe, Wortgruppe/genau passend, R
 Für die eigene Werbung empfehle ich eine **Suchkampagne**: Wer „Google Ads einrichten lassen“ sucht, hat klare Absicht, und Kosten pro Anfrage lassen sich so am besten steuern.
 
 **Titel (max. 30 Zeichen, geprüft):**
-Google Ads einrichten lassen (28) · Google-Anzeige für 249 € netto (30) · Max-Kampagne für 249 € netto (28) · Angebot bis 31.12. (18) · Fertig in 1 bis 5 Werktagen (27) · Kampagne in Ihrem Konto (23) · Start erst nach Ihrer Freigabe (30) · Google Ads Einrichtung Celle (28) · Texte, Bilder, Einrichtung (26) · Markentrix aus Celle (20) · Für Betriebe in der Region (26) · Jetzt Kampagne anfragen (23) · Ads-Kampagne zum Festpreis (26) · Nur für Unternehmen (19) · Rückmeldung in 24 Stunden (25)
+Google Ads einrichten lassen (28) · Google-Anzeige für 249 € netto (30) · Max-Kampagne für 249 € netto (28) · Angebot bis 31.12. (18) · Fertig in 1 bis 5 Werktagen (27) · Kampagne in Ihrem Konto (23) · Start erst nach Ihrer Freigabe (30) · Google Ads Einrichtung Celle (28) · Texte, Bilder, Einrichtung (26) · Markentrix aus Celle (20) · Für Betriebe in der Region (26) · Jetzt Kampagne anfragen (23) · Ads-Kampagne zum Festpreis (26) · Nur für Unternehmen (19) · Rückruf am selben Werktag (25)
 
 **Beschreibungen (max. 90 Zeichen, geprüft):**
 1. Wir richten Ihre Performance-Max-Kampagne komplett ein: Texte, Bilder, Ausschlüsse. (83)
 2. 249 € netto einmalig, Angebot bis 31.12.2026. Ihr Konto, Ihr Budget, Ihre Freigabe. (83)
 3. Fertig in 1 bis 5 Werktagen. Start erst, wenn Sie Texte, Bilder und Budget geprüft haben. (89)
-4. Nur für Unternehmen. Rückmeldung werktags innerhalb von 24 Stunden. (67)
+4. Nur für Unternehmen. Rückruf am selben Werktag, Termin auch direkt online. (74)
 
 **Hinweis Markenrecht:** Google schränkt die Nutzung seiner Marke in Anzeigentexten ein. Werden Titel mit „Google“ abgelehnt, laufen die Varianten ohne „Google“ (Max-Kampagne …, Ads-Kampagne …) weiter.
 
