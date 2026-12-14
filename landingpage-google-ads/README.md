@@ -21,7 +21,16 @@ So steht der Umfang auf der Seite, bitte einmal gegenlesen:
 | Einrichtung | im Konto des Kunden, Region, Gebotsstrategie, Tagesbudget, pausiert bis zur Freigabe |
 | Korrekturrunde | 1 Runde für Texte und Bilder inklusive |
 | Übergabe | Hinweise zur Zielseite, kurze Erklärung für die ersten Wochen |
-| Nicht enthalten | Werbebudget, laufende Betreuung, weitere Kampagnen oder Asset-Gruppen (nach Angebot), Fotoshooting, Video, Website |
+| Nicht enthalten | Werbebudget, laufende Betreuung (Zusatz 399 €/Monat), weitere Kampagnen oder Asset-Gruppen (nach Angebot), Fotoshooting, Video, Website |
+
+## Optimierung und Pflege (399 €)
+
+Auf der Seite als optionaler Zusatz neben dem Startpaket, als „399 € im Monat, netto“. Bitte bestätigen:
+- **Monatlich?** Ich habe „im Monat“ angenommen. Falls einmalig oder anders gemeint, bitte sagen.
+- **Umfang auf der Seite:** Suchanfragen prüfen und Ausschlüsse ergänzen, Budget und Gebote anpassen, Texte und Bilder testen und austauschen, monatliche Auswertung (Kosten, Anfragen, Kosten pro Anfrage), fester Ansprechpartner.
+- **Laufzeit und Kündigung:** Die Seite sagt nur „halten wir im schriftlichen Angebot fest“. Eine kurze Laufzeit („monatlich kündbar“) auf der Seite würde die Hürde senken.
+
+Im Formular gibt es dazu eine Frage (ja / vielleicht / nein). Sie zählt in die Lead-Bewertung (ja 2, vielleicht 1, nein 0; heiß jetzt ab 6 Punkten) und steht in `nachricht_text` sowie im Feld `betreuung`. Der Knopf „Mit Betreuung anfragen“ wählt „ja“ vor.
 
 ## Referenzen
 
@@ -38,7 +47,7 @@ Das Widget aus dem Portal (`erstgespraech.js`) ist eingebunden, wie auf der erst
 
 - In Google Ads für die Kampagne, die diese Seite bewirbt, das **Enddatum 31.12.2026** setzen.
 - Am 1.1.2027 die Seite anpassen (neuer Preis oder Verlängerung). Die Seite zeigt sonst weiter „bis 31.12.2026“.
-- markentrix.de FAQ: Dort steht „Anzeigen … betreut Markentrix nicht“. Das bleibt richtig (nur einmalige Einrichtung), sollte aber das Paket erwähnen.
+- markentrix.de FAQ: Dort steht „Anzeigen … betreut Markentrix nicht“. Das stimmt mit der Betreuung für 399 € nicht mehr und muss geändert werden, ebenso „Werbeanzeigen“ in den Listen „nicht enthalten“ auf /preise und /leistungsumfang (dort ggf. „nicht in den Stufen enthalten, eigenes Angebot“).
 
 ## Nutzen für Einsteiger
 

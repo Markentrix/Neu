@@ -302,6 +302,16 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .factors p{font-size:var(--fs-s);margin:0 0 .5rem}
 .factors .else{font-size:var(--fs-xs);opacity:.85;margin:0}
 .dark-band .btns{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:var(--s4)}
+.offers{display:grid;gap:var(--s3)}
+@media (min-width:900px){.offers{grid-template-columns:1fr 1fr;align-items:stretch}}
+.offer2{display:flex;flex-direction:column;padding:clamp(1.25rem,1rem + 2vw,2.25rem);border-top:4px solid var(--orange)}
+.offer2.care{border-top-color:var(--teal);box-shadow:none}
+.offer2 .big{font:800 clamp(2.75rem,2.2rem + 2vw,3.75rem)/1 var(--f-display);letter-spacing:-.04em;margin:.25rem 0 .4rem}
+.offer2 .big small{font-size:.4em;letter-spacing:0;font-weight:700;color:var(--ink-2)}
+.offer2 ul{list-style:none;margin:var(--s2) 0 var(--s3);padding:0;display:grid;gap:.5rem}
+.offer2 li{display:flex;gap:.6rem;align-items:flex-start}
+.offer2 .btn{margin-top:auto;width:100%}
+.offers-note{margin:var(--s3) 0 0;font-size:var(--fs-s);color:var(--ink-2)}
 .dark-band{background:var(--teal);color:#fff}
 .dark-band h2,.dark-band h3,.dark-band p{color:#fff}
 .dark-band .gaps div{border-top-color:#E9A46E}
@@ -392,6 +402,14 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
               <label class="opt"><input type="radio" name="ziel" value="unterseite" required><span>Auf eine eigene Seite zu dieser Leistung</span></label>
               <label class="opt"><input type="radio" name="ziel" value="startseite"><span>Auf die Startseite meiner Website</span></label>
               <label class="opt"><input type="radio" name="ziel" value="keine"><span>Ich habe noch keine passende Website</span></label>
+            </div>
+          </div>
+          <div class="q">
+            <p class="qh" id="q-care">Soll die Kampagne nach dem Start betreut werden?</p>
+            <div class="opts" role="radiogroup" aria-labelledby="q-care">
+              <label class="opt"><input type="radio" name="betreuung" value="ja" required><span>Ja, mit Optimierung und Pflege<small>399 € netto im Monat</small></span></label>
+              <label class="opt"><input type="radio" name="betreuung" value="vielleicht"><span>Vielleicht, gern im Vorgespräch klären</span></label>
+              <label class="opt"><input type="radio" name="betreuung" value="nein"><span>Nein, ich führe sie selbst weiter</span></label>
             </div>
           </div>
           <p class="note" id="web-note" hidden>Gut zu wissen: Eine Anzeige braucht eine Seite, auf der Besucher anfragen können. Das klären wir im Vorgespräch. Eine Website mit Anfrage-System bietet Markentrix ab 4.490 € netto an.</p>
@@ -495,6 +513,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
       <li><h3>Texte und Bilder mit Grund zum Anruf</h3><p>Jeder Titel nennt einen Vorteil Ihres Betriebs: Region, Erfahrung, schnelle Termine, faire Preise. Mit Ihren echten Fotos.</p><p class="else">Sonst geht Ihre Anzeige zwischen denen der Mitbewerber unter.</p></li>
       <li><h3>Die passende Zielseite</h3><p>Wir prüfen, ob die Seite hinter der Anzeige zur Suche passt und ob Besucher dort leicht anfragen oder anrufen können.</p><p class="else">Sonst klicken Interessenten, finden nicht, was sie suchen, und gehen wieder.</p></li>
     </ol>
+    <p style="margin:var(--s4) 0 0;max-width:70ch"><b>Und nach dem Start?</b> Eine Kampagne wird mit der Zeit besser, wenn jemand regelmäßig nachschärft. Das übernehmen wir auf Wunsch für 399 € netto im Monat.</p>
     <div class="btns">
       <a class="btn btn-main" href="#anfrage" data-ev="cta_faktoren">Kampagne richtig einrichten lassen</a>
       <span class="small" style="color:#fff">Wir richten Google Ads unter anderem für Reifen- und Autoservice Koops GmbH und ElbDetail ein.</span>
@@ -521,7 +540,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
       <b>Nicht im Festpreis enthalten</b>
       <ul>
         <li>das Werbebudget: Das zahlen Sie direkt an Google, die Höhe bestimmen Sie.</li>
-        <li>laufende Betreuung und Optimierung nach dem Start</li>
+        <li>laufende Optimierung und Pflege: als Zusatz für 399 € netto im Monat buchbar</li>
         <li>weitere Kampagnen oder Leistungen, nur nach Angebot</li>
         <li>Fotoshooting, Videoproduktion und die Erstellung einer Website oder Zielseite</li>
       </ul>
@@ -567,11 +586,12 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 <!-- PREIS + FÜR WEN -->
 <section style="background:var(--white)">
   <div class="wrap">
-    <div class="card offer">
-      <div>
+    <h2 class="measure">Einrichten lassen und auf Wunsch betreuen lassen</h2>
+    <div class="offers">
+      <div class="card offer2">
         <p class="kicker" style="margin:0">Google-Ads-Startpaket</p>
-        <p class="big">249 €</p>
-        <p class="muted">netto zzgl. Umsatzsteuer, einmalig. Kein Abo, keine Laufzeit, nur für Unternehmen.<br><b style="color:var(--ink)">Angebot gilt für Aufträge bis 31.12.2026.</b></p>
+        <p class="big">249 € <small>einmalig</small></p>
+        <p class="muted" style="margin:0">netto zzgl. Umsatzsteuer, nur für Unternehmen.<br><b style="color:var(--ink)">Angebot gilt für Aufträge bis 31.12.2026.</b></p>
         <ul>
           <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>1 komplette Performance-Max-Kampagne für 1 Leistung in Ihrer Region</span></li>
           <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Texte, Bilder, Suchthemen, Ausschlüsse, Erweiterungen</span></li>
@@ -579,12 +599,23 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
           <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>1 Korrekturrunde inklusive</span></li>
           <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Fertig in 1 bis 5 Werktagen, Start nach Ihrer Freigabe</span></li>
         </ul>
+        <a class="btn btn-main" href="#anfrage" data-ev="cta_offer" data-care="nein">Kampagne anfragen</a>
       </div>
-      <div>
-        <a class="btn btn-main" href="#anfrage" data-ev="cta_offer">Kampagne anfragen</a>
-        <p class="small muted" style="margin-top:.6rem">Kostenlos und unverbindlich anfragen. Beauftragt wird erst nach dem Vorgespräch.</p>
+      <div class="card offer2 care">
+        <p class="kicker" style="margin:0">Optional: Optimierung und Pflege</p>
+        <p class="big">399 € <small>im Monat</small></p>
+        <p class="muted" style="margin:0">netto zzgl. Umsatzsteuer, zusätzlich zum Startpaket buchbar.<br>Für alle, die sich nach dem Start nicht selbst kümmern wollen.</p>
+        <ul>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Suchanfragen prüfen und neue Ausschlüsse ergänzen, damit kein Budget versickert</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Budget und Gebote an das anpassen, was Anfragen bringt</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Texte und Bilder testen, Schwaches gegen Besseres austauschen</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Monatliche Auswertung: Kosten, Anfragen, Kosten pro Anfrage</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Ein fester Ansprechpartner für Fragen zur Kampagne</span></li>
+        </ul>
+        <a class="btn btn-dark" href="#anfrage" data-ev="cta_offer_care" data-care="ja">Mit Betreuung anfragen</a>
       </div>
     </div>
+    <p class="offers-note">Das Werbebudget zahlen Sie in beiden Fällen direkt an Google. Die Kampagne bleibt immer in Ihrem Konto, auch wenn Sie die Betreuung beenden.</p>
 
     <div class="fit">
       <div class="card">
@@ -593,7 +624,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
           <li><span class="dash">✓</span><span>eine klare Leistung in Ihrer Region anbieten, etwa als Handwerksbetrieb, Werkstatt oder Dienstleister,</span></li>
           <li><span class="dash">✓</span><span>eine Website haben, auf der Besucher anfragen oder anrufen können,</span></li>
           <li><span class="dash">✓</span><span>ein paar Fotos von Ihrem Betrieb, Ihrer Arbeit oder Ihrem Team haben,</span></li>
-          <li><span class="dash">✓</span><span>die Kampagne nach dem Start selbst im Blick behalten wollen.</span></li>
+          <li><span class="dash">✓</span><span>die Kampagne danach selbst führen oder von uns betreuen lassen möchten.</span></li>
         </ul>
       </div>
       <div class="card">
@@ -601,7 +632,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
         <ul>
           <li><span class="dash">–</span><span>als Privatperson anfragen: Das Angebot gilt nur für Unternehmen,</span></li>
           <li><span class="dash">–</span><span>einen Online-Shop mit vielen Produkten bewerben wollen,</span></li>
-          <li><span class="dash">–</span><span>jemanden suchen, der Ihre Anzeigen laufend betreut.</span></li>
+          <li><span class="dash">–</span><span>eine Garantie für Platz 1 oder eine feste Zahl an Anfragen erwarten.</span></li>
         </ul>
       </div>
     </div>
@@ -655,7 +686,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
       <details><summary>Ich habe noch kein Google-Ads-Konto.</summary><p>Kein Problem. Wir legen es im Vorgespräch gemeinsam an, auf Ihren Namen und mit Ihrer Zahlungsart. So bleibt das Konto immer Ihres.</p></details>
       <details><summary>Wem gehört die Kampagne?</summary><p>Ihnen. Sie liegt in Ihrem Google-Ads-Konto, und Sie zahlen das Werbebudget direkt an Google. Unseren Zugang können Sie nach der Übergabe jederzeit entfernen.</p></details>
       <details><summary>Wann startet die Anzeige?</summary><p>Erst wenn Sie sie freigeben. Wir legen die Kampagne pausiert an, Sie prüfen Texte, Bilder und Budget, dann schalten Sie sie ein. Vorher entstehen keine Werbekosten.</p></details>
-      <details><summary>Betreuen Sie die Kampagne danach weiter?</summary><p>Nein, eine laufende Betreuung bieten wir nicht an. Sie bekommen bei der Übergabe eine kurze Erklärung, was Sie in den ersten Wochen prüfen sollten, damit Sie die Kampagne selbst weiterführen können.</p></details>
+      <details><summary>Betreuen Sie die Kampagne danach weiter?</summary><p>Ja, wenn Sie möchten. Für 399 € netto im Monat optimieren und pflegen wir die Kampagne laufend: Suchanfragen prüfen, Ausschlüsse ergänzen, Budget und Gebote anpassen, Texte und Bilder testen, dazu eine monatliche Auswertung. Ohne Betreuung bekommen Sie bei der Übergabe eine kurze Erklärung, damit Sie die Kampagne selbst weiterführen können.</p></details>
+      <details><summary>Wie lange läuft die Betreuung?</summary><p>Laufzeit und Kündigungsfrist halten wir im schriftlichen Angebot fest. Die Kampagne gehört in jedem Fall Ihnen und läuft in Ihrem Konto weiter, auch wenn Sie die Betreuung beenden.</p></details>
       <details><summary>Ich möchte mehrere Leistungen bewerben.</summary><p>Der Festpreis gilt für eine Leistung, also eine Asset-Gruppe. Für weitere Leistungen machen wir Ihnen nach dem Vorgespräch ein schriftliches Angebot.</p></details>
       <details><summary>Für wen ist das Angebot?</summary><p>Nur für Unternehmen (§ 14 BGB). Alle Preise sind netto zuzüglich gesetzlicher Umsatzsteuer.</p></details>
     </div>
@@ -811,14 +843,19 @@ if (variant) document.querySelector('[data-kw="kicker"]').textContent = variant.
   });
   f.addEventListener("input", () => { if (!started) { started = true; track("form_start"); } }, { once: true });
   back.addEventListener("click", () => show(Math.max(0, cur - 1)));
+  document.querySelectorAll("[data-care]").forEach(a => a.addEventListener("click", () => {
+    const r = f.querySelector(`input[name="betreuung"][value="${a.dataset.care === "ja" ? "ja" : "nein"}"]`);
+    if (r && a.dataset.care === "ja") r.checked = true;
+  }));
 
-  // Lead-Bewertung: Budget (0–3) + Zielseite (0–2) + Erfahrung (0–2). Ab 5 „heiss“, ab 3 „warm“.
+  // Lead-Bewertung: Budget (0–3) + Zielseite (0–2) + Erfahrung (0–2) + Betreuung (0–2). Ab 6 „heiss“, ab 3 „warm“.
   const score = d => {
     let s = 0;
     s += { "unter-300":0, "300-1000":2, "ueber-1000":3, "offen":1 }[d.budget] ?? 0;
     s += { "unterseite":2, "startseite":1, "keine":0 }[d.ziel] ?? 0;
     s += { "wenig":2, "nie":1, "pausiert":1 }[d.status] ?? 0;
-    return { punkte: s, stufe: s >= 5 ? "heiss" : s >= 3 ? "warm" : "kalt" };
+    s += { "ja":2, "vielleicht":1, "nein":0 }[d.betreuung] ?? 0;
+    return { punkte: s, stufe: s >= 6 ? "heiss" : s >= 3 ? "warm" : "kalt" };
   };
   const label = n => { const r = f.querySelector(`input[name="${n}"]:checked`); return r ? r.closest(".opt").querySelector("span").firstChild.textContent.trim() : "-"; };
 
@@ -846,10 +883,11 @@ if (variant) document.querySelector('[data-kw="kicker"]').textContent = variant.
         `Region: ${d.region}`,
         `Werbebudget pro Monat: ${label("budget")}`,
         `Zielseite: ${label("ziel")}`,
+        `Betreuung nach dem Start (399 €/Monat): ${label("betreuung")}`,
         `Anzeigengruppe: ${params.get("b") || "standard"}`
       ].join("\n"),
       angebot: "google-ads-startpaket-249",
-      leistung: d.leistung, region: d.region,
+      leistung: d.leistung, region: d.region, betreuung: d.betreuung,
       seite: location.pathname, zeit: new Date().toISOString(),
       lead_score: q.punkte, lead_qualitaet: q.stufe, variante: params.get("b") || "standard",
       ...(consent("analytics") || consent("marketing") ? attribution : {})
