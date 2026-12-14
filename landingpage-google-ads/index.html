@@ -273,6 +273,23 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .refs p{margin:0;color:var(--ink-2);font-size:var(--fs-s)}
 .alt-book{margin:.9rem 0 0;text-align:center;font-size:var(--fs-s)}
 .alt-book a{font-weight:700}
+/* Erklärung und Rechner */
+.how{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s3)}
+@media (min-width:900px){.how{grid-template-columns:repeat(3,1fr)}}
+.how li{background:var(--white);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s3)}
+.how .ic{font:800 .8rem/1 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:.5rem}
+.how h3{font-size:1.2rem;margin-bottom:.35rem}
+.how p{font-size:var(--fs-s);color:var(--ink-2);margin:0}
+.how q{font-weight:700;color:var(--ink)}
+.vs-web{margin-top:var(--s4);display:grid;gap:var(--s3)}
+@media (min-width:860px){.vs-web{grid-template-columns:1fr 1fr}}
+.vs-web div{border-left:3px solid var(--line);padding:.25rem 0 .25rem 1.1rem}
+.vs-web div.us{border-left-color:var(--orange)}
+.calc .row3{display:grid;gap:0 .9rem}
+@media (min-width:560px){.calc .row3{grid-template-columns:1fr 1fr 1fr;align-items:end}}
+.funnel{list-style:none;margin:.6rem 0 1rem;padding:0;display:grid;gap:.35rem}
+.funnel li{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid rgba(255,255,255,.18);padding:.35rem 0}
+.funnel b{font-variant-numeric:tabular-nums}
 .dark-band{background:var(--teal);color:#fff}
 .dark-band h2,.dark-band h3,.dark-band p{color:#fff}
 .dark-band .gaps div{border-top-color:#E9A46E}
@@ -300,9 +317,9 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="kicker" data-kw="kicker">Google-Ads-Startpaket für Unternehmen</p>
-      <h1 data-kw="h1">Ihre Google-Ads-Kampagne, komplett eingerichtet. <em>Für 249 € netto.</em></h1>
-      <p class="lead">Wir richten eine <b>Performance-Max-Kampagne in Ihrem eigenen Google-Ads-Konto</b> ein: Texte, Bilder, Suchthemen und Ausschlüsse. Ihre Anzeige erscheint damit unter anderem in der Google-Suche, auf YouTube und in Gmail. <b>Fertig in 1 bis 5 Werktagen.</b> Sie geben den Start frei.</p>
-      <p class="price-tag"><b>249 €</b> netto, einmalig. Angebot gilt für Aufträge bis 31.12.2026.</p>
+      <h1 data-kw="h1">Mehr Aufträge über Google. <em>Ihre Kampagne für 249 € netto.</em></h1>
+      <p class="lead">Jeden Tag suchen Menschen in Ihrer Region bei Google nach dem, was Sie anbieten. Mit Google Ads erscheint <b>Ihr Betrieb genau dann, wenn jemand sucht</b>, in der Suche, auf YouTube und in Gmail. <b>Wir richten die komplette Kampagne für Sie ein, fertig in 1 bis 5 Werktagen.</b> Das Werbebudget bestimmen Sie selbst.</p>
+      <p class="price-tag"><b>249 €</b> netto, einmalige Einrichtung. Angebot gilt für Aufträge bis 31.12.2026.</p>
     </div>
 
     <div class="hero-proof">
@@ -406,6 +423,52 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   </div>
 </section>
 
+<!-- GOOGLE ADS EINFACH ERKLÄRT -->
+<section id="erklaert">
+  <div class="wrap">
+    <h2 class="measure">Google Ads in 30 Sekunden erklärt</h2>
+    <p class="intro">Google Ads ist Werbung, die genau dann erscheint, wenn jemand nach Ihrer Leistung sucht. Kein Streuen ins Blaue: Sie erreichen Menschen, die gerade jemanden wie Sie brauchen.</p>
+    <ol class="how">
+      <li><p class="ic">1. Jemand sucht</p><h3>Ein Kunde braucht Hilfe</h3><p>Er tippt bei Google zum Beispiel <q>Reifenwechsel Celle</q> oder <q>Elektriker in der Nähe</q> ein.</p></li>
+      <li><p class="ic">2. Ihr Betrieb erscheint</p><h3>Ihre Anzeige steht da</h3><p>Mit Telefonnummer, Ihren Stärken und einem Link zu Ihrer Seite, gekennzeichnet als Anzeige.</p></li>
+      <li><p class="ic">3. Er meldet sich</p><h3>Anruf oder Anfrage</h3><p>Der Kunde ruft an oder fragt über Ihre Website an. Aus der Suche wird ein Auftrag.</p></li>
+    </ol>
+    <div class="vs-web">
+      <div><b>Nur eine Website</b><p class="muted" style="margin:.3rem 0 0">wartet, bis jemand sie findet. Bis eine Seite bei Google von allein weit oben steht, vergehen oft Monate, und in manchen Branchen gelingt es nie.</p></div>
+      <div class="us"><b>Website plus Google Ads</b><p class="muted" style="margin:.3rem 0 0">bringt Sie dorthin, wo gerade gesucht wird, sobald die Kampagne läuft. Sie bestimmen das Budget und können jederzeit pausieren.</p></div>
+    </div>
+
+    <div class="card calc" id="rechner">
+      <div>
+        <h3>Was kann Google Ads Ihrem Betrieb bringen?</h3>
+        <p class="small muted">Rechnen Sie mit Ihren eigenen Zahlen. Die Werte unten sind nur ein Beispiel. Die Rechnung bleibt in Ihrem Browser.</p>
+        <div class="row2">
+          <div class="field"><label for="c-budget">Werbebudget pro Monat in €</label><input id="c-budget" type="number" inputmode="numeric" min="0" step="50" value="500"></div>
+          <div class="field"><label for="c-cpc">Preis pro Klick in €</label><input id="c-cpc" type="number" inputmode="decimal" min="0.1" step="0.1" value="2.5"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="c-anfrage">Besucher, die anfragen (%)</label><input id="c-anfrage" type="number" inputmode="numeric" min="0" max="100" value="5"></div>
+          <div class="field"><label for="c-auftrag">Anfragen, die Auftrag werden (%)</label><input id="c-auftrag" type="number" inputmode="numeric" min="0" max="100" value="30"></div>
+          <div class="field"><label for="c-wert">Ø Auftragswert in €</label><input id="c-wert" type="number" inputmode="numeric" min="0" step="50" value="800"></div>
+        </div>
+        <p class="small muted" style="margin:0">Klickpreise und Quoten unterscheiden sich stark je Branche und Region. Im Vorgespräch schauen wir uns Ihre echten Zahlen an.</p>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <p class="small" style="margin:0">Pro Monat, nach Ihren Angaben</p>
+        <ul class="funnel">
+          <li><span>Besucher auf Ihrer Seite</span><b id="o-klicks">200</b></li>
+          <li><span>Anfragen</span><b id="o-anfragen">10</b></li>
+          <li><span>Aufträge</span><b id="o-auftraege">3</b></li>
+        </ul>
+        <p class="small" style="margin:0">Umsatz aus Google Ads</p>
+        <p class="big" id="o-umsatz">2.400 €</p>
+        <p class="small" id="o-note">Bei 500 € Werbebudget. Rechenbeispiel, keine Zusage.</p>
+        <a class="btn btn-main" href="#anfrage" data-ev="cta_calc">Kampagne anfragen</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- WORAN ANZEIGEN GELD VERLIEREN -->
 <section class="dark-band">
   <div class="wrap">
@@ -420,7 +483,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 </section>
 
 <!-- LEISTUNGSUMFANG -->
-<section id="leistung">
+<section id="leistung" style="background:var(--white)">
   <div class="wrap">
     <h2 class="measure">Das bekommen Sie für 249 € netto</h2>
     <p class="intro">Eine komplette Performance-Max-Kampagne für eine Leistung in Ihrer Region, fertig eingerichtet in 1 bis 5 Werktagen.</p>
@@ -651,6 +714,30 @@ const VARIANTS = {
 };
 const variant = VARIANTS[(params.get("b") || "").toLowerCase()];
 if (variant) document.querySelector('[data-kw="kicker"]').textContent = variant.kicker;
+
+/* --- Rechner: Budget → Besucher → Anfragen → Aufträge → Umsatz --- */
+(function calc(){
+  const $ = id => document.getElementById(id);
+  const ins = ["c-budget","c-cpc","c-anfrage","c-auftrag","c-wert"].map($);
+  const n0 = v => new Intl.NumberFormat("de-DE",{maximumFractionDigits:0}).format(v);
+  const n1 = v => new Intl.NumberFormat("de-DE",{maximumFractionDigits:1}).format(v);
+  let used = false;
+  const run = (user) => {
+    const [b,c,a,q,w] = ins.map(i => Math.max(0, parseFloat(String(i.value).replace(",", ".")) || 0));
+    const klicks = c > 0 ? b / c : 0;
+    const anfragen = klicks * Math.min(a,100) / 100;
+    const auftraege = anfragen * Math.min(q,100) / 100;
+    const umsatz = auftraege * w;
+    $("o-klicks").textContent = n0(klicks);
+    $("o-anfragen").textContent = n1(anfragen);
+    $("o-auftraege").textContent = n1(auftraege);
+    $("o-umsatz").textContent = n0(umsatz) + " €";
+    $("o-note").textContent = `Bei ${n0(b)} € Werbebudget${auftraege > 0 ? `, also rund ${n0(b / auftraege)} € Werbekosten pro Auftrag` : ""}. Rechenbeispiel, keine Zusage.`;
+    if (user && !used) { used = true; track("calc_used"); }
+  };
+  ins.forEach(i => i.addEventListener("input", () => run(true)));
+  run(false);
+})();
 
 /* --- Formular --- */
 (function form(){

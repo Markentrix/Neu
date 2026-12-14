@@ -40,6 +40,12 @@ Das Widget aus dem Portal (`erstgespraech.js`) ist eingebunden, wie auf der erst
 - Am 1.1.2027 die Seite anpassen (neuer Preis oder Verlängerung). Die Seite zeigt sonst weiter „bis 31.12.2026“.
 - markentrix.de FAQ: Dort steht „Anzeigen … betreut Markentrix nicht“. Das bleibt richtig (nur einmalige Einrichtung), sollte aber das Paket erwähnen.
 
+## Nutzen für Einsteiger
+
+- **Überschrift:** „Mehr Aufträge über Google. Ihre Kampagne für 249 € netto.“ Zuerst der Nutzen, dann der Preis.
+- **„Google Ads in 30 Sekunden erklärt“:** drei Schritte (jemand sucht → Ihre Anzeige erscheint → Anruf oder Anfrage) und der Vergleich „nur Website“ gegen „Website plus Google Ads“.
+- **Rechner:** Werbebudget → Besucher → Anfragen → Aufträge → Umsatz, dazu Werbekosten pro Auftrag. Beispielwerte: 500 € Budget, 2,50 € pro Klick, 5 % Anfragen, 30 % Aufträge, 800 € Auftragswert. Sie sind als Beispiel und „keine Zusage“ gekennzeichnet. Passt die Werte an, wenn ihr aus den Kampagnen von Koops oder ElbDetail realistischere Zahlen habt (nur intern, nicht als Ergebnis veröffentlichen ohne Freigabe).
+
 ## Anbindung
 
 - **Anfragen:** `POST /api/anfrage.php` mit denselben Feldnamen wie das Kontaktformular. Als `thema` wird „Noch unklar, bitte beraten“ gesendet, weil es auf markentrix.de (noch) kein Thema „Google Ads“ gibt und der Server unbekannte Werte womöglich ablehnt. Das Angebot steht deutlich in der ersten Zeile von `nachricht_text`: „ANFRAGE GOOGLE-ADS-STARTPAKET: PERFORMANCE-MAX-KAMPAGNE …“. Zusätzlich gehen `angebot`, `leistung`, `region`, `lead_score`, `lead_qualitaet`, `variante` und, nur mit Einwilligung, `gclid`/UTM mit. Bitte eine als TEST gekennzeichnete Anfrage absenden.
