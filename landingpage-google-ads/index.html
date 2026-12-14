@@ -290,6 +290,15 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .funnel{list-style:none;margin:.6rem 0 1rem;padding:0;display:grid;gap:.35rem}
 .funnel li{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid rgba(255,255,255,.18);padding:.35rem 0}
 .funnel b{font-variant-numeric:tabular-nums}
+.factors{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s3);counter-reset:fx}
+@media (min-width:760px){.factors{grid-template-columns:1fr 1fr}}
+@media (min-width:1080px){.factors{grid-template-columns:repeat(3,1fr)}}
+.factors li{counter-increment:fx;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-l);padding:var(--s3)}
+.factors li::before{content:counter(fx);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#E9A46E;color:#1b0f05;font:800 1rem var(--f-display);margin-bottom:.7rem}
+.factors h3{font-size:1.2rem;margin-bottom:.4rem}
+.factors p{font-size:var(--fs-s);margin:0 0 .5rem}
+.factors .else{font-size:var(--fs-xs);opacity:.85;margin:0}
+.dark-band .btns{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:var(--s4)}
 .dark-band{background:var(--teal);color:#fff}
 .dark-band h2,.dark-band h3,.dark-band p{color:#fff}
 .dark-band .gaps div{border-top-color:#E9A46E}
@@ -469,15 +478,22 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   </div>
 </section>
 
-<!-- WORAN ANZEIGEN GELD VERLIEREN -->
-<section class="dark-band">
+<!-- KEIN GELD VERBRENNEN: DIE WICHTIGSTEN FAKTOREN -->
+<section class="dark-band" id="faktoren">
   <div class="wrap">
-    <h2 class="measure">Woran viele Google-Anzeigen Geld verlieren</h2>
-    <p class="intro" style="color:#fff">Die meisten Fehler stecken in der Einrichtung, nicht im Budget. Genau dort setzen wir an.</p>
-    <div class="gaps">
-      <div><h3>Keine Messung</h3><p>Eine Max-Kampagne lernt aus den Anfragen, die sie bringt. Wird nichts gemessen, optimiert Google auf Klicks statt auf Kunden. Deshalb richten wir die Messung mit ein.</p></div>
-      <div><h3>Keine Ausschlüsse</h3><p>Ohne ausschließende Keywords erscheint die Anzeige auch bei Suchen nach Ausbildung, Gehalt oder Anleitungen zum Selbermachen.</p></div>
-      <div><h3>Falsche Region</h3><p>Google zeigt Anzeigen in der Voreinstellung auch Menschen, die sich nur für Ihre Region interessieren, aber woanders sind. Wir stellen auf Menschen in Ihrem Einzugsgebiet um.</p></div>
+    <h2 class="measure">Verbrennen Sie kein Geld mit Google Ads. Lassen Sie es von Anfang an richtig einrichten.</h2>
+    <p class="intro" style="color:#fff">Eine Kampagne ist schnell angelegt. Ob Ihr Budget Kunden bringt oder einfach verpufft, entscheidet die Einrichtung. Auf diese sechs Punkte kommt es an, und genau die übernehmen wir für Sie.</p>
+    <ol class="factors">
+      <li><h3>Die richtigen Suchenden</h3><p>Wir richten die Kampagne auf Menschen aus, die kaufen oder beauftragen wollen, nicht auf Neugierige.</p><p class="else">Sonst zahlen Sie für Klicks, aus denen nie ein Auftrag wird.</p></li>
+      <li><h3>Klare Ausschlüsse</h3><p>Suchen nach Jobs, Ausbildung, Anleitungen oder „kostenlos“ schließen wir von Anfang an aus.</p><p class="else">Sonst fließt Budget an Menschen, die gar nicht Ihre Kunden sind.</p></li>
+      <li><h3>Nur Ihre Region</h3><p>Ihre Anzeige erscheint Menschen in Ihrem Einzugsgebiet, nicht allen, die sich irgendwann für Ihren Ort interessiert haben.</p><p class="else">Sonst werben Sie bei Leuten, die Sie nie beauftragen können.</p></li>
+      <li><h3>Messung der Anfragen</h3><p>Wir richten ein, dass Google sieht, welche Klicks zu Anfragen werden. So lernt die Kampagne, mehr davon zu bringen.</p><p class="else">Sonst optimiert Google auf Klicks statt auf Kunden.</p></li>
+      <li><h3>Texte und Bilder mit Grund zum Anruf</h3><p>Jeder Titel nennt einen Vorteil Ihres Betriebs: Region, Erfahrung, schnelle Termine, faire Preise. Mit Ihren echten Fotos.</p><p class="else">Sonst geht Ihre Anzeige zwischen denen der Mitbewerber unter.</p></li>
+      <li><h3>Die passende Zielseite</h3><p>Wir prüfen, ob die Seite hinter der Anzeige zur Suche passt und ob Besucher dort leicht anfragen oder anrufen können.</p><p class="else">Sonst klicken Interessenten, finden nicht, was sie suchen, und gehen wieder.</p></li>
+    </ol>
+    <div class="btns">
+      <a class="btn btn-main" href="#anfrage" data-ev="cta_faktoren">Kampagne richtig einrichten lassen</a>
+      <span class="small" style="color:#fff">Wir richten Google Ads unter anderem für Reifen- und Autoservice Koops GmbH und ElbDetail ein.</span>
     </div>
   </div>
 </section>
