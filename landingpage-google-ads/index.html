@@ -259,6 +259,20 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .offer ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
 .offer li{display:flex;gap:.6rem;align-items:flex-start}
 
+/* Terminbuchung */
+.book{display:grid;gap:var(--s4);align-items:start}
+@media (min-width:980px){.book{grid-template-columns:.9fr 1.1fr}}
+.book-card{padding:clamp(1rem,.8rem + 1vw,1.5rem);box-shadow:none;min-height:180px}
+.book-card .note{margin:0}
+/* Referenzen */
+.refs{display:grid;gap:var(--s3);margin:var(--s4) 0 var(--s5)}
+@media (min-width:760px){.refs{grid-template-columns:1fr 1fr}}
+.refs .card{padding:var(--s4);box-shadow:none}
+.refs .tag{display:inline-block;font-size:.78rem;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:var(--r-s);padding:.15rem .45rem;margin-bottom:.6rem}
+.refs h3{margin-bottom:.3rem}
+.refs p{margin:0;color:var(--ink-2);font-size:var(--fs-s)}
+.alt-book{margin:.9rem 0 0;text-align:center;font-size:var(--fs-s)}
+.alt-book a{font-weight:700}
 .dark-band{background:var(--teal);color:#fff}
 .dark-band h2,.dark-band h3,.dark-band p{color:#fff}
 .dark-band .gaps div{border-top-color:#E9A46E}
@@ -294,13 +308,13 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
     <div class="hero-proof">
       <ul class="facts">
         <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Ihr Konto, Ihr Budget:</b> Die Kampagne gehört Ihnen. Das Werbebudget zahlen Sie direkt an Google, die Höhe bestimmen Sie.</span></li>
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Start erst nach Ihrer Freigabe:</b> Wir legen die Kampagne pausiert an. Vorher fließt kein Cent an Google.</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Start erst nach Ihrer Freigabe:</b> Wir legen die Kampagne pausiert an, eine Korrekturrunde ist inklusive. Vorher fließt kein Cent an Google.</span></li>
         <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Fertig in 1 bis 5 Werktagen</b> nach dem Vorgespräch, sobald Zugang zum Konto und Ihre Fotos da sind.</span></li>
-        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Gegen teure Fehlklicks:</b> Wir schließen Suchanfragen aus, die nur Geld kosten, etwa nach Jobs, Anleitungen oder „kostenlos“.</span></li>
+        <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span><b>Mit Messung der Anfragen:</b> Wir richten ein, dass Google sieht, welche Anzeige Anfragen bringt, sofern wir Zugriff auf Ihre Website haben.</span></li>
       </ul>
       <div class="trust">
         <img src="assets/img/christian-wien.webp" width="52" height="52" alt="Christian Wien, Inhaber von Markentrix">
-        <p class="small" style="margin:0"><b>Ihr Ansprechpartner: Christian Wien</b>, Inhaber von Markentrix in Celle.<br>
+        <p class="small" style="margin:0"><b>Ihr Ansprechpartner: Christian Wien</b>, Inhaber von Markentrix in Celle. Google-Ads-Kunden sind unter anderem Reifen- und Autoservice Koops GmbH und ElbDetail.<br>
         <span data-g-rating><span data-g-stars></span><span data-g-count>11</span> Google-Bewertungen <span data-g-stand>(Stand November 2026)</span></span> · Nur für Unternehmen</p>
       </div>
     </div>
@@ -375,6 +389,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
           <button type="button" class="back" id="back" hidden>Zurück</button>
           <button type="submit" class="btn btn-main" id="next">Weiter</button>
         </div>
+        <p class="alt-book">Lieber gleich einen festen Termin? <a href="#termin" data-ev="click_booking">Vorgespräch direkt buchen</a></p>
         <p class="form-foot">Die Anfrage ist kostenlos und unverbindlich. Beauftragt wird erst nach dem Vorgespräch. 249 € netto gelten für Aufträge bis 31.12.2026.</p>
       </form>
 
@@ -383,7 +398,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
         <p>Ihre Anfrage ist da. Christian Wien meldet sich werktags innerhalb von 24 Stunden bei Ihnen und vereinbart das Vorgespräch, per Telefon oder Videocall.</p>
         <p class="note" id="done-web" hidden>Sie haben noch keine passende Website angegeben. Das schauen wir uns im Vorgespräch gemeinsam an.</p>
         <p class="small muted">Schneller geht es direkt:</p>
-        <a class="btn btn-main" href="tel:+4917620370429" data-ev="click_phone">Anrufen: 0176 20370429</a>
+        <a class="btn btn-main" href="#termin" data-ev="click_booking">Vorgespräch direkt buchen</a>
+        <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone">Anrufen: 0176 20370429</a>
         <a class="btn btn-ghost" href="https://wa.me/4917620370429" target="_blank" rel="noopener" data-ev="click_whatsapp">WhatsApp schreiben</a>
       </div>
     </div>
@@ -396,7 +412,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
     <h2 class="measure">Woran viele Google-Anzeigen Geld verlieren</h2>
     <p class="intro" style="color:#fff">Die meisten Fehler stecken in der Einrichtung, nicht im Budget. Genau dort setzen wir an.</p>
     <div class="gaps">
-      <div><h3>Keine Messung</h3><p>Eine Max-Kampagne lernt aus den Anfragen, die sie bringt. Wird nichts gemessen, optimiert Google auf Klicks statt auf Kunden.</p></div>
+      <div><h3>Keine Messung</h3><p>Eine Max-Kampagne lernt aus den Anfragen, die sie bringt. Wird nichts gemessen, optimiert Google auf Klicks statt auf Kunden. Deshalb richten wir die Messung mit ein.</p></div>
       <div><h3>Keine Ausschlüsse</h3><p>Ohne ausschließende Keywords erscheint die Anzeige auch bei Suchen nach Ausbildung, Gehalt oder Anleitungen zum Selbermachen.</p></div>
       <div><h3>Falsche Region</h3><p>Google zeigt Anzeigen in der Voreinstellung auch Menschen, die sich nur für Ihre Region interessieren, aber woanders sind. Wir stellen auf Menschen in Ihrem Einzugsgebiet um.</p></div>
     </div>
@@ -410,20 +426,20 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
     <p class="intro">Eine komplette Performance-Max-Kampagne für eine Leistung in Ihrer Region, fertig eingerichtet in 1 bis 5 Werktagen.</p>
     <ul class="incl">
       <li><span class="n">1</span><h3>Vorgespräch</h3><p>30 Minuten per Telefon oder Video: Leistung, Region, Zielkunden und ein sinnvolles Startbudget.</p></li>
-      <li><span class="n">2</span><h3>Suchthemen und Signale</h3><p>Suchthemen und Zielgruppen-Signale, die Google zeigen, wer Ihre Kunden sind und wonach sie suchen.</p></li>
-      <li><span class="n">3</span><h3>Ausschlüsse</h3><p>Ausschließende Keywords, damit Ihr Budget nicht bei Jobsuchenden und Bastlern landet.</p></li>
-      <li><span class="n">4</span><h3>Texte</h3><p>15 Titel, 5 lange Titel und 5 Beschreibungen, passend zu Googles Zeichengrenzen.</p></li>
-      <li><span class="n">5</span><h3>Bilder und Logo</h3><p>Ihre Fotos und Ihr Logo, zugeschnitten auf alle Formate, die Google verlangt: quer, quadratisch, hochkant.</p></li>
-      <li><span class="n">6</span><h3>Erweiterungen</h3><p>Sitelinks, Zusatzinformationen und Ihre Telefonnummer direkt in der Anzeige.</p></li>
-      <li><span class="n">7</span><h3>Einrichtung</h3><p>Max-Kampagne in Ihrem Konto: Region, Gebotsstrategie und Tagesbudget, pausiert bis zu Ihrer Freigabe.</p></li>
-      <li><span class="n">8</span><h3>Check und Übergabe</h3><p>Hinweise zu Zielseite und Messung, dazu eine kurze Erklärung, was Sie in den ersten Wochen prüfen sollten.</p></li>
+      <li><span class="n">2</span><h3>Suchthemen und Ausschlüsse</h3><p>Suchthemen und Zielgruppen-Signale für Google, dazu ausschließende Keywords gegen Jobsuchende und Bastler.</p></li>
+      <li><span class="n">3</span><h3>Texte und Erweiterungen</h3><p>15 Titel, 5 lange Titel, 5 Beschreibungen, dazu Sitelinks, Zusatzinformationen und Ihre Telefonnummer.</p></li>
+      <li><span class="n">4</span><h3>Bilder und Logo</h3><p>Ihre Fotos und Ihr Logo, zugeschnitten auf alle Formate, die Google verlangt: quer, quadratisch, hochkant.</p></li>
+      <li><span class="n">5</span><h3>Messung der Anfragen</h3><p>Wir richten ein, dass Google Anfragen über Ihre Website zählt. Betreut ein externer Dienstleister Ihre Seite, bekommen Sie eine Anleitung für ihn.</p></li>
+      <li><span class="n">6</span><h3>Einrichtung</h3><p>Max-Kampagne in Ihrem Konto: Region, Gebotsstrategie und Tagesbudget, pausiert bis zu Ihrer Freigabe.</p></li>
+      <li><span class="n">7</span><h3>Korrekturrunde</h3><p>Sie prüfen Texte und Bilder. Was nicht passt, ändern wir einmal nach Ihren Wünschen, ohne Aufpreis.</p></li>
+      <li><span class="n">8</span><h3>Übergabe</h3><p>Hinweise zu Ihrer Zielseite und eine kurze Erklärung, was Sie in den ersten Wochen prüfen sollten.</p></li>
     </ul>
     <div class="excl">
       <b>Nicht im Festpreis enthalten</b>
       <ul>
         <li>das Werbebudget: Das zahlen Sie direkt an Google, die Höhe bestimmen Sie.</li>
         <li>laufende Betreuung und Optimierung nach dem Start</li>
-        <li>weitere Kampagnen oder Leistungen und die Einrichtung der Conversion-Messung, beides nur nach Angebot</li>
+        <li>weitere Kampagnen oder Leistungen, nur nach Angebot</li>
         <li>Fotoshooting, Videoproduktion und die Erstellung einer Website oder Zielseite</li>
       </ul>
     </div>
@@ -457,10 +473,10 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
   <div class="wrap">
     <h2 class="measure">So läuft es ab</h2>
     <ol class="flow">
-      <li><h3>Anfrage</h3><p>Drei Fragen im Formular oder ein kurzer Anruf. Wir melden uns werktags innerhalb von 24 Stunden.</p></li>
+      <li><h3>Anfrage</h3><p>Drei Fragen im Formular, ein Anruf oder direkt einen Termin buchen. Auf Anfragen melden wir uns werktags innerhalb von 24 Stunden.</p></li>
       <li><h3>Vorgespräch</h3><p>30 Minuten: Wir klären Leistung, Region und Budget. Danach beauftragen Sie schriftlich, oder eben nicht.</p></li>
       <li><h3>Einrichtung</h3><p>Sie laden uns in Ihr Google-Ads-Konto ein und schicken Fotos und Logo. Haben Sie noch kein Konto, legen wir es gemeinsam auf Ihren Namen an.</p></li>
-      <li><h3>Freigabe</h3><p>Nach 1 bis 5 Werktagen sehen Sie Texte, Bilder und Budget, bevor etwas live geht. Erst mit Ihrer Freigabe startet die Kampagne.</p></li>
+      <li><h3>Freigabe</h3><p>Nach 1 bis 5 Werktagen sehen Sie Texte, Bilder und Budget. Eine Korrekturrunde ist inklusive. Erst mit Ihrer Freigabe startet die Kampagne.</p></li>
     </ol>
   </div>
 </section>
@@ -476,6 +492,8 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
         <ul>
           <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>1 komplette Performance-Max-Kampagne für 1 Leistung in Ihrer Region</span></li>
           <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Texte, Bilder, Suchthemen, Ausschlüsse, Erweiterungen</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Messung der Anfragen, sofern wir Zugriff auf Ihre Website haben</span></li>
+          <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>1 Korrekturrunde inklusive</span></li>
           <li><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#045268" stroke-width="2"/></svg></span><span>Fertig in 1 bis 5 Werktagen, Start nach Ihrer Freigabe</span></li>
         </ul>
       </div>
@@ -510,12 +528,32 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 <!-- BEWERTUNGEN -->
 <section id="bewertungen">
   <div class="wrap">
-    <div class="rev-head" style="margin-top:0;border-top:0;padding-top:0">
-      <h2 style="margin:0">Was Kunden über Markentrix sagen</h2>
+    <h2 class="measure">Diese Betriebe werben mit Google Ads über Markentrix</h2>
+    <div class="refs">
+      <div class="card"><span class="tag">Google Ads</span><h3>Reifen- und Autoservice Koops GmbH</h3><p>Reifen und Autoservice</p></div>
+      <div class="card"><span class="tag">Google Ads · Website</span><h3>ElbDetail</h3><p>Fahrzeugaufbereitung in Celle</p></div>
+    </div>
+    <div class="rev-head" style="margin-top:0">
+      <h3 style="margin:0">Was Kunden über Markentrix sagen</h3>
       <a href="https://www.google.com/maps?cid=12094138210775533768" target="_blank" rel="noopener" data-ev="click_reviews">Alle Bewertungen auf Google<span data-g-avg></span></a>
     </div>
     <div class="reviews" id="reviews" hidden></div>
     <p class="small muted" id="rev-note" hidden>Echte Google-Bewertungen, live aus unserem Unternehmensprofil. Sie beziehen sich auf alle Leistungen von Markentrix.</p>
+  </div>
+</section>
+
+<!-- TERMIN -->
+<section id="termin">
+  <div class="wrap book">
+    <div>
+      <h2>Lieber gleich einen Termin wählen?</h2>
+      <p class="intro">Das Vorgespräch dauert 30 Minuten, ist kostenlos und läuft per Telefon oder Videocall. Suchen Sie sich direkt einen freien Termin aus. Danach entscheiden Sie, ob Sie beauftragen.</p>
+      <p class="small muted">Oder rufen Sie an: <a href="tel:+4917620370429" data-ev="click_phone">0176 20370429</a> (Mo–Do 09:00–17:00 Uhr, Fr 09:00–15:00 Uhr)</p>
+    </div>
+    <div class="card book-card">
+      <div data-mk-erstgespraech data-datenschutz="/datenschutz#s7" data-alternative="Gerade ist online kein Termin buchbar. Rufen Sie uns an: 0176 20370429, oder nutzen Sie das Formular oben auf dieser Seite."></div>
+      <p class="small muted" data-book-wait>Kalender wird geladen …</p>
+    </div>
   </div>
 </section>
 
@@ -525,8 +563,9 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
     <h2>Häufige Fragen</h2>
     <div class="faq">
       <details><summary>Was ist eine Performance-Max-Kampagne?</summary><p>Eine Kampagnenart von Google, die mit einem Budget mehrere Orte gleichzeitig bespielt, unter anderem die Google-Suche, YouTube und Gmail. Google stellt die Anzeigen aus Ihren Texten und Bildern selbst zusammen und lernt, welche Kombination Anfragen bringt.</p></details>
-      <details><summary>Was brauchen Sie von mir?</summary><p>Zugang zu Ihrem Google-Ads-Konto, Ihr Logo und einige Fotos von Ihrem Betrieb, Ihrer Arbeit oder Ihrem Team. Ein Video ist nicht nötig. Sobald alles da ist, ist die Kampagne in 1 bis 5 Werktagen fertig.</p></details>
-      <details><summary>Warum ist die Conversion-Messung so wichtig?</summary><p>Eine Max-Kampagne steuert sich danach, was sie bringt. Misst Ihre Website keine Anfragen, optimiert Google auf Klicks. Wir prüfen, ob die Messung vorhanden ist, und sagen Ihnen, was fehlt. Die Einrichtung übernehmen wir auf Wunsch nach Angebot.</p></details>
+      <details><summary>Was brauchen Sie von mir?</summary><p>Zugang zu Ihrem Google-Ads-Konto, für die Messung Zugang zu Ihrer Website, Ihr Logo und einige Fotos von Ihrem Betrieb, Ihrer Arbeit oder Ihrem Team. Ein Video ist nicht nötig. Sobald alles da ist, ist die Kampagne in 1 bis 5 Werktagen fertig.</p></details>
+      <details><summary>Richten Sie die Messung der Anfragen mit ein?</summary><p>Ja, wenn wir Zugriff auf Ihre Website haben. Eine Max-Kampagne steuert sich danach, welche Klicks zu Anfragen werden, ohne Messung optimiert Google nur auf Klicks. Betreut ein externer Dienstleister Ihre Website und wir können dort nichts einbauen, bekommen Sie eine genaue Anleitung, was er einbauen muss.</p></details>
+      <details><summary>Was, wenn mir Texte oder Bilder nicht gefallen?</summary><p>Eine Korrekturrunde ist im Preis enthalten. Sie sagen uns, was nicht passt, wir ändern es, und erst dann geben Sie die Kampagne frei.</p></details>
       <details><summary>Wie lange gilt der Preis?</summary><p>249 € netto gelten für Aufträge bis zum 31.12.2026. Die Einrichtung selbst darf auch im Januar stattfinden.</p></details>
       <details><summary>Wie viel Werbebudget brauche ich?</summary><p>Das hängt von Branche, Region und den Klickpreisen in Ihrem Markt ab. Im Vorgespräch rechnen wir mit Ihren Zahlen (Auftragswert, wie viele Anfragen zum Auftrag werden) ein sinnvolles Startbudget aus. Die Höhe legen Sie fest und können sie jederzeit ändern.</p></details>
       <details><summary>Garantieren Sie Anfragen oder den ersten Platz?</summary><p>Nein. Das kann seriös niemand garantieren, denn Platz und Klickpreis entscheidet Google bei jeder Suche neu. Wir sorgen dafür, dass Ihre Kampagne sauber aufgebaut ist: passende Suchthemen, klare Ausschlüsse, richtige Region und Anzeigen, die zu Ihrer Seite passen.</p></details>
@@ -546,6 +585,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
     <p class="measure">Drei Fragen, rund 60 Sekunden. Wir melden uns werktags innerhalb von 24 Stunden und klären im Vorgespräch, ob Google Ads für Ihren Betrieb passt. 249 € netto gelten für Aufträge bis 31.12.2026.</p>
     <div class="btns">
       <a class="btn btn-main" href="#anfrage" data-ev="cta_final">Kampagne anfragen</a>
+      <a class="btn btn-ghost" href="#termin" data-ev="cta_booking">Termin direkt wählen</a>
       <a class="btn btn-ghost" href="tel:+4917620370429" data-ev="click_phone">Anrufen: 0176 20370429</a>
     </div>
     <p class="small" style="margin-top:var(--s3)">Erreichbar Mo–Do 09:00–17:00 Uhr, Fr 09:00–15:00 Uhr.</p>
@@ -580,6 +620,8 @@ const MK = {
   // Google-Bewertungen live aus dem Portal (Portal erlaubt nur markentrix.de)
   reviewsUrl: "https://portal.markentrix.de/site/mk_6xb7iXYlvoTa/bewertungen",
   mailFallback: "info@markentrix.de",
+  // Terminbuchung aus dem Markentrix-Portal (gleiches Widget wie auf /kontakt; Portal erlaubt nur markentrix.de)
+  bookingScript: "https://portal.markentrix.de/static/js/erstgespraech.js",
   // Google-Ads-Conversion „Lead“, Format "AW-123456789/AbCdEfGh". Gesendet nur mit Marketing-Einwilligung (consent.js).
   adsConversion: "",
   // Wert je Anfrage für die Gebotsstrategie, nach Lead-Qualität (Annahme, anpassen)
@@ -733,6 +775,35 @@ if (variant) document.querySelector('[data-kw="kicker"]').textContent = variant.
   });
 
   show(0);
+})();
+
+/* --- Terminbuchung aus dem Portal: lädt, sobald der Abschnitt in die Nähe kommt --- */
+(function booking(){
+  const sec = document.getElementById("termin");
+  const host = sec.querySelector("[data-mk-erstgespraech]");
+  const wait = sec.querySelector("[data-book-wait]");
+  let loaded = false;
+  const fallback = () => {
+    if (host.childNodes.length || host.shadowRoot) { wait.hidden = true; return; }
+    wait.hidden = true; host.textContent = host.getAttribute("data-alternative"); host.className = "note";
+  };
+  const load = () => {
+    if (loaded) return; loaded = true;
+    const sc = document.createElement("script");
+    sc.src = MK.bookingScript; sc.defer = true;
+    sc.onload = () => setTimeout(fallback, 2500);
+    sc.onerror = fallback;
+    document.head.appendChild(sc);
+    setTimeout(fallback, 10000);
+  };
+  document.addEventListener("mk-erstgespraech-gebucht", () => {
+    reportLead({ lead_type: "terminbuchung", value: MK.leadValue.heiss });
+  });
+  document.querySelectorAll('a[href="#termin"]').forEach(a => a.addEventListener("click", load));
+  if ("IntersectionObserver" in window) {
+    const bo = new IntersectionObserver(es => { if (es[0].isIntersecting) { load(); bo.disconnect(); } }, { rootMargin: "800px 0px" });
+    bo.observe(sec);
+  } else load();
 })();
 
 /* --- Google-Bewertungen live aus dem Portal; ohne Antwort bleibt der feste Text stehen --- */

@@ -13,17 +13,26 @@ So steht der Umfang auf der Seite, bitte einmal gegenlesen:
 
 | Punkt | Auf der Seite |
 |---|---|
-| Vorgespräch | 30 Minuten, Telefon oder Video |
-| Suchthemen und Signale | Suchthemen und Zielgruppen-Signale |
-| Ausschlüsse | ausschließende Keywords |
-| Texte | 15 Titel, 5 lange Titel, 5 Beschreibungen (Googles Höchstzahlen) |
+| Vorgespräch | 30 Minuten, Telefon oder Video, auch direkt buchbar |
+| Suchthemen und Ausschlüsse | Suchthemen, Zielgruppen-Signale, ausschließende Keywords |
+| Texte und Erweiterungen | 15 Titel, 5 lange Titel, 5 Beschreibungen, Sitelinks, Zusatzinformationen, Telefonnummer |
 | Bilder und Logo | Fotos und Logo des Kunden, zugeschnitten auf quer, quadratisch, hochkant. Kein Video nötig |
-| Erweiterungen | Sitelinks, Zusatzinformationen, Telefonnummer |
+| Messung der Anfragen | inklusive, wenn wir Zugriff auf die Website haben; bei externem Dienstleister eine Anleitung für ihn |
 | Einrichtung | im Konto des Kunden, Region, Gebotsstrategie, Tagesbudget, pausiert bis zur Freigabe |
-| Check und Übergabe | Hinweise zu Zielseite und Messung, kurze Erklärung für die ersten Wochen |
-| Nicht enthalten | Werbebudget, laufende Betreuung, weitere Kampagnen oder Asset-Gruppen, Einrichtung der Conversion-Messung (nach Angebot), Fotoshooting, Video, Website |
+| Korrekturrunde | 1 Runde für Texte und Bilder inklusive |
+| Übergabe | Hinweise zur Zielseite, kurze Erklärung für die ersten Wochen |
+| Nicht enthalten | Werbebudget, laufende Betreuung, weitere Kampagnen oder Asset-Gruppen (nach Angebot), Fotoshooting, Video, Website |
 
-**Wichtig bei Max-Kampagnen:** Sie steuern sich nach Conversions. Hat ein Kunde keine Messung, läuft die Kampagne deutlich schlechter. Die Seite sagt das offen und bietet die Einrichtung „nach Angebot“ an. Überlegt euch einen festen Preis dafür, dann kann ich ihn auf der Seite nennen.
+## Referenzen
+
+Genannt werden **Reifen- und Autoservice Koops GmbH** (Google Ads) und **ElbDetail** (Google Ads und Website), ohne Zahlen, Zitate oder Links. Bitte prüfen:
+- Schreibweise des Firmennamens Koops
+- Sind beide damit einverstanden, als Referenz genannt zu werden? ElbDetail steht schon auf markentrix.de, Koops bisher nicht.
+- Sobald es Ergebnisse oder eine Kundenstimme mit Freigabe gibt (z. B. „X Anfragen im ersten Monat“, mit Zeitraum), gehört sie direkt in diesen Abschnitt.
+
+## Terminbuchung
+
+Das Widget aus dem Portal (`erstgespraech.js`) ist eingebunden, wie auf der ersten Landingpage. Es bucht ein allgemeines „Erstgespräch“ und kennt kein Thema. Eine Buchung über diese Seite verrät also nicht, dass es um das Startpaket geht. Tipp: Termine, die von `/google-ads/` kommen, im Portal prüfen, oder dem Widget im Portal ein Thema-Feld geben. Die Buchung zählt als Conversion (`terminbuchung`, Wert wie „heiß“). Die Buchung funktioniert nur auf `https://markentrix.de`; sonst erscheint der Hinweis mit Telefonnummer.
 
 ## Zum Jahresende
 
