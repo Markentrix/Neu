@@ -40,6 +40,21 @@ def rabatt_berechnen(r: dict, zwischen_cent: int) -> tuple[int, str]:
     return max(0, min(c, zwischen_cent)), ""
 
 
+def aktion_aktiv(r: dict, heute) -> bool:
+    """Gilt der Aktionspreis des Artikels heute? (Enddatum einschließlich, ohne Enddatum bis zum Abschalten)"""
+    return r.get("aktion_preis_cent") is not None and (r.get("aktion_bis") is None or heute <= r["aktion_bis"])
+
+
+def artikelpreis(r: dict, heute) -> int:
+    """Aktueller Preis des Artikels (Aktionspreis, solange er gilt)."""
+    return r["aktion_preis_cent"] if aktion_aktiv(r, heute) else r["preis_cent"]
+
+
+def preis_cent(r: dict, v: dict | None, heute) -> int:
+    """Preis einer Bestellposition: eigener Preis der Variante, sonst der aktuelle Preis des Artikels."""
+    return v["preis_cent"] if v and v.get("preis_cent") is not None else artikelpreis(r, heute)
+
+
 def euro(c: int) -> float:
     return round(c / 100, 2)
 
@@ -83,6 +98,8 @@ def positionen_text(positionen: list[dict]) -> str:
     zeilen = []
     for p in positionen:
         z = f"{p['menge']} × {p['name']}"
+        if p.get("variante_name"):
+            z += f" – {p['variante_name']}"
         if p.get("farbe_name"):
             z += f" ({p['farbe_name']})"
         if p.get("wunschtext"):

@@ -1,4 +1,5 @@
 import { quittungKnoepfe } from './shopquittung.js';
+import { rechnungKnoepfe, rechnungKarte, importKarte } from './shoprechnung.js';
 import { h, api, melde, zeit, toast, groesse, leerZustand } from '../common.js';
 import { V, zeige, abschnitte } from './kern.js';
 
@@ -69,7 +70,7 @@ V.shop = async () => {
       h('summary', {}, b.ref + ' · ' + b.name + ' · ' + EUR(b.zu_zahlen) + ' · ', h('span', { class: 'pill ' + STATUS[b.status][0] }, STATUS[b.status][1])),
       h('div', { style: 'margin-top:8px' },
         h('p', { class: 'small muted' }, zeit(b.erstellt_am) + ' · ' + b.email + (b.telefon ? ' · ' + b.telefon : '')),
-        h('ul', {}, b.positionen.map((p) => h('li', {}, p.menge + ' × ' + p.name + (p.farbe ? ' (' + p.farbe + ')' : '') + (p.text ? ', Wunschtext: „' + p.text + '“' : '') + ' · ' + EUR(p.einzelpreis * p.menge)))),
+        h('ul', {}, b.positionen.map((p) => h('li', {}, p.menge + ' × ' + p.name + (p.variante ? ' – ' + p.variante : '') + (p.farbe ? ' (' + p.farbe + ')' : '') + (p.text ? ', Wunschtext: „' + p.text + '“' : '') + ' · ' + EUR(p.einzelpreis * p.menge)))),
         h('p', { class: 'small' }, 'Zwischensumme ' + EUR(b.zwischensumme) + ' · Versand ' + EUR(b.versand) + ' · ', h('b', {}, 'Gesamt ' + EUR(b.summe))),
         b.rabatt > 0 ? h('p', { class: 'small' }, 'Rabattcode ' + b.rabatt_code + ': −' + EUR(b.rabatt)) : '',
         b.gutschein > 0 ? h('p', { class: 'small' }, 'Gutschein ' + b.gutschein_code + ': −' + EUR(b.gutschein) + ' · ', h('b', {}, 'zu zahlen ' + EUR(b.zu_zahlen))) : '',
@@ -77,7 +78,7 @@ V.shop = async () => {
         b.anmerkung ? h('p', { class: 'small' }, 'Anmerkung der Kundschaft: ' + b.anmerkung) : '',
         h('div', { class: 'form2' }, feld('Status', st), b.lieferart === 'versand' ? feld('Sendungsnummer', sendung) : feld('Abholtermin', abholung)), notiz, mail.el, m,
         h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn', onclick: speichern }, 'Speichern'),
-          h('a', { class: 'btn sec', href: 'mailto:' + b.email + '?subject=' + encodeURIComponent('Ihre Bestellung ' + b.ref) }, 'Mail schreiben'), ...quittungKnoepfe(b, m))));
+          h('a', { class: 'btn sec', href: 'mailto:' + b.email + '?subject=' + encodeURIComponent('Ihre Bestellung ' + b.ref) }, 'Mail schreiben'), ...quittungKnoepfe(b, m), ...rechnungKnoepfe(b, m, d.rechnung.re_aktiv, neu))));
   };
   const bestellungen = h('div', { class: 'card' }, h('h2', {}, 'Bestellungen' + (offen ? ' (' + offen + ' offen)' : '')),
     d.bestellungen.length ? d.bestellungen.map(bestellung) : h('p', { class: 'muted' }, 'Noch keine Bestellung. Sobald jemand im Shop bestellt, erscheint sie hier und Sie bekommen eine E-Mail.'),
@@ -102,10 +103,32 @@ V.shop = async () => {
     const bestand = h('input', { type: 'number', min: '0', max: '1000000', step: '1', value: p && p.bestand != null ? String(p.bestand) : '', placeholder: 'leer = unbegrenzt' });
     const lieferzeit = h('input', { value: p ? p.lieferzeit || '' : '', maxlength: 120, placeholder: 'leer = Lieferzeit aus den Einstellungen' });
     const aktiv = haken(p && p.aktiv, 'aktiv (auf der Website sichtbar). Ohne Haken ist der Artikel ein Entwurf.');
+    const aPreis = h('input', { type: 'number', min: '0', step: '0.01', value: p && p.aktion_preis != null ? String(p.aktion_preis) : '', placeholder: 'leer = keine Aktion' });
+    const aVorher = h('input', { type: 'number', min: '0', step: '0.01', value: p && p.aktion_vorher != null ? String(p.aktion_vorher) : '', placeholder: 'leer = kein Streichpreis' });
+    const aBis = h('input', { type: 'date', value: p && p.aktion_bis ? p.aktion_bis : '' });
+    // Varianten (Größe, Ausführung …): eigener Preis und eigener Bestand je Variante
+    const vZeilen = [];
+    const vBox = h('div');
+    const vZeile = (v) => {
+      const z = { id: v ? v.id : '', name: h('input', { value: v ? v.name : '', maxlength: 60, placeholder: 'z. B. Groß (30 cm)', 'aria-label': 'Name der Variante' }),
+        preis: h('input', { type: 'number', min: '0', step: '0.01', value: v && v.preis != null ? String(v.preis) : '', placeholder: 'Artikelpreis', style: 'width:110px', 'aria-label': 'Preis der Variante' }),
+        bestand: h('input', { type: 'number', min: '0', step: '1', value: v && v.bestand != null ? String(v.bestand) : '', placeholder: 'unbegrenzt', style: 'width:110px', 'aria-label': 'Bestand der Variante' }) };
+      z.el = h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0' }, z.name, z.preis, z.bestand,
+        h('button', { class: 'btn sec small', type: 'button', onclick: () => { vZeilen.splice(vZeilen.indexOf(z), 1); z.el.remove(); } }, 'Entfernen'));
+      vZeilen.push(z); vBox.append(z.el);
+    };
+    (p ? p.varianten : []).forEach(vZeile);
+    const varianten = h('div', {}, h('label', {}, 'Varianten (z. B. Größen)'),
+      h('div', { class: 'small muted' }, 'Pro Zeile: Name, eigener Preis (leer = Preis des Artikels) und eigener Bestand (leer = unbegrenzt). Mit Varianten wählt die Kundschaft eine aus; der Bestand des Artikels gilt dann nicht mehr.'),
+      vBox, h('button', { class: 'btn sec small', type: 'button', onclick: () => vZeile(null) }, '+ Variante'));
     const body = () => ({ name: name.value, schluessel: schl.value, kategorie: kat.value || null, preis: Number(String(preis.value).replace(',', '.')) || 0, kurz: kurz.value, lang: lang.value, material: material.value,
       masse: masse.value, gewicht: gewicht.value, farben: fs.filter((x) => x.c.checked).map((x) => x.f.schluessel), tags: tags.value.split(',').map((x) => x.trim()).filter(Boolean),
       verwandt: verw.value.split(',').map((x) => x.trim()).filter(Boolean), personalisierbar: pers.c.checked, textlabel: tlabel.value, textmax: Number(tmax.value) || 0, sort: Number(sort.value) || 100, aktiv: aktiv.c.checked,
-      bestand: String(bestand.value).trim() === '' ? null : Math.max(0, Math.floor(Number(bestand.value) || 0)), lieferzeit: lieferzeit.value });
+      bestand: String(bestand.value).trim() === '' ? null : Math.max(0, Math.floor(Number(bestand.value) || 0)), lieferzeit: lieferzeit.value,
+      varianten: vZeilen.filter((z) => z.name.value.trim()).map((z) => ({ id: z.id, name: z.name.value, preis: z.preis.value === '' ? null : Number(String(z.preis.value).replace(',', '.')),
+        bestand: z.bestand.value === '' ? null : Math.max(0, Math.floor(Number(z.bestand.value) || 0)) })),
+      aktion_preis: aPreis.value === '' ? null : Number(String(aPreis.value).replace(',', '.')), aktion_vorher: aVorher.value === '' ? null : Number(String(aVorher.value).replace(',', '.')), aktion_bis: aBis.value || null });
+    const kopieren = async () => { try { await api('/api/kunde/shop/produkte/' + p.id + '/kopie', { method: 'POST' }); toast('Kopie als Entwurf angelegt.', 'ok'); neu(); } catch (x) { fehler(m, x); } };
     const speichern = async () => {
       if (!name.value.trim()) { melde(m, 'Bitte einen Namen angeben.'); return; }
       try { await api('/api/kunde/shop/produkte' + (p ? '/' + p.id : ''), { method: p ? 'PUT' : 'POST', body: body() }); toast(p ? 'Gespeichert.' : 'Artikel angelegt.', 'ok', p ? undefined : { text: 'Weiteren anlegen', fn: neuerArtikelOeffnen }); neu(); } catch (x) { fehler(m, x); }
@@ -136,20 +159,24 @@ V.shop = async () => {
       h('div', { class: 'row', style: 'gap:8px;margin-top:8px;flex-wrap:wrap' }, hoch, h('button', { class: 'btn sec', onclick: hochladen }, 'Bild hochladen')),
       h('p', { class: 'small muted' }, 'Das Bild wird automatisch auf 4:3 zugeschnitten und als WebP gespeichert. Höchstens 8 Bilder je Artikel.'), bm) : h('p', { class: 'small muted' }, 'Bilder können Sie hochladen, sobald der Artikel einmal gespeichert ist.');
     return h('details', { class: 'hilfe', open: !p, 'data-neu-artikel': p ? undefined : '1' },
-      h('summary', {}, p ? p.name + ' · ' + EUR(p.preis) + (p.kategorie && KAT[p.kategorie] ? ' · ' + KAT[p.kategorie] : '') + (p.bestand === 0 ? ' · ausverkauft' : p.bestand != null ? ' · Bestand ' + p.bestand : '') + (p.aktiv ? '' : ' (Entwurf)') : '+ Neuen Artikel anlegen'),
+      h('summary', {}, p ? p.name + ' · ' + EUR(p.preis) + (p.kategorie && KAT[p.kategorie] ? ' · ' + KAT[p.kategorie] : '') + (p.varianten.length ? ' · ' + p.varianten.length + ' Varianten' : p.bestand === 0 ? ' · ausverkauft' : p.bestand != null ? ' · Bestand ' + p.bestand : '') + (p.aktion_laeuft ? ' · Aktion ' + EUR(p.aktion_preis) : '') + (p.aktiv ? '' : ' (Entwurf)') : '+ Neuen Artikel anlegen'),
       h('div', { style: 'margin-top:8px' },
         h('div', { class: 'form2' }, feld('Name', name), feld('Preis in Euro (Endpreis)', preis), feld('Kategorie', kat), feld('Kurzname für die Website', schl, p ? 'Lässt sich nicht mehr ändern.' : 'Nur Kleinbuchstaben, Ziffern, Bindestrich.'),
           feld('Material', material), feld('Maße', masse), feld('Gewicht', gewicht), feld('Reihenfolge (kleinere zuerst)', sort),
           feld('Bestand (Stück auf Lager)', bestand, 'Leer = unbegrenzt. Bei 0 steht der Artikel als „ausverkauft“ im Shop. Jede Bestellung zählt herunter, eine Stornierung bucht zurück.'),
           feld('Lieferzeit dieses Artikels', lieferzeit, 'Zum Beispiel „2 bis 3 Werktage“. Leer = die Lieferzeit aus den Shop-Einstellungen.')),
+        varianten,
+        h('div', { class: 'form2' }, feld('Aktionspreis (Euro)', aPreis, 'Gilt anstelle des Preises, bis das Enddatum vorbei ist.'), feld('Aktion bis (inklusive)', aBis, 'Leer = bis Sie den Aktionspreis wieder löschen.'),
+          feld('Früherer Preis (Streichpreis)', aVorher, 'Nur eintragen, wenn es der niedrigste Preis der letzten 30 Tage war (Preisangabenverordnung).')),
         feld('Kurztext (Kachel im Shop)', kurz), feld('Langtext (Artikelseite)', lang),
         d.farben.length ? h('div', {}, h('label', {}, 'Farben (die erste ist die Vorauswahl)'), h('div', { class: 'row', style: 'gap:10px;flex-wrap:wrap' }, fs.map((x) => h('label', { style: 'display:flex;gap:4px;align-items:center;color:inherit;font-weight:400' }, x.c, h('span', { style: 'display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #8884;background:' + x.f.hex }), x.f.name)))) : h('p', { class: 'small muted' }, 'Farben legen Sie weiter unten unter „Farben und Kategorien“ an.'),
         h('div', { class: 'form2' }, feld('Kennzeichen (Tags)', tags, 'z. B. neu, bestseller'), feld('Oft zusammen bestellt mit', verw)),
         pers.el, h('div', { class: 'form2' }, feld('Beschriftung des Textfelds', tlabel), feld('Höchstens … Zeichen', tmax)), aktiv.el, m,
-        h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: speichern }, p ? 'Speichern' : 'Anlegen'), p ? h('button', { class: 'btn sec', onclick: weg }, 'Löschen') : ''),
+        h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'btn', onclick: speichern }, p ? 'Speichern' : 'Anlegen'), p ? h('button', { class: 'btn sec', onclick: kopieren }, 'Kopieren') : '', p ? h('button', { class: 'btn sec', onclick: weg }, 'Löschen') : ''),
         bilder));
   };
   const artikelKarte = h('div', { class: 'card' }, h('h2', {}, 'Artikel (' + d.produkte.length + ')'), d.produkte.length ? '' : leerZustand('Noch kein Artikel. Legen Sie den ersten an, dann erscheint er im Shop auf Ihrer Website.', h('button', { class: 'btn small', onclick: neuerArtikelOeffnen }, 'Ersten Artikel anlegen')), d.produkte.map(artikel), artikel(null),
+    importKarte(neu),
     h('p', { class: 'small muted' }, 'Bilderspeicher: ' + groesse(d.speicher) + ' von ' + groesse(d.speicher_max) + '.'));
 
   // ------------------------------------------------------------ Farben und Kategorien
@@ -211,6 +238,8 @@ V.shop = async () => {
   const abh = haken(e.abholung, 'Abholung ist möglich (Versand kostet dann nichts)');
   const prod = h('input', { value: e.produktionszeit, maxlength: 200, placeholder: 'z. B. 2 bis 4 Werktage' }), lief = h('input', { value: e.lieferzeit, maxlength: 200, placeholder: 'z. B. 2 bis 3 Werktage nach Versand' });
   const praef = h('input', { value: e.ref_praefix, maxlength: 6, style: 'width:90px' });
+  const stornoT = h('input', { type: 'number', min: '1', max: '60', value: e.autostorno_tage == null ? '' : String(e.autostorno_tage), placeholder: 'leer = aus' });
+  const warnT = h('input', { type: 'number', min: '0', max: '1000', value: e.bestand_warnung == null ? '' : String(e.bestand_warnung), placeholder: 'leer = aus' });
   const gAn = haken(e.gutschein_aktiv, 'Geschenkgutscheine anbieten');
   const gBetr = h('input', { value: e.gutschein_betraege.join(', ') }), gMin = h('input', { type: 'number', min: '1', value: String(e.gutschein_min) }), gMax = h('input', { type: 'number', min: '1', value: String(e.gutschein_max) });
   const gMon = h('input', { type: 'number', min: '1', max: '120', value: String(e.gutschein_monate) }), gZu = h('input', { value: e.gutschein_zustellung.join(', ') });
@@ -219,16 +248,20 @@ V.shop = async () => {
       await api('/api/kunde/shop/einstellungen', { method: 'PUT', body: { aktiv: aktivS.c.checked, ref_praefix: (praef.value || 'B').toUpperCase(), versand_pauschale: Number(String(pausch.value).replace(',', '.')) || 0,
         versandfrei_ab: frei.value === '' ? null : Number(String(frei.value).replace(',', '.')), abholung: abh.c.checked, produktionszeit: prod.value, lieferzeit: lief.value, gutschein_aktiv: gAn.c.checked,
         gutschein_betraege: gBetr.value.split(',').map((x) => parseInt(x, 10)).filter((x) => x > 0), gutschein_min: Number(gMin.value) || 1, gutschein_max: Number(gMax.value) || 1,
-        gutschein_monate: Number(gMon.value) || 36, gutschein_zustellung: gZu.value.split(',').map((x) => x.trim()).filter(Boolean) } });
+        gutschein_monate: Number(gMon.value) || 36, gutschein_zustellung: gZu.value.split(',').map((x) => x.trim()).filter(Boolean),
+        autostorno_tage: stornoT.value === '' ? null : Number(stornoT.value), bestand_warnung: warnT.value === '' ? null : Number(warnT.value) } });
       toast('Gespeichert.', 'ok'); neu();
     } catch (x) { fehler(em, x); }
   };
   const einstellungen = h('div', { class: 'card' }, h('h2', {}, 'Einstellungen'),
     aktivS.el, h('div', { class: 'form2' }, feld('Versandpauschale (Euro)', pausch), feld('Versandkostenfrei ab (Euro)', frei), feld('Produktionszeit', prod), feld('Lieferzeit', lief), feld('Bestellnummer beginnt mit', praef, 'z. B. SA ergibt SA-2026-0001')), abh.el,
+    h('h3', {}, 'Unbezahlte Bestellungen und Bestand'),
+    h('div', { class: 'form2' }, feld('Unbezahlte PayPal-Bestellungen automatisch stornieren nach … Tagen', stornoT, 'Leer = nie. Ware, Gutschein und Rabattcode werden zurückgebucht, die Kundschaft bekommt eine Mail.'),
+      feld('Melden, wenn der Bestand auf … Stück oder weniger fällt', warnT, 'Leer = nie. Sie bekommen eine Meldung im Portal. 0 meldet erst bei ausverkauft.')),
     h('h3', {}, 'Geschenkgutscheine'), gAn.el, h('div', { class: 'form2' }, feld('Betragsauswahl (Euro, durch Komma)', gBetr), feld('Kleinster Betrag', gMin), feld('Größter Betrag', gMax), feld('Gültig (Monate)', gMon), feld('Zustellarten', gZu)),
     h('p', { class: 'small muted' }, 'Gutschein-Bestellungen finden Sie unter „Website-Dienste“ → Gutscheine, dort senden Sie auch den Code. Gesendete Codes können Kundinnen und Kunden an der Kasse des Shops einlösen. Der Rest bleibt stehen, bis der Gutschein abläuft (Gültig-Monate ab dem Versand des Codes).'), em,
     h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn', onclick: speichernE }, 'Speichern')));
 
-  return abschnitte(h('div', { class: 'stack' }, h('div', { class: 'top' }, h('h1', {}, 'Online-Shop')), kopf, bestellungen, artikelKarte, listen, rabatte, einstellungen),
-    [['📦', 'Bestellungen', 'Bestellungen'], ['🛍️', 'Artikel', 'Artikel'], ['🎨', 'Farben & Kategorien', 'Farben'], ['🏷️', 'Rabattcodes', 'Rabattcodes'], ['🎟️', 'Gutscheine & Versand', 'Einstellungen']], /^Bestellungen \(/);
+  return abschnitte(h('div', { class: 'stack' }, h('div', { class: 'top' }, h('h1', {}, 'Online-Shop')), kopf, bestellungen, artikelKarte, listen, rabatte, einstellungen, rechnungKarte(d.rechnung, neu)),
+    [['📦', 'Bestellungen', 'Bestellungen'], ['🛍️', 'Artikel', 'Artikel'], ['🎨', 'Farben & Kategorien', 'Farben'], ['🏷️', 'Rabattcodes', 'Rabattcodes'], ['🎟️', 'Gutscheine & Versand', 'Einstellungen'], ['🧾', 'Rechnungen', 'Rechnungen']], /^Bestellungen \(/);
 };

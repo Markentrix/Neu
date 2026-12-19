@@ -279,3 +279,116 @@ r=cA.put(S+"/bestellungen/"+bid_l,json={"status":"storniert"}); chk("Zweites Sto
 r=cA.put(S+f"/produkte/{lpid}",json=P(kategorie=None,name="Lagerartikel",preis=10,bestand=None,aktiv=True,farben=[])); chk("Bestand leeren = unbegrenzt",r.status_code==200 and bestand()=="null",r.text)
 adm=[x for x in cA.get(S).json()["produkte"] if x["id"]==lpid][0]
 chk("Kundenportal liefert Bestand und Lieferzeit",adm["bestand"] is None and adm["lieferzeit"]=="" ,adm)
+# ---- Varianten, Aktionspreis, Warnung, Auto-Storno, Rechnung, Kopie, Import
+heute=datetime.date.today()
+def einst(**kw):
+    e=cA.get(S).json()["einstellungen"]; e.update(kw); return cA.put(S+"/einstellungen",json=e)
+r=cA.post(S+"/produkte",json=P(kategorie=None,name="Tasse",preis=10,aktiv=True,farben=[],varianten=[{"name":"Klein","preis":None,"bestand":2},{"name":"Groß","preis":12.5,"bestand":1}]))
+chk("Artikel mit Varianten anlegen",r.status_code==200,r.text); tpid=r.json()["id"]; tkey=r.json()["schluessel"]
+chk("Zwei gleiche Variantennamen abgelehnt",cA.post(S+"/produkte",json=P(kategorie=None,name="Doppelt",varianten=[{"name":"A"},{"name":"a"}])).status_code==422)
+tj=[x for x in get("/produkte").json()["produkte"] if x["id"]==tkey][0]
+vk=[v for v in tj["varianten"] if v["name"]=="Klein"][0]; vg=[v for v in tj["varianten"] if v["name"]=="Groß"][0]
+chk("Website sieht Varianten mit Preis und Bestand",vk["preis"]==10.0 and vg["preis"]==12.5 and vg["bestand"]==1 and tj["bestand"] is None and tj["verfuegbar"] is True,tj)
+TP=lambda v,n=1,preis=None:BE(lieferart="abholung",adresse=None,zahlungsart="abholung",positionen=[POS(id=tkey,name="Tasse",farbe="",menge=n,einzelpreis=preis if preis is not None else (12.5 if v is vg else 10.0),**({"variante":v["id"]} if v else {}))],zwischensumme=0,versand=0,summe=0)
+def TPs(v,n=1,preis=None):
+    b=TP(v,n,preis); p=b["positionen"][0]["einzelpreis"]*n; b["zwischensumme"]=p; b["summe"]=p; return b
+r=pubL(TPs(None)); chk("Ohne Variantenwahl abgelehnt",r.status_code==422 and "Variante" in r.text,r.text)
+r=pubL(TPs(vg,1,10.0)); chk("Variante mit falschem Preis: 422 summe",r.status_code==422 and "summe" in r.json()["errors"],r.text)
+r=pubL(TPs(vg)); chk("Große Tasse zu 12,50 bestellt",r.status_code==200,r.text); tref=r.json().get("ref")
+vb=lambda n: sql(f"select coalesce(bestand::text,'null') from shop_varianten where produkt_id='{tpid}' and name='{n}'")
+chk("Bestand der Variante zählt herunter (1 auf 0)",vb("Groß")=="0" and vb("Klein")=="2",(vb("Groß"),vb("Klein")))
+r=pubL(TPs(vg)); chk("Große Tasse ausverkauft",r.status_code==422 and "ausverkauft" in r.text,r.text)
+r=pubL(TPs(vk,3)); chk("Kleine Tasse: nur noch 2",r.status_code==422 and "nur noch 2" in r.text,r.text)
+chk("Variante in der Position gespeichert",sql(f"select variante_name||'|'||einzelpreis_cent from shop_positionen where bestellung_id=(select id from shop_bestellungen where ref='{tref}')")=="Groß|1250")
+tj=[x for x in get("/produkte").json()["produkte"] if x["id"]==tkey][0]
+chk("Eine Variante ausverkauft: Artikel noch verfügbar",tj["verfuegbar"] is True)
+bidt=[b for b in cA.get(S).json()["bestellungen"] if b["ref"]==tref][0]["id"]
+cA.put(S+"/bestellungen/"+bidt,json={"status":"storniert"}); chk("Storno bucht Variantenbestand zurück",vb("Groß")=="1",vb("Groß"))
+adm=[x for x in cA.get(S).json()["produkte"] if x["id"]==tpid][0]
+chk("Kundenportal liefert Varianten",[v["name"] for v in adm["varianten"]]==["Klein","Groß"] and adm["varianten"][1]["preis"]==12.5,adm["varianten"])
+# Variante entfernen und ändern
+vlist=[{"id":v["id"],"name":v["name"],"preis":v["preis"],"bestand":v["bestand"]} for v in adm["varianten"]]
+vlist[0]["bestand"]=7; r=cA.put(S+f"/produkte/{tpid}",json=P(kategorie=None,name="Tasse",preis=10,aktiv=True,farben=[],varianten=vlist[:1])); chk("Variante ändern und eine entfernen",r.status_code==200 and int(sql(f"select count(*) from shop_varianten where produkt_id='{tpid}'"))==1 and vb("Klein")=="7",r.text)
+# Aktionspreis
+r=cA.post(S+"/produkte",json=P(kategorie=None,name="Aktionsding",preis=10,aktiv=True,farben=[],aktion_preis=8,aktion_vorher=9.5,aktion_bis=(heute+datetime.timedelta(days=5)).isoformat())); chk("Aktionsartikel anlegen",r.status_code==200,r.text); apid=r.json()["id"]; akey=r.json()["schluessel"]
+aj=[x for x in get("/produkte").json()["produkte"] if x["id"]==akey][0]
+chk("Website zeigt Aktionspreis und Streichpreis",aj["preis"]==8.0 and aj["streichpreis"]==9.5 and aj["aktionBis"]==(heute+datetime.timedelta(days=5)).isoformat(),aj)
+AP=lambda preis:BE(lieferart="abholung",adresse=None,zahlungsart="abholung",positionen=[POS(id=akey,name="Aktionsding",farbe="",menge=1,einzelpreis=preis)],zwischensumme=preis,versand=0,summe=preis)
+r=pubL(AP(10.0)); chk("Normalpreis während der Aktion: 422 summe",r.status_code==422 and "summe" in r.json()["errors"],r.text)
+r=pubL(AP(8.0)); chk("Aktionspreis gilt an der Kasse",r.status_code==200,r.text)
+chk("Aktionspreis über Normalpreis abgelehnt",cA.post(S+"/produkte",json=P(kategorie=None,name="Falsch",preis=5,aktion_preis=6)).status_code==422)
+chk("Streichpreis ohne Aktionspreis abgelehnt",cA.post(S+"/produkte",json=P(kategorie=None,name="Falsch2",preis=5,aktion_vorher=6)).status_code==422)
+r=cA.put(S+f"/produkte/{apid}",json=P(kategorie=None,name="Aktionsding",preis=10,aktiv=True,farben=[],aktion_preis=8,aktion_bis=(heute-datetime.timedelta(days=1)).isoformat())); chk("Aktion mit Enddatum in der Vergangenheit speichern",r.status_code==200,r.text)
+aj=[x for x in get("/produkte").json()["produkte"] if x["id"]==akey][0]
+chk("Abgelaufene Aktion: Normalpreis, kein Streichpreis",aj["preis"]==10.0 and aj["streichpreis"] is None,aj)
+r=pubL(AP(10.0)); chk("Nach der Aktion gilt wieder der Normalpreis",r.status_code==200,r.text)
+# Bestandswarnung
+chk("Warngrenze speichern",einst(bestand_warnung=2).status_code==200)
+r=cA.put(S+f"/produkte/{lpid}",json=P(kategorie=None,name="Lagerartikel",preis=10,bestand=5,aktiv=True,farben=[])); 
+warn=lambda: int(sql(f"select count(*) from benachrichtigungen where titel='Bestand wird knapp' and benutzer_id in (select id from benutzer where kunden_id='{kA}')"))
+w0=warn(); r=pubL(LP(2)); chk("Bestellung 5 auf 3: noch keine Warnung",r.status_code==200 and warn()==w0,r.text)
+r=pubL(LP(1)); chk("Bestellung 3 auf 2: Warnung",r.status_code==200 and warn()==w0+1,(r.text,warn()))
+r=pubL(LP(1)); chk("Weiter unter der Grenze: keine zweite Warnung",r.status_code==200 and warn()==w0+1,warn())
+einst(bestand_warnung=None)
+# Auto-Storno
+import os, sys
+sys.path.insert(0,"/home/claude/markentrix-server/portal")
+os.environ.update(DATABASE_URL="postgresql://mk_app:apppw@localhost:54329/markentrix?host=/var/tmp/pgtest",PORTAL_SECRET="testgeheimnis123",PORTAL_JOBS="0")
+from app import db, routes_shop
+db.open_pool()
+r=cA.put(S+f"/produkte/{lpid}",json=P(kategorie=None,name="Lagerartikel",preis=10,bestand=5,aktiv=True,farben=[]))
+PL=lambda n:BE(lieferart="abholung",adresse=None,zahlungsart="paypal",positionen=[POS(id=lkey,name="Lagerartikel",farbe="",menge=n,einzelpreis=10)],zwischensumme=10*n,versand=0,summe=10*n)
+r=pubL(PL(2)); sref=r.json().get("ref"); chk("PayPal-Bestellung offen (Bestand 5 auf 3)",r.status_code==200 and bestand()=="3",(r.text,bestand()))
+sql(f"update shop_bestellungen set erstellt_am = now() - interval '5 days' where ref='{sref}'")
+chk("Auto-Storno aus: nichts passiert",routes_shop.autostorno_lauf()==0 and sql(f"select status from shop_bestellungen where ref='{sref}'")=="eingegangen")
+chk("Frist von 3 Tagen speichern",einst(autostorno_tage=3).status_code==200)
+r=pubL(PL(1)); sref2=r.json().get("ref")
+n=routes_shop.autostorno_lauf(); chk("Auto-Storno: alte Bestellung storniert",n==1 and sql(f"select status from shop_bestellungen where ref='{sref}'")=="storniert",n)
+chk("Neue Bestellung bleibt offen",sql(f"select status from shop_bestellungen where ref='{sref2}'")=="eingegangen")
+chk("Bestand zurückgebucht (nur die storniert: 2 + vorher 2 = 4)",bestand()=="4",bestand())
+chk("Hinweis in der Notiz",sql(f"select notiz like '%Automatisch storniert%' from shop_bestellungen where ref='{sref}'")=="t")
+chk("Zweiter Lauf bucht nicht doppelt",routes_shop.autostorno_lauf()==0 and bestand()=="4")
+time.sleep(1.5); chk("Mail an die Kundschaft: storniert",any("storniert" in str(m.get("Subject","")).lower() and str(m.get("To","")).startswith("max") for m in mails()))
+einst(autostorno_tage=None)
+# ---- Rechnung (durch den Betrieb)
+bid_r=[b for b in cA.get(S).json()["bestellungen"] if b["ref"]==ref1][0]["id"]
+chk("Rechnung ohne Einschalten: 409",cA.post(S+f"/bestellungen/{bid_r}/rechnung").status_code==409)
+chk("Rechnung einschalten ohne Steuernummer: 422",cA.put(S+"/rechnung-einstellungen",json={"re_aktiv":True}).status_code==422)
+chk("Rechnung: Steuersatz 20 abgelehnt",cA.put(S+"/rechnung-einstellungen",json={"re_aktiv":True,"re_steuernr":"12/345/67890","re_mwst":20}).status_code in (400,422))
+r=cA.put(S+"/rechnung-einstellungen",json={"re_aktiv":True,"re_praefix":"RE","re_steuernr":"12/345/67890","re_kleinunternehmer":False,"re_mwst":19,"re_zahlungsziel_tage":14,"re_bank":"IBAN DE00 0000"}); chk("Rechnungsangaben speichern",r.status_code==200,r.text)
+chk("Angaben im Portal sichtbar",cA.get(S).json()["rechnung"]["re_steuernr"]=="12/345/67890")
+chk("Fremder Kunde ohne Modul: gesperrt",cB.post(S+f"/bestellungen/{bid_r}/rechnung").status_code in (403,404,409))
+r=cA.get(S+f"/bestellungen/{bid_r}/rechnung.pdf"); chk("PDF vor Erstellung: 404",r.status_code==404)
+r=cA.post(S+f"/bestellungen/{bid_r}/rechnung"); jahr=datetime.date.today().year; chk("Rechnung erstellen: erste Nummer",r.status_code==200 and r.json()["nummer"]==f"RE-{jahr}-0001",r.text)
+r=cA.post(S+f"/bestellungen/{bid_r}/rechnung"); chk("Zweiter Aufruf liefert dieselbe Nummer",r.json()["nummer"]==f"RE-{jahr}-0001")
+other=[b for b in cA.get(S).json()["bestellungen"] if b["status"]!="storniert" and b["id"]!=bid_r][0]
+r=cA.post(S+f"/bestellungen/{other['id']}/rechnung"); chk("Nächste Bestellung: Nummer 0002",r.json()["nummer"]==f"RE-{jahr}-0002",r.text)
+r=cA.get(S+f"/bestellungen/{bid_r}/rechnung.pdf"); chk("Rechnung als PDF",r.status_code==200 and r.content[:4]==b"%PDF",r.status_code)
+def pdft(b):
+    open('/var/tmp/pt/re.pdf','wb').write(b); return ' '.join(subprocess.run(['pdftotext','/var/tmp/pt/re.pdf','-'],capture_output=True,text=True).stdout.split())
+t=pdft(r.content)
+chk("PDF enthält Nummer, Steuernummer und Mehrwertsteuer",f"RE-{jahr}-0001" in t and "12/345/67890" in t and "Umsatzsteuer 19" in t,t[-500:])
+cA.put(S+"/rechnung-einstellungen",json={"re_aktiv":True,"re_steuernr":"12/345/67890","re_kleinunternehmer":True})
+r=cA.get(S+f"/bestellungen/{bid_r}/rechnung.pdf"); t=pdft(r.content)
+chk("Kleinunternehmer: Hinweis nach § 19, keine Umsatzsteuer",("19 UStG" in t) and "Umsatzsteuer 19" not in t,t[:300])
+n0=len(mails()); r=cA.post(S+f"/bestellungen/{bid_r}/rechnung-senden"); time.sleep(2); chk("Rechnung senden",r.status_code==200 and any("Rechnung RE-" in str(m.get("Subject","")) for m in mails()[n0:]),r.text)
+bl=[b for b in cA.get(S).json()["bestellungen"] if b["status"]=="storniert"][0]
+chk("Storniert: keine Rechnung",cA.post(S+f"/bestellungen/{bl['id']}/rechnung").status_code==409)
+chk("Rechnungsnummer im Portal",[b for b in cA.get(S).json()["bestellungen"] if b["id"]==bid_r][0]["rechnung_nummer"]==f"RE-{jahr}-0001")
+# ---- Kopieren
+r=cA.post(S+f"/produkte/{tpid}/kopie"); chk("Artikel kopieren",r.status_code==200 and r.json()["schluessel"].endswith("-kopie"),r.text)
+kp=[x for x in cA.get(S).json()["produkte"] if x["id"]==r.json()["id"]][0]
+chk("Kopie ist Entwurf mit Varianten und ohne Bilder",kp["aktiv"] is False and kp["name"]=="Tasse (Kopie)" and len(kp["varianten"])==1 and kp["bilder"]==[],kp)
+r2=cA.post(S+f"/produkte/{tpid}/kopie"); chk("Zweite Kopie bekommt neuen Kurznamen",r2.status_code==200 and r2.json()["schluessel"]!=r.json()["schluessel"],r2.text)
+chk("Kopie von fremdem Artikel: 404",cB.post(S+f"/produkte/{tpid}/kopie").status_code in (403,404))
+# ---- Import
+liste="Name;Preis;Kategorie;Kurztext;Bestand;Lieferzeit\nImport-Becher;12,90;;Aus Liste;15;2 Werktage\nImport-Teller;1.234,50;wohnen-deko;;;\n"
+cA.post(S+"/kategorien",json={"name":"Wohnen & Deko","sort":1})
+r=cA.post(S+"/produkte-import?pruefen=true",json={"text":liste}); chk("Import prüfen",r.status_code==200 and r.json()["gelesen"]==2 and r.json()["angelegt"]==0,r.text)
+chk("Prüfen legt nichts an",int(sql(f"select count(*) from shop_produkte where kunden_id='{kA}' and name like 'Import-%'"))==0)
+r=cA.post(S+"/produkte-import",json={"text":"Kaputt;abc\nOhnePreis"}); chk("Fehlerhafte Zeilen: nichts angelegt, Fehler genannt",r.status_code==200 and r.json()["ok"] is False and len(r.json()["fehler"])==2 and r.json()["angelegt"]==0,r.text)
+r=cA.post(S+"/produkte-import",json={"text":"X;5;gibtsnicht"}); chk("Unbekannte Kategorie gemeldet",r.json()["ok"] is False and "Kategorie" in r.json()["fehler"][0],r.text)
+r=cA.post(S+"/produkte-import",json={"text":liste}); chk("Import legt Entwürfe an",r.status_code==200 and r.json()["angelegt"]==2,r.text)
+ib=[x for x in cA.get(S).json()["produkte"] if x["name"]=="Import-Becher"][0]; it=[x for x in cA.get(S).json()["produkte"] if x["name"]=="Import-Teller"][0]
+chk("Importierte Werte stimmen (Preis, Bestand, Lieferzeit, Entwurf)",ib["preis"]==12.9 and ib["bestand"]==15 and ib["lieferzeit"]=="2 Werktage" and ib["aktiv"] is False and it["preis"]==1234.5,(ib,it))
+chk("Doppelter Import bekommt neue Kurznamen",cA.post(S+"/produkte-import",json={"text":liste}).json()["angelegt"]==2)

@@ -1112,6 +1112,15 @@ def einarbeitung_stillstand(cfg):
     e.auto_lauf()
 
 
+def shop_autostorno(cfg):
+    """Einmal täglich ab 8 Uhr: unbezahlte PayPal-Bestellungen nach der eingestellten Frist stornieren (nur wenn der Betrieb es eingeschaltet hat)."""
+    jetzt = datetime.now(webbetrieb.TZ)
+    if jetzt.hour < 8 or not _marker("shop-autostorno-" + jetzt.strftime("%Y-%m-%d")):
+        return
+    from . import routes_shop
+    routes_shop.autostorno_lauf()
+
+
 def angebote_abgelaufen(cfg):
     """Einmal täglich: abgelaufene, noch offene Angebote melden."""
     jetzt = datetime.now(webbetrieb.TZ)
@@ -1161,7 +1170,7 @@ def tick():
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         return
-    for job in (closer_neu_verteilen, closer_nachfassen, einarbeitung_stillstand, gespraech_erinnerungen, tagesbericht.tagesbericht, provisionsvorschau, mahnungen_automatisch, fruehwarnung_woche, geschaeftszahlen_mail, anfragen_mails, termin_erinnerungen, gutschein_erinnerungen, anzahlung_fristen, website_erinnerungen, website_bewertungen, domain_erinnerung, website_still, angebote_erinnern, angebote_abgelaufen, monatsberichte, fehler_melden, avv_erinnerung, avv_kunde_erinnerung, vertrag_erinnerung, umfragen_anlegen, vertrieb_erinnerung, website_online_meldungen, aufgaben_automatisch, lead_folgemails, funnel_folgemails, kunden_feedback, ueberwachung_stumm):
+    for job in (closer_neu_verteilen, closer_nachfassen, einarbeitung_stillstand, gespraech_erinnerungen, tagesbericht.tagesbericht, provisionsvorschau, mahnungen_automatisch, fruehwarnung_woche, geschaeftszahlen_mail, anfragen_mails, termin_erinnerungen, gutschein_erinnerungen, anzahlung_fristen, website_erinnerungen, website_bewertungen, domain_erinnerung, website_still, angebote_erinnern, angebote_abgelaufen, shop_autostorno, monatsberichte, fehler_melden, avv_erinnerung, avv_kunde_erinnerung, vertrag_erinnerung, umfragen_anlegen, vertrieb_erinnerung, website_online_meldungen, aufgaben_automatisch, lead_folgemails, funnel_folgemails, kunden_feedback, ueberwachung_stumm):
         _lauf(job, cfg)   # ein kaputter Job darf die anderen nicht stoppen
 
 

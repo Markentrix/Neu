@@ -108,3 +108,10 @@ Kunden pflegen Meldungen im Kundenportal unter **Aktuelles** (Titel ≤ 60, Text
 - Das Portal liefert nur Meldungen, die heute (Berlin) sichtbar sind; die Seite darf zusätzlich selbst nach `ab`/`bis` filtern.
 - In der Seite: `data-feed="/api/aktuelles"` statt der Datei `aktuelles.json`. Texte per `textContent` ausgeben.
 - Links sind nur https-Adressen oder interne Seiten (`kontakt.html`, `/kontakt`, `#anker`). Bilder an Meldungen gibt es nicht.
+
+## Online-Shop: Varianten, Aktionspreis, Warnung (Migration 221)
+Neue Felder in `GET /api/produkte` und `GET /api/produkte/{id}` (alte Felder bleiben):
+- `varianten: [{id, name, preis (Euro, Endpreis der Variante), bestand (null = unbegrenzt), verfuegbar}]`, leer, wenn der Artikel keine hat. Hat ein Artikel Varianten, ist `bestand` des Artikels `null` und `verfuegbar` ist wahr, sobald eine Variante verfügbar ist. Die Website lässt die Besucherin eine Variante wählen und zeigt deren `preis`.
+- `preis` ist bereits der aktuelle Preis: gilt eine Aktion, steht hier der Aktionspreis. `streichpreis` (Euro oder null) ist der durchgestrichene frühere Preis, `aktionBis` (`JJJJ-MM-TT` oder null) das Ende der Aktion (inklusive). `gueltigAm` (Antwort-Ebene) ist das Berliner Datum der Antwort; bei zwischengespeicherten Seiten nach `aktionBis` prüfen, nicht nach dem Gerätedatum.
+- Bestellung: In jeder Position von `positionen` zusätzlich `variante` (die `id` der Variante), Pflicht bei Artikeln mit Varianten. `einzelpreis` muss der Preis der Variante (sonst der aktuelle Artikelpreis) sein, sonst 422 `summe`. Fehlende Variante: 422 `positionen` („Bitte … eine Variante wählen“). Ausverkauft oder zu wenig Bestand: 422 `positionen`.
+- Der Betrieb kann Warnung bei geringem Bestand und automatische Stornierung unbezahlter PayPal-Bestellungen im Portal einstellen. Beides wirkt nur im Portal, nicht in der API.

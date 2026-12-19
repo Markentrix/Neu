@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
@@ -70,12 +70,32 @@ def _kategorien_liste(cur, kid) -> list:
     return [{"key": r["schluessel"], "name": r["name"], "sort": r["sort"]} for r in cur.fetchall()]
 
 
-def _produkt_json(r: dict, farben: set, bilder: list, mit_verwandt: bool = False) -> dict:
-    d = {"id": r["schluessel"], "name": r["name"], "kategorie": r["kategorie"], "preis": shop.euro(r["preis_cent"]), "kurz": r["kurz"], "lang": r["lang"],
+def _heute() -> date:
+    return datetime.now(sd.TZ).date()
+
+
+def _varianten_je_produkt(cur, kid, ids: list) -> dict:
+    cur.execute("SELECT * FROM shop_varianten WHERE kunden_id=%s AND produkt_id = ANY(%s::uuid[]) ORDER BY sort, name", (kid, [str(i) for i in ids]))
+    aus: dict = {}
+    for v in cur.fetchall():
+        aus.setdefault(str(v["produkt_id"]), []).append(v)
+    return aus
+
+
+def _produkt_json(r: dict, farben: set, bilder: list, mit_verwandt: bool = False, varianten: list | None = None) -> dict:
+    heute = _heute()
+    aktion = shop.aktion_aktiv(r, heute)
+    varianten = varianten or []
+    d = {"id": r["schluessel"], "name": r["name"], "kategorie": r["kategorie"], "preis": shop.euro(shop.artikelpreis(r, heute)),
+         "streichpreis": shop.euro(r["aktion_vorher_cent"]) if aktion and r["aktion_vorher_cent"] is not None else None,
+         "aktionBis": r["aktion_bis"].isoformat() if aktion and r["aktion_bis"] else None,
+         "varianten": [{"id": str(v["id"]), "name": v["name"], "preis": shop.euro(shop.preis_cent(r, v, heute)), "bestand": v["bestand"],
+                        "verfuegbar": v["bestand"] is None or v["bestand"] > 0} for v in varianten], "kurz": r["kurz"], "lang": r["lang"],
          "material": r["material"], "masse": r["masse"], "gewicht": r["gewicht"], "farben": [f for f in r["farben"] if f in farben], "tags": list(r["tags"]),
          "personalisierbar": r["personalisierbar"], "textlabel": (r["textlabel"] or "Wunschtext") if r["personalisierbar"] else None,
          "textmax": r["textmax"] if r["personalisierbar"] else 0,
-         "bestand": r["bestand"], "verfuegbar": r["bestand"] is None or r["bestand"] > 0, "lieferzeit": r["lieferzeit"] or None,
+         "bestand": None if varianten else r["bestand"],
+         "verfuegbar": any(v["bestand"] is None or v["bestand"] > 0 for v in varianten) if varianten else (r["bestand"] is None or r["bestand"] > 0), "lieferzeit": r["lieferzeit"] or None,
          "bilder": [{"url": f"/api/medien/{b['id']}.webp", "w": b["w"], "h": b["h"], "alt": b["alt"]} for b in bilder],
          "sort": r["sort"], "aktiv": True, "geaendert": _zeit(r["geaendert_am"])}
     if mit_verwandt:
@@ -103,6 +123,7 @@ def katalog(request: Request):
         zeilen = cur.fetchall()
         farben = _farben_liste(cur, z["kunden_id"])
         bilder = _bilder_je_produkt(cur, z["kunden_id"], [r["id"] for r in zeilen])
+        varianten = _varianten_je_produkt(cur, z["kunden_id"], [r["id"] for r in zeilen])
         kategorien = _kategorien_liste(cur, z["kunden_id"])
     keys = {f["key"] for f in farben}
     stand = max([e["geaendert_am"]] + [r["geaendert_am"] for r in zeilen])
@@ -111,7 +132,8 @@ def katalog(request: Request):
         "versand": {"pauschale": shop.euro(e["versand_pauschale_cent"]), "versandfreiAb": shop.euro(e["versandfrei_ab_cent"]) if e["versandfrei_ab_cent"] is not None else None,
                     "abholung": e["abholung"], "produktionszeit": e["produktionszeit"], "lieferzeit": e["lieferzeit"]},
         "kategorien": kategorien, "farben": farben,
-        "produkte": [_produkt_json(r, keys, bilder.get(str(r["id"]), []), True) for r in zeilen]})
+        "gueltigAm": _heute().isoformat(),
+        "produkte": [_produkt_json(r, keys, bilder.get(str(r["id"]), []), True, varianten.get(str(r["id"]))) for r in zeilen]})
 
 
 @public.get("/produkte/{pid}")
@@ -127,9 +149,11 @@ def produkt(pid: str, request: Request):
             return _nein()
         keys = {f["key"] for f in _farben_liste(cur, z["kunden_id"])}
         bilder = _bilder_je_produkt(cur, z["kunden_id"], [r["id"]])
+        varianten = _varianten_je_produkt(cur, z["kunden_id"], [r["id"]])
         cur.execute("SELECT schluessel FROM shop_produkte WHERE kunden_id=%s AND aktiv AND schluessel = ANY(%s)", (z["kunden_id"], list(r["verwandt"])))
         aktiv = {x["schluessel"] for x in cur.fetchall()}
-    d = _produkt_json(r, keys, bilder.get(str(r["id"]), []))
+    d = _produkt_json(r, keys, bilder.get(str(r["id"]), []), False, varianten.get(str(r["id"])))
+    d["gueltigAm"] = _heute().isoformat()
     d["verwandt"] = [v for v in r["verwandt"] if v in aktiv]
     return _mit_etag(request, d)
 
@@ -345,12 +369,23 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
                 menge = 0
             if not 1 <= menge <= 99:
                 return fehler({"positionen": "Bitte eine Menge zwischen 1 und 99 wählen."})
-            if r["bestand"] is not None:
-                gesamt = sum(x["menge"] for x in pos if x["produkt_schluessel"] == r["schluessel"]) + menge
-                if r["bestand"] <= 0:
-                    return fehler({"positionen": f"„{r['name']}“ ist leider ausverkauft."})
-                if gesamt > r["bestand"]:
-                    return fehler({"positionen": f"Von „{r['name']}“ sind nur noch {r['bestand']} verfügbar."})
+            cur.execute("SELECT * FROM shop_varianten WHERE produkt_id=%s ORDER BY sort, name FOR UPDATE", (r["id"],))
+            vliste = cur.fetchall()
+            v = None
+            if vliste:
+                vid = _t(p.get("variante"), 60)
+                v = next((x for x in vliste if str(x["id"]) == vid), None)
+                if not v:
+                    return fehler({"positionen": f"Bitte für „{r['name']}“ eine Variante wählen."})
+            einzel = shop.preis_cent(r, v, _heute())
+            lager = v if v else r
+            if lager["bestand"] is not None:
+                gesamt = sum(x["menge"] for x in pos if x["produkt_schluessel"] == r["schluessel"] and x.get("variante_id") == (str(v["id"]) if v else None)) + menge
+                label = r["name"] + (f" ({v['name']})" if v else "")
+                if lager["bestand"] <= 0:
+                    return fehler({"positionen": f"„{label}“ ist leider ausverkauft."})
+                if gesamt > lager["bestand"]:
+                    return fehler({"positionen": f"Von „{label}“ sind nur noch {lager['bestand']} verfügbar."})
             farbe = _t(p.get("farbe"), 60)
             moegliche = [f for f in r["farben"] if f in farbname]
             if moegliche and farbe not in moegliche:
@@ -365,11 +400,11 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
                     return fehler({"positionen": f"Der {r['textlabel'] or 'Wunschtext'} für „{r['name']}“ darf höchstens {r['textmax']} Zeichen lang sein."})
             else:
                 text = ""
-            if p.get("einzelpreis") not in (None, "") and shop.cent(p.get("einzelpreis")) != r["preis_cent"]:
+            if p.get("einzelpreis") not in (None, "") and shop.cent(p.get("einzelpreis")) != einzel:
                 abweichung = True
             pos.append({"produkt_schluessel": r["schluessel"], "name": r["name"], "farbe": farbe or None, "farbe_name": farbname.get(farbe), "wunschtext": text or None,
-                        "menge": menge, "einzelpreis_cent": r["preis_cent"]})
-            zwischen += r["preis_cent"] * menge
+                        "menge": menge, "einzelpreis_cent": einzel, "variante_id": str(v["id"]) if v else None, "variante_name": v["name"] if v else None})
+            zwischen += einzel * menge
         rcode = _t(d.get("rabattcode"), 40)
         rab, rabatt = None, 0
         if rcode:
@@ -413,14 +448,16 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
         if gut:
             cur.execute("UPDATE website_gutscheine SET eingeloest = eingeloest + %s WHERE id=%s", (abzug / 100, gut["id"]))
         for p in pos:
-            cur.execute("""INSERT INTO shop_positionen (kunden_id, bestellung_id, produkt_schluessel, name, farbe, farbe_name, wunschtext, menge, einzelpreis_cent)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""", (kid, b["id"], p["produkt_schluessel"], p["name"], p["farbe"], p["farbe_name"], p["wunschtext"], p["menge"], p["einzelpreis_cent"]))
-        for p in pos:
-            cur.execute("UPDATE shop_produkte SET bestand = greatest(0, bestand - %s) WHERE kunden_id=%s AND schluessel=%s AND bestand IS NOT NULL", (p["menge"], kid, p["produkt_schluessel"]))
+            cur.execute("""INSERT INTO shop_positionen (kunden_id, bestellung_id, produkt_schluessel, name, farbe, farbe_name, wunschtext, menge, einzelpreis_cent, variante_id, variante_name)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", (kid, b["id"], p["produkt_schluessel"], p["name"], p["farbe"], p["farbe_name"], p["wunschtext"], p["menge"], p["einzelpreis_cent"],
+                                                                         p["variante_id"], p["variante_name"]))
+        warnungen = [w for w in (_abbuchen(cur, kid, e, p) for p in pos) if w]
         ids = push.kunde(cur, kid)
     me = _paypal_me(z)
     paypal_url = f"{me}/{zuzahlen / 100:.2f}{z.get('pp_waehrung') or 'EUR'}" if zahlungsart == "paypal" and me and zuzahlen > 0 else ""
     push.senden(ids, "Neue Bestellung über die Website", f"{name}: {shop.eur(zuzahlen)}", "/app#shop", "bestellung")
+    for label, rest, key in warnungen:
+        push.senden(ids, "Bestand wird knapp", f"{label}: nur noch {rest} Stück.", "/app#shop", "bestellung")
     bg.add_task(_bestell_mails, kid, z, firma, dict(b), pos, paypal_url)
     antwort = {"ok": True, "ref": ref, "status": "neu"}
     if gut:
@@ -430,6 +467,22 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
     if paypal_url:
         antwort["paypalUrl"] = paypal_url
     return _json(antwort)
+
+
+def _abbuchen(cur, kid, e: dict, p: dict):
+    """Zieht eine Position vom Bestand ab (Artikel oder Variante, nur wenn ein Bestand geführt wird). Gibt (Name, Rest, Schlüssel) zurück, wenn die Warngrenze gerade unterschritten wurde."""
+    if p.get("variante_id"):
+        cur.execute("UPDATE shop_varianten SET bestand = greatest(0, bestand - %s) WHERE id=%s AND kunden_id=%s AND bestand IS NOT NULL RETURNING bestand", (p["menge"], p["variante_id"], kid))
+        zeile = cur.fetchone()
+        if zeile:
+            cur.execute("UPDATE shop_produkte SET geaendert_am = now() WHERE kunden_id=%s AND schluessel=%s", (kid, p["produkt_schluessel"]))      # damit die Website den neuen Bestand sieht
+    else:
+        cur.execute("UPDATE shop_produkte SET bestand = greatest(0, bestand - %s) WHERE kunden_id=%s AND schluessel=%s AND bestand IS NOT NULL RETURNING bestand", (p["menge"], kid, p["produkt_schluessel"]))
+        zeile = cur.fetchone()
+    grenze = e.get("bestand_warnung")
+    if zeile and grenze is not None and zeile["bestand"] <= grenze < zeile["bestand"] + p["menge"]:
+        return p["name"] + (f" ({p['variante_name']})" if p.get("variante_name") else ""), zeile["bestand"], p["produkt_schluessel"] + (p.get("variante_id") or "")[:8]
+    return None
 
 
 def _bestell_mails(kid, z: dict, firma: str, b: dict, pos: list, paypal_url: str):
@@ -459,6 +512,8 @@ class EinstellungIn(BaseModel):
     gutschein_max: int = Field(default=500, ge=1, le=10000)
     gutschein_monate: int = Field(default=36, ge=1, le=120)
     gutschein_zustellung: list[str] = Field(default_factory=lambda: ["E-Mail (PDF)", "Post (Karte)"], max_length=6)
+    autostorno_tage: int | None = Field(default=None, ge=1, le=60)      # leer = aus: unbezahlte PayPal-Bestellungen werden nicht automatisch storniert
+    bestand_warnung: int | None = Field(default=None, ge=0, le=1000)    # leer = aus: Meldung, wenn der Bestand diese Zahl erreicht oder unterschreitet
 
 
 class NameIn(BaseModel):
@@ -466,6 +521,13 @@ class NameIn(BaseModel):
     schluessel: str = Field(default="", max_length=60)
     hex: str = Field(default="#888888", max_length=7)
     sort: int = Field(default=100, ge=0, le=100000)
+
+
+class VarianteIn(BaseModel):
+    id: str = ""
+    name: str = Field(min_length=1, max_length=60)
+    preis: float | None = Field(default=None, ge=0, le=100000)      # leer = Preis des Artikels
+    bestand: int | None = Field(default=None, ge=0, le=1000000)     # leer = unbegrenzt
 
 
 class ProduktIn(BaseModel):
@@ -488,6 +550,10 @@ class ProduktIn(BaseModel):
     aktiv: bool = False
     bestand: int | None = Field(default=None, ge=0, le=1000000)     # leer = unbegrenzt, 0 = ausverkauft
     lieferzeit: str = Field(default="", max_length=120)             # leer = die Lieferzeit aus den Shop-Einstellungen
+    varianten: list[VarianteIn] = Field(default_factory=list, max_length=30)
+    aktion_preis: float | None = Field(default=None, ge=0, le=100000)
+    aktion_vorher: float | None = Field(default=None, ge=0, le=100000)   # niedrigster Preis der letzten 30 Tage, für die Streichpreis-Anzeige
+    aktion_bis: date | None = None
 
 
 class BestellungIn(BaseModel):
@@ -511,11 +577,12 @@ def _einst_json(e: dict | None) -> dict:
     if not e:
         return {"aktiv": False, "ref_praefix": "B", "versand_pauschale": 4.9, "versandfrei_ab": None, "abholung": True, "produktionszeit": "", "lieferzeit": "",
                 "gutschein_aktiv": False, "gutschein_betraege": [10, 20, 30, 50], "gutschein_min": 10, "gutschein_max": 500, "gutschein_monate": 36,
-                "gutschein_zustellung": ["E-Mail (PDF)", "Post (Karte)"]}
+                "gutschein_zustellung": ["E-Mail (PDF)", "Post (Karte)"], "autostorno_tage": None, "bestand_warnung": None}
     return {"aktiv": e["aktiv"], "ref_praefix": e["ref_praefix"], "versand_pauschale": shop.euro(e["versand_pauschale_cent"]),
             "versandfrei_ab": shop.euro(e["versandfrei_ab_cent"]) if e["versandfrei_ab_cent"] is not None else None, "abholung": e["abholung"],
             "produktionszeit": e["produktionszeit"], "lieferzeit": e["lieferzeit"], "gutschein_aktiv": e["gutschein_aktiv"], "gutschein_betraege": list(e["gutschein_betraege"]),
-            "gutschein_min": e["gutschein_min"], "gutschein_max": e["gutschein_max"], "gutschein_monate": e["gutschein_monate"], "gutschein_zustellung": list(e["gutschein_zustellung"])}
+            "gutschein_min": e["gutschein_min"], "gutschein_max": e["gutschein_max"], "gutschein_monate": e["gutschein_monate"], "gutschein_zustellung": list(e["gutschein_zustellung"]),
+            "autostorno_tage": e["autostorno_tage"], "bestand_warnung": e["bestand_warnung"]}
 
 
 @kunde.get("")
@@ -532,12 +599,13 @@ def uebersicht(user: dict = Depends(require_inhaber)):
         cur.execute("SELECT * FROM shop_produkte ORDER BY sort, name")
         prod = cur.fetchall()
         bilder = _bilder_je_produkt(cur, kid, [p["id"] for p in prod])
+        varianten = _varianten_je_produkt(cur, kid, [p["id"] for p in prod])
         cur.execute("SELECT * FROM shop_bestellungen ORDER BY erstellt_am DESC LIMIT 100")
         best = cur.fetchall()
         cur.execute("SELECT * FROM shop_positionen WHERE bestellung_id = ANY(%s::uuid[]) ORDER BY name", ([str(b["id"]) for b in best],))
         pos: dict = {}
         for p in cur.fetchall():
-            pos.setdefault(str(p["bestellung_id"]), []).append({"name": p["name"], "farbe": p["farbe_name"], "text": p["wunschtext"], "menge": p["menge"], "einzelpreis": shop.euro(p["einzelpreis_cent"])})
+            pos.setdefault(str(p["bestellung_id"]), []).append({"name": p["name"], "farbe": p["farbe_name"], "text": p["wunschtext"], "menge": p["menge"], "einzelpreis": shop.euro(p["einzelpreis_cent"]), "variante": p["variante_name"] or ""})
         cur.execute("SELECT * FROM shop_rabattcodes ORDER BY aktiv DESC, erstellt_am DESC")
         rabattcodes = [_rabatt_json(r) for r in cur.fetchall()]
         cur.execute("SELECT coalesce(sum(groesse),0) AS s FROM shop_bilder")
@@ -547,16 +615,19 @@ def uebersicht(user: dict = Depends(require_inhaber)):
         w = cur.fetchone() or {}
         cur.execute("SELECT domain FROM websites WHERE kunden_id=%s AND art='live' AND status IN ('live','pausiert') ORDER BY domain", (kid,))
         domains = [r["domain"] for r in cur.fetchall()]
-    return {"einstellungen": _einst_json(e), "rabattcodes": rabattcodes, "kategorien": kats, "farben": fs, "domains": domains,
+    return {"einstellungen": _einst_json(e), "rechnung": {f: (e or {}).get(f, d) for f, d in (("re_aktiv", False), ("re_praefix", "RE"), ("re_steuernr", ""), ("re_ustid", ""), ("re_kleinunternehmer", True), ("re_mwst", 19), ("re_zahlungsziel_tage", 14), ("re_bank", ""), ("re_fusszeile", ""))}, "rabattcodes": rabattcodes, "kategorien": kats, "farben": fs, "domains": domains,
             "paypal_bereit": bool(w.get("pp_aktiv") and str(w.get("pp_me_link") or "").startswith("https://")), "speicher": speicher, "speicher_max": shop.BILD_SPEICHER_JE_KUNDE,
             "produkte": [{"id": str(p["id"]), "schluessel": p["schluessel"], "name": p["name"], "kategorie": p["kategorie"], "preis": shop.euro(p["preis_cent"]), "kurz": p["kurz"],
                           "lang": p["lang"], "material": p["material"], "masse": p["masse"], "gewicht": p["gewicht"], "farben": list(p["farben"]), "tags": list(p["tags"]),
                           "verwandt": list(p["verwandt"]), "personalisierbar": p["personalisierbar"], "textlabel": p["textlabel"] or "", "textmax": p["textmax"], "sort": p["sort"], "bestand": p["bestand"], "lieferzeit": p["lieferzeit"] or "",
+                          "varianten": [{"id": str(v["id"]), "name": v["name"], "preis": shop.euro(v["preis_cent"]) if v["preis_cent"] is not None else None, "bestand": v["bestand"]} for v in varianten.get(str(p["id"]), [])],
+                          "aktion_preis": shop.euro(p["aktion_preis_cent"]) if p["aktion_preis_cent"] is not None else None, "aktion_vorher": shop.euro(p["aktion_vorher_cent"]) if p["aktion_vorher_cent"] is not None else None,
+                          "aktion_bis": p["aktion_bis"].isoformat() if p["aktion_bis"] else None, "aktion_laeuft": shop.aktion_aktiv(p, _heute()),
                           "aktiv": p["aktiv"], "bilder": [{"id": str(b["id"]), "w": b["w"], "h": b["h"], "alt": b["alt"]} for b in bilder.get(str(p["id"]), [])]} for p in prod],
             "bestellungen": [{"id": str(b["id"]), "ref": b["ref"], "status": b["status"], "name": b["name"], "email": b["email"], "telefon": b["telefon"], "lieferart": b["lieferart"],
                               "adresse": b["adresse"], "zahlungsart": b["zahlungsart"], "zwischensumme": shop.euro(b["zwischensumme_cent"]), "versand": shop.euro(b["versand_cent"]),
                               "summe": shop.euro(b["summe_cent"]), "rabatt_code": b["rabatt_code"] or "", "rabatt": shop.euro(b["rabatt_cent"]), "gutschein_code": b["gutschein_code"] or "", "gutschein": shop.euro(b["gutschein_cent"]), "zu_zahlen": shop.euro(b["summe_cent"] - b["gutschein_cent"]), "anmerkung": b["anmerkung"], "sendungsnummer": b["sendungsnummer"] or "", "abholtermin": b["abholtermin"] or "",
-                              "notiz": b["notiz"] or "", "erstellt_am": b["erstellt_am"], "bezahlt_am": b["bezahlt_am"], "positionen": pos.get(str(b["id"]), [])} for b in best]}
+                              "notiz": b["notiz"] or "", "erstellt_am": b["erstellt_am"], "bezahlt_am": b["bezahlt_am"], "rechnung_nummer": b["rechnung_nummer"] or "", "positionen": pos.get(str(b["id"]), [])} for b in best]}
 
 
 @kunde.put("/einstellungen")
@@ -569,14 +640,15 @@ def einstellungen_speichern(data: EinstellungIn, user: dict = Depends(require_in
     with tx("kunde", kid) as cur:
         _gate(cur, user)
         cur.execute("""INSERT INTO shop_einstellungen (kunden_id, aktiv, ref_praefix, versand_pauschale_cent, versandfrei_ab_cent, abholung, produktionszeit, lieferzeit, gutschein_aktiv,
-                                                       gutschein_betraege, gutschein_min, gutschein_max, gutschein_monate, gutschein_zustellung, geaendert_am)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now())
+                                                       gutschein_betraege, gutschein_min, gutschein_max, gutschein_monate, gutschein_zustellung, autostorno_tage, bestand_warnung, geaendert_am)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now())
                        ON CONFLICT (kunden_id) DO UPDATE SET aktiv=EXCLUDED.aktiv, ref_praefix=EXCLUDED.ref_praefix, versand_pauschale_cent=EXCLUDED.versand_pauschale_cent,
                          versandfrei_ab_cent=EXCLUDED.versandfrei_ab_cent, abholung=EXCLUDED.abholung, produktionszeit=EXCLUDED.produktionszeit, lieferzeit=EXCLUDED.lieferzeit,
                          gutschein_aktiv=EXCLUDED.gutschein_aktiv, gutschein_betraege=EXCLUDED.gutschein_betraege, gutschein_min=EXCLUDED.gutschein_min,
-                         gutschein_max=EXCLUDED.gutschein_max, gutschein_monate=EXCLUDED.gutschein_monate, gutschein_zustellung=EXCLUDED.gutschein_zustellung, geaendert_am=now()""",
+                         gutschein_max=EXCLUDED.gutschein_max, gutschein_monate=EXCLUDED.gutschein_monate, gutschein_zustellung=EXCLUDED.gutschein_zustellung, autostorno_tage=EXCLUDED.autostorno_tage,
+                         bestand_warnung=EXCLUDED.bestand_warnung, geaendert_am=now()""",
                     (kid, data.aktiv, data.ref_praefix, shop.cent(data.versand_pauschale), shop.cent(data.versandfrei_ab) if data.versandfrei_ab is not None else None, data.abholung,
-                     data.produktionszeit.strip(), data.lieferzeit.strip(), data.gutschein_aktiv, betraege, data.gutschein_min, data.gutschein_max, data.gutschein_monate, zust))
+                     data.produktionszeit.strip(), data.lieferzeit.strip(), data.gutschein_aktiv, betraege, data.gutschein_min, data.gutschein_max, data.gutschein_monate, zust, data.autostorno_tage, data.bestand_warnung))
         audit(cur, user, "shop_einstellungen", kid, {"aktiv": data.aktiv})
     return {"ok": True}
 
@@ -742,12 +814,40 @@ def _produkt_pruefen(cur, data: ProduktIn) -> dict:
         raise HTTPException(422, "Eine gewählte Farbe gibt es nicht mehr. Bitte die Seite neu laden.")
     if data.personalisierbar and not 1 <= data.textmax <= 200:
         raise HTTPException(422, "Bei Artikeln mit Wunschtext bitte die höchste Zeichenzahl angeben (1 bis 200).")
+    namen = [v.name.strip().lower() for v in data.varianten]
+    if len(set(namen)) != len(namen):
+        raise HTTPException(422, "Zwei Varianten heißen gleich. Bitte eindeutige Namen vergeben.")
+    if data.aktion_preis is None and (data.aktion_vorher is not None or data.aktion_bis is not None):
+        raise HTTPException(422, "Für den Aktionszeitraum bitte auch den Aktionspreis angeben.")
+    if data.aktion_preis is not None and data.aktion_preis >= data.preis:
+        raise HTTPException(422, "Der Aktionspreis muss niedriger sein als der normale Preis.")
+    if data.aktion_vorher is not None and data.aktion_vorher < (data.aktion_preis or 0):
+        raise HTTPException(422, "Der frühere Preis darf nicht unter dem Aktionspreis liegen.")
     tags = [re.sub(r"[^a-z0-9äöüß-]", "", t.lower())[:30] for t in data.tags]
     tags = [t for t in dict.fromkeys(tags) if t]
     if data.personalisierbar and "personalisiert" not in tags:
         tags.append("personalisiert")
     verwandt = [v for v in dict.fromkeys(data.verwandt) if shop.SCHLUESSEL.match(v)]
     return {"tags": tags, "verwandt": verwandt, "farben": list(dict.fromkeys(data.farben))}
+
+
+def _varianten_speichern(cur, kid, pid, liste: list[VarianteIn]):
+    cur.execute("SELECT id FROM shop_varianten WHERE produkt_id=%s", (pid,))
+    alt = {str(x["id"]) for x in cur.fetchall()}
+    behalten = set()
+    for i, v in enumerate(liste):
+        werte = (v.name.strip(), shop.cent(v.preis) if v.preis is not None else None, v.bestand, (i + 1) * 10)
+        if v.id and v.id in alt:
+            cur.execute("UPDATE shop_varianten SET name=%s, preis_cent=%s, bestand=%s, sort=%s WHERE id=%s", werte + (v.id,))
+            behalten.add(v.id)
+        else:
+            cur.execute("INSERT INTO shop_varianten (kunden_id, produkt_id, name, preis_cent, bestand, sort) VALUES (%s,%s,%s,%s,%s,%s)", (kid, pid) + werte)
+    for x in alt - behalten:
+        cur.execute("DELETE FROM shop_varianten WHERE id=%s", (x,))
+
+
+def _aktion_werte(data: ProduktIn):
+    return (shop.cent(data.aktion_preis) if data.aktion_preis is not None else None, shop.cent(data.aktion_vorher) if data.aktion_vorher is not None else None, data.aktion_bis)
 
 
 @kunde.post("/produkte")
@@ -762,12 +862,14 @@ def produkt_neu(data: ProduktIn, user: dict = Depends(require_inhaber)):
         cur.execute("SELECT 1 FROM shop_produkte WHERE schluessel=%s", (key,))
         if cur.fetchone():
             raise HTTPException(409, "Diesen Kurznamen gibt es schon bei einem anderen Artikel.")
-        cur.execute("""INSERT INTO shop_produkte (kunden_id, schluessel, name, kategorie, preis_cent, kurz, lang, material, masse, gewicht, farben, tags, verwandt, personalisierbar, textlabel, textmax, sort, aktiv, bestand, lieferzeit)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+        cur.execute("""INSERT INTO shop_produkte (kunden_id, schluessel, name, kategorie, preis_cent, kurz, lang, material, masse, gewicht, farben, tags, verwandt, personalisierbar, textlabel, textmax, sort, aktiv, bestand, lieferzeit, aktion_preis_cent, aktion_vorher_cent, aktion_bis)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
                     (kid, key, data.name.strip(), data.kategorie or None, shop.cent(data.preis), data.kurz.strip(), data.lang.strip(), data.material.strip(), data.masse.strip(),
                      data.gewicht.strip(), extra["farben"], extra["tags"], extra["verwandt"], data.personalisierbar, data.textlabel.strip() or None,
-                     data.textmax if data.personalisierbar else 0, data.sort, data.aktiv, data.bestand, data.lieferzeit.strip()))
-        return {"ok": True, "id": str(cur.fetchone()["id"]), "schluessel": key}
+                     data.textmax if data.personalisierbar else 0, data.sort, data.aktiv, data.bestand, data.lieferzeit.strip()) + _aktion_werte(data))
+        neu_id = cur.fetchone()["id"]
+        _varianten_speichern(cur, kid, neu_id, data.varianten)
+        return {"ok": True, "id": str(neu_id), "schluessel": key}
 
 
 @kunde.put("/produkte/{pid}")
@@ -777,13 +879,128 @@ def produkt_aendern(pid: str, data: ProduktIn, user: dict = Depends(require_inha
         _gate(cur, user)
         extra = _produkt_pruefen(cur, data)
         cur.execute("""UPDATE shop_produkte SET name=%s, kategorie=%s, preis_cent=%s, kurz=%s, lang=%s, material=%s, masse=%s, gewicht=%s, farben=%s, tags=%s, verwandt=%s,
-                              personalisierbar=%s, textlabel=%s, textmax=%s, sort=%s, aktiv=%s, bestand=%s, lieferzeit=%s WHERE id=%s RETURNING id""",
+                              personalisierbar=%s, textlabel=%s, textmax=%s, sort=%s, aktiv=%s, bestand=%s, lieferzeit=%s,
+                              aktion_preis_cent=%s, aktion_vorher_cent=%s, aktion_bis=%s WHERE id=%s RETURNING id""",
                     (data.name.strip(), data.kategorie or None, shop.cent(data.preis), data.kurz.strip(), data.lang.strip(), data.material.strip(), data.masse.strip(), data.gewicht.strip(),
                      extra["farben"], extra["tags"], extra["verwandt"], data.personalisierbar, data.textlabel.strip() or None, data.textmax if data.personalisierbar else 0, data.sort,
-                     data.aktiv, data.bestand, data.lieferzeit.strip(), _uuid(pid)))
+                     data.aktiv, data.bestand, data.lieferzeit.strip()) + _aktion_werte(data) + (_uuid(pid),))
         if not cur.fetchone():
             raise HTTPException(404, "Diesen Artikel gibt es nicht.")
+        _varianten_speichern(cur, kid, _uuid(pid), data.varianten)
     return {"ok": True}
+
+
+@kunde.post("/produkte/{pid}/kopie")
+def produkt_kopieren(pid: str, user: dict = Depends(require_inhaber)):
+    """Legt eine Kopie als Entwurf an (ohne Bilder, ohne Aktionspreis). Varianten und Texte werden übernommen."""
+    kid = user["kunden_id"]
+    with tx("kunde", kid) as cur:
+        _gate(cur, user)
+        cur.execute("SELECT * FROM shop_produkte WHERE id=%s", (_uuid(pid),))
+        q = cur.fetchone()
+        if not q:
+            raise HTTPException(404, "Diesen Artikel gibt es nicht.")
+        basis, n = q["schluessel"][:50] + "-kopie", 1
+        key = basis
+        while True:
+            cur.execute("SELECT 1 FROM shop_produkte WHERE schluessel=%s", (key,))
+            if not cur.fetchone():
+                break
+            n += 1
+            key = f"{basis}-{n}"
+        cur.execute("""INSERT INTO shop_produkte (kunden_id, schluessel, name, kategorie, preis_cent, kurz, lang, material, masse, gewicht, farben, tags, verwandt, personalisierbar, textlabel, textmax, sort, aktiv, bestand, lieferzeit)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,false,%s,%s) RETURNING id""",
+                    (kid, key, (q["name"] + " (Kopie)")[:120], q["kategorie"], q["preis_cent"], q["kurz"], q["lang"], q["material"], q["masse"], q["gewicht"], q["farben"], q["tags"], q["verwandt"],
+                     q["personalisierbar"], q["textlabel"], q["textmax"], q["sort"], q["bestand"], q["lieferzeit"]))
+        neu_id = cur.fetchone()["id"]
+        cur.execute("SELECT name, preis_cent, bestand, sort FROM shop_varianten WHERE produkt_id=%s", (q["id"],))
+        for v in cur.fetchall():
+            cur.execute("INSERT INTO shop_varianten (kunden_id, produkt_id, name, preis_cent, bestand, sort) VALUES (%s,%s,%s,%s,%s,%s)", (kid, neu_id, v["name"], v["preis_cent"], v["bestand"], v["sort"]))
+        return {"ok": True, "id": str(neu_id), "schluessel": key}
+
+
+class ImportIn(BaseModel):
+    text: str = Field(max_length=200000)
+
+
+def _import_zeilen(text: str, kats: set) -> tuple[list[dict], list[str]]:
+    """Liest eingefügte Zeilen: Name;Preis;Kategorie;Kurztext;Bestand;Lieferzeit (Trennzeichen Semikolon oder Tab, erste Zeile darf eine Kopfzeile sein)."""
+    gut, fehler = [], []
+    for nr, zeile in enumerate([z for z in text.replace("\r", "").split("\n")], 1):
+        if not zeile.strip():
+            continue
+        teile = [t.strip() for t in (zeile.split("\t") if "\t" in zeile else zeile.split(";"))] + [""] * 6
+        name, preis, kat, kurz, bestand, lieferzeit = teile[:6]
+        if nr == 1 and name.lower() in ("name", "artikel", "bezeichnung") and not re.match(r"^\d", preis):
+            continue
+        try:
+            wert = float(preis.replace("€", "").replace(" ", "").replace(".", "").replace(",", ".")) if re.search(r",\d{1,2}$", preis.replace("€", "").strip()) else float(preis.replace("€", "").replace(",", ".").strip())
+        except ValueError:
+            fehler.append(f"Zeile {nr}: Preis „{preis}“ nicht lesbar.")
+            continue
+        if not name or len(name) > 120 or not 0 <= wert <= 100000:
+            fehler.append(f"Zeile {nr}: Name fehlt oder zu lang, oder Preis außerhalb von 0 bis 100.000 €.")
+            continue
+        key = shop.schluessel(kat) if kat else ""
+        if kat and key not in kats:
+            fehler.append(f"Zeile {nr}: Kategorie „{kat}“ gibt es nicht (bitte erst unter Kategorien anlegen oder das Feld leer lassen).")
+            continue
+        if bestand and not bestand.isdigit():
+            fehler.append(f"Zeile {nr}: Bestand „{bestand}“ ist keine ganze Zahl (leer = unbegrenzt).")
+            continue
+        gut.append({"name": name, "preis_cent": shop.cent(wert), "kategorie": key or None, "kurz": kurz[:400], "bestand": int(bestand) if bestand else None, "lieferzeit": lieferzeit[:120]})
+    return gut, fehler
+
+
+@kunde.post("/produkte-import")
+def produkte_import(data: ImportIn, pruefen: bool = False, user: dict = Depends(require_inhaber)):
+    """Artikel aus einer eingefügten Liste anlegen (immer als Entwurf, ohne Bilder). Mit ?pruefen=true wird nur geprüft."""
+    kid = user["kunden_id"]
+    with tx("kunde", kid) as cur:
+        _gate(cur, user)
+        cur.execute("SELECT schluessel FROM shop_kategorien")
+        kats = {x["schluessel"] for x in cur.fetchall()}
+        zeilen, fehler = _import_zeilen(data.text, kats)
+        if len(zeilen) > 200:
+            raise HTTPException(422, "Bitte höchstens 200 Artikel auf einmal importieren.")
+        if fehler or pruefen:
+            return {"ok": not fehler, "gelesen": len(zeilen), "fehler": fehler, "angelegt": 0}
+        cur.execute("SELECT schluessel FROM shop_produkte")
+        belegt = {x["schluessel"] for x in cur.fetchall()}
+        for z in zeilen:
+            basis = shop.schluessel(z["name"])[:55] or "artikel"
+            key, n = basis, 1
+            while key in belegt:
+                n += 1
+                key = f"{basis}-{n}"
+            belegt.add(key)
+            cur.execute("""INSERT INTO shop_produkte (kunden_id, schluessel, name, kategorie, preis_cent, kurz, bestand, lieferzeit, aktiv)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,false)""", (kid, key, z["name"], z["kategorie"], z["preis_cent"], z["kurz"], z["bestand"], z["lieferzeit"]))
+        audit(cur, user, "shop_import", kid, {"anzahl": len(zeilen)})
+    return {"ok": True, "gelesen": len(zeilen), "fehler": [], "angelegt": len(zeilen)}
+
+
+def autostorno_lauf() -> int:
+    """Storniert unbezahlte PayPal-Bestellungen, die älter sind als die eingestellte Frist (nur bei Betrieben, die das eingeschaltet haben). Bucht Bestand, Gutschein und Rabattcode zurück und schreibt der Kundschaft."""
+    with tx("system") as cur:
+        cur.execute("""SELECT b.*, k.firma FROM shop_bestellungen b JOIN shop_einstellungen e ON e.kunden_id=b.kunden_id AND e.aktiv AND e.autostorno_tage IS NOT NULL
+                       JOIN kunden k ON k.id=b.kunden_id
+                       WHERE b.status IN ('eingegangen','bestaetigt') AND b.zahlungsart='paypal' AND b.bezahlt_am IS NULL AND b.summe_cent - b.gutschein_cent > 0
+                         AND b.erstellt_am < now() - make_interval(days => e.autostorno_tage) LIMIT 200""")
+        faellig = cur.fetchall()
+    for b in faellig:
+        with tx("system") as cur:
+            cur.execute("""UPDATE shop_bestellungen SET status='storniert', notiz = trim(both E'\n' from coalesce(notiz,'') || E'\nAutomatisch storniert: keine Zahlung innerhalb der Frist.') WHERE id=%s AND status IN ('eingegangen','bestaetigt') RETURNING *""", (b["id"],))
+            neu = cur.fetchone()
+            if not neu:
+                continue
+            ids = push.kunde(cur, b["kunden_id"])
+        _storno_zurueck(b["kunden_id"], b)
+        push.senden(ids, "Bestellung automatisch storniert", f"{b['ref']} ({b['name']}): keine Zahlung eingegangen.", "/app#shop", "bestellung")
+        m = shop.status_mail("storniert", dict(neu), b["firma"])
+        if m and EMAIL_RE.match(b["email"] or ""):
+            sd.kundenmail(b["kunden_id"], b["email"], m[0], m[1] + "\n\nHinweis: Wir konnten bis zum Ablauf der Frist keinen Zahlungseingang feststellen. Falls Sie bereits gezahlt haben, melden Sie sich bitte kurz bei uns.", art="bestellung")
+    return len(faellig)
 
 
 @kunde.delete("/produkte/{pid}")
@@ -875,6 +1092,19 @@ def bild_weg(bid: str, user: dict = Depends(require_inhaber)):
     return {"ok": True}
 
 
+def _storno_zurueck(kid, alt: dict):
+    """Gibt bei einer Stornierung zurück: Gutschein-Guthaben, Bestand (Artikel und Varianten) und die Einlösung des Rabattcodes."""
+    with tx("system") as cur:
+        if alt["gutschein_id"] and alt["gutschein_cent"]:
+            cur.execute("UPDATE website_gutscheine SET eingeloest = greatest(0, eingeloest - %s) WHERE id=%s AND kunden_id=%s", (alt["gutschein_cent"] / 100, alt["gutschein_id"], kid))
+        cur.execute("""UPDATE shop_produkte p SET bestand = p.bestand + x.n FROM (SELECT produkt_schluessel, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s AND variante_id IS NULL GROUP BY produkt_schluessel) x
+                       WHERE p.kunden_id=%s AND p.schluessel=x.produkt_schluessel AND p.bestand IS NOT NULL""", (alt["id"], kid))
+        cur.execute("""UPDATE shop_varianten v SET bestand = v.bestand + x.n FROM (SELECT variante_id, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s AND variante_id IS NOT NULL GROUP BY variante_id) x
+                       WHERE v.kunden_id=%s AND v.id=x.variante_id AND v.bestand IS NOT NULL""", (alt["id"], kid))
+        if alt["rabatt_id"]:
+            cur.execute("UPDATE shop_rabattcodes SET eingeloest = greatest(0, eingeloest - 1) WHERE id=%s AND kunden_id=%s", (alt["rabatt_id"], kid))
+
+
 @kunde.put("/bestellungen/{bid}")
 def bestellung_aendern(bid: str, data: BestellungIn, bg: BackgroundTasks, user: dict = Depends(require_inhaber)):
     kid = user["kunden_id"]
@@ -899,16 +1129,8 @@ def bestellung_aendern(bid: str, data: BestellungIn, bg: BackgroundTasks, user: 
         cur.execute("SELECT firma FROM kunden WHERE id=%s", (kid,))
         firma = cur.fetchone()["firma"]
         audit(cur, user, "shop_bestellung", kid, {"ref": alt["ref"], "status": data.status})
-    if data.status == "storniert" and alt["status"] != "storniert" and alt["gutschein_id"] and alt["gutschein_cent"]:     # Gutschein-Guthaben zurückbuchen (Gutscheine sind nur intern schreibbar)
-        with tx("system") as cur:
-            cur.execute("UPDATE website_gutscheine SET eingeloest = greatest(0, eingeloest - %s) WHERE id=%s AND kunden_id=%s", (alt["gutschein_cent"] / 100, alt["gutschein_id"], kid))
-    if data.status == "storniert" and alt["status"] != "storniert":     # Bestand zurückbuchen (nur Artikel mit Bestand)
-        with tx("system") as cur:
-            cur.execute("""UPDATE shop_produkte p SET bestand = p.bestand + x.n FROM (SELECT produkt_schluessel, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s GROUP BY produkt_schluessel) x
-                           WHERE p.kunden_id=%s AND p.schluessel=x.produkt_schluessel AND p.bestand IS NOT NULL""", (alt["id"], kid))
-    if data.status == "storniert" and alt["status"] != "storniert" and alt["rabatt_id"]:     # Einlösung des Rabattcodes zurückgeben
-        with tx("system") as cur:
-            cur.execute("UPDATE shop_rabattcodes SET eingeloest = greatest(0, eingeloest - 1) WHERE id=%s AND kunden_id=%s", (alt["rabatt_id"], kid))
+    if data.status == "storniert" and alt["status"] != "storniert":
+        _storno_zurueck(kid, alt)
     gesendet = False
     if data.mail and data.status != alt["status"]:
         m = shop.status_mail(data.status, dict(neu), firma)

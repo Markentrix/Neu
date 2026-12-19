@@ -66,6 +66,7 @@
     "routes_aktuelles",
     "routes_shop",
     "routes_shopquittung",
+    "routes_shoprechnung",
     "routes_gutscheinmanuell",
     "routes_bewerbung",
     "routes_pruefung",
