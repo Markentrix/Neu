@@ -312,7 +312,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 | `routes_plattformstatus` | 3 | 182 | `main` |
 | `routes_push` | 3 | 81 | `main` |
 | `routes_system` | 3 | 314 | `jobs`, `main`, `t142.py`, `t73.py` |
-| `routes_verwaltung` | 3 | 819 | `jobs_vertrieb`, `main` |
+| `routes_verwaltung` | 3 | 823 | `jobs_vertrieb`, `main` |
 | `routes_werkzeuge` | 3 | 319 | `main` |
 
 ## Start und Hintergrund (`start`)

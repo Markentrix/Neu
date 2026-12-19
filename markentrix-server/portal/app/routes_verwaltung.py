@@ -551,6 +551,10 @@ def lead_zu_kunde(lid: str, data: ZuKundeIn | None = None, user: dict = Depends(
         onboarding.anlegen(cur, k["id"])
         link = zugang.link_erzeugen(cur, l["email"].strip(), l["ansprechpartner"], "kunde", kunden_id=k["id"]) if data.einladen else None
         audit(cur, user, "lead_zu_kunde", k["id"], {"lead": lid, "paket": data.paket_code})
+        setter = l["vertriebspartner_id"] if l["vertriebspartner_id"] and str(l["vertriebspartner_id"]) != str(l.get("closer_id") or "") else None
+        setter_ids = push.partner(cur, setter) if setter else []
+    if setter_ids:      # Der Setter erfährt vom Abschluss, auch wenn ihn der Closer oder die Verwaltung eingetragen hat
+        push.senden(setter_ids, "Abschluss! 🎉", f"{l['firma']} ist jetzt Kunde. Danke für deinen Termin.", f"/vertrieb#lead/{lid}", f"abschluss-{lid}")
     buchung_id = None
     if data.paket_code:
         from .routes_admin import BuchungIn, buchung_neu

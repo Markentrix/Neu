@@ -37,6 +37,8 @@ chk("Closer darf bearbeiten (Bogen, Zusammenfassung)",cc.put(f"/api/vertrieb/lea
 chk("Fremder bekommt keine Übergabe",cx.get(f"/api/vertrieb/leads/{lid}/uebergabe").status_code==404)
 # zum Kunden machen
 r=a.post(f"/api/admin/leads/{lid}/zu-kunde",json={"paket_code":"KI_ONE","beginn":"2026-08-01"}); chk("Lead wird Kunde",r.status_code==200,r.text)
+time.sleep(1.5); chk("Setter bekommt die Abschluss-Meldung",sql(f"select count(*) from benachrichtigungen where titel like 'Abschluss%' and url='/vertrieb#lead/{lid}' and benutzer_id in (select id from benutzer where vertriebspartner_id='{S}')")=="1")
+chk("Closer bekommt sie nicht als Setter",sql(f"select count(*) from benachrichtigungen where titel like 'Abschluss%' and url='/vertrieb#lead/{lid}' and benutzer_id in (select id from benutzer where vertriebspartner_id='{C}')")=="0")
 kid=sql(f"select kunden_id from leads where id='{lid}'")
 chk("Kunde kennt Setter und Closer",sql(f"select vertriebspartner_id||'/'||closer_id from kunden where id='{kid}'")==f"{S}/{C}")
 ku=a.get(f"/api/admin/kunden/{kid}/uebergabe").json()
