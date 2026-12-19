@@ -1026,3 +1026,8 @@ Der Lead öffnet jetzt im Reiter **Ablauf** mit vier Schritten: 1 Anrufen (Anruf
 - Vertrieb „Heute anrufen“: der nächste Lead mit großem „Anrufen“, weitere Aktionen (Termin, Kein Interesse, Angebot) unter „Mehr“; die Listen darunter sind aufklappbare Abschnitte.
 - Emojis ersetzt: Admin-Seitenmenü am Desktop zeigt Liniensymbole (`navSymbol`), Knöpfe „Ansehen als …“, Temperaturen (Cold/Warm/HOT als Text), Sprachknopf, Hinweise. Test t271.
 - Pflichtfragen vor dem Termin (nur Setter): Verlust, Wert, Entscheidung. Ohne diese drei Antworten lehnt `POST /api/vertrieb/leads/{id}/termin` mit 400 ab; im Termin-Schritt steht statt der Zeiten ein Hinweis mit Knopf „Zu den Fragen“. Auflockerung bei Wert: eine Zahl (z. B. Auftragswert) reicht. Auffindbarkeit, Ablauf und Ziel sind freiwillig. Closer und „Setter+Closer in einer Person“ sind nicht gesperrt. Quelle: `PFLICHT` in `app/gespraechsbogen.py`. Test t272.
+
+### Shop: Bestand und Lieferzeit je Artikel (Migration 220)
+- Je Artikel: Bestand (leer = unbegrenzt, 0 = ausverkauft) und eigene Lieferzeit (leer = Lieferzeit aus den Shop-Einstellungen). Im Kundenportal beim Artikel einzutragen; die Liste zeigt „ausverkauft“ bzw. „Bestand n“.
+- Website-API `/api/produkte`: neue Felder `bestand`, `verfuegbar`, `lieferzeit`. Ausverkaufte Artikel bleiben in der Liste. Die Website muss „ausverkauft“ anzeigen und den Bestellknopf sperren, sonst lehnt das Portal die Bestellung mit 422 ab.
+- Bestellung zählt den Bestand herunter (Zeile gesperrt, mehrere Positionen desselben Artikels zählen zusammen). Storno bucht zurück, ein zweites Storno nicht. Keine Reservierung für unbezahlte Bestellungen. Tests t125 und t126.

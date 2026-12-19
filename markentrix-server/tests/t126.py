@@ -84,8 +84,11 @@ async def main():
                 # Artikel anlegen über die Oberfläche
                 f=pg.locator("details[open]:has(summary:has-text('Neuen Artikel')) ")
                 await f.locator("input").first.fill("Neuer Artikel"); await f.locator("input[type=number]").first.fill("12.5")
+                await f.locator("input[placeholder='leer = unbegrenzt']").fill("0"); await f.locator("input[placeholder^='leer = Lieferzeit']").fill("3 Werktage")
                 await f.locator("button:has-text('Anlegen')").click(); await pg.wait_for_timeout(1200)
                 chk("Artikel über die Oberfläche angelegt",sql(f"select preis_cent from shop_produkte where kunden_id='{kA}' and schluessel='neuer-artikel'")=="1250")
+                chk("Bestand 0 und Lieferzeit über die Oberfläche gespeichert",sql(f"select bestand||'|'||lieferzeit from shop_produkte where kunden_id='{kA}' and schluessel='neuer-artikel'")=="0|3 Werktage")
+                chk("Liste zeigt „ausverkauft“",await pg.locator("summary:has-text('Neuer Artikel'):has-text('ausverkauft')").count()>=1)
             chk(f"{w}px{' dunkel' if dunkel else ''}: keine JavaScript-Fehler",not errs,errs)
             await ctx.close()
         await br.close()

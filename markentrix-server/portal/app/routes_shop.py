@@ -75,6 +75,7 @@ def _produkt_json(r: dict, farben: set, bilder: list, mit_verwandt: bool = False
          "material": r["material"], "masse": r["masse"], "gewicht": r["gewicht"], "farben": [f for f in r["farben"] if f in farben], "tags": list(r["tags"]),
          "personalisierbar": r["personalisierbar"], "textlabel": (r["textlabel"] or "Wunschtext") if r["personalisierbar"] else None,
          "textmax": r["textmax"] if r["personalisierbar"] else 0,
+         "bestand": r["bestand"], "verfuegbar": r["bestand"] is None or r["bestand"] > 0, "lieferzeit": r["lieferzeit"] or None,
          "bilder": [{"url": f"/api/medien/{b['id']}.webp", "w": b["w"], "h": b["h"], "alt": b["alt"]} for b in bilder],
          "sort": r["sort"], "aktiv": True, "geaendert": _zeit(r["geaendert_am"])}
     if mit_verwandt:
@@ -334,7 +335,7 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
         for i, p in enumerate(roh):
             if not isinstance(p, dict):
                 return fehler({"positionen": "Ungültige Position."})
-            cur.execute("SELECT * FROM shop_produkte WHERE kunden_id=%s AND aktiv AND schluessel=%s", (kid, _t(p.get("id"), 80)))
+            cur.execute("SELECT * FROM shop_produkte WHERE kunden_id=%s AND aktiv AND schluessel=%s FOR UPDATE", (kid, _t(p.get("id"), 80)))
             r = cur.fetchone()
             if not r:
                 return fehler({"positionen": f"Der Artikel „{_t(p.get('name'), 60) or _t(p.get('id'), 40)}“ ist nicht mehr verfügbar."})
@@ -344,6 +345,12 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
                 menge = 0
             if not 1 <= menge <= 99:
                 return fehler({"positionen": "Bitte eine Menge zwischen 1 und 99 wählen."})
+            if r["bestand"] is not None:
+                gesamt = sum(x["menge"] for x in pos if x["produkt_schluessel"] == r["schluessel"]) + menge
+                if r["bestand"] <= 0:
+                    return fehler({"positionen": f"„{r['name']}“ ist leider ausverkauft."})
+                if gesamt > r["bestand"]:
+                    return fehler({"positionen": f"Von „{r['name']}“ sind nur noch {r['bestand']} verfügbar."})
             farbe = _t(p.get("farbe"), 60)
             moegliche = [f for f in r["farben"] if f in farbname]
             if moegliche and farbe not in moegliche:
@@ -408,6 +415,8 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
         for p in pos:
             cur.execute("""INSERT INTO shop_positionen (kunden_id, bestellung_id, produkt_schluessel, name, farbe, farbe_name, wunschtext, menge, einzelpreis_cent)
                            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""", (kid, b["id"], p["produkt_schluessel"], p["name"], p["farbe"], p["farbe_name"], p["wunschtext"], p["menge"], p["einzelpreis_cent"]))
+        for p in pos:
+            cur.execute("UPDATE shop_produkte SET bestand = greatest(0, bestand - %s) WHERE kunden_id=%s AND schluessel=%s AND bestand IS NOT NULL", (p["menge"], kid, p["produkt_schluessel"]))
         ids = push.kunde(cur, kid)
     me = _paypal_me(z)
     paypal_url = f"{me}/{zuzahlen / 100:.2f}{z.get('pp_waehrung') or 'EUR'}" if zahlungsart == "paypal" and me and zuzahlen > 0 else ""
@@ -477,6 +486,8 @@ class ProduktIn(BaseModel):
     textmax: int = Field(default=0, ge=0, le=200)
     sort: int = Field(default=100, ge=0, le=100000)
     aktiv: bool = False
+    bestand: int | None = Field(default=None, ge=0, le=1000000)     # leer = unbegrenzt, 0 = ausverkauft
+    lieferzeit: str = Field(default="", max_length=120)             # leer = die Lieferzeit aus den Shop-Einstellungen
 
 
 class BestellungIn(BaseModel):
@@ -540,7 +551,7 @@ def uebersicht(user: dict = Depends(require_inhaber)):
             "paypal_bereit": bool(w.get("pp_aktiv") and str(w.get("pp_me_link") or "").startswith("https://")), "speicher": speicher, "speicher_max": shop.BILD_SPEICHER_JE_KUNDE,
             "produkte": [{"id": str(p["id"]), "schluessel": p["schluessel"], "name": p["name"], "kategorie": p["kategorie"], "preis": shop.euro(p["preis_cent"]), "kurz": p["kurz"],
                           "lang": p["lang"], "material": p["material"], "masse": p["masse"], "gewicht": p["gewicht"], "farben": list(p["farben"]), "tags": list(p["tags"]),
-                          "verwandt": list(p["verwandt"]), "personalisierbar": p["personalisierbar"], "textlabel": p["textlabel"] or "", "textmax": p["textmax"], "sort": p["sort"],
+                          "verwandt": list(p["verwandt"]), "personalisierbar": p["personalisierbar"], "textlabel": p["textlabel"] or "", "textmax": p["textmax"], "sort": p["sort"], "bestand": p["bestand"], "lieferzeit": p["lieferzeit"] or "",
                           "aktiv": p["aktiv"], "bilder": [{"id": str(b["id"]), "w": b["w"], "h": b["h"], "alt": b["alt"]} for b in bilder.get(str(p["id"]), [])]} for p in prod],
             "bestellungen": [{"id": str(b["id"]), "ref": b["ref"], "status": b["status"], "name": b["name"], "email": b["email"], "telefon": b["telefon"], "lieferart": b["lieferart"],
                               "adresse": b["adresse"], "zahlungsart": b["zahlungsart"], "zwischensumme": shop.euro(b["zwischensumme_cent"]), "versand": shop.euro(b["versand_cent"]),
@@ -751,11 +762,11 @@ def produkt_neu(data: ProduktIn, user: dict = Depends(require_inhaber)):
         cur.execute("SELECT 1 FROM shop_produkte WHERE schluessel=%s", (key,))
         if cur.fetchone():
             raise HTTPException(409, "Diesen Kurznamen gibt es schon bei einem anderen Artikel.")
-        cur.execute("""INSERT INTO shop_produkte (kunden_id, schluessel, name, kategorie, preis_cent, kurz, lang, material, masse, gewicht, farben, tags, verwandt, personalisierbar, textlabel, textmax, sort, aktiv)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+        cur.execute("""INSERT INTO shop_produkte (kunden_id, schluessel, name, kategorie, preis_cent, kurz, lang, material, masse, gewicht, farben, tags, verwandt, personalisierbar, textlabel, textmax, sort, aktiv, bestand, lieferzeit)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
                     (kid, key, data.name.strip(), data.kategorie or None, shop.cent(data.preis), data.kurz.strip(), data.lang.strip(), data.material.strip(), data.masse.strip(),
                      data.gewicht.strip(), extra["farben"], extra["tags"], extra["verwandt"], data.personalisierbar, data.textlabel.strip() or None,
-                     data.textmax if data.personalisierbar else 0, data.sort, data.aktiv))
+                     data.textmax if data.personalisierbar else 0, data.sort, data.aktiv, data.bestand, data.lieferzeit.strip()))
         return {"ok": True, "id": str(cur.fetchone()["id"]), "schluessel": key}
 
 
@@ -766,10 +777,10 @@ def produkt_aendern(pid: str, data: ProduktIn, user: dict = Depends(require_inha
         _gate(cur, user)
         extra = _produkt_pruefen(cur, data)
         cur.execute("""UPDATE shop_produkte SET name=%s, kategorie=%s, preis_cent=%s, kurz=%s, lang=%s, material=%s, masse=%s, gewicht=%s, farben=%s, tags=%s, verwandt=%s,
-                              personalisierbar=%s, textlabel=%s, textmax=%s, sort=%s, aktiv=%s WHERE id=%s RETURNING id""",
+                              personalisierbar=%s, textlabel=%s, textmax=%s, sort=%s, aktiv=%s, bestand=%s, lieferzeit=%s WHERE id=%s RETURNING id""",
                     (data.name.strip(), data.kategorie or None, shop.cent(data.preis), data.kurz.strip(), data.lang.strip(), data.material.strip(), data.masse.strip(), data.gewicht.strip(),
                      extra["farben"], extra["tags"], extra["verwandt"], data.personalisierbar, data.textlabel.strip() or None, data.textmax if data.personalisierbar else 0, data.sort,
-                     data.aktiv, _uuid(pid)))
+                     data.aktiv, data.bestand, data.lieferzeit.strip(), _uuid(pid)))
         if not cur.fetchone():
             raise HTTPException(404, "Diesen Artikel gibt es nicht.")
     return {"ok": True}
@@ -891,6 +902,10 @@ def bestellung_aendern(bid: str, data: BestellungIn, bg: BackgroundTasks, user: 
     if data.status == "storniert" and alt["status"] != "storniert" and alt["gutschein_id"] and alt["gutschein_cent"]:     # Gutschein-Guthaben zurückbuchen (Gutscheine sind nur intern schreibbar)
         with tx("system") as cur:
             cur.execute("UPDATE website_gutscheine SET eingeloest = greatest(0, eingeloest - %s) WHERE id=%s AND kunden_id=%s", (alt["gutschein_cent"] / 100, alt["gutschein_id"], kid))
+    if data.status == "storniert" and alt["status"] != "storniert":     # Bestand zurückbuchen (nur Artikel mit Bestand)
+        with tx("system") as cur:
+            cur.execute("""UPDATE shop_produkte p SET bestand = p.bestand + x.n FROM (SELECT produkt_schluessel, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s GROUP BY produkt_schluessel) x
+                           WHERE p.kunden_id=%s AND p.schluessel=x.produkt_schluessel AND p.bestand IS NOT NULL""", (alt["id"], kid))
     if data.status == "storniert" and alt["status"] != "storniert" and alt["rabatt_id"]:     # Einlösung des Rabattcodes zurückgeben
         with tx("system") as cur:
             cur.execute("UPDATE shop_rabattcodes SET eingeloest = greatest(0, eingeloest - 1) WHERE id=%s AND kunden_id=%s", (alt["rabatt_id"], kid))

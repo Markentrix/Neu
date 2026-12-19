@@ -99,10 +99,13 @@ V.shop = async () => {
     const pers = haken(p && p.personalisierbar, 'mit Wunschtext (Kundschaft tippt einen Text ein)');
     const tlabel = h('input', { value: p ? p.textlabel : '', maxlength: 80, placeholder: 'Wunschtext' }), tmax = h('input', { type: 'number', min: '0', max: '200', value: p ? String(p.textmax || 20) : '20' });
     const sort = h('input', { type: 'number', min: '0', value: p ? String(p.sort) : '100' });
+    const bestand = h('input', { type: 'number', min: '0', max: '1000000', step: '1', value: p && p.bestand != null ? String(p.bestand) : '', placeholder: 'leer = unbegrenzt' });
+    const lieferzeit = h('input', { value: p ? p.lieferzeit || '' : '', maxlength: 120, placeholder: 'leer = Lieferzeit aus den Einstellungen' });
     const aktiv = haken(p && p.aktiv, 'aktiv (auf der Website sichtbar). Ohne Haken ist der Artikel ein Entwurf.');
     const body = () => ({ name: name.value, schluessel: schl.value, kategorie: kat.value || null, preis: Number(String(preis.value).replace(',', '.')) || 0, kurz: kurz.value, lang: lang.value, material: material.value,
       masse: masse.value, gewicht: gewicht.value, farben: fs.filter((x) => x.c.checked).map((x) => x.f.schluessel), tags: tags.value.split(',').map((x) => x.trim()).filter(Boolean),
-      verwandt: verw.value.split(',').map((x) => x.trim()).filter(Boolean), personalisierbar: pers.c.checked, textlabel: tlabel.value, textmax: Number(tmax.value) || 0, sort: Number(sort.value) || 100, aktiv: aktiv.c.checked });
+      verwandt: verw.value.split(',').map((x) => x.trim()).filter(Boolean), personalisierbar: pers.c.checked, textlabel: tlabel.value, textmax: Number(tmax.value) || 0, sort: Number(sort.value) || 100, aktiv: aktiv.c.checked,
+      bestand: String(bestand.value).trim() === '' ? null : Math.max(0, Math.floor(Number(bestand.value) || 0)), lieferzeit: lieferzeit.value });
     const speichern = async () => {
       if (!name.value.trim()) { melde(m, 'Bitte einen Namen angeben.'); return; }
       try { await api('/api/kunde/shop/produkte' + (p ? '/' + p.id : ''), { method: p ? 'PUT' : 'POST', body: body() }); toast(p ? 'Gespeichert.' : 'Artikel angelegt.', 'ok', p ? undefined : { text: 'Weiteren anlegen', fn: neuerArtikelOeffnen }); neu(); } catch (x) { fehler(m, x); }
@@ -133,10 +136,12 @@ V.shop = async () => {
       h('div', { class: 'row', style: 'gap:8px;margin-top:8px;flex-wrap:wrap' }, hoch, h('button', { class: 'btn sec', onclick: hochladen }, 'Bild hochladen')),
       h('p', { class: 'small muted' }, 'Das Bild wird automatisch auf 4:3 zugeschnitten und als WebP gespeichert. Höchstens 8 Bilder je Artikel.'), bm) : h('p', { class: 'small muted' }, 'Bilder können Sie hochladen, sobald der Artikel einmal gespeichert ist.');
     return h('details', { class: 'hilfe', open: !p, 'data-neu-artikel': p ? undefined : '1' },
-      h('summary', {}, p ? p.name + ' · ' + EUR(p.preis) + (p.kategorie && KAT[p.kategorie] ? ' · ' + KAT[p.kategorie] : '') + (p.aktiv ? '' : ' (Entwurf)') : '+ Neuen Artikel anlegen'),
+      h('summary', {}, p ? p.name + ' · ' + EUR(p.preis) + (p.kategorie && KAT[p.kategorie] ? ' · ' + KAT[p.kategorie] : '') + (p.bestand === 0 ? ' · ausverkauft' : p.bestand != null ? ' · Bestand ' + p.bestand : '') + (p.aktiv ? '' : ' (Entwurf)') : '+ Neuen Artikel anlegen'),
       h('div', { style: 'margin-top:8px' },
         h('div', { class: 'form2' }, feld('Name', name), feld('Preis in Euro (Endpreis)', preis), feld('Kategorie', kat), feld('Kurzname für die Website', schl, p ? 'Lässt sich nicht mehr ändern.' : 'Nur Kleinbuchstaben, Ziffern, Bindestrich.'),
-          feld('Material', material), feld('Maße', masse), feld('Gewicht', gewicht), feld('Reihenfolge (kleinere zuerst)', sort)),
+          feld('Material', material), feld('Maße', masse), feld('Gewicht', gewicht), feld('Reihenfolge (kleinere zuerst)', sort),
+          feld('Bestand (Stück auf Lager)', bestand, 'Leer = unbegrenzt. Bei 0 steht der Artikel als „ausverkauft“ im Shop. Jede Bestellung zählt herunter, eine Stornierung bucht zurück.'),
+          feld('Lieferzeit dieses Artikels', lieferzeit, 'Zum Beispiel „2 bis 3 Werktage“. Leer = die Lieferzeit aus den Shop-Einstellungen.')),
         feld('Kurztext (Kachel im Shop)', kurz), feld('Langtext (Artikelseite)', lang),
         d.farben.length ? h('div', {}, h('label', {}, 'Farben (die erste ist die Vorauswahl)'), h('div', { class: 'row', style: 'gap:10px;flex-wrap:wrap' }, fs.map((x) => h('label', { style: 'display:flex;gap:4px;align-items:center;color:inherit;font-weight:400' }, x.c, h('span', { style: 'display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #8884;background:' + x.f.hex }), x.f.name)))) : h('p', { class: 'small muted' }, 'Farben legen Sie weiter unten unter „Farben und Kategorien“ an.'),
         h('div', { class: 'form2' }, feld('Kennzeichen (Tags)', tags, 'z. B. neu, bestseller'), feld('Oft zusammen bestellt mit', verw)),

@@ -76,7 +76,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `routes_gutscheinmanuell` | 3 | 132 | `main` |
 | `routes_pruefung` | 3 | 87 | `main` |
 | `routes_referenzseite` | 3 | 91 | `main` |
-| `routes_shop` | 3 | 905 | `main`, `routes_shopquittung`, `routes_siteapi` |
+| `routes_shop` | 3 | 920 | `main`, `routes_shopquittung`, `routes_siteapi` |
 | `routes_shopquittung` | 3 | 80 | `main`, `t215.py` |
 | `routes_siteapi` | 3 | 587 | `main`, `routes_aktuelles`, `routes_shop`, `t95.py` |
 | `routes_sitedienste` | 3 | 2218 | `main`, `routes_buchungsvorlagen`, `routes_gutscheinmanuell`, `routes_leistungsfreigabe` und 3 weitere |

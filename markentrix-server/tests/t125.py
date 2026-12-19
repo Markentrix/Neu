@@ -251,3 +251,31 @@ chk("Artikel löschen",cA.delete(S+f"/produkte/{pid3}").status_code==200 and cA.
 chk("Ohne CSRF-Kopf abgelehnt",httpx.Client(base_url=B).put(S+"/einstellungen",json={}).status_code in (401,403))
 chk("Audit geschrieben",int(sql(f"select count(*) from audit_log where kunden_id='{kA}' and aktion like 'shop_%'"))>=4)
 chk("Bestellungen bleiben nach Artikel-Löschen",int(sql(f"select count(*) from shop_positionen where kunden_id='{kA}'"))>=8)
+# ---- Bestand und Lieferzeit je Artikel
+def pubL(body):
+    sql("delete from rate_zaehler"); return pub(body)
+r=cA.post(S+"/produkte",json=P(kategorie=None,name="Lagerartikel",preis=10,bestand=3,lieferzeit="1 bis 2 Werktage",aktiv=True,farben=[])); chk("Artikel mit Bestand und Lieferzeit anlegen",r.status_code==200,r.text); lpid=r.json()["id"]; lkey=r.json()["schluessel"]
+chk("Negativer Bestand abgelehnt",cA.post(S+"/produkte",json=P(kategorie=None,name="Minus",bestand=-1)).status_code==422)
+lj=[x for x in get("/produkte").json()["produkte"] if x["id"]==lkey][0]
+chk("Website sieht Bestand, verfügbar und Lieferzeit",lj["bestand"]==3 and lj["verfuegbar"] is True and lj["lieferzeit"]=="1 bis 2 Werktage",lj)
+ok=[x for x in get("/produkte").json()["produkte"] if x["id"]=="kuerbis-trio"][0]
+chk("Artikel ohne Bestand: unbegrenzt (null), verfügbar, keine eigene Lieferzeit",ok["bestand"] is None and ok["verfuegbar"] is True and ok["lieferzeit"] is None,ok)
+LP=lambda n:BE(lieferart="abholung",adresse=None,zahlungsart="abholung",positionen=[POS(id=lkey,name="Lagerartikel",farbe="",menge=n,einzelpreis=10)],zwischensumme=10*n,versand=0,summe=10*n)
+bestand=lambda: sql(f"select coalesce(bestand::text,'null') from shop_produkte where id='{lpid}'")
+r=pubL(LP(4)); chk("Mehr bestellt als da ist: abgelehnt mit Hinweis",r.status_code==422 and "nur noch 3" in r.text and bestand()=="3",r.text)
+r=pubL(LP(2)); chk("2 von 3 bestellt: angenommen",r.status_code==200 and r.json().get("ok"),r.text); lref=r.json().get("ref")
+chk("Bestand zählt herunter (3 auf 1)",bestand()=="1",bestand())
+r=pubL(LP(2)); chk("Noch 1 da, 2 gewünscht: abgelehnt",r.status_code==422 and "nur noch 1" in r.text,r.text)
+r=pubL(BE(lieferart="abholung",adresse=None,zahlungsart="abholung",positionen=[POS(id=lkey,name="Lagerartikel",farbe="",menge=1,einzelpreis=10),POS(id=lkey,name="Lagerartikel",farbe="",menge=1,einzelpreis=10)],zwischensumme=20,versand=0,summe=20))
+chk("Zwei Positionen desselben Artikels zählen zusammen (2 > 1)",r.status_code==422 and bestand()=="1",r.text)
+r=pubL(LP(1)); chk("Letztes Stück bestellt",r.status_code==200,r.text); lref2=r.json().get("ref")
+lj=[x for x in get("/produkte").json()["produkte"] if x["id"]==lkey][0]
+chk("Bei 0: ausverkauft, nicht verfügbar",bestand()=="0" and lj["verfuegbar"] is False and lj["bestand"]==0,lj)
+r=pubL(LP(1)); chk("Ausverkauft: Bestellung abgelehnt",r.status_code==422 and "ausverkauft" in r.text,r.text)
+bid_l=[b for b in cA.get(S).json()["bestellungen"] if b["ref"]==lref][0]["id"]
+r=cA.put(S+"/bestellungen/"+bid_l,json={"status":"storniert"}); chk("Storno",r.status_code==200,r.text)
+chk("Storno bucht 2 Stück zurück (0 auf 2)",bestand()=="2",bestand())
+r=cA.put(S+"/bestellungen/"+bid_l,json={"status":"storniert"}); chk("Zweites Storno bucht nicht doppelt",bestand()=="2",bestand())
+r=cA.put(S+f"/produkte/{lpid}",json=P(kategorie=None,name="Lagerartikel",preis=10,bestand=None,aktiv=True,farben=[])); chk("Bestand leeren = unbegrenzt",r.status_code==200 and bestand()=="null",r.text)
+adm=[x for x in cA.get(S).json()["produkte"] if x["id"]==lpid][0]
+chk("Kundenportal liefert Bestand und Lieferzeit",adm["bestand"] is None and adm["lieferzeit"]=="" ,adm)
