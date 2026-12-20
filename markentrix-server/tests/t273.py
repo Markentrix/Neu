@@ -131,3 +131,26 @@ r=raw(cA,G+f"/foto?ml={len(MINI)}",FOTO+MINI,"image/webp"); chk("Speicher voll: 
 sql(f"update galerie_eintraege set groesse={len(MP4)} where id='{v1}'")
 # Mitarbeiter ohne Inhaberrecht: Rolle prüfen
 chk("Datenbank: Zeilen nur des eigenen Kunden (RLS)",int(sql(f"select count(*) from galerie_eintraege where kunden_id='{kB}'"))==0)
+
+# ---- Alben verwalten
+chk("Album aus dem Upload steht in der Albumliste",any(a["name"]=="Werkstatt" for a in cA.get(G).json()["alben"]))
+chk("Album anlegen",cA.post(G+"/alben",json={"name":"Pferde & Ponys"}).status_code==200)
+chk("Doppeltes Album (auch anderes Schreiben) abgelehnt",cA.post(G+"/alben",json={"name":"pferde & ponys"}).status_code==409)
+chk("Leerer Name abgelehnt",cA.post(G+"/alben",json={"name":"   "}).status_code==422)
+al={a["name"]:a["id"] for a in cA.get(G).json()["alben"]}
+chk("Vorlage übernehmen (Pferde)",cA.post(G+"/alben-vorlage",json={"schluessel":"pferde"}).status_code==200 and {"Reitunterricht","Kundenfotos","Turniere & Events"}<={a["name"] for a in cA.get(G).json()["alben"]})
+chk("Vorlage erzeugt keine Doppelten",len([a for a in cA.get(G).json()["alben"] if a["name"]=="Pferde & Ponys"])==1)
+chk("Unbekannte Vorlage 404",cA.post(G+"/alben-vorlage",json={"schluessel":"nix"}).status_code==404)
+r=cA.put(G+f"/alben/{al['Werkstatt']}",json={"name":"Stall"}); chk("Album umbenennen",r.status_code==200,r.text)
+chk("Einträge ziehen mit dem neuen Namen um",int(sql(f"select count(*) from galerie_eintraege where kunden_id='{kA}' and album='Stall'"))>=1 and int(sql(f"select count(*) from galerie_eintraege where kunden_id='{kA}' and album='Werkstatt'"))==0)
+chk("Umbenennen auf vorhandenen Namen: 409",cA.put(G+f"/alben/{al['Werkstatt']}",json={"name":"Reitunterricht"}).status_code==409)
+chk("Fremdes Album: ändern/löschen 404",cB.put(G+f"/alben/{al['Werkstatt']}",json={"name":"X"}).status_code==404 and cB.delete(G+f"/alben/{al['Werkstatt']}").status_code==404)
+ids=[a["id"] for a in cA.get(G).json()["alben"]]; ids.reverse()
+chk("Album-Reihenfolge setzen",cA.post(G+"/alben-reihenfolge",json={"ids":ids}).status_code==200 and [a["id"] for a in cA.get(G).json()["alben"]]==ids)
+cA.put(G+"/einstellungen",json={"aktiv":True,"titel":"G","intro":""})
+vorher=get("/galerie").json()["alben"]
+chk("Website-Albumliste: nur belegte Alben, in der Reihenfolge der Albumliste",vorher==[a["name"] for a in cA.get(G).json()["alben"] if a["name"] in vorher] and "Reitunterricht" not in vorher,vorher)
+n_eintr=int(sql(f"select count(*) from galerie_eintraege where kunden_id='{kA}'"))
+chk("Album löschen",cA.delete(G+f"/alben/{al['Werkstatt']}").status_code==200)
+chk("Fotos bleiben nach dem Löschen des Albums erhalten (ohne Album)",int(sql(f"select count(*) from galerie_eintraege where kunden_id='{kA}'"))==n_eintr and int(sql(f"select count(*) from galerie_eintraege where kunden_id='{kA}' and album='Stall'"))==0)
+chk("Änderung eines Eintrags mit neuem Albumnamen legt das Album an",cA.put(G+f"/eintraege/{v1}",json={"titel":"V","album":"Neu entstanden","aktiv":True}).status_code==200 and any(a["name"]=="Neu entstanden" for a in cA.get(G).json()["alben"]))

@@ -73,7 +73,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `routes_buchungsvorlagen` | 3 | 47 | `main` |
 | `routes_domains` | 3 | 124 | `main` |
 | `routes_eigeneseite` | 3 | 63 | `main` |
-| `routes_galerie` | 3 | 374 | `main` |
+| `routes_galerie` | 3 | 482 | `main` |
 | `routes_gutscheinmanuell` | 3 | 132 | `main` |
 | `routes_pruefung` | 3 | 87 | `main` |
 | `routes_referenzseite` | 3 | 91 | `main` |

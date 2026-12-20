@@ -1047,3 +1047,4 @@ Der Lead öffnet jetzt im Reiter **Ablauf** mit vier Schritten: 1 Anrufen (Anruf
 - Grenzen: Foto 800 KB, Video 50 MB (MP4 oder WebM), 200 Einträge und 1 GB je Kunde. Das Upload-Limit der Web-Schicht (Caddy) darf nicht unter 52 MB liegen.
 - Inbetriebnahme je Kunde: Admin → Kunde → Module „Galerie“ einschalten; Kunde lädt hoch und schaltet unter „Einstellungen“ die Galerie ein; die Website bekommt `galerie.html` mit dem Baustein.
 - Tests: `t273` (API, Rechte, Range, Mandantentrennung), `t274` (Oberfläche mit echtem Upload, 390/1280 px, dunkel, Barrierefreiheit).
+- Alben (Migration 223): Tabelle `galerie_alben` (in der Löschliste), Verwaltung unter Galerie → Alben mit Branchenvorlagen; Tests in `t273`/`t274`.

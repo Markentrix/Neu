@@ -28,6 +28,24 @@ EINTRAEGE_MAX = 200
 STUECK = 4 * 1024 * 1024           # größte Antwort auf eine Range-Anfrage
 
 
+VORLAGEN = {
+    "allgemein": ("Allgemein", ["Unsere Arbeit", "Team & Betrieb", "Veranstaltungen"]),
+    "handwerk": ("Handwerk, Werkstatt, Aufbereitung", ["Vorher & Nachher", "Unsere Arbeiten", "Werkstatt & Team"]),
+    "pferde": ("Pferde, Reiten, Stall", ["Pferde & Ponys", "Reitunterricht", "Turniere & Events", "Anlage & Stall", "Kundenfotos"]),
+    "tiere": ("Tiere, Zucht", ["Aktuelle Würfe", "Unsere Tiere", "Rückblick"]),
+    "beauty": ("Beauty, Friseur, Tattoo", ["Arbeiten", "Studio", "Team"]),
+    "gastro": ("Gastronomie, Laden", ["Speisen & Getränke", "Räumlichkeiten", "Events"]),
+}
+
+
+def _album_sichern(cur, kid, name: str):
+    """Legt das Album an, wenn es noch fehlt (ans Ende der Liste)."""
+    if not name:
+        return
+    cur.execute("""INSERT INTO galerie_alben (kunden_id, name, sort)
+                   SELECT %s, %s, coalesce(max(sort),0) + 10 FROM galerie_alben ON CONFLICT (kunden_id, name) DO NOTHING""", (kid, name))
+
+
 def _uuid(v: str) -> str:
     try:
         return str(uuid.UUID(str(v)))
@@ -80,10 +98,11 @@ def liste(request: Request):
             d["dauer"] = r["dauer_s"]
             d["typ"] = r["mime"]
         eintraege.append(d)
-    alben = []
-    for d in eintraege:
-        if d["album"] and d["album"] not in alben:
-            alben.append(d["album"])
+    belegt = {d["album"] for d in eintraege if d["album"]}
+    with tx("system") as cur:
+        cur.execute("SELECT name FROM galerie_alben WHERE kunden_id=%s ORDER BY sort, erstellt_am", (z["kunden_id"],))
+        alben = [r["name"] for r in cur.fetchall() if r["name"] in belegt]
+    alben += sorted(belegt - set(alben))
     stand = max([e["geaendert_am"]] + [r["geaendert_am"] for r in zeilen])
     body = json.dumps({"stand": stand.isoformat(), "titel": e["titel"], "intro": e["intro"], "alben": alben, "eintraege": eintraege},
                       ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
@@ -190,8 +209,10 @@ def uebersicht(user: dict = Depends(require_inhaber)):
         zeilen = cur.fetchall()
         cur.execute("SELECT domain FROM websites WHERE art='live' AND status IN ('live','pausiert') ORDER BY domain")
         domains = [r["domain"] for r in cur.fetchall()]
+        cur.execute("SELECT id, name FROM galerie_alben ORDER BY sort, erstellt_am")
+        alben = [{"id": str(r["id"]), "name": r["name"], "anzahl": sum(1 for z in zeilen if z["album"] == r["name"])} for r in cur.fetchall()]
     return {"einstellungen": {"aktiv": e["aktiv"], "titel": e["titel"], "intro": e["intro"]}, "eintraege": [_eintrag_json(r) for r in zeilen],
-            "domains": domains, "speicher": {"belegt": sum(r["groesse"] for r in zeilen), "max": SPEICHER_MAX},
+            "domains": domains, "alben": alben, "vorlagen": [{"schluessel": k, "name": v[0], "alben": v[1]} for k, v in VORLAGEN.items()], "speicher": {"belegt": sum(r["groesse"] for r in zeilen), "max": SPEICHER_MAX},
             "grenzen": {"foto": FOTO_MAX, "video": VIDEO_MAX, "eintraege": EINTRAEGE_MAX}}
 
 
@@ -267,6 +288,7 @@ def foto_hoch(request: Request, titel: str = "", album: str = "", ml: int = 0, r
     with tx("kunde", kid) as cur:
         _gate(cur, user)
         n = _platz(cur, len(foto) + len(mini))
+        _album_sichern(cur, kid, _t(album, 60))
         cur.execute("""INSERT INTO galerie_eintraege (kunden_id, art, mime, titel, album, daten, groesse, poster, poster_groesse, w, h, sort)
                        VALUES (%s,'foto','image/webp',%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
                     (kid, _t(titel, 120), _t(album, 60), foto, len(foto), mini, len(mini), w, h, n * 10 + 10))
@@ -292,6 +314,7 @@ def video_hoch(titel: str = "", album: str = "", w: int = 0, h: int = 0, dauer: 
     with tx("kunde", kid) as cur:
         _gate(cur, user)
         n = _platz(cur, len(roh))
+        _album_sichern(cur, kid, _t(album, 60))
         cur.execute("""INSERT INTO galerie_eintraege (kunden_id, art, mime, titel, album, daten, groesse, w, h, dauer_s, sort)
                        VALUES (%s,'video',%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
                     (kid, mime, _t(titel, 120), _t(album, 60), roh, len(roh), max(0, min(w, 8000)), max(0, min(h, 8000)),
@@ -347,6 +370,7 @@ def datei_ansehen(iid: str, request: Request, user: dict = Depends(require_inhab
 def eintrag_aendern(iid: str, data: EintragIn, user: dict = Depends(require_inhaber)):
     with tx("kunde", user["kunden_id"]) as cur:
         _gate(cur, user)
+        _album_sichern(cur, user["kunden_id"], _t(data.album, 60))
         cur.execute("UPDATE galerie_eintraege SET titel=%s, beschreibung=%s, album=%s, aktiv=%s WHERE id=%s RETURNING id",
                     (_t(data.titel, 120), _t(data.beschreibung, 300), _t(data.album, 60), data.aktiv, _uuid(iid)))
         if not cur.fetchone():
@@ -371,4 +395,88 @@ def eintrag_weg(iid: str, user: dict = Depends(require_inhaber)):
         cur.execute("DELETE FROM galerie_eintraege WHERE id=%s RETURNING id", (_uuid(iid),))
         if not cur.fetchone():
             raise HTTPException(404, "Diesen Eintrag gibt es nicht.")
+    return {"ok": True}
+
+
+# =============================================================== Alben verwalten
+class AlbumIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+
+class VorlageIn(BaseModel):
+    schluessel: str = Field(max_length=20)
+
+
+@kunde.post("/alben")
+def album_neu(data: AlbumIn, user: dict = Depends(require_inhaber)):
+    name = _t(data.name, 60)
+    if not name:
+        raise HTTPException(422, "Bitte einen Namen eingeben.")
+    with tx("kunde", user["kunden_id"]) as cur:
+        _gate(cur, user)
+        cur.execute("SELECT count(*) AS n FROM galerie_alben")
+        if cur.fetchone()["n"] >= 30:
+            raise HTTPException(409, "Mehr als 30 Alben sind nicht möglich.")
+        cur.execute("SELECT 1 FROM galerie_alben WHERE lower(name)=lower(%s)", (name,))
+        if cur.fetchone():
+            raise HTTPException(409, "Dieses Album gibt es schon.")
+        _album_sichern(cur, user["kunden_id"], name)
+    return {"ok": True}
+
+
+@kunde.put("/alben/{aid}")
+def album_umbenennen(aid: str, data: AlbumIn, user: dict = Depends(require_inhaber)):
+    name = _t(data.name, 60)
+    if not name:
+        raise HTTPException(422, "Bitte einen Namen eingeben.")
+    with tx("kunde", user["kunden_id"]) as cur:
+        _gate(cur, user)
+        cur.execute("SELECT name FROM galerie_alben WHERE id=%s", (_uuid(aid),))
+        alt = cur.fetchone()
+        if not alt:
+            raise HTTPException(404, "Dieses Album gibt es nicht.")
+        cur.execute("SELECT 1 FROM galerie_alben WHERE lower(name)=lower(%s) AND id<>%s", (name, _uuid(aid)))
+        if cur.fetchone():
+            raise HTTPException(409, "Dieses Album gibt es schon.")
+        cur.execute("UPDATE galerie_alben SET name=%s WHERE id=%s", (name, _uuid(aid)))
+        cur.execute("UPDATE galerie_eintraege SET album=%s WHERE album=%s", (name, alt["name"]))
+    return {"ok": True}
+
+
+@kunde.delete("/alben/{aid}")
+def album_weg(aid: str, user: dict = Depends(require_inhaber)):
+    """Löscht nur das Album. Die Fotos und Videos bleiben erhalten und stehen danach ohne Album da."""
+    with tx("kunde", user["kunden_id"]) as cur:
+        _gate(cur, user)
+        cur.execute("DELETE FROM galerie_alben WHERE id=%s RETURNING name", (_uuid(aid),))
+        r = cur.fetchone()
+        if not r:
+            raise HTTPException(404, "Dieses Album gibt es nicht.")
+        cur.execute("UPDATE galerie_eintraege SET album='' WHERE album=%s", (r["name"],))
+    return {"ok": True}
+
+
+@kunde.post("/alben-reihenfolge")
+def alben_reihenfolge(data: ReihenfolgeIn, user: dict = Depends(require_inhaber)):
+    ids = [_uuid(i) for i in data.ids]
+    with tx("kunde", user["kunden_id"]) as cur:
+        _gate(cur, user)
+        for n, i in enumerate(ids):
+            cur.execute("UPDATE galerie_alben SET sort=%s WHERE id=%s", ((n + 1) * 10, i))
+    return {"ok": True}
+
+
+@kunde.post("/alben-vorlage")
+def alben_vorlage(data: VorlageIn, user: dict = Depends(require_inhaber)):
+    """Legt die Alben einer Branchenvorlage an (vorhandene bleiben unverändert)."""
+    v = VORLAGEN.get(data.schluessel)
+    if not v:
+        raise HTTPException(404, "Diese Vorlage gibt es nicht.")
+    with tx("kunde", user["kunden_id"]) as cur:
+        _gate(cur, user)
+        cur.execute("SELECT count(*) AS n FROM galerie_alben")
+        if cur.fetchone()["n"] + len(v[1]) > 30:
+            raise HTTPException(409, "Mehr als 30 Alben sind nicht möglich.")
+        for n in v[1]:
+            _album_sichern(cur, user["kunden_id"], n)
     return {"ok": True}

@@ -88,9 +88,8 @@ V.galerie = async () => {
         } }, 'Speichern'))));
 
   // ------------------------------------------------------------ Hochladen
-  const album = h('input', { maxlength: 60, placeholder: 'z. B. Werkstatt (optional)', list: 'galerie-alben' });
-  const alben = [...new Set(d.eintraege.map((x) => x.album).filter(Boolean))];
-  const liste = h('datalist', { id: 'galerie-alben' }, alben.map((a) => h('option', { value: a })));
+  const albumWahl = (aktuell) => h('select', {}, h('option', { value: '' }, 'Kein Album'), d.alben.map((a) => h('option', { value: a.name, selected: a.name === aktuell }, a.name)));
+  const album = albumWahl('');
   const status = h('div', { class: 'small', 'aria-live': 'polite' });
   const meld = h('div', {});
   const datei = h('input', { type: 'file', multiple: true, accept: 'image/*,video/mp4,video/webm', 'aria-label': 'Fotos und Videos auswählen' });
@@ -117,7 +116,31 @@ V.galerie = async () => {
   const hoch = h('div', { class: 'card' }, h('h3', {}, 'Neue Fotos und Videos'),
     h('div', { class: 'stack' }, h('div', {}, h('label', {}, 'Dateien'), datei,
       h('div', { class: 'small muted' }, 'Fotos: JPG, PNG oder WebP, werden automatisch verkleinert. Videos: MP4 oder WebM bis ' + groesse(d.grenzen.video) + ' je Datei. Noch frei: ' + groesse(frei) + '.')),
-    h('div', {}, h('label', {}, 'Album'), album, liste), knopf, status, meld));
+    h('div', {}, h('label', {}, 'Album'), album, d.alben.length ? '' : h('div', { class: 'small muted' }, 'Tipp: Legen Sie unten zuerst Alben an, z. B. mit einer Vorlage für Ihre Branche.')),
+      h('p', { class: 'small muted' }, 'Fotos von Kundinnen und Kunden oder anderen Personen bitte nur mit deren Einwilligung hochladen.'), knopf, status, meld));
+
+
+  // ------------------------------------------------------------ Alben
+  const albMeld = h('div', {});
+  const aktion = async (fn) => { try { await fn(); neu(); } catch (x) { melde(albMeld, x.message); } };
+  const neuerName = h('input', { maxlength: 60, placeholder: 'Neues Album, z. B. Turniere', 'aria-label': 'Name des neuen Albums' });
+  const vorlage = h('select', { 'aria-label': 'Vorlage wählen' }, h('option', { value: '' }, 'Vorlage nach Branche …'), d.vorlagen.map((v) => h('option', { value: v.schluessel }, v.name + ': ' + v.alben.join(', '))));
+  const aids = d.alben.map((a) => a.id);
+  const albumZeile = (a, i) => {
+    const n = h('input', { value: a.name, maxlength: 60, 'aria-label': 'Name des Albums' });
+    const tausch = (j) => { const k = aids.slice(); [k[i], k[j]] = [k[j], k[i]]; aktion(() => api('/api/kunde/galerie/alben-reihenfolge', { method: 'POST', body: { ids: k } })); };
+    return h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;align-items:center' }, n, h('span', { class: 'small muted' }, a.anzahl + (a.anzahl === 1 ? ' Eintrag' : ' Einträge')),
+      h('button', { class: 'btn sec small', 'aria-label': 'Album nach oben', disabled: i === 0, onclick: () => tausch(i - 1) }, '↑'),
+      h('button', { class: 'btn sec small', 'aria-label': 'Album nach unten', disabled: i === aids.length - 1, onclick: () => tausch(i + 1) }, '↓'),
+      h('button', { class: 'btn small', onclick: () => aktion(() => api('/api/kunde/galerie/alben/' + a.id, { method: 'PUT', body: { name: n.value } })) }, 'Umbenennen'),
+      h('button', { class: 'btn sec small', onclick: () => { if (confirm('Album „' + a.name + '“ löschen? Die Fotos und Videos bleiben erhalten, stehen danach aber ohne Album da.')) aktion(() => api('/api/kunde/galerie/alben/' + a.id, { method: 'DELETE' })); } }, 'Löschen'));
+  };
+  const albenKarte = h('div', { class: 'card' }, h('h3', {}, 'Alben'),
+    h('p', { class: 'small muted' }, 'Mit Alben sortieren Sie Ihre Galerie. Besucher Ihrer Website können dann nach Album filtern (ab zwei Alben). Die Reihenfolge hier gilt auch auf der Website.'),
+    h('div', { class: 'stack' }, d.alben.length ? d.alben.map(albumZeile) : h('p', { class: 'muted' }, 'Noch keine Alben.'),
+      h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, neuerName, h('button', { class: 'btn small', onclick: () => aktion(() => api('/api/kunde/galerie/alben', { method: 'POST', body: { name: neuerName.value } })) }, 'Album anlegen')),
+      h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, vorlage, h('button', { class: 'btn sec small', onclick: () => { if (!vorlage.value) { melde(albMeld, 'Bitte zuerst eine Vorlage wählen.'); return; } aktion(() => api('/api/kunde/galerie/alben-vorlage', { method: 'POST', body: { schluessel: vorlage.value } })); } }, 'Vorlage übernehmen')),
+      albMeld));
 
   // ------------------------------------------------------------ Liste
   const reihenfolge = async (ids) => { try { await api('/api/kunde/galerie/reihenfolge', { method: 'POST', body: { ids } }); neu(); } catch (x) { toast(x.message); } };
@@ -125,7 +148,7 @@ V.galerie = async () => {
   const karte = (x, i) => {
     const t = h('input', { value: x.titel, maxlength: 120, placeholder: 'Titel (optional)' });
     const b = h('input', { value: x.beschreibung, maxlength: 300, placeholder: 'Beschreibung (optional)' });
-    const al = h('input', { value: x.album, maxlength: 60, placeholder: 'Album', list: 'galerie-alben' });
+    const al = albumWahl(x.album);
     const ak = h('input', { type: 'checkbox', checked: x.aktiv, style: 'width:auto' });
     const m = h('div', {});
     const vorschau = x.vorschau ? h('img', { src: '/api/kunde/galerie/eintraege/' + x.id + '/vorschau', alt: x.titel || 'Vorschau', loading: 'lazy', style: 'width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#eee' })
@@ -149,5 +172,5 @@ V.galerie = async () => {
   const raster = d.eintraege.length
     ? h('div', { class: 'row', style: 'gap:12px;flex-wrap:wrap;align-items:flex-start' }, d.eintraege.map(karte))
     : h('p', { class: 'muted' }, 'Noch nichts hochgeladen.');
-  return h('div', { class: 'stack' }, kopf, hoch, h('div', { class: 'card' }, h('h3', {}, 'Ihre Galerie (' + d.eintraege.length + ')'), raster));
+  return h('div', { class: 'stack' }, kopf, albenKarte, hoch, h('div', { class: 'card' }, h('h3', {}, 'Ihre Galerie (' + d.eintraege.length + ')'), raster));
 };
