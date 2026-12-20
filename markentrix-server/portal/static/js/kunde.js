@@ -22,6 +22,7 @@ import './kunde/dienste.js';
 import './kunde/betroffene.js';
 import './kunde/einrichten.js';
 import './kunde/shop.js';
+import './kunde/galerie.js';
 import './kunde/aktuelles.js';
 import './kunde/kalender.js';
 import './kunde/stamm.js';

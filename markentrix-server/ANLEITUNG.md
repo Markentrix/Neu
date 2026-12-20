@@ -1039,3 +1039,11 @@ Der Lead öffnet jetzt im Reiter **Ablauf** mit vier Schritten: 1 Anrufen (Anruf
 - **Auto-Storno**: `shop_einstellungen.autostorno_tage` (leer = aus). Täglich ab 8 Uhr (`jobs.shop_autostorno` → `routes_shop.autostorno_lauf`): unbezahlte PayPal-Bestellungen im Status eingegangen/bestätigt werden storniert; Bestand, Gutschein und Rabattcode werden über `_storno_zurueck` zurückgebucht, die Kundschaft bekommt eine Mail.
 - **Rechnung durch den Betrieb** (`routes_shoprechnung.py`, Standard aus): Angaben unter Shop → Rechnungen; `POST /bestellungen/{id}/rechnung` vergibt einmalig die Nummer (`RE-JJJJ-NNNN`, je Betrieb und Jahr), `GET …/rechnung.pdf`, `POST …/rechnung-senden`. Kleinunternehmer-Hinweis oder enthaltene Umsatzsteuer (Preise sind Endpreise). Rechtliche Prüfung: `docs/ANWALT-CHECKLISTE.md`.
 - **Kopieren** (`POST /produkte/{id}/kopie`, Entwurf ohne Bilder) und **Import** (`POST /produkte-import`, Text mit Semikolon oder Tab; `?pruefen=true` prüft nur; alles als Entwurf, höchstens 200 Zeilen).
+
+## Galerie für Kunden-Websites (Migration 222, Modul „galerie“)
+- Tabellen `galerie_einstellungen` und `galerie_eintraege` (Foto bzw. Video als `bytea`, Miniatur/Standbild, Titel, Beschreibung, Album, Reihenfolge, sichtbar ja/nein) mit Row-Level-Security; beide stehen in der Löschliste des Offboardings.
+- Öffentlich über die Kundendomain: `GET /api/galerie`, `/api/galerie/medien/{id}.webp|.mp4|.webm` und `-vorschau.webp`; Videos mit Range-Anfragen (206). Details und Einbau-Baustein: `docs/WEBSITE-API.md` (Abschnitt „Galerie“), `docs/bausteine/galerie.js`.
+- Kundenportal: Menü „Galerie“ (Mein Betrieb, nur Inhaber): mehrere Dateien auf einmal hochladen, Album, Titel, Beschreibung, Reihenfolge per Pfeil, Ausblenden, Löschen, Galerie ein/aus. Der Browser verkleinert Fotos (WebP, 1600 px, mit Miniatur) und erzeugt das Standbild der Videos.
+- Grenzen: Foto 800 KB, Video 50 MB (MP4 oder WebM), 200 Einträge und 1 GB je Kunde. Das Upload-Limit der Web-Schicht (Caddy) darf nicht unter 52 MB liegen.
+- Inbetriebnahme je Kunde: Admin → Kunde → Module „Galerie“ einschalten; Kunde lädt hoch und schaltet unter „Einstellungen“ die Galerie ein; die Website bekommt `galerie.html` mit dem Baustein.
+- Tests: `t273` (API, Rechte, Range, Mandantentrennung), `t274` (Oberfläche mit echtem Upload, 390/1280 px, dunkel, Barrierefreiheit).

@@ -115,3 +115,19 @@ Neue Felder in `GET /api/produkte` und `GET /api/produkte/{id}` (alte Felder ble
 - `preis` ist bereits der aktuelle Preis: gilt eine Aktion, steht hier der Aktionspreis. `streichpreis` (Euro oder null) ist der durchgestrichene frühere Preis, `aktionBis` (`JJJJ-MM-TT` oder null) das Ende der Aktion (inklusive). `gueltigAm` (Antwort-Ebene) ist das Berliner Datum der Antwort; bei zwischengespeicherten Seiten nach `aktionBis` prüfen, nicht nach dem Gerätedatum.
 - Bestellung: In jeder Position von `positionen` zusätzlich `variante` (die `id` der Variante), Pflicht bei Artikeln mit Varianten. `einzelpreis` muss der Preis der Variante (sonst der aktuelle Artikelpreis) sein, sonst 422 `summe`. Fehlende Variante: 422 `positionen` („Bitte … eine Variante wählen“). Ausverkauft oder zu wenig Bestand: 422 `positionen`.
 - Der Betrieb kann Warnung bei geringem Bestand und automatische Stornierung unbezahlter PayPal-Bestellungen im Portal einstellen. Beides wirkt nur im Portal, nicht in der API.
+
+## Galerie: Fotos und Videos (Modul „galerie“, Migration 222)
+Der Inhaber lädt im Kundenportal unter **Galerie** Fotos und Videos hoch, ordnet sie, vergibt Titel, Beschreibung und Album und schaltet die Galerie ein. Die Website bleibt statisch und holt die Inhalte über dieselben relativen Pfade wie beim Shop. Ohne gebuchtes Modul oder bei ausgeschalteter Galerie antwortet alles mit 404.
+
+| Aufruf | Antwort |
+|---|---|
+| `GET /api/galerie` | `{stand, titel, intro, alben:[…], eintraege:[{id, art:"foto"\|"video", titel, beschreibung, album, w, h, url, vorschau, dauer?, typ?}]}`. Nur sichtbare Einträge, in der Reihenfolge des Inhabers. ETag, `Cache-Control: public, max-age=300`. 404 `{ok:false}`, wenn aus. |
+| `GET /api/galerie/medien/{id}.webp` | Das Foto (nur aktive Einträge). `public, max-age=86400`. |
+| `GET /api/galerie/medien/{id}-vorschau.webp` | Miniatur (Foto, 480 px lang) bzw. Standbild des Videos. `vorschau` ist `null`, wenn ein Video kein Standbild hat. |
+| `GET /api/galerie/medien/{id}.mp4` bzw. `.webm` | Das Video, mit **Range-Unterstützung** (206, `Content-Range`, `Accept-Ranges: bytes`; Antworten auf Teilanfragen höchstens 4 MB). Ohne Range kommt die ganze Datei. |
+
+- Fertiger Baustein für die Seite: `docs/bausteine/galerie.js` (ohne Abhängigkeiten; Raster mit Miniaturen, Album-Filter, Großansicht mit Pfeiltasten, Videos mit Standbild, nur Text-Einsetzen, Tastatur und Screenreader getestet im Aufbau). Einbau: `<div id="galerie" data-mk-galerie>` plus `<script src="galerie.js" defer>` auf `galerie.html`, Link im Menü und in der Sitemap. Im Container steht ein Hinweistext, der bleibt, wenn die Schnittstelle fehlt.
+- Alt-Texte: Titel oder Beschreibung des Eintrags. Fotos ohne beides bekommen „Foto“ – der Betrieb sollte Titel pflegen (Barrierefreiheit, BFSG).
+- Grenzen: Foto höchstens 800 KB (der Browser verkleinert auf 1600 px lang und wandelt in WebP), Video MP4 (H.264) oder WebM bis 50 MB, 200 Einträge und 1 GB je Kunde. iPhone-Videos (.mov) werden abgelehnt: vorher als „Kompatibel“ bzw. MP4 exportieren.
+- Die Website bindet **keine** fremden Videodienste (YouTube/Vimeo) ein; die Videos liegen auf dem Markentrix-Server. Das ist datenschutzfreundlicher (keine Übermittlung an Dritte beim Laden der Seite).
+- Videos liegen in der Datenbank und gehen in die tägliche Sicherung. Größere Galerien vergrößern die Sicherung.

@@ -129,3 +129,10 @@ Das Portal stellt Rechnungen auch ohne Steuernummer oder USt-IdNr. aus (nur Warn
 
 ## Persönlicher Provisionssatz (Dezember 2026)
 - [ ] Abweichende Provisionssätze je Vertriebler müssen im jeweiligen Handelsvertretervertrag stehen (Ausgleichsanspruch § 89b HGB, Gleichbehandlung, Textform). Prüfen, ob die Vertragsvorlage Platz für einen individuellen Satz vorsieht.
+
+## Galerie mit Fotos und Videos (Dezember 2026, Modul „galerie“)
+- Bild- und Urheberrechte: Der Betrieb lädt eigene Fotos und Videos hoch. Reicht ein Hinweis in den Nutzungsbedingungen bzw. im Vertrag, dass er die Rechte besitzt und uns freistellt?
+- Personen auf Fotos und Videos (Mitarbeiter, Kunden, Kinder): Einwilligung/Recht am eigenen Bild ist Sache des Betriebs. Soll das Portal beim Hochladen einen Hinweis zeigen?
+- Auslieferung: Fotos und Videos kommen direkt vom Markentrix-Server, ohne Drittanbieter (kein YouTube/Vimeo). Datenschutzerklärung der Website: genügt der übliche Abschnitt zum Hosting, Server-Logdaten?
+- Aufbewahrung: Videos und Fotos liegen in der Datenbank und in den täglichen Sicherungen. Löschen im Portal entfernt sie sofort aus der Datenbank, aus Sicherungen erst mit deren Ablauf (Löschkonzept/AVV).
+- Barrierefreiheit (BFSG): Alt-Texte stammen aus Titel bzw. Beschreibung; Untertitel/Transkripte für Videos gibt es nicht. Reicht das für Kleinstunternehmen?

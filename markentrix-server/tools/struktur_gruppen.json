@@ -65,6 +65,7 @@
     "routes_referenzseite",
     "routes_aktuelles",
     "routes_shop",
+    "routes_galerie",
     "routes_shopquittung",
     "routes_shoprechnung",
     "routes_gutscheinmanuell",
