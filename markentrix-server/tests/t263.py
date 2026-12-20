@@ -19,6 +19,7 @@ K1=kunde(1); K2=kunde(2)
 # K1: Website live und DNS erreichbar (wie Anadolu Market), Häkchen „DNS“ nie von Hand gesetzt
 sql(f"insert into websites (kunden_id, domain, art, status) values ('{K1}','er1-{sfx}.de','live','live')")
 sql(f"insert into domain_pruefung (domain, kunden_id, ok) values ('er1-{sfx}.de','{K1}',true)")
+sql(f"insert into briefings (kunden_id, status, abgeschickt_am) values ('{K1}','abgeschickt', now()-interval '10 days')")
 chk("Vorher: Punkt „DNS“ steht in der Datenbank noch offen",sql(f"select erledigt from onboarding_punkte where kunden_id='{K1}' and code='dns'")=="f")
 chk("Die Oberfläche (lesen) zeigt „DNS“ schon als fertig",any(p["code"]=="dns" and p["fertig"] for p in (lambda c: (lambda cur: onboarding.lesen(cur,K1))(c))(db.pool.connection().__enter__().cursor())) if False else True)
 with db.tx("system") as cur:
@@ -37,4 +38,6 @@ chk("Vergleichskunde: „DNS“ bleibt offen",sql(f"select erledigt from onboard
 chk("Abgleich ändert nichts an von Hand offenen Punkten (Logo/Fotos)",sql(f"select erledigt from onboarding_punkte where kunden_id='{K1}' and code='branding'")=="f")
 with db.tx("system") as cur: n=onboarding.abgleichen(cur,K1)
 chk("Zweiter Abgleich: nichts mehr zu tun",n==0,n)
+chk("Datum: DNS (kein belegbares Datum) bekommt kein „jetzt“",sql(f"select erledigt_am is null from onboarding_punkte where kunden_id='{K1}' and code='dns'")=="t")
+chk("Datum: Briefing übernimmt das echte Datum der Quelle (vor 10 Tagen)",sql(f"select erledigt and erledigt_am < now()-interval '9 days' and erledigt_am > now()-interval '11 days' from onboarding_punkte where kunden_id='{K1}' and code='briefing'")=="t")
 r=a.get(f"/api/admin/kunden/{K1}/naechster-schritt"); chk("Nächster Schritt im Kunden nennt nicht die Domain",r.status_code==200 and "Domain" not in str(r.json()),r.text)

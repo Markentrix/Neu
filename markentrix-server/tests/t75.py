@@ -38,9 +38,8 @@ r=c.get("/api/kunde/startliste"); chk("Startliste: Kunde ist am Zug",r.status_co
 # Stillstand: 15 Tage alt, nichts erledigt
 sql(f"update kunden set erstellt_am=now()-interval '15 days', status='onboarding' where id='{kid}'")
 sql(f"update onboarding_punkte set erledigt_am=NULL where kunden_id='{kid}'")
-jobs.aufgaben_automatisch(cfg())      # der Job hakt zuerst vom System erkannte Punkte ab (z. B. Zugang); die liegen in Wirklichkeit lange zurück
-sql(f"update onboarding_punkte set erledigt_am=now()-interval '20 days' where kunden_id='{kid}' and erledigt")
-jobs.aufgaben_automatisch(cfg())
+jobs.aufgaben_automatisch(cfg())      # der Job hakt vom System erkannte Punkte ab (z. B. Zugang), ohne ein erfundenes Datum zu setzen
+chk("Abgleich: automatisch erkannte Punkte ohne belegbares Datum bekommen kein „jetzt“",int(sql(f"select count(*) from onboarding_punkte where kunden_id='{kid}' and erledigt and erledigt_am is not null"))==0)
 chk("Aufgabe: Kunde anrufen bei Stillstand",int(sql(f"select count(*) from aufgaben where kunden_id='{kid}' and titel like 'Kunde anrufen%'"))==1)
 jobs.aufgaben_automatisch(cfg())
 chk("Aufgabe nur einmal pro Woche",int(sql(f"select count(*) from aufgaben where kunden_id='{kid}' and titel like 'Kunde anrufen%'"))==1)

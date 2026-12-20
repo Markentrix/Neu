@@ -103,9 +103,31 @@ def abgleichen(cur, kid=None) -> int:
         erkannt = auto_erkannt(cur, k)
         codes = [c for c, a in auto.items() if a in erkannt]
         if codes:
-            cur.execute("UPDATE onboarding_punkte SET erledigt = true, erledigt_am = coalesce(erledigt_am, now()) WHERE kunden_id = %s AND NOT erledigt AND code = ANY(%s)", (k, codes))
-            n += cur.rowcount
+            # Erledigt-Datum nur, wenn das System es belegen kann (Datum aus der Quelle). Sonst bleibt es leer:
+            # „jetzt“ wäre falsch und würde die Stillstands-Aufgabe („Kunde anrufen“) bis zu 14 Tage verzögern.
+            daten = auto_datum(cur, k)
+            for c in codes:
+                cur.execute("UPDATE onboarding_punkte SET erledigt = true, erledigt_am = coalesce(erledigt_am, %s) WHERE kunden_id = %s AND NOT erledigt AND code = %s",
+                            (daten.get(auto[c]), k, c))
+                n += cur.rowcount
     return n
+
+
+def auto_datum(cur, kid) -> dict:
+    """Belegbares Datum je automatisch erkanntem Merkmal (nur wo die Quelle eines hat). Fehlt es, steht es nicht im Ergebnis."""
+    d = {}
+
+    def holen(sql, schluessel):
+        cur.execute(sql, (kid,))
+        r = cur.fetchone()
+        if r and r["t"]:
+            d[schluessel] = r["t"]
+    holen("SELECT min(abgeschickt_am) AS t FROM briefings WHERE kunden_id=%s AND status='abgeschickt'", "briefing")
+    holen("SELECT min(unterschrieben_am)::timestamptz AS t FROM avv WHERE kunden_id=%s AND datei IS NOT NULL AND unterschrieben_am IS NOT NULL", "avv")
+    holen("SELECT min(erstellt_am) AS t FROM wissensbasis WHERE kunden_id=%s AND aktiv", "wissen")
+    holen("SELECT min(angenommen_am) AS t FROM belege WHERE kunden_id=%s AND art='angebot' AND status='angenommen'", "angebot_ok")
+    holen("SELECT min(coalesce(versendet_am, erstellt_am)) AS t FROM belege WHERE kunden_id=%s AND art='rechnung' AND status IN ('gestellt','versendet','bezahlt')", "rechnung")
+    return d
 
 
 def lesen(cur, kid) -> list:
