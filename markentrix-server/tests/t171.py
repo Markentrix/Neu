@@ -44,7 +44,7 @@ async def main():
         await li.locator("text=Erledigt").click(); await pg.wait_for_timeout(400)
         chk("Aufgabe verschwindet sofort, noch vor der Server-Antwort",await li.evaluate("e=>e.classList.contains('weg')"))
         await pg.wait_for_timeout(2800); await pg.unroute("**/api/admin/aufgaben/*")
-        chk("Aufgabe ist danach wirklich erledigt",await pg.locator("text=Weg-Aufgabe "+sfx).count()==0)
+        chk("Aufgabe ist danach wirklich erledigt (nicht mehr in der Liste)",await pg.locator("li",has_text="Weg-Aufgabe "+sfx).count()==0)
         # Fehlerfall: Eintrag kommt zurück
         a.post("/api/admin/aufgaben",json={"titel":"Fehler-Aufgabe "+sfx,"zustaendig":mail})
         await pg.reload(); await pg.wait_for_selector("text=Fehler-Aufgabe "+sfx,timeout=8000)

@@ -6,6 +6,9 @@ async def _voll(ctx):
 
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:300])
+async def kgoto(pg,B,kid,k):
+    """Öffnet die Kundenseite im Admin im gewünschten Reiter (uebersicht, einrichtung, abrechnung, verlauf)."""
+    await pg.goto(B+f"/admin#kunde/{kid}"); await pg.evaluate("([a,b])=>sessionStorage.setItem('mk-kundenreiter',JSON.stringify({kid:a,k:b}))",[str(kid),k]); await pg.reload(); await pg.wait_for_timeout(600)
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
 def mails():
     try: return [email.message_from_string(x) for x in open("/var/tmp/pt/mails.txt").read().split("\n=====\n") if x.strip()]
@@ -91,7 +94,7 @@ async def main():
         chk("Desktop: kein Handy-Banner",await pg.locator(".appbanner").count()==0); await ctx.close()
         # Admin-Kundenblatt: QR-Karte
         ctx=await br.new_context(viewport={"width":1280,"height":900},bypass_csp=True); pg=await (await _voll(ctx)).new_page(); await login(pg,"chef@test.de",PW,"admin")
-        await pg.goto(B+"/admin#kunde/"+kA); await pg.wait_for_selector("text=Portal aufs Handy des Kunden",timeout=8000)
+        await kgoto(pg,B,kA,"einrichtung"); await pg.wait_for_selector("text=Portal aufs Handy des Kunden",timeout=8000)
         chk("Admin: QR-Karte im Kundenblatt mit WhatsApp",await pg.locator("img[alt='QR-Code zum Portal']").count()==1 and await pg.locator("a:has-text('Per WhatsApp senden')").get_attribute("href").__await__().__next__ is not None if False else await pg.locator("a:has-text('Per WhatsApp senden')").count()==1)
         await pg.goto(B+"/admin#vertrieb"); 
         await br.close()

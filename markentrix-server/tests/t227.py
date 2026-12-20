@@ -84,7 +84,7 @@ async def ui():
             await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
             await pg.goto(B+f"/admin#kunde/{kid}"); await pg.reload(); await pg.wait_for_timeout(1800)
             chk(f"[{w}] Karte Go-live und Abnahme am Kunden","Go-live und Abnahme" in await pg.locator("body").inner_text())
-            if w<=700: await pg.click("summary:has-text('Go-live und Abnahme')")
+            if w<=700 and await pg.locator("summary:has-text('Go-live und Abnahme')").count(): await pg.click("summary:has-text('Go-live und Abnahme')")
             await pg.click("button:has-text('Neue Abnahme anlegen')"); await pg.wait_for_timeout(1200)
             t=await pg.locator("body").inner_text(); chk(f"[{w}] Editor mit Checkliste","Impressum vorhanden" in t and "In Vorbereitung" in t,t[-400:])
             chk(f"[{w}] Kein seitliches Überlaufen im Dialog",not await pg.evaluate("document.documentElement.scrollWidth>document.documentElement.clientWidth+1"))

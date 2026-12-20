@@ -2,6 +2,9 @@
 import httpx, asyncio, time
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:500])
+async def kgoto(pg,B,kid,k):
+    """Öffnet die Kundenseite im Admin im gewünschten Reiter (uebersicht, einrichtung, abrechnung, verlauf)."""
+    await pg.goto(B+f"/admin#kunde/{kid}"); await pg.evaluate("([a,b])=>sessionStorage.setItem('mk-kundenreiter',JSON.stringify({kid:a,k:b}))",[str(kid),k]); await pg.reload(); await pg.wait_for_timeout(600)
 PW=open("/var/tmp/pt/adminpw").read().strip()
 a=httpx.Client(base_url=B,headers=H,timeout=60); a.post("/api/login",json={"email":"chef@test.de","password":PW})
 sfx=str(int(time.time()))
@@ -20,7 +23,7 @@ async def ui():
         br=await pw.chromium.launch(); ctx=await br.new_context(viewport={"width":390,"height":780},is_mobile=True,has_touch=True,bypass_csp=True); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*")
         await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
-        await pg.goto(B+f"/admin#kunde/{kid}"); await pg.wait_for_selector(".zl li",timeout=10000)
+        await kgoto(pg,B,kid,"verlauf"); await pg.wait_for_selector(".zl li",timeout=10000)
         z=await pg.locator(".zl li").count(); chk("Zeitleiste zeigt zuerst nur 5 Einträge",z==5,z)
         await pg.locator(".zlmehr button").click(); z2=await pg.locator(".zl li").count(); chk("„Weitere anzeigen“ lädt mehr nach",z2>5,z2)
         o=await pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth"); chk("Zeitleiste: kein seitliches Überlaufen",o<=0,o)

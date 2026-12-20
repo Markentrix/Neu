@@ -58,6 +58,7 @@ async def ui():
             await pg.goto(B+"/vertrieb#uebung"); await pg.reload(); await pg.wait_for_timeout(2500); t=await pg.locator("body").inner_text()
             chk(f"[{w}] Übungsmodus zeigt zuerst die Verpflichtung","Bevor du den Übungsmodus startest" in t and "Verpflichtung bestätigen" in t and "Was könnte der Kunde sagen" not in t,t[:300])
             await pg.fill("input[aria-label='Dein vollständiger Name']","Bert Test"); await pg.check("input[type=checkbox]"); await pg.click("button:has-text('Verpflichtung bestätigen')"); await pg.wait_for_timeout(2200)
+            await pg.goto(B+"/vertrieb#uebung"); await pg.reload(); await pg.wait_for_timeout(1800)      # nach dem Bestätigen führt der Assistent selbst zum nächsten Startschritt, deshalb die Übung gezielt öffnen
             t=await pg.locator("body").inner_text(); chk(f"[{w}] Danach der Übungsmodus","Übungsmodus" in t and "Was könnte der Kunde sagen" in t,t[:300])
             await pg.goto(B+"/vertrieb#verpflichtung"); await pg.reload(); await pg.wait_for_timeout(1500); t=await pg.locator("body").inner_text()
             chk(f"[{w}] Seite zeigt Bestätigung mit Name","Bestätigt am" in t and "Bert Test" in t,t[:300])

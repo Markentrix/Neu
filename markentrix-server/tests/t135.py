@@ -3,6 +3,9 @@ import asyncio, httpx, time, re, email, subprocess, os, sys
 from playwright.async_api import async_playwright
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:300])
+async def kgoto(pg,B,kid,k):
+    """Öffnet die Kundenseite im Admin im gewünschten Reiter (uebersicht, einrichtung, abrechnung, verlauf)."""
+    await pg.goto(B+f"/admin#kunde/{kid}"); await pg.evaluate("([a,b])=>sessionStorage.setItem('mk-kundenreiter',JSON.stringify({kid:a,k:b}))",[str(kid),k]); await pg.reload(); await pg.wait_for_timeout(600)
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
 def mails():
     try: return [email.message_from_string(x) for x in open("/var/tmp/pt/mails.txt").read().split("\n=====\n") if x.strip()]
@@ -43,7 +46,7 @@ async def main():
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
             await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",open("/var/tmp/pt/adminpw").read().strip()); await pg.click("#b"); await pg.wait_for_url("**/admin*")
             await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
-            await pg.goto(B+f"/admin#kunde/{k}"); await pg.wait_for_selector("h2:has-text('Änderungshistorie')",timeout=8000); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelectorAll('details.abschnitt').forEach(d=>d.open=true)")
+            await kgoto(pg,B,k,"verlauf"); await pg.wait_for_selector("h2:has-text('Änderungshistorie')",timeout=8000); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelectorAll('details.abschnitt').forEach(d=>d.open=true)")
             karte=pg.locator(".card:has(h2:has-text('Änderungshistorie'))")
             rows=lambda: karte.locator("tbody tr").count()
             chk(f"{w}px: zuerst nur 5 Einträge",await rows()==5,await rows())

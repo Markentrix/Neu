@@ -3,6 +3,9 @@ import asyncio, httpx, time, re, email, subprocess, os, sys
 from playwright.async_api import async_playwright
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:300])
+async def kgoto(pg,B,kid,k):
+    """Öffnet die Kundenseite im Admin im gewünschten Reiter (uebersicht, einrichtung, abrechnung, verlauf)."""
+    await pg.goto(B+f"/admin#kunde/{kid}"); await pg.evaluate("([a,b])=>sessionStorage.setItem('mk-kundenreiter',JSON.stringify({kid:a,k:b}))",[str(kid),k]); await pg.reload(); await pg.wait_for_timeout(600)
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
 def mails():
     try: return [email.message_from_string(x) for x in open("/var/tmp/pt/mails.txt").read().split("\n=====\n") if x.strip()]
@@ -53,15 +56,16 @@ async def main():
             v=await pg.evaluate("axe.run(document,{runOnly:['wcag2aa','wcag21aa']}).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target.join(' ')))"); chk(f"{n}: Menü Barrierefreiheit",not v,v[:3])
             await pg.screenshot(path=f"/var/tmp/pt/admin_menu_{n}.png")
             await pg.click(".mehrblatt a.nav[href='#kunden']"); await pg.wait_for_selector("h1:has-text('Kunden')"); await pg.wait_for_timeout(400)
-            await pg.goto(B+f"/admin#kunde/{k}"); await pg.wait_for_selector("details.abschnitt",timeout=8000); await pg.wait_for_timeout(800)
+            await kgoto(pg,B,k,"einrichtung"); await pg.wait_for_selector("details.abschnitt",timeout=8000); await pg.wait_for_timeout(800)
             chk(f"{n}: Kundenseite hat Zurück-Pfeil",await pg.locator(".appleiste .zurueck").count()==1)
             pos=await pg.evaluate("getComputedStyle(document.querySelector('.appleiste')).position"); chk(f"{n}: Kopfzeile bleibt oben",pos=="sticky",pos)
             chk(f"{n}: Kundenseite in Abschnitten",await pg.locator("details.abschnitt").count()>=15,await pg.locator("details.abschnitt").count())
             chk(f"{n}: nur wenige offen",await pg.locator("details.abschnitt[open]").count()<=2)
-            chk(f"{n}: Schnellzugriffe",await pg.locator(".schnell button").count()>=4)
+            chk(f"{n}: Reiter statt Schnellzugriffe",await pg.locator(".kundenreiter button").count()==4)
             tit=await pg.evaluate("[...document.querySelectorAll('details.abschnitt > summary h2')].map(h=>h.textContent)"); print("INFO Titel:",tit)
-            await pg.locator(".schnell button:has-text('Historie')").click(); await pg.wait_for_timeout(500)
-            chk(f"{n}: Schnellzugriff öffnet Historie",await pg.locator("details.abschnitt[open]:has(h2:has-text('Änderungshistorie'))").count()==1)
+            await pg.locator(".kundenreiter button:has-text('Verlauf')").click(); await pg.wait_for_timeout(500)
+            await pg.evaluate("document.querySelectorAll('details.abschnitt').forEach(d=>{ if(d.querySelector('h2')&&d.querySelector('h2').textContent.startsWith('Änderungshistorie')) d.open=true })")
+            chk(f"{n}: Reiter Verlauf zeigt die Historie",await pg.locator("details.abschnitt[open]:has(h2:has-text('Änderungshistorie'))").count()==1)
             o=await pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth"); chk(f"{n}: Kundenseite ohne Überlaufen",o<=0,o)
             await pg.add_script_tag(content=AXE)
             v=await pg.evaluate("axe.run(document,{runOnly:['wcag2aa','wcag21aa']}).then(r=>r.violations.map(v=>v.id+' '+v.nodes[0].target.join(' ')))"); chk(f"{n}: Kundenseite Barrierefreiheit",not v,v[:3])

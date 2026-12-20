@@ -4,6 +4,9 @@ from datetime import date
 from playwright.async_api import async_playwright
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:700])
+async def kgoto(pg,B,kid,k):
+    """Öffnet die Kundenseite im Admin im gewünschten Reiter."""
+    await pg.goto(B+f"/admin#kunde/{kid}"); await pg.evaluate("([a,b])=>sessionStorage.setItem('mk-kundenreiter',JSON.stringify({kid:a,k:b}))",[str(kid),k]); await pg.reload(); await pg.wait_for_timeout(600)
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
 PW=open("/var/tmp/pt/adminpw").read().strip(); sfx=str(int(time.time())+9400)
 a=httpx.Client(base_url=B,headers=H,timeout=90); assert a.post("/api/login",json={"email":"chef@test.de","password":PW}).status_code==200
@@ -44,7 +47,7 @@ async def ui():
             await pg.goto(B+f"/admin#beleg/{an}"); await pg.reload(); await pg.wait_for_timeout(1500)
             chk(f"[{w}] Hinweis Teilzahlung erhalten",await pg.locator("text=Teilzahlung erhalten").count()>=1)
             # Plan: Laufzeit und Preisänderung
-            await pg.goto(B+f"/admin#kunde/{kid}"); await pg.reload(); await pg.wait_for_timeout(2500)
+            await kgoto(pg,B,kid,"abrechnung"); await pg.wait_for_timeout(1500)
             det=pg.locator("details:has(h2:has-text('Wartungsvertrag'))").first
             if await det.count() and not await det.evaluate("d=>d.open"): await det.locator("summary").first.click(); await pg.wait_for_timeout(500)
             await pg.locator("button:has-text('Laufzeit')").first.scroll_into_view_if_needed(); await pg.click("button:has-text('Laufzeit')"); await pg.wait_for_timeout(600)

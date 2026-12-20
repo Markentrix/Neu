@@ -53,10 +53,8 @@ async def main():
             chk(f"{name}: Eingabefelder mindestens 16 px ({len(ges['zoom'])})",not ges["zoom"],"\n  "+"\n  ".join(sicht(ges["zoom"])[:40]))
             chk(f"{name}: nichts hinter Tab-Leiste/Plus-Knopf ({len(ges['verdeckt'])})",not ges["verdeckt"],"\n  "+"\n  ".join(sicht(ges["verdeckt"])[:40]))
             # Blatt nach unten ziehen
-            await pg.goto(B+pfad+"#heute"); await pg.wait_for_selector(".hilfesuche",state="attached",timeout=8000)
-            if await pg.locator(".hilfetoggle").is_visible(): await pg.click(".hilfetoggle")
-            await pg.fill(".hilfesuche input","Leads anlegen" if name=="Vertrieb" else "Urlaub eintragen"); await pg.wait_for_timeout(300)
-            await pg.locator(".hilfesuche input").press("Enter"); await pg.wait_for_selector(".dlg",timeout=4000)
+            await pg.goto(B+pfad+"#heute"); await pg.wait_for_selector(".kopfhilfe",timeout=8000)
+            await pg.click(".kopfhilfe"); await pg.wait_for_selector(".dlg",timeout=4000); await pg.wait_for_timeout(700)
             voll=await pg.evaluate("document.querySelector('.dlg').classList.contains('vollseite')")
             if not voll:
                 b=await pg.locator(".dlg .dlgkopf h2").bounding_box(); cdp=await ctx.new_cdp_session(pg); x=b["x"]+20; y=b["y"]+b["height"]/2
@@ -66,9 +64,7 @@ async def main():
                 await tp("touchEnd",y+150); await pg.wait_for_timeout(500)
                 chk(f"{name}: Blatt nach unten ziehen schließt es",await pg.locator(".dlg").count()==0)
                 # kurzes Ziehen: bleibt offen
-                if await pg.locator(".hilfetoggle").is_visible(): await pg.click(".hilfetoggle")
-                await pg.fill(".hilfesuche input",""); await pg.fill(".hilfesuche input","Leads anlegen" if name=="Vertrieb" else "Urlaub eintragen"); await pg.wait_for_timeout(300)
-                await pg.locator(".hilfesuche input").press("Enter"); await pg.wait_for_selector(".dlg",timeout=4000)
+                await pg.click(".kopfhilfe"); await pg.wait_for_selector(".dlg",timeout=4000); await pg.wait_for_timeout(700)
                 b=await pg.locator(".dlg .dlgkopf h2").bounding_box(); y=b["y"]+b["height"]/2
                 await tp("touchStart",y)
                 for d in range(5,40,10): await tp("touchMove",y+d); await pg.wait_for_timeout(15)
