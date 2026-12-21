@@ -1,9 +1,10 @@
 /* Waldtierheim Celle. Farben: Weiss (Grund), Hellgruen (Flaeche), Waldgruen (Schrift, Knoepfe, Footer), Blattgruen (Aktion). */
-@font-face{font-family:"Bricolage";src:url(/schrift/bricolage-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(/schrift/newsreader-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(/schrift/newsreader-500-kursiv.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
 @font-face{font-family:"Source Sans";src:url(/schrift/sourcesans-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Source Sans";src:url(/schrift/sourcesans-700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--grund:#FFFFFF;--flaeche:#E6EFD6;--pfote:#BBD292;--wald:#143A29;--wald-hell:#1F5239;--blatt:#8CC63F;--neben:#47604F;--neben-hell:#C5D9C6;--fehler:#9C1C1C;
-  --display:"Bricolage","Arial Narrow",sans-serif;--text:"Source Sans","Trebuchet MS",sans-serif;
+:root{--grund:#FFFFFF;--flaeche:#EEF2E8;--pfote:#CBD8B8;--wald:#143A29;--wald-hell:#1F5239;--blatt:#8CC63F;--neben:#47604F;--neben-hell:#C5D9C6;--fehler:#9C1C1C;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;--text:"Source Sans","Trebuchet MS",sans-serif;
   --t-xs:.9375rem;--t-base:1.1875rem;--t-lg:1.5rem;--t-xl:clamp(2rem,5vw,3.75rem);--t-hero:min(11vw,9.7rem);
   --rand:clamp(1rem,3.4vw,3rem);--abschnitt:clamp(4.5rem,11vw,10rem);--breit:84rem;
   --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);}
@@ -19,9 +20,9 @@ button,[role=button]{-webkit-user-select:none;user-select:none;font:inherit;colo
 input,select,textarea{font:inherit;font-size:max(16px,1rem);color:inherit}
 :focus-visible{outline:3px solid var(--wald);outline-offset:3px}
 .dunkel :focus-visible,.fuss :focus-visible{outline-color:var(--blatt)}
-h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.98;letter-spacing:-.03em;margin:0;text-wrap:balance;hyphens:auto}
+h1,h2,h3{font-family:var(--display);font-weight:500;line-height:.98;letter-spacing:-.015em;margin:0;text-wrap:balance;hyphens:auto}
 h2{font-size:var(--t-xl)}
-h3{font-size:var(--t-lg);line-height:1.1;letter-spacing:-.02em}
+h3{font-size:var(--t-lg);line-height:1.1;letter-spacing:-.01em}
 p{margin:0 0 1em}
 .nur-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sprung{position:absolute;left:var(--rand);top:-4rem;background:var(--wald);color:var(--flaeche);padding:.75rem 1rem;z-index:50}
@@ -35,7 +36,7 @@ p{margin:0 0 1em}
 .statement{font-size:clamp(1.25rem,2.4vw,2rem);line-height:1.3;max-width:34ch;margin:0}
 .kopf{position:sticky;top:0;z-index:20;background:var(--grund)}
 .kopf-innen{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.25rem}
-.marke{font-family:var(--display);font-weight:800;font-size:1.2rem;line-height:1;letter-spacing:-.02em;text-decoration:none;display:flex;flex-direction:column;gap:.15rem;padding-block:.5rem}
+.marke{font-family:var(--display);font-weight:500;font-size:1.2rem;line-height:1;letter-spacing:-.01em;text-decoration:none;display:flex;flex-direction:column;gap:.15rem;padding-block:.5rem}
 .marke small{font:400 .75rem/1 var(--text);letter-spacing:0}
 .marke small b{font-weight:700}
 .nav{display:flex;align-items:center;gap:clamp(.75rem,2vw,2rem)}
@@ -59,7 +60,7 @@ p{margin:0 0 1em}
 .nav-zu{position:absolute;top:.75rem;right:var(--rand)}}
 @media (min-width:60.01rem){.nav-zu{display:none}}
 .hero{padding-block:clamp(1rem,3vw,2.5rem) clamp(3rem,7vw,6rem)}
-.hero h1{font-size:var(--t-hero);line-height:.88;letter-spacing:-.045em;text-wrap:initial;hyphens:none}
+.hero h1{font-size:var(--t-hero);line-height:.88;letter-spacing:-.02em;text-wrap:initial;hyphens:none}
 .hero h1 span{display:block;white-space:nowrap}
 .hero-text{align-self:end;padding-bottom:1rem}
 .hero-text .statement{margin-bottom:2rem}
@@ -81,9 +82,9 @@ p{margin:0 0 1em}
 @keyframes decke{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 .schild{display:flex;flex-direction:column;background:var(--flaeche);text-decoration:none;min-width:0}
 .schild-text{padding:1rem 1.1rem 1.2rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem 1rem;align-items:end}
-.schild-name{font-family:var(--display);font-weight:800;font-size:var(--t-lg);line-height:1.05;letter-spacing:-.02em;grid-column:1/-1;hyphens:auto}
+.schild-name{font-family:var(--display);font-weight:500;font-size:var(--t-lg);line-height:1.05;letter-spacing:-.01em;grid-column:1/-1;hyphens:auto}
 .schild-daten{font-size:var(--t-xs);line-height:1.4;margin:0}
-.tage{font-family:var(--display);font-weight:800;font-size:2.25rem;line-height:.9;letter-spacing:-.03em;text-align:right;white-space:nowrap}
+.tage{font-family:var(--display);font-weight:500;font-size:2.25rem;line-height:.9;letter-spacing:-.015em;text-align:right;white-space:nowrap}
 .tage small{display:block;font:400 var(--t-xs)/1.3 var(--text);letter-spacing:0}
 .schilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15.5rem),1fr));gap:clamp(.75rem,1.6vw,1.5rem)}
 .schild-daten{align-self:end}
@@ -103,7 +104,7 @@ p{margin:0 0 1em}
 .woche caption{text-align:left;padding-bottom:1rem}
 .woche th,.woche td{text-align:left;padding:.7rem .75rem .7rem 0;vertical-align:baseline;font-weight:400}
 .woche thead th{font-size:var(--t-xs);color:var(--neben-hell)}
-.woche tbody th{font-family:var(--display);font-weight:800;font-size:var(--t-lg);letter-spacing:-.02em;width:34%}
+.woche tbody th{font-family:var(--display);font-weight:500;font-size:var(--t-lg);letter-spacing:-.01em;width:34%}
 .woche td{font-size:1.25rem}
 @media (max-width:30rem){.woche tbody th{font-size:1.05rem;width:auto}
 .woche td{font-size:.95rem}
@@ -115,7 +116,7 @@ p{margin:0 0 1em}
 .woche td.jetzt{font-weight:700;color:var(--blatt)}
 .anfahrt{display:flex;flex-direction:column;gap:1.5rem}
 .anfahrt address{font-style:normal;font-size:var(--t-lg);line-height:1.3}
-.anfahrt .tel{display:inline-flex;align-items:center;min-height:2.75rem;font-family:var(--display);font-size:var(--t-xl);font-weight:800;letter-spacing:-.03em;line-height:1;text-decoration:none;white-space:nowrap}
+.anfahrt .tel{display:inline-flex;align-items:center;min-height:2.75rem;font-family:var(--display);font-size:var(--t-xl);font-weight:500;letter-spacing:-.015em;line-height:1;text-decoration:none;white-space:nowrap}
 @media (max-width:60rem){.besuch{grid-template-columns:minmax(0,1fr)}}
 .hilfe{background:var(--flaeche)}
 .hilfe .neben{color:var(--wald)}
@@ -142,7 +143,7 @@ li:nth-child(odd)>.zeile{background:var(--flaeche)}
 .fragen details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
 .fragen details>div{padding:0 1.25rem 1.25rem;max-width:68ch}
 .seitenkopf{padding-block:clamp(1.5rem,4vw,3.5rem) clamp(1.5rem,3vw,2.5rem)}
-.seitenkopf h1{font-size:clamp(2.25rem,7vw,6rem);letter-spacing:-.04em;line-height:.92}
+.seitenkopf h1{font-size:clamp(2.25rem,7vw,6rem);letter-spacing:-.02em;line-height:.92}
 .seitenkopf .statement{margin-top:1.5rem;max-width:46ch}
 .pfad{font-size:var(--t-xs);margin:0 0 1.25rem;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .6rem}
 .pfad li+li::before{content:"/";margin-right:.6rem;color:var(--neben)}
@@ -162,7 +163,7 @@ li:nth-child(odd)>.zeile{background:var(--flaeche)}
 button.steck-haupt,.galerie button{cursor:zoom-in}
 .tage-zahl{display:block;min-height:.9em}
 .steck-haupt img{width:100%;max-height:78svh;object-fit:contain}
-.steck h1{font-size:clamp(2.25rem,6vw,5rem);letter-spacing:-.04em;line-height:.92}
+.steck h1{font-size:clamp(2.25rem,6vw,5rem);letter-spacing:-.02em;line-height:.92}
 .steck-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;align-items:start;margin-bottom:2rem}
 .steck-kopf .tage{font-size:clamp(3rem,6vw,5rem)}
 .daten{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem 1.5rem;margin:0 0 2rem;padding:1.1rem 1.25rem;background:var(--flaeche)}
@@ -178,7 +179,7 @@ button.steck-haupt,.galerie button{cursor:zoom-in}
 .personen li{background:var(--flaeche);display:flex;flex-direction:column}
 .personen img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top}
 .personen div{padding:1rem 1.1rem 1.2rem}
-.personen h2{font-size:var(--t-lg);line-height:1.1;letter-spacing:-.02em;margin-bottom:.25rem}
+.personen h2{font-size:var(--t-lg);line-height:1.1;letter-spacing:-.01em;margin-bottom:.25rem}
 .personen p{margin:0}
 .personen a{overflow-wrap:anywhere;font-size:var(--t-xs)}
 .anfrage{background:var(--flaeche);color:var(--wald)}
@@ -203,7 +204,7 @@ button.steck-haupt,.galerie button{cursor:zoom-in}
 .zwei-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
 @media (max-width:40rem){.zwei-felder{grid-template-columns:minmax(0,1fr)}}
 .fuss{background:var(--wald);color:var(--flaeche);padding-block:clamp(3rem,7vw,6rem) 2rem}
-.fuss-name{font-family:var(--display);font-weight:800;font-size:var(--t-hero);line-height:.85;letter-spacing:-.05em;margin:0 0 clamp(2rem,5vw,4rem);white-space:nowrap}
+.fuss-name{font-family:var(--display);font-weight:500;font-size:var(--t-hero);line-height:.85;letter-spacing:-.02em;margin:0 0 clamp(2rem,5vw,4rem);white-space:nowrap}
 .fuss-raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem clamp(1.5rem,4vw,4rem)}
 .fuss h2{font:700 var(--t-xs)/1.3 var(--text);letter-spacing:0;color:var(--neben-hell);margin-bottom:.6rem}
 .fuss address{font-style:normal}
@@ -309,9 +310,9 @@ body{background:#fff}}
 .spendenbox :focus-visible{outline-color:var(--blatt)}
 @media (max-width:60rem){.geschichte-raster,.spenden-raster{grid-template-columns:minmax(0,1fr)}}
 .zeiten{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.7rem 2rem;margin:0;font-size:1.25rem;align-items:baseline}
-.zeiten dt{font-family:var(--display);font-weight:800;letter-spacing:-.02em}
+.zeiten dt{font-family:var(--display);font-weight:500;letter-spacing:-.01em}
 .zeiten dd{margin:0}
-.iban{font:800 clamp(.9rem,4.4vw,1.6rem)/1.2 var(--display);letter-spacing:0;white-space:nowrap;margin:0 0 .75rem}
+.iban{font:500 clamp(.9rem,4.4vw,1.6rem)/1.2 var(--display);letter-spacing:0;white-space:nowrap;margin:0 0 .75rem}
 .hilfe .reiter a{background:var(--grund)}
 .kachel-text .tage{min-width:max-content}
 @media (max-width:60rem){.mosaik{grid-auto-rows:auto}
@@ -356,7 +357,7 @@ body{background:#fff}}
 .wand li:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
 .wand a{position:relative;isolation:isolate;display:block;width:100%;height:100%;overflow:hidden;background:var(--wald);color:var(--flaeche);text-decoration:none}
 .wand img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.wand span{position:absolute;inset:auto 0 0 0;padding:2.5rem .9rem .8rem;font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;line-height:1.05;background:linear-gradient(to top,rgba(10,10,16,.7),rgba(10,10,16,0))}
+.wand span{position:absolute;inset:auto 0 0 0;padding:2.5rem .9rem .8rem;font-family:var(--display);font-weight:500;font-size:1.25rem;letter-spacing:-.01em;line-height:1.05;background:linear-gradient(to top,rgba(10,10,16,.7),rgba(10,10,16,0))}
 .spendenfoto{margin-bottom:1.75rem}
 .spendenfoto img{width:100%;aspect-ratio:16/9;object-fit:cover}
 .besuch-drei{grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,4fr);gap:clamp(1.5rem,3.5vw,3.5rem)}
@@ -408,7 +409,7 @@ body{background:#fff}}
 .steck-oben .steck-haupt{height:100%}
 .steck-oben .steck-haupt img{width:100%;height:100%;max-height:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%}
 .steck-info{background:var(--flaeche);padding:clamp(1.25rem,3vw,2.5rem);display:flex;flex-direction:column;gap:1.25rem;min-width:0}
-.steck-info h1{font-size:clamp(2.25rem,5vw,4.25rem);letter-spacing:-.04em;line-height:.92}
+.steck-info h1{font-size:clamp(2.25rem,5vw,4.25rem);letter-spacing:-.02em;line-height:.92}
 .steck-info .tage{text-align:left;font-size:clamp(3rem,6vw,5rem)}
 .steck-info .daten{background:var(--grund);margin:0}
 .steck-info p{margin:0}
@@ -442,3 +443,67 @@ body{background:#fff}}
 .wahl label:has(input:checked)::before{background:var(--wald);box-shadow:inset 0 0 0 2px var(--wald),inset 0 0 0 .35rem var(--grund)}
 .wahl label:has(input:focus-visible){outline:3px solid var(--wald);outline-offset:3px}
 @media (max-width:40rem){.lesen h3{font-size:1.125rem;letter-spacing:-.01em}}
+
+/* Feinschliff: eleganter und ruhiger */
+body{line-height:1.6}
+h1,h2,h3{line-height:1.06}
+h2{font-size:clamp(2rem,4.4vw,3.5rem)}
+.hero h1{line-height:1}
+.hero.buehne h1{font-size:min(11.5vw,6.75rem)}
+.seitenkopf h1,.steck-info h1{line-height:1}
+.fuss-name{line-height:1;font-size:min(11.5vw,9rem)}
+.marke{font-size:1.4rem}
+.statement{font-family:var(--display);font-weight:500;font-size:clamp(1.35rem,2.5vw,2.1rem);line-height:1.28;letter-spacing:-.005em}
+.geschichte blockquote.statement{font-style:italic;font-weight:500;font-size:clamp(1.5rem,2.8vw,2.4rem);max-width:26ch}
+.tage{line-height:1}
+.tage small{margin-top:.15rem}
+.schild-name{line-height:1.08}
+.kachel .schild-name{font-size:1.6rem}
+.zeile h3{font-size:1.6rem;line-height:1.12}
+.fragen summary{font-family:var(--display);font-weight:500;font-size:1.4rem;line-height:1.2}
+.fragen summary::after{border-right-width:2px;border-bottom-width:2px;width:.6rem;height:.6rem}
+.iban{font-family:var(--text);font-weight:700;letter-spacing:.02em}
+.spendenbox h3,.wand span,.zeiten dt{font-weight:500}
+.wand span{font-size:1.4rem}
+.wand-klein span{font-size:1.1rem}
+/* Knoepfe: Waldgruen als Hauptaktion, Kontur als zweite */
+.knopf{background:var(--wald);color:var(--grund);padding:.85rem 1.7rem;letter-spacing:.01em;transition:transform .16s var(--ease-out),background-color .2s ease,color .2s ease}
+.knopf-still{background:transparent;color:var(--wald);box-shadow:inset 0 0 0 1.5px var(--wald)}
+.buehne .knopf{background:var(--grund);color:var(--wald)}
+.nav .knopf{padding:.5rem 1.15rem}
+@media (hover:hover) and (pointer:fine){
+  .knopf:hover{background:var(--wald-hell)}
+  .knopf-still:hover{background:var(--wald);color:var(--grund)}
+  .buehne .knopf:hover{background:var(--flaeche)}
+}
+.kopier{background:var(--wald);color:var(--grund)}
+.spendenbox .kopier{background:transparent;color:var(--wald);box-shadow:inset 0 0 0 1.5px var(--wald)}
+.reiter a,.reiter button{background:transparent;box-shadow:inset 0 0 0 1.5px var(--neben-hell);font-weight:400;padding:.4rem 1.1rem}
+.reiter [aria-current],.reiter [aria-pressed=true]{background:var(--wald);color:var(--grund);box-shadow:none;font-weight:700}
+.hilfe .reiter a{background:var(--grund);box-shadow:none}
+.merk{background:var(--grund)}
+/* Mehr Ruhe und Luft */
+.abschnitt{padding-block:clamp(4.5rem,10vw,9rem)}
+.kopfzeile{margin-bottom:clamp(1.75rem,3.5vw,3.5rem)}
+.kachel::after{background:linear-gradient(to top,rgba(10,14,12,.66),rgba(10,14,12,0) 50%)}
+.buehne::after{background:linear-gradient(to top,rgba(10,14,12,.74) 0%,rgba(10,14,12,.34) 40%,rgba(10,14,12,0) 68%),linear-gradient(to right,rgba(10,14,12,.4),rgba(10,14,12,0) 58%)}
+.nav a{font-weight:400}
+.nav a[aria-current]{font-weight:700;text-decoration-thickness:.1em}
+.nav .knopf{font-weight:700}
+.fuss{padding-block:clamp(3rem,7vw,6rem) 2rem}
+@media (max-width:60rem){.nav a{font-size:1.75rem}}
+@media (max-width:48rem){
+  .abschnitt{padding-block:3.5rem}
+  .aktionsleiste{background:var(--grund);box-shadow:0 -1px 0 var(--neben-hell)}
+  .aktionsleiste a{color:var(--wald)}
+  .aktionsleiste a:last-child{background:var(--wald);color:var(--grund)}
+  .hero.buehne::after{background:linear-gradient(to top,rgba(10,14,12,.84) 0%,rgba(10,14,12,.58) 45%,rgba(10,14,12,0) 78%)}
+  .kachel .schild-name{font-size:1.35rem}
+  .zeile h3{font-size:1.3rem}
+  .fragen summary{font-size:1.25rem}
+}
+@media (max-width:30rem){.schilder .kachel .schild-name,.schilder .kachel:nth-child(1) .schild-name{font-size:1.25rem}}
+.steck-info h1{font-size:clamp(2rem,3.7vw,3.4rem);hyphens:auto}
+.anfrage h2{font-size:clamp(1.75rem,3vw,2.6rem)}
+.paare .kachel .schild-name,.paare .kachel:nth-child(1) .schild-name{font-size:clamp(1.6rem,3.4vw,2.75rem)}
+@media (max-width:48rem){.paare .kachel .schild-name,.paare .kachel:nth-child(1) .schild-name{font-size:1.5rem}}

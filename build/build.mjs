@@ -100,7 +100,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 ${noindex ? '' : `<meta property="og:url" content="${canon}">`}
-<link rel="preload" href="/schrift/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/schrift/newsreader-500.woff2" as="font" type="font/woff2" crossorigin>
 ${hero ? `<link rel="preload" as="image" href="/bilder/${hero}-l.webp" imagesrcset="/bilder/${hero}-s.webp ${bilder[hero].sw}w, /bilder/${hero}-l.webp ${bilder[hero].w}w${heroXl && bilder[hero].xw ? `, /bilder/${hero}-xl.webp ${bilder[hero].xw}w` : ''}" imagesizes="${heroXl ? '100vw' : '(max-width: 60rem) 92vw, 46vw'}" fetchpriority="high">` : ''}
 <link rel="stylesheet" href="/css/stil.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

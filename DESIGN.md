@@ -1,6 +1,6 @@
 # DESIGN.md · Waldtierheim Celle (Verein aktiver Tierfreunde e.V.)
 
-Relaunch von tierfreunde-celle.de. Stand 20.11.2026. Dieses Dokument beschreibt den Endstand, nicht den Weg dorthin.
+Relaunch von tierfreunde-celle.de. Stand 21.12.2026. Dieses Dokument beschreibt den Endstand, nicht den Weg dorthin.
 
 ## Ziel
 1. Tiere vermitteln und Emotionen erzeugen.
@@ -17,19 +17,20 @@ Signatur: Wartetage als große Zahl (Bruce: über 1.600 Tage).
 | Name | Variable | Hex | Rolle |
 |---|---|---|---|
 | Weiß | `--grund` | #FFFFFF | Seitengrund |
-| Hellgrün | `--flaeche` | #E6EFD6 | Flächen: Geschichte, Spenden, Fragen, Formular, Schilder |
+| Hellgrün | `--flaeche` | #EEF2E8 | Flächen: Geschichte, Spenden, Fragen, Formular, Schilder |
 | Waldgrün | `--wald` | #143A29 | Schrift, dunkle Knöpfe, Footer, Handy-Leiste |
-| Blattgrün | `--blatt` | #8CC63F | Hauptknöpfe (mit waldgrüner Schrift) |
-| Pfotengrün | `--pfote` | #BBD292 | nur Pfotenabdrücke |
+| Blattgrün | `--blatt` | #8CC63F | nur noch kleiner Akzent: Wellensittich |
+| Pfotengrün | `--pfote` | #CBD8B8 | nur Pfotenabdrücke |
 
 Nebentext: #47604F auf hell, #C5D9C6 auf dunkel. Fehlerfarbe im Formular: #9C1C1C.
 Kontraste: Waldgrün auf Weiß 12,6:1, auf Hellgrün rund 10:1, auf Blattgrün rund 6:1.
 Regeln: Blattgrün nie als Schrift oder dünne Linie auf Weiß (zu schwach). Aktiver Menüpunkt und „geöffnet“-Punkt sind waldgrün. Verläufe nur als neutral dunkler Schleier unter Schrift auf Fotos.
 Abweichung vom Logo: Das Logo ist nachtblau mit grünem „aktiver“. Die Website ist auf Wunsch grün. Mit dem Verein klären.
 
-## Schriften (lokal, 3 Schnitte)
-- Display: Bricolage Grotesque 800, für Überschriften, Namen und Wartetage.
+## Schriften (lokal, 4 Schnitte)
+- Display: Newsreader 500 (Serife, aufrecht und kursiv), für Überschriften, Namen, Wartetage, Einleitungssätze und Zitate. Wirkt ruhiger und hochwertiger als die frühere fette Grotesk.
 - Text: Source Sans 3 400/700, Zahlen mit tabular-nums.
+- Vier Schnitte insgesamt, alle lokal.
 
 ## Bausteine
 - **Foto-Kachel** (`.kachel`): Bild füllt die Fläche, Name und Wartetage stehen auf dem Bild. Gleich auf Startseite (Mosaik, „Alle Hunde/Katzen“) und in allen Tierlisten.
@@ -38,7 +39,7 @@ Abweichung vom Logo: Das Logo ist nachtblau mit grünem „aktiver“. Die Websi
 - **Kopfbild** (`.seitenbild`): breites Foto unter der Seitenüberschrift (Spenden, Verein).
 - **Zeilenliste** (`.zeile`): Datum, Titel, Anriss, kleines Bild (Aktuelles, Feste, Grüße).
 - **Schild** (`.schild`): helle Karte „Das ist Cora“ im Hero.
-- Knöpfe eckig. Keine Schatten, keine Rahmenlinien.
+- Knöpfe eckig. Hauptaktion waldgrün mit weißer Schrift, zweite Aktion als Kontur. Auf Fotos ist der Knopf weiß. Keine Schatten.
 
 ## Startseite (Reihenfolge)
 Hero mit Cora → Tiere, die am längsten warten (Mosaik, Hunde/Katzen) → Ernie und Bert → Happy End (Fotowand) → Spenden → Besuch → fünf Fragen → Footer. 21 Fotos.
