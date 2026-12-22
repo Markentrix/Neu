@@ -39,7 +39,7 @@ def process(media_dir, out_dir, cache_dir):
             continue
         src = os.path.join(media_dir, name)
         st = os.stat(src)
-        key = hashlib.sha1(f"{name}|{st.st_size}|{st.st_mtime_ns}|{has_avif}|{SETTINGS}".encode()).hexdigest()[:12]
+        key = hashlib.sha1(open(src, "rb").read() + f"|{name}|{has_avif}|{SETTINGS}".encode()).hexdigest()[:12]  # Inhalt statt Dateidatum: gleiche Namen nach jedem Checkout
         slug = _safe(name)
         meta_path = os.path.join(cache_dir, f"{slug}-{key}.json")
         if os.path.exists(meta_path):

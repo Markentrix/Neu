@@ -1,15 +1,11 @@
 {
   "items": [
     {
-      "title": "Scheinwerfer aufbereitet",
-      "sub": "Ford Ka, gleicher Tag: ein Scheinwerfer unbehandelt, der andere aufbereitet",
-      "tags": [
-        "Unbehandelt",
-        "Aufbereitet"
-      ],
-      "before": "scheinwerfer-vorher-ford.jpg",
-      "after": "scheinwerfer-nachher-ford.jpg",
-      "alt": "Scheinwerfer eines blauen Ford Ka"
+      "title": "Bremssattel aufbereitet",
+      "sub": "BMW M: Bremsstaub und Schmutz entfernt, der Sattel glänzt wieder",
+      "before": "bremssattel-bmw-m-vorher.jpg",
+      "after": "bremssattel-bmw-m-nachher.jpg",
+      "alt": "Blauer M-Bremssattel eines BMW"
     },
     {
       "title": "Innenraum BMW X3",

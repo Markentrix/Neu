@@ -861,10 +861,10 @@ test("Rabattcode in der Terminanfrage: Rabatt auf den Richtpreis, Anzahlung dana
   await expect(page.locator('[data-sum="rabatt"]')).toHaveText("−32,90 €");
   await expect(page.locator('[data-sum="nachrabatt"]')).toHaveText("ab 296,10 €");
   await expect(page.locator('[data-sum="anzahlung"]')).toContainText("44,42 € per PayPal");
-  await page.fill("#t-date1", nextWorkday(6 + dayShift(info)));
+  await page.fill("#t-date1", nextWorkday(11 + dayShift(info)));  // eigener Tag, damit kein anderer Test dieselbe Zeit bucht
   await page.locator("#t-date1").dispatchEvent("change");
   await expect(page.locator("#t-slots-msg")).toContainText("frei");
-  await page.locator('#t-slots label:has(input[value="09:00"])').click();
+  await page.locator("#t-slots label:has(input:not([disabled]))").first().click();
   await page.locator("[data-wz-next]").click();
   await page.fill("#t-name", "E2E Rabatt");
   await page.fill("#t-phone", "0172 5555555");

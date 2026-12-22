@@ -1,100 +1,113 @@
 {
-  "slug": "lackpolitur-celle",
-  "order": 2,
-  "short": "Lackpolitur",
-  "teaser": "Mehrstufige Lackkorrektur gegen Waschspuren, Hologramme und matten Lack.",
-  "seoTitle": "Lackpolitur Celle: Hologramme & Swirls weg | ElbDetail",
-  "description": "Lackpolitur in Celle: mehrstufige Lackkorrektur gegen Waschspuren, Hologramme und Oxidation. Im Paket Excellence ab {ab:excellence} €. Koch-Chemie geschult.",
-  "h1": "Lackpolitur in Celle: *Tiefenglanz statt Waschspuren.*",
-  "lead": "Mehrstufige Maschinenpolitur gegen Swirls, Hologramme, Oxidation und matte Stellen. **Der Lack bekommt seine Tiefe zurück, mit so wenig Abtrag wie nötig.**",
-  "facts": [
-    {
-      "value": "ab {ab:excellence} €",
-      "label": "im Paket Excellence"
-    },
-    {
-      "value": "ca. 8–12 Std.",
-      "label": "Arbeitszeit bei Excellence"
-    },
-    {
-      "value": "Mehrstufig",
-      "label": "Schleif- & Finishpolitur"
-    }
-  ],
-  "package": "excellence",
-  "intro": "Jede Waschstraße, jeder trockene Lappen und jeder Winter hinterlassen Spuren im Klarlack: feine Kratzer, die in der Sonne als Spinnennetz sichtbar werden, Hologramme von schlecht ausgeführten Polituren, matte, oxidierte Flächen. Eine professionelle Lackpolitur reduziert diese Defekte kontrolliert und bringt Glanz und Farbtiefe zurück. Wie weit sich der Lack korrigieren lässt, hängt von seinem Zustand ab. Tiefe Kratzer bis in die Grundierung lassen sich durch Polieren nicht entfernen.\n\nWir arbeiten mehrstufig: Zuerst wird der Lack gewaschen, dekontaminiert und geknetet, dann die Lackstärke gemessen. Erst danach entscheiden wir, wie viel Abtrag nötig und sicher ist. Nach der Schleifpolitur folgt eine Finishpolitur für maximalen Glanz. Auf Wunsch versiegeln wir den Lack anschließend, die Versiegelung ist separat buchbar.\n",
-  "includes": [
-    "Handwäsche und chemische Dekontamination",
-    "Lackreinigungsknete gegen Rauigkeit",
-    "Lackschichtdickenmessung vor der Politur",
-    "Abkleben empfindlicher Kanten und Kunststoffe",
-    "Einstufige Glanzpolitur oder mehrstufige Lackkorrektur, je nach Zustand",
-    "Finishpolitur für Tiefenglanz",
-    "Kontrolle unter Tageslicht und Punktlicht",
-    "Optional: Lack- oder Keramikversiegelung (separat buchbar)"
-  ],
-  "steps": [
-    {
-      "title": "Analyse",
-      "text": "Wäsche, Dekontamination, Messung der Lackstärke und Beurteilung der Defekte unter Punktlicht."
-    },
-    {
-      "title": "Schleifpolitur",
-      "text": "Mit abgestimmten Pad-Politur-Kombinationen werden korrigierbare Kratzer und Hologramme kontrolliert reduziert."
-    },
-    {
-      "title": "Finishpolitur",
-      "text": "Feine Politur für maximalen Glanz und ein möglichst hologrammfreies Lackbild."
-    },
-    {
-      "title": "Schutz nach Wunsch",
-      "text": "Auf Wunsch versiegeln wir den polierten Lack, klassisch oder mit C² CarCeramic. Beides buchen Sie separat dazu."
-    }
-  ],
-  "faq": [
-    {
-      "q": "Welche Kratzer lassen sich wegpolieren?",
-      "a": "Alles, was im Klarlack liegt: Waschstraßenkratzer, Swirls, Hologramme, leichte Oxidation und flache Kratzer, bei denen der Fingernagel nicht hängen bleibt. Tiefe Kratzer bis in die Farbschicht oder Grundierung lassen sich nur kaschieren, nicht entfernen."
-    },
-    {
-      "q": "Ist eine Politur schädlich für den Lack?",
-      "a": "Fachgerecht ausgeführt nicht. Wir messen vorher die Lackstärke und tragen nur so viel ab, wie für das Ergebnis nötig ist. Schäden entstehen durch zu aggressive Polituren ohne Messung, nicht durch Politur an sich."
-    },
-    {
-      "q": "Wie lange hält das Ergebnis?",
-      "a": "Was einmal auspoliert ist, kommt nicht von selbst zurück. Wie lange der Lack so schön bleibt, hängt von der Pflege danach ab: Handwäsche statt Waschstraße und eine anschließende Versiegelung verlängern das Ergebnis deutlich."
-    },
-    {
-      "q": "Was kostet eine Lackpolitur in Celle?",
-      "a": "Im Paket Signature ist eine einstufige Glanzpolitur ab {ab:signature} € enthalten, im Paket Excellence die mehrstufige Lackkorrektur ab {ab:excellence} €, jeweils mit kompletter Innen- und Außenaufbereitung und als Ab-Preis für einen Kleinwagen. Eine Versiegelung buchen Sie separat dazu. Eine Politur als Einzelleistung oder nur einzelner Teile, zum Beispiel der Motorhaube, bieten wir nach Besichtigung an."
-    }
-  ],
-  "related": [
-    "keramikversiegelung-celle",
-    "lackversiegelung-celle",
-    "aussenaufbereitung-celle"
-  ],
-  "image": {
-    "file": "lack-waschkratzer-vorher.jpg",
-    "alt": "Feine Waschkratzer und Hologramme im Streiflicht auf einer blaugrauen Autotür",
-    "caption": "Typischer Ausgangszustand: Waschkratzer und Hologramme, sichtbar im Streiflicht. Genau das entfernt die mehrstufige Politur."
+ "slug": "lackpolitur-celle",
+ "order": 2,
+ "short": "Lackpolitur",
+ "teaser": "Mehrstufige Lackkorrektur gegen Waschspuren, Hologramme und matten Lack.",
+ "seoTitle": "Lackpolitur Celle: Hologramme & Swirls weg | ElbDetail",
+ "description": "Lackpolitur in Celle: mehrstufige Lackkorrektur gegen Waschspuren, Hologramme und Oxidation. Im Paket Excellence ab {ab:excellence} €. Koch-Chemie geschult.",
+ "h1": "Lackpolitur in Celle: *Tiefenglanz statt Waschspuren.*",
+ "lead": "Mehrstufige Maschinenpolitur gegen Swirls, Hologramme, Oxidation und matte Stellen. **Der Lack bekommt seine Tiefe zurück, mit so wenig Abtrag wie nötig.**",
+ "facts": [
+  {
+   "value": "ab {ab:excellence} €",
+   "label": "im Paket Excellence"
   },
-  "photos": [
-    {
-      "file": "werkstatt-audi-rs3-front.jpg",
-      "alt": "Front eines Audi RS 3, im Lack spiegelt sich das Wabenlicht",
-      "caption": "So soll es aussehen: klare Spiegelung im Lack"
-    },
-    {
-      "file": "werkstatt-audi-q3-front.jpg",
-      "alt": "Front eines grauen Audi Q3 mit glänzender Motorhaube",
-      "caption": "Audi Q3 im Hallenlicht"
-    },
-    {
-      "file": "lack-waschkratzer-tuer-vorher.jpg",
-      "alt": "Waschkratzer im Lack einer dunkelgrauen Tür",
-      "caption": "Noch ein typischer Fall: Waschkratzer auf dunklem Lack"
-    }
-  ],
-  "heroImage": "werkstatt-audi-rs3-front.jpg"
+  {
+   "value": "ca. 8–12 Std.",
+   "label": "Arbeitszeit bei Excellence"
+  },
+  {
+   "value": "Mehrstufig",
+   "label": "Schleif- & Finishpolitur"
+  }
+ ],
+ "package": "excellence",
+ "intro": "Jede Waschstraße, jeder trockene Lappen und jeder Winter hinterlassen Spuren im Klarlack: feine Kratzer, die in der Sonne als Spinnennetz sichtbar werden, Hologramme von schlecht ausgeführten Polituren, matte, oxidierte Flächen. Eine professionelle Lackpolitur reduziert diese Defekte kontrolliert und bringt Glanz und Farbtiefe zurück. Wie weit sich der Lack korrigieren lässt, hängt von seinem Zustand ab. Tiefe Kratzer bis in die Grundierung lassen sich durch Polieren nicht entfernen.\n\nWir arbeiten mehrstufig: Zuerst wird der Lack gewaschen, dekontaminiert und geknetet, dann die Lackstärke gemessen. Erst danach entscheiden wir, wie viel Abtrag nötig und sicher ist. Nach der Schleifpolitur folgt eine Finishpolitur für maximalen Glanz. Auf Wunsch versiegeln wir den Lack anschließend, die Versiegelung ist separat buchbar.\n",
+ "includes": [
+  "Handwäsche und chemische Dekontamination",
+  "Lackreinigungsknete gegen Rauigkeit",
+  "Lackschichtdickenmessung vor der Politur",
+  "Abkleben empfindlicher Kanten und Kunststoffe",
+  "Einstufige Glanzpolitur oder mehrstufige Lackkorrektur, je nach Zustand",
+  "Finishpolitur für Tiefenglanz",
+  "Kontrolle unter Tageslicht und Punktlicht",
+  "Optional: Lack- oder Keramikversiegelung (separat buchbar)"
+ ],
+ "steps": [
+  {
+   "title": "Analyse",
+   "text": "Wäsche, Dekontamination, Messung der Lackstärke und Beurteilung der Defekte unter Punktlicht."
+  },
+  {
+   "title": "Schleifpolitur",
+   "text": "Mit abgestimmten Pad-Politur-Kombinationen werden korrigierbare Kratzer und Hologramme kontrolliert reduziert."
+  },
+  {
+   "title": "Finishpolitur",
+   "text": "Feine Politur für maximalen Glanz und ein möglichst hologrammfreies Lackbild."
+  },
+  {
+   "title": "Schutz nach Wunsch",
+   "text": "Auf Wunsch versiegeln wir den polierten Lack, klassisch oder mit C² CarCeramic. Beides buchen Sie separat dazu."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Welche Kratzer lassen sich wegpolieren?",
+   "a": "Alles, was im Klarlack liegt: Waschstraßenkratzer, Swirls, Hologramme, leichte Oxidation und flache Kratzer, bei denen der Fingernagel nicht hängen bleibt. Tiefe Kratzer bis in die Farbschicht oder Grundierung lassen sich nur kaschieren, nicht entfernen."
+  },
+  {
+   "q": "Ist eine Politur schädlich für den Lack?",
+   "a": "Fachgerecht ausgeführt nicht. Wir messen vorher die Lackstärke und tragen nur so viel ab, wie für das Ergebnis nötig ist. Schäden entstehen durch zu aggressive Polituren ohne Messung, nicht durch Politur an sich."
+  },
+  {
+   "q": "Wie lange hält das Ergebnis?",
+   "a": "Was einmal auspoliert ist, kommt nicht von selbst zurück. Wie lange der Lack so schön bleibt, hängt von der Pflege danach ab: Handwäsche statt Waschstraße und eine anschließende Versiegelung verlängern das Ergebnis deutlich."
+  },
+  {
+   "q": "Was kostet eine Lackpolitur in Celle?",
+   "a": "Im Paket Signature ist eine einstufige Glanzpolitur ab {ab:signature} € enthalten, im Paket Excellence die mehrstufige Lackkorrektur ab {ab:excellence} €, jeweils mit kompletter Innen- und Außenaufbereitung und als Ab-Preis für einen Kleinwagen. Eine Versiegelung buchen Sie separat dazu. Eine Politur als Einzelleistung oder nur einzelner Teile, zum Beispiel der Motorhaube, bieten wir nach Besichtigung an."
+  }
+ ],
+ "related": [
+  "keramikversiegelung-celle",
+  "lackversiegelung-celle",
+  "aussenaufbereitung-celle"
+ ],
+ "image": {
+  "file": "lack-waschkratzer-vorher.jpg",
+  "alt": "Feine Waschkratzer und Hologramme im Streiflicht auf einer blaugrauen Autotür",
+  "caption": "Typischer Ausgangszustand: Waschkratzer und Hologramme, sichtbar im Streiflicht. Genau das entfernt die mehrstufige Politur."
+ },
+ "photos": [
+  {
+   "file": "werkstatt-audi-rs3-front.jpg",
+   "alt": "Front eines Audi RS 3, im Lack spiegelt sich das Wabenlicht",
+   "caption": "So soll es aussehen: klare Spiegelung im Lack"
+  },
+  {
+   "file": "werkstatt-audi-q3-front.jpg",
+   "alt": "Front eines grauen Audi Q3 mit glänzender Motorhaube",
+   "caption": "Audi Q3 im Hallenlicht"
+  },
+  {
+   "file": "lack-waschkratzer-tuer-vorher.jpg",
+   "alt": "Waschkratzer im Lack einer dunkelgrauen Tür",
+   "caption": "Noch ein typischer Fall: Waschkratzer auf dunklem Lack"
+  }
+ ],
+ "heroImage": "werkstatt-audi-rs3-front.jpg",
+ "compare": {
+  "title": "Lackpolitur: vorher und nachher",
+  "before": {
+   "file": "lack-kratzer-tuer-vorher.jpg",
+   "alt": "Hintere Tür eines grauen Autos mit vielen feinen Kratzern im Lack",
+   "caption": "Vorher: Kratzer in der hinteren Tür"
+  },
+  "after": {
+   "file": "lack-kratzer-tuer-nachher.jpg",
+   "alt": "Dieselbe Tür nach der Politur mit klarer Spiegelung",
+   "caption": "Nachher: poliert, die Kratzer sind deutlich reduziert"
+  }
+ }
 }
