@@ -68,3 +68,16 @@ r=httpx.post(B+f"/site/{sid}/kontakt",headers={"Origin":f"https://antw{sfx}.de",
 chk("Kontaktformular nimmt Anfrage an",r.status_code==200,r.text[:200])
 m=antwort_von(f"chef{sfx}@betrieb.de","Neue Anfrage")
 chk("Anfrage an den Betrieb: Reply-To = Gast",m is not None and gast in str(m["Reply-To"]),m["Reply-To"] if m else None)
+# 7) Eigenes Postfach: Versand mit Absender des Betriebs, bei Ausfall KEIN Ersatzversand über Markentrix an Dritte
+eig=f"info{sfx}@betrieb.de"
+r=cA.put("/api/kunde/website-dienste/smtp",json={"absender":eig,"host":"127.0.0.1","port":8025,"sicherung":"keine","benutzer":"","passwort":"x"}); chk("Eigenes Postfach speichern",r.status_code==200,r.text)
+ok,via=sd.kundenmail(kA,gast,f"Eigen {sfx}","Text"); m=antwort_von(gast,f"Eigen {sfx}")
+chk("Mit eigenem Postfach: Absender ist die Betriebsadresse",ok and via=="eigen" and m is not None and eig in str(m["From"]) and "markentrix" not in str(m["From"]),(ok,via,m["From"] if m else None))
+orig=sd.smtp_verbinden
+def kaputt(c): raise OSError("Verbindung abgelehnt")
+sd.smtp_verbinden=kaputt
+ok,via=sd.kundenmail(kA,gast,f"Ausfall {sfx}","Text"); time.sleep(1.2)
+chk("Postfach fällt aus: Mail an Dritte wird NICHT über Markentrix ersetzt",(not ok) and antwort_von(gast,f"Ausfall {sfx}") is None,(ok,via))
+ok,via=sd.kundenmail(kA,f"zweite{sfx}@betrieb.de",f"Intern2 {sfx}","Nur Betrieb")
+chk("Postfach fällt aus: interne Mail an den Betrieb geht ersatzweise raus",ok and via=="markentrix",(ok,via))
+sd.smtp_verbinden=orig

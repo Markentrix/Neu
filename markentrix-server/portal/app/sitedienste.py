@@ -356,9 +356,10 @@ def kundenmail(kid, an: str, betreff: str, text: str, reply_to: str | None = Non
     Antworten gehen immer an den Betrieb selbst (Reply-To), außer der Aufrufer nennt eine andere Adresse, z. B. die des Gastes bei Mails an den Betrieb.
     Gibt (ok, 'eigen'|'markentrix'|Fehlertext) zurück."""
     vorlage, z, name = vorlage_fuer(kid)
+    with tx("system") as cur:
+        eigene = eigene_adressen(cur, kid, z)
+    an_betrieb = an.strip().lower() in [x.lower() for x in eigene]
     if not reply_to:
-        with tx("system") as cur:
-            eigene = eigene_adressen(cur, kid, z)
         if eigene and an.strip().lower() not in [x.lower() for x in eigene]:
             reply_to = eigene[0]
     grund = ""
@@ -373,7 +374,10 @@ def kundenmail(kid, an: str, betreff: str, text: str, reply_to: str | None = Non
         except Exception as e:  # noqa: BLE001
             grund = str(e) if isinstance(e, ValueError) else smtp_fehlertext(e, vorschlag(z["smtp_absender"]).get("schluessel", ""))
             zustellung.protokoll(kid, art, an, False, f"{type(e).__name__}: {e}")
-            ereignis(kid, art, False, "Eigenes Postfach fehlgeschlagen, Versand über Markentrix. " + grund)
+            if not an_betrieb:   # Mail an Dritte im Namen des Betriebs: nie ersatzweise mit Markentrix-Absender
+                ereignis(kid, art, False, "Eigenes Postfach fehlgeschlagen, die Mail wurde NICHT über Markentrix ersatzweise verschickt. " + grund)
+                return False, grund or "Eigenes Postfach nicht erreichbar."
+            ereignis(kid, art, False, "Eigenes Postfach fehlgeschlagen, interne Mail an den Betrieb über Markentrix. " + grund)
     ok, fehler = mailer.senden(an, betreff, text, anhang, reply_to=reply_to, von_name=name, kunden_id=kid, art=art, vorlage=vorlage)
     return (True, "markentrix") if ok else (False, fehler)
 
