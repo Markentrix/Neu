@@ -36,7 +36,7 @@ ANBIETER = {
     "t-online": {"name": "Telekom / T-Online", "host": "securesmtp.t-online.de", "port": 465, "sicherung": "ssl",
                  "hinweis": "Bei der Telekom brauchen Sie ein eigenes „E-Mail-Passwort“ (Kundencenter → E-Mail → Passwort für E-Mail-Programme). Benutzername ist die komplette Adresse."},
     "microsoft": {"name": "Microsoft 365 / Outlook", "host": "smtp.office365.com", "port": 587, "sicherung": "starttls",
-                  "hinweis": "Microsoft sperrt den Versand mit Passwort oft. Wenn die Prüfung scheitert, lass den Versand einfach über Markentrix laufen – das funktioniert immer."},
+                  "hinweis": "Microsoft sperrt den Versand mit Passwort oft. Scheitert die Prüfung, muss in Microsoft 365 der „SMTP-Versand“ für das Postfach aktiviert werden (Admin-Center → Benutzer → Postfach → E-Mail-Apps → „Authentifizierter SMTP-Versand“). Das kann auch Ihr IT-Betreuer tun."},
     "ionos": {"name": "IONOS", "host": "smtp.ionos.de", "port": 587, "sicherung": "starttls", "hinweis": "Benutzername ist die komplette Adresse, Passwort wie im Postfach."},
     "strato": {"name": "STRATO", "host": "smtp.strato.de", "port": 465, "sicherung": "ssl", "hinweis": "Benutzername ist die komplette Adresse, Passwort wie im Postfach."},
     "icloud": {"name": "iCloud", "host": "smtp.mail.me.com", "port": 587, "sicherung": "starttls",
@@ -49,12 +49,32 @@ DOMAIN_ZU_ANBIETER = {
 }
 
 
+MX_ZU_ANBIETER = (("ionos", "ionos"), ("kundenserver.de", "ionos"), ("1and1", "ionos"), ("strato", "strato"), ("rzone.de", "strato"),
+                  ("google.com", "gmail"), ("googlemail.com", "gmail"), ("outlook.com", "microsoft"), ("protection.outlook", "microsoft"),
+                  ("t-online", "t-online"), ("gmx", "gmx"), ("web.de", "web.de"), ("mx.mail.me.com", "icloud"))
+
+
+def anbieter_per_mx(domain: str) -> str | None:
+    """Eigene Firmen-Domain (info@meinbetrieb.de): am Mailserver der Domain erkennen, wo das Postfach liegt (IONOS, STRATO, Google, Microsoft …)."""
+    try:
+        import dns.resolver
+        antwort = dns.resolver.resolve(domain, "MX", lifetime=4)
+        ziele = [str(r.exchange).lower() for r in antwort]
+    except Exception:  # noqa: BLE001 - nur eine Hilfe
+        return None
+    for z in ziele:
+        for teil, key in MX_ZU_ANBIETER:
+            if teil in z and key in ANBIETER:
+                return key
+    return None
+
+
 def vorschlag(email: str) -> dict:
     """Passende Server-Einstellungen zur E-Mail-Adresse. Leer, wenn der Anbieter unbekannt ist (eigene Domain)."""
     teile = email.strip().lower().rsplit("@", 1)
     if len(teile) != 2:
         return {}
-    key = DOMAIN_ZU_ANBIETER.get(teile[1])
+    key = DOMAIN_ZU_ANBIETER.get(teile[1]) or anbieter_per_mx(teile[1])
     if not key:
         return {"anbieter": "", "benutzer": email.strip(),
                 "hinweis": "Fragen Sie Ihren E-Mail-Anbieter nach dem „SMTP-Server“. Meist heißt er smtp.%s oder mail.%s, Port 587 (STARTTLS) oder 465 (SSL)." % (teile[1], teile[1])}
@@ -238,7 +258,7 @@ def smtp_fehlertext(e: Exception, schluessel: str = "") -> str:
     if isinstance(e, (socket.gaierror,)):
         return "Der Server-Name wurde nicht gefunden. Bitte prüfe die Schreibweise (zum Beispiel smtp.gmail.com)."
     if isinstance(e, (socket.timeout, TimeoutError)):
-        return "Der Server antwortet nicht. Prüfe Server-Name und Port – oder lass den Versand über Markentrix laufen."
+        return "Der Server antwortet nicht. Prüfe Server-Name und Port – oder fragen Sie Ihren E-Mail-Anbieter nach dem SMTP-Server."
     if isinstance(e, ConnectionRefusedError):
         return "Der Server hat die Verbindung abgelehnt. Prüfe den Port (587 oder 465)."
     if isinstance(e, ssl.SSLError):
@@ -344,6 +364,12 @@ def eigene_adressen(cur, kid, z: dict | None = None) -> list[str]:
     return liste
 
 
+def hat_postfach(kid) -> bool:
+    with tx("system") as cur:
+        z = zeile(cur, kid)
+        return bool(z["smtp_enc"] and z["smtp_absender"])
+
+
 def antwortadresse(kid, z: dict | None = None) -> str | None:
     """Hierhin sollen Antworten von Endkunden gehen: die erste Adresse des Betriebs, nie die von Markentrix."""
     with tx("system") as cur:
@@ -352,7 +378,8 @@ def antwortadresse(kid, z: dict | None = None) -> str | None:
 
 
 def kundenmail(kid, an: str, betreff: str, text: str, reply_to: str | None = None, anhang=None, art: str = "mail") -> tuple[bool, str]:
-    """Verschickt eine Mail im Namen des Kunden. Erst über sein eigenes Postfach (wenn eingerichtet), sonst oder bei Fehler über Markentrix.
+    """Verschickt eine Mail im Namen des Kunden. Nur über sein eigenes Postfach. Ohne eingerichtetes Postfach und bei Ausfall wird an Dritte nichts verschickt (nie mit Markentrix-Absender).
+    Einzige Ausnahme: interne Mails an den Betrieb selbst, die dann als Portal-Mail kommen.
     Antworten gehen immer an den Betrieb selbst (Reply-To), außer der Aufrufer nennt eine andere Adresse, z. B. die des Gastes bei Mails an den Betrieb.
     Gibt (ok, 'eigen'|'markentrix'|Fehlertext) zurück."""
     vorlage, z, name = vorlage_fuer(kid)
@@ -374,11 +401,16 @@ def kundenmail(kid, an: str, betreff: str, text: str, reply_to: str | None = Non
         except Exception as e:  # noqa: BLE001
             grund = str(e) if isinstance(e, ValueError) else smtp_fehlertext(e, vorschlag(z["smtp_absender"]).get("schluessel", ""))
             zustellung.protokoll(kid, art, an, False, f"{type(e).__name__}: {e}")
-            if not an_betrieb:   # Mail an Dritte im Namen des Betriebs: nie ersatzweise mit Markentrix-Absender
-                ereignis(kid, art, False, "Eigenes Postfach fehlgeschlagen, die Mail wurde NICHT über Markentrix ersatzweise verschickt. " + grund)
-                return False, grund or "Eigenes Postfach nicht erreichbar."
-            ereignis(kid, art, False, "Eigenes Postfach fehlgeschlagen, interne Mail an den Betrieb über Markentrix. " + grund)
-    ok, fehler = mailer.senden(an, betreff, text, anhang, reply_to=reply_to, von_name=name, kunden_id=kid, art=art, vorlage=vorlage)
+            ereignis(kid, art, False, ("Eigenes Postfach fehlgeschlagen, die Mail wurde NICHT über Markentrix ersatzweise verschickt. " if not an_betrieb else "Eigenes Postfach fehlgeschlagen, interne Mail an den Betrieb über das Portal. ") + grund)
+    if not an_betrieb and not (config.SITE_LOKAL_ERLAUBT and not (z.get("smtp_enc") and z.get("smtp_absender"))):   # Mails an Dritte (Gäste, Besteller) gehen nie mit Markentrix als Absender raus (nur die Testumgebung darf)
+        if not (z.get("smtp_enc") and z.get("smtp_absender")):
+            hinweis = "Kein eigenes E-Mail-Postfach eingerichtet: Die Mail an den Gast wurde nicht verschickt. Bitte im Portal unter „Mein E-Mail-Postfach“ einrichten."
+            zustellung.protokoll(kid, art, an, False, hinweis)
+            ereignis(kid, art, False, hinweis)
+            return False, hinweis
+        return False, grund or "Eigenes Postfach nicht erreichbar."
+    # interne Mail an den Betrieb selbst (neue Anfrage, neuer Termin): ersatzweise über das Portal, klar als Portal-Mail gekennzeichnet
+    ok, fehler = mailer.senden(an, betreff, text, anhang, reply_to=reply_to, von_name=f"Markentrix-Portal: {name}"[:80], kunden_id=kid, art=art, vorlage=vorlage)
     return (True, "markentrix") if ok else (False, fehler)
 
 

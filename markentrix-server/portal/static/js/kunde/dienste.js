@@ -75,7 +75,7 @@ function mailKarte(d, neu) {
   };
   return h('div', { class: 'card' }, h('h2', {}, 'Kontaktformular: Anfragen per E-Mail'),
     h('p', { class: 'small muted' }, 'Wer das Formular auf Ihrer Website ausfüllt, landet hier im Portal unter „Anfragen“ und bekommt zusätzlich per E-Mail bei Ihnen an. Wenn Sie antworten, geht die Antwort direkt an die Person.'),
-    h('p', { class: 'small' }, d.mail.antwort_an ? ['Antworten Ihrer Kunden auf Bestätigungen, Termin-, Bestell- und Rechnungsmails gehen an: ', h('b', {}, d.mail.antwort_an), '. ', d.mail.smtp && d.mail.smtp.gesetzt ? 'Die Mails werden über Ihr eigenes Postfach verschickt.' : 'Als Absender erscheint noch Markentrix. Mit einem eigenen Postfach (weiter unten) kommen die Mails direkt von Ihrer Adresse.'] : h('span', { class: 'msg warn' }, 'Es ist noch keine Adresse hinterlegt, an die Kunden-Antworten gehen. Bitte unten bei „Wohin sollen die Anfragen?“ Ihre E-Mail-Adresse eintragen.')),
+    h('p', { class: 'small' }, d.mail.antwort_an ? ['Antworten Ihrer Kundschaft gehen an: ', h('b', {}, d.mail.antwort_an), '.'] : h('span', { class: 'msg warn' }, 'Es ist noch keine Adresse hinterlegt, an die Antworten gehen. Bitte unten bei „Wohin sollen die Anfragen?“ Ihre E-Mail-Adresse eintragen.')),
     m, an.el, h('div', { class: 'form2', style: 'margin-top:8px' }, feld('Wohin sollen die Anfragen? *', emp, 'Bis zu 5 Adressen, mit Komma getrennt.'), feld('Betreff der E-Mail', betreff), feld('Absendername', name)),
     h('div', { style: 'margin-top:8px' }, feld('Signatur unter Mails an Ihre Kunden', sig, 'Erscheint am Ende von Bestätigungen und Terminmails. Das Logo im Kopf der Mail kommt aus Ihren Firmendaten (Logo bitte beim Team von Markentrix hinterlegen lassen).'),
       h('button', { class: 'btn sec', type: 'button', onclick: () => { sig.value = d.mail.signatur_vorschlag || ''; } }, 'Vorschlag aus meinen Firmendaten einfügen'),
@@ -86,7 +86,7 @@ function mailKarte(d, neu) {
     h('div', { class: 'row', style: 'margin-top:8px;gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn sec', type: 'button', onclick: () => vorschau('bestaetigung') }, 'Vorschau: Terminbestätigung'), h('button', { class: 'btn sec', type: 'button', onclick: () => vorschau('eingang') }, 'Vorschau: Eingangsbestätigung')),
     h('p', { class: 'small muted' }, 'Die Vorschau zeigt auch, was Sie gerade eingetippt, aber noch nicht gespeichert haben. Es wird nichts verschickt.'), vorschauBox,
     statusZeile(d.status, 'kontakt', 'Anfragen'),
-    smtpBereich(d, mm, neu), mm);
+    smtpBereich(d), mm);
 }
 
 // ---------------------------------------------------------------- Start-Checkliste
@@ -111,44 +111,11 @@ function fotoKarte(d) {
     h('p', { class: 'small muted' }, 'Die Frist gilt für neue Fotos. Schon gespeicherte behalten ihr Löschdatum.'));
 }
 
-function smtpBereich(d, mm, neu) {
+function smtpBereich(d) {
   const s = d.mail.smtp || {};
-  const absender = h('input', { type: 'email', value: s.absender || '', placeholder: 'info@ihrefirma.de', maxlength: 200 });
-  const host = h('input', { value: s.host || '', placeholder: 'smtp.ihranbieter.de', maxlength: 253 });
-  const port = h('input', { type: 'number', value: s.port || 587 });
-  const sich = h('select', {}, [['starttls', 'STARTTLS (meist Port 587)'], ['ssl', 'SSL (meist Port 465)']].map(([v, t]) => h('option', { value: v, selected: (s.sicherung || 'starttls') === v }, t)));
-  const benutzer = h('input', { value: s.benutzer || '', placeholder: 'meist Ihre komplette Adresse', maxlength: 200, autocomplete: 'off' });
-  const pw = h('input', { type: 'password', placeholder: s.gesetzt ? 'leer lassen = unverändert' : 'Passwort oder App-Passwort', autocomplete: 'new-password', maxlength: 300 });
-  const tipp = h('div', { class: 'msg info', style: 'display:none' });
-  const vorschlag = async () => {
-    if (!/.+@.+\..+/.test(absender.value)) return;
-    try {
-      const v = await api('/api/kunde/website-dienste/anbieter?email=' + encodeURIComponent(absender.value));
-      if (v.host) { host.value = v.host; port.value = v.port; sich.value = v.sicherung; }
-      if (!benutzer.value) benutzer.value = v.benutzer || absender.value;
-      tipp.style.display = v.hinweis ? '' : 'none'; tipp.textContent = (v.anbieter ? v.anbieter + ': ' : '') + (v.hinweis || '');
-    } catch { /* Vorschlag ist nur eine Hilfe */ }
-  };
-  absender.addEventListener('change', vorschlag);
-  const speichern = async (e) => {
-    const b = e.target; b.disabled = true; b.textContent = 'Prüfen Sie Verbindung …'; melde(mm, '');
-    try { await api('/api/kunde/website-dienste/smtp', { method: 'PUT', body: { absender: absender.value, host: host.value, port: Number(port.value), sicherung: sich.value, benutzer: benutzer.value, passwort: pw.value } }); melde(mm, 'Verbindung geprüft und gespeichert. Ab jetzt versenden wir die Anfragen über Ihr Postfach.', 'ok'); setTimeout(neu, 1200); }
-    catch (x) { melde(mm, x.message); b.disabled = false; b.textContent = 'Prüfen und speichern'; }
-  };
-  const weg = async () => { if (!confirm('Eigenes Postfach entfernen? Die Mails laufen dann wieder über Markentrix.')) return; try { await api('/api/kunde/website-dienste/smtp', { method: 'DELETE' }); neu(); } catch (x) { melde(mm, x.message); } };
-  return h('details', { class: 'hilfe', open: !!s.gesetzt, style: 'margin-top:12px' }, h('summary', {}, s.gesetzt ? 'Eigenes Postfach: eingerichtet (' + s.absender + ')' : 'Optional: Mails über Ihr eigenes Postfach senden (Gmail, GMX, IONOS …)'),
-    h('div', { style: 'margin-top:8px' },
-      h('p', { class: 'small muted' }, 'Ohne diese Einstellung verschicken wir die Anfragen über Markentrix. Das funktioniert sofort und zuverlässig. Wenn die Mails aus Ihrem eigenen Postfach kommen sollen (und in Ihrem „Gesendet“-Ordner stehen), tragen Sie es hier ein. Wir prüfen die Verbindung, bevor wir speichern. Klappt später etwas nicht, springen wir automatisch auf Markentrix zurück.'),
-      feld('Ihre E-Mail-Adresse', absender, 'Wir füllen Server und Port passend zu Ihrem Anbieter aus.'), tipp,
-      h('div', { class: 'form2' }, feld('Server (SMTP)', host), feld('Port', port), feld('Verschlüsselung', sich), feld('Benutzername', benutzer), feld('Passwort', pw)),
-      h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'btn', onclick: speichern }, 'Prüfen und speichern'), s.gesetzt ? h('button', { class: 'btn sec', onclick: weg }, 'Entfernen') : ''),
-      s.gesetzt && s.geprueft_am ? h('p', { class: 'small muted' }, 'Zuletzt geprüft: ' + datum(s.geprueft_am) + ' ' + ZEIT(s.geprueft_am)) : '',
-      hilfe('Wo finde ich das Passwort? (Google, GMX, Telekom …)',
-        h('p', {}, h('b', {}, 'Google Mail: '), 'Google-Konto → Sicherheit → „Bestätigung in zwei Schritten“ einschalten → „App-Passwörter“ → neues erstellen. Das 16-stellige Passwort hier eintragen, nicht Ihr normales.'),
-        h('p', {}, h('b', {}, 'GMX / WEB.DE: '), 'Im Postfach unter Einstellungen → „POP3 und IMAP“ den Zugriff für externe Programme erlauben.'),
-        h('p', {}, h('b', {}, 'Telekom: '), 'Im Kundencenter ein eigenes „E-Mail-Passwort“ für externe Programme anlegen.'),
-        h('p', {}, h('b', {}, 'Microsoft 365 / Outlook: '), 'Microsoft sperrt das oft. Dann lass es einfach bei Markentrix, das klappt immer.'),
-        h('p', {}, h('b', {}, 'IONOS, STRATO, Hetzner & Co.: '), 'Meist reichen Ihre normale Adresse und das Postfach-Passwort.'))));
+  return h('p', { class: s.gesetzt ? 'small muted' : 'msg warn', style: 'margin-top:12px' }, s.gesetzt
+    ? ['Mails an Ihre Kundschaft gehen von ', h('b', {}, s.absender), ' raus. ', h('a', { href: '#mailpostfach' }, 'Postfach ändern')]
+    : ['Ohne eigenes Postfach verschicken wir keine Mails an Ihre Kundschaft. ', h('a', { href: '#mailpostfach' }, 'Jetzt Postfach verbinden')]);
 }
 
 // ---------------------------------------------------------------- Kalender

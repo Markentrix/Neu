@@ -56,14 +56,10 @@ async def main():
         await mk.locator("input[type=checkbox]").first.check(); await mk.locator("input[placeholder^='info@ihrefirma']").first.fill(f"chef@{dom}")
         await mk.get_by_role("button",name="Speichern",exact=True).click(); await pg.wait_for_selector("text=Gespeichert.",timeout=4000)
         chk("Kunde: Formular gespeichert",cA.get("/api/kunde/website-dienste").json()["mail"]["aktiv"])
+        cA.put("/api/kunde/website-dienste/smtp",json={"absender":f"info@{dom}","host":"127.0.0.1","port":8025,"sicherung":"keine","benutzer":"","passwort":"x"})
         await mk.get_by_role("button",name="Testmail senden").click(); await pg.wait_for_selector("text=Testmail gesendet",timeout=8000)
         chk("Kunde: Testmail angekommen",bool(mail_an(f"chef@{dom}","Testnachricht")))
-        # Anbieter-Vorschlag
-        await mk.locator("summary:has-text('Optional: Mails über Ihr eigenes Postfach')").click()
-        ab=mk.locator("input[type=email]"); await ab.fill("max@gmail.com"); await ab.blur(); await pg.wait_for_timeout(800)
-        chk("Kunde: Gmail-Server automatisch vorbelegt",await mk.locator("input[placeholder='smtp.ihranbieter.de']").input_value()=="smtp.gmail.com" and await pg.locator("text=App-Passwort").count()>=1)
-        await mk.locator("input[type=password]").fill("falsch"); await mk.get_by_role("button",name="Prüfen und speichern").click()
-        await pg.wait_for_selector(".msg.err",timeout=20000); chk("Kunde: Fehler beim Prüfen ist verständlich und nennt kein Geheimnis","falsch" not in await mk.inner_text())
+        # Anbieter-Erkennung und Fehlermeldung beim Verbinden: jetzt auf der Seite „Mein E-Mail-Postfach“ (Test t277)
         # Kalender
         kk=pg.locator(".card:has(h2:text-is('Terminbuchung mit Ihrem Kalender'))")
         await kk.locator("input[type=checkbox]").first.check(); await kk.locator("input[placeholder^='https://calendar.google.com']").fill("http://127.0.0.1:8999/ical/test.ics")

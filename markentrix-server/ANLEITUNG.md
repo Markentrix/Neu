@@ -1048,3 +1048,6 @@ Der Lead öffnet jetzt im Reiter **Ablauf** mit vier Schritten: 1 Anrufen (Anruf
 - Inbetriebnahme je Kunde: Admin → Kunde → Module „Galerie“ einschalten; Kunde lädt hoch und schaltet unter „Einstellungen“ die Galerie ein; die Website bekommt `galerie.html` mit dem Baustein.
 - Tests: `t273` (API, Rechte, Range, Mandantentrennung), `t274` (Oberfläche mit echtem Upload, 390/1280 px, dunkel, Barrierefreiheit).
 - Alben (Migration 223): Tabelle `galerie_alben` (in der Löschliste), Verwaltung unter Galerie → Alben mit Branchenvorlagen; Tests in `t273`/`t274`.
+
+## E-Mail-Postfach der Kunden (seit 23.12.2026)
+Mails an die Kundschaft eines Betriebs (Terminbestätigungen, Eingangsbestätigungen, Bestell- und Rechnungsmails, Gutscheine, Testmail) gehen nur über das eigene Postfach des Betriebs (Kundenportal → „Mein E-Mail-Postfach“, E-Mail-Adresse und Passwort, Server und Port werden erkannt). Ohne Postfach oder bei Ausfall verschickt das Portal an Dritte nichts, der Grund steht im Protokoll („Kommen die Mails an?“). Nur interne Mails an den Betrieb selbst (neue Anfrage, neuer Termin) laufen ersatzweise als „Markentrix-Portal“-Mail. Das Postfach ist ein Onboarding-Schritt und wird automatisch abgehakt. In der Testumgebung (SITE_LOKAL_ERLAUBT) bleibt der Ersatzversand erlaubt, damit ältere Tests laufen.

@@ -113,6 +113,7 @@ cC.put(D+"/mail",json={"aktiv":True,"empfaenger":f"chef@{domC}","betreff":"x","n
 sql(f"update kunden set logo=decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC','base64'), logo_typ='image/png' where id='{kC}'")
 s=cC.get(D).json()["start"]; er={p["code"]:p["erledigt"] for p in s["punkte"]}
 chk("Erledigt: Seite, Empfänger, Logo, Signatur; offen: Testmail, Testanfrage",er=={"seite":True,"empfaenger":True,"logo":True,"signatur":True,"testmail":False,"anfrage":False} and s["erledigt"]==4,er)
+cC.put("/api/kunde/website-dienste/smtp",json={"absender":f"info@{domC}","host":"127.0.0.1","port":8025,"sicherung":"keine","benutzer":"","passwort":"x"})
 r=cC.post(D+"/mail/test",json={"an":f"chef@{domC}"}); chk("Testmail gesendet",r.status_code==200,r.text)
 WC=httpx.Client(base_url=B,headers={"Host":domC})
 r=WC.post(API+"/anfrage",headers={"Origin":"https://"+domC,"Content-Type":"application/json","User-Agent":"Mozilla/5.0 Test"},content=json.dumps({"typ":"kontakt","name":"Test Test","email":f"t{sfx}@besucher.de","nachricht":"Hallo","einwilligung":"ja"}).encode()); time.sleep(1.5)

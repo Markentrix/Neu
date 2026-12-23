@@ -77,6 +77,7 @@ async def main():
             chk(f"{w}px: Logo gespeichert, Schritt 3 (Signatur)",sql(f"select logo_typ from kunden where id='{kA}'")=="image/png")
             chk(f"{w}px: Signatur ist vorbelegt",f"Einricht {sfx}" in await pg.locator("textarea").input_value())
             await pg.locator("button:has-text('Speichern und weiter')").click(); await pg.wait_for_selector("h2:has-text('Testmail')",timeout=6000)
+            cA.put("/api/kunde/website-dienste/smtp",json={"absender":f"info@{dom}","host":"127.0.0.1","port":8025,"sicherung":"keine","benutzer":"","passwort":"x"})
             n0=len(mail_an(f"chef@{dom}"))
             await pg.locator("button:has-text('Testmail senden')").click(); await pg.wait_for_selector("h2:has-text('Testanfrage')",timeout=8000)
             chk(f"{w}px: Testmail angekommen, letzter Schritt",len(mail_an(f"chef@{dom}"))>n0 and await pg.locator("text=Schritt 5 von 5").count()==1)

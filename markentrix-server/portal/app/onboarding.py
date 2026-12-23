@@ -6,7 +6,7 @@ VORLAGE = [
     ("avv", "Auftragsverarbeitungsvertrag (AVV) unterschrieben", "Pflicht, sobald Daten von Kundinnen/Kunden des Kunden verarbeitet werden. Wird automatisch erledigt, sobald die unterschriebene Fassung abgelegt ist.", 20, None, "avv"),
     ("zugang", "Portal-Zugang eingerichtet", "Kunde hat sein Passwort gesetzt und sich einmal angemeldet.", 30, None, "zugang"),
     ("briefing", "Briefing ausgefüllt", "Der Kunde hat den Fragebogen zu Unternehmen, Zielen und Wünschen abgeschickt.", 35, None, "briefing"),
-    ("postfach", "Eigenes E-Mail-Postfach eingerichtet", "Alle Mails an die Kundschaft des Betriebs (Terminbestätigungen, Bestellungen, Rechnungen) gehen von der eigenen Adresse des Betriebs raus, Antworten kommen dort an. Im Kundenportal unter „Formulare & Buchung“ den SMTP-Zugang des Postfachs eintragen. Wird automatisch erkannt, sobald die Verbindung geprüft und gespeichert ist.", 38, None, "postfach"),
+    ("postfach", "Eigenes E-Mail-Postfach eingerichtet", "Alle Mails an die Kundschaft des Betriebs (Terminbestätigungen, Bestellungen, Rechnungen) gehen von der eigenen Adresse des Betriebs raus, Antworten kommen dort an. Im Kundenportal unter „Mein E-Mail-Postfach“ E-Mail-Adresse und Passwort eintragen. Wird automatisch erkannt, sobald die Verbindung geprüft und gespeichert ist.", 38, None, "postfach"),
     ("stammdaten", "Firmendaten, Öffnungszeiten, Leistungen erfasst", "Wird für Website, Assistent und Berichte gebraucht.", 40, None, None),
     ("branding", "Logo, Farben, Fotos erhalten", "Vom Kunden bekommen oder mit ihm abgestimmt.", 50, None, None),
     ("domain", "Domain erfasst", "Im Kundenblatt unter „Domains“ Inhaber, Registrar und Ablaufdatum eintragen (wird dann automatisch erkannt).", 60, "website", "domain_erfasst"),
@@ -28,7 +28,7 @@ KUNDE_AKTION = {
     "branding": ("unterlagen", "Logo und Fotos hochladen"),
     "konten": ("nachrichten", "Zugänge senden"),
     "stammdaten": ("briefing", "Angaben ergänzen"),
-    "postfach": ("dienste", "Postfach einrichten"),
+    "postfach": ("mailpostfach", "Postfach einrichten"),
     "dns": ("website", "Domain umstellen"),
 }
 

@@ -803,10 +803,10 @@ class TestIn(BaseModel):
 @kunde.post("/mail/test")
 def k_mail_test(data: TestIn, user: dict = Depends(require_inhaber)):
     """Schickt eine Testmail auf dem Weg, den auch die Website nutzt (eigenes Postfach, sonst Markentrix)."""
-    kid = user["kunden_id"]
-    rate_limit("mailtest:" + str(kid), 8, 600)
+    kid = user["kunden_id"]; rate_limit("mailtest:" + str(kid), 8, 600)
     if not EMAIL_RE.match(data.an.strip()):
         raise HTTPException(400, "Die E-Mail-Adresse ist ungültig.")
+    if not sd.hat_postfach(kid): raise HTTPException(400, "Bitte richten Sie zuerst Ihr E-Mail-Postfach ein (Seite „Mein E-Mail-Postfach“). Ohne eigenes Postfach verschicken wir keine Mails an Ihre Kundschaft.")
     ok, via = sd.kundenmail(kid, data.an.strip(), "Testnachricht von Ihrer Website",
                           "Guten Tag,\n\ndas ist eine Testnachricht. Das Kontaktformular Ihrer Website kann E-Mails versenden. So sehen Mails an Ihre Kunden aus: mit Ihrem Logo (falls hinterlegt) und Ihrer Signatur.\n\n"
                           "Beispiel für Angaben:\nTermin: 27.10.2026 um 08:00 Uhr\nLeistung: Beispielleistung\n\nMit freundlichen Grüßen\n" + "Ihr Team", art="test")

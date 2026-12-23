@@ -67,6 +67,7 @@ chk("Einstellungen liefern Signatur-Vorschlag aus Firmendaten",f"Glanz {sfx}" in
 sig=f"Mit freundlichen Grüßen\nIhr Glanz-Team\nWeg 1, 29221 Celle"
 r=c.put("/api/kunde/website-dienste/mail",json={"aktiv":True,"empfaenger":mk,"betreff":"","name":"","signatur":sig}); chk("Signatur gespeichert",r.status_code==200,r.text)
 chk("Signatur wird wieder geliefert",c.get("/api/kunde/website-dienste").json()["mail"]["signatur"]==sig)
+c.put("/api/kunde/website-dienste/smtp",json={"absender":f"info@glanz{sfx}.test","host":"127.0.0.1","port":8025,"sicherung":"keine","benutzer":"","passwort":"x"})
 n0=len([m for m in mails() if mk in str(m["To"])])
 r=c.post("/api/kunde/website-dienste/mail/test",json={"an":mk}); chk("Testmail geht raus",r.status_code==200,r.text)
 time.sleep(1.5)

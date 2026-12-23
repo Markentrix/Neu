@@ -36,6 +36,7 @@ const SEITEN = [
   ['anrufe', 'Anrufe', null],
   ['website', 'Meine Website', 'website'],
   ['einrichten', 'Website einrichten', 'website'],
+  ['mailpostfach', 'Mein E-Mail-Postfach', null],
   ['dienste', 'Formulare & Buchung', 'website'],
   ['shop', 'Online-Shop', 'shop'],
   ['galerie', 'Galerie', 'galerie'],
@@ -56,7 +57,7 @@ const SEITEN = [
 const GRUPPEN = [
   ['Täglich', ['heute', 'anfragen', 'termine', 'kalender', 'stamm', 'bewertungen', 'nachrichten', 'freigaben', 'anrufe'], true],
   ['Zahlen & Berichte', ['uebersicht', 'briefing', 'auswertung', 'berichte'], true],
-  ['Mein Betrieb', ['assistent', 'wissen', 'website', 'einrichten', 'status', 'dienste', 'shop', 'galerie', 'aktuelles', 'wochenangebote', 'werbung', 'automationen', 'kontakte', 'dokumente', 'unterlagen'], false],
+  ['Mein Betrieb', ['assistent', 'wissen', 'mailpostfach', 'website', 'einrichten', 'status', 'dienste', 'shop', 'galerie', 'aktuelles', 'wochenangebote', 'werbung', 'automationen', 'kontakte', 'dokumente', 'unterlagen'], false],
   ['Verwaltung', ['willkommen', 'belege', 'ablage', 'beratung', 'avv', 'betroffene', 'vertraege', 'team', 'pakete', 'hilfe', 'einstellungen'], false],
 ];
 /** Ein Satz „Wozu ist das hier?“ unter der Kopfzeile jeder Seite. */
@@ -81,6 +82,7 @@ const HINWEISE = {
   anrufe: 'Anrufe, die Ihr Telefon-Assistent angenommen hat.',
   website: 'Ihre Website und die Inhalte, die Sie selben ändern können.',
   einrichten: 'Schritt für Schritt: Anfragen-Adresse, Logo, Signatur und Testmail für Ihre Website.',
+  mailpostfach: 'Von hier verschicken wir Bestätigungen und Antworten an Ihre Kundschaft, mit Ihrer eigenen E-Mail-Adresse.',
   dienste: 'Kontaktformular, Terminbuchung und Statistik auf Ihrer Website: hier stellen Sie sie ein.',
   shop: 'Bestellungen, Artikel und Einstellungen Ihres Online-Shops.',
   galerie: 'Fotos und Videos hochladen, die auf der Galerie-Seite Ihrer Website erscheinen.',
@@ -95,7 +97,7 @@ const HINWEISE = {
 export const inhaber = () => start.kunden_rolle === 'inhaber';
 const BUERO = ['willkommen', 'belege', 'ablage', 'nachrichten', 'hilfe', 'einstellungen'];
 const EMPFANG = ['heute', 'anfragen', 'termine', 'kalender', 'stamm', 'nachrichten', 'hilfe', 'einstellungen'];
-export const sichtbar = () => SEITEN.filter(s => (!s[2] || hat(s[2])) && (!['belege', 'ablage', 'beratung', 'team', 'avv', 'einrichten', 'dienste', 'shop', 'galerie', 'betroffene', 'vertraege', 'wissen', 'pakete'].includes(s[0]) || inhaber() || (start.kunden_rolle === 'buero' && ['belege', 'ablage'].includes(s[0]))) && (start.kunden_rolle !== 'buero' || BUERO.includes(s[0])) && (s[0] !== 'vertraege' || (start.badges && start.badges.vertraege_da > 0)) && (start.kunden_rolle !== 'empfang' || EMPFANG.includes(s[0])) && (s[0] !== 'stamm' || !start.personengebunden));
+export const sichtbar = () => SEITEN.filter(s => (!s[2] || hat(s[2])) && (!['belege', 'ablage', 'beratung', 'team', 'avv', 'einrichten', 'mailpostfach', 'dienste', 'shop', 'galerie', 'betroffene', 'vertraege', 'wissen', 'pakete'].includes(s[0]) || inhaber() || (start.kunden_rolle === 'buero' && ['belege', 'ablage'].includes(s[0]))) && (start.kunden_rolle !== 'buero' || BUERO.includes(s[0])) && (s[0] !== 'vertraege' || (start.badges && start.badges.vertraege_da > 0)) && (start.kunden_rolle !== 'empfang' || EMPFANG.includes(s[0])) && (s[0] !== 'stamm' || !start.personengebunden));
 
 const zaehler = (id) => (start.badges && (id === 'nachrichten' ? start.badges.nachrichten : id === 'freigaben' ? start.badges.freigaben : id === 'briefing' ? start.badges.briefing : id === 'avv' ? start.badges.avv : id === 'vertraege' ? start.badges.vertraege : 0)) || 0;
 
