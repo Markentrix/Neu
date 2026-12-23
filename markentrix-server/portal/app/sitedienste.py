@@ -324,10 +324,43 @@ def vorlage_fuer(kid, ueber: dict | None = None) -> tuple[dict, dict, str]:
     return vorlage, z, (z.get("mail_name") or firma)[:80]
 
 
+_ADRESSE = re.compile(r"^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$")
+
+
+def _adressen(text) -> list[str]:
+    return [x.strip() for x in re.split(r"[,;\s]+", text or "") if _ADRESSE.match(x.strip())]
+
+
+def eigene_adressen(cur, kid, z: dict | None = None) -> list[str]:
+    """Alle Adressen des Betriebs, in Reihenfolge der Wichtigkeit: Empfänger der Website-Mails, Kalender-Empfänger, Benachrichtigungs- und Kontaktadresse."""
+    z = z or dict(zeile(cur, kid))
+    cur.execute("SELECT benachr_email, email FROM kunden WHERE id=%s", (kid,))
+    k = cur.fetchone() or {}
+    liste = []
+    for quelle in (z.get("mail_empfaenger"), z.get("kal_empfaenger"), k.get("benachr_email"), k.get("email")):
+        for a in _adressen(quelle):
+            if a.lower() not in [x.lower() for x in liste]:
+                liste.append(a)
+    return liste
+
+
+def antwortadresse(kid, z: dict | None = None) -> str | None:
+    """Hierhin sollen Antworten von Endkunden gehen: die erste Adresse des Betriebs, nie die von Markentrix."""
+    with tx("system") as cur:
+        liste = eigene_adressen(cur, kid, z)
+    return liste[0] if liste else None
+
+
 def kundenmail(kid, an: str, betreff: str, text: str, reply_to: str | None = None, anhang=None, art: str = "mail") -> tuple[bool, str]:
     """Verschickt eine Mail im Namen des Kunden. Erst über sein eigenes Postfach (wenn eingerichtet), sonst oder bei Fehler über Markentrix.
+    Antworten gehen immer an den Betrieb selbst (Reply-To), außer der Aufrufer nennt eine andere Adresse, z. B. die des Gastes bei Mails an den Betrieb.
     Gibt (ok, 'eigen'|'markentrix'|Fehlertext) zurück."""
     vorlage, z, name = vorlage_fuer(kid)
+    if not reply_to:
+        with tx("system") as cur:
+            eigene = eigene_adressen(cur, kid, z)
+        if eigene and an.strip().lower() not in [x.lower() for x in eigene]:
+            reply_to = eigene[0]
     grund = ""
     if z.get("smtp_enc") and z.get("smtp_absender"):
         try:

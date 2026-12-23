@@ -669,7 +669,7 @@ def _zustand(cur, kid) -> dict:
                 "benutzer": c.get("benutzer", ""), "geprueft_am": z["smtp_geprueft_am"]}
     return {
         "site_id": z["site_id"], "domains": hosts, "basis": config.BASE_URL, "places_verfuegbar": places,
-        "mail": {"aktiv": z["mail_aktiv"], "empfaenger": z["mail_empfaenger"] or "", "betreff": z["mail_betreff"] or "", "name": z["mail_name"] or "", "signatur": z["mail_signatur"] or "", "signatur_vorschlag": vorschlag, "bewertung": z["mail_bewertung"], "bewertung_link_da": bool(z["bew_link"] or z["bew_place_id"]), "facebook": z["mail_facebook"] or "", "instagram": z["mail_instagram"] or "", "hinweis": z["mail_hinweis"] or "", "smtp": smtp},
+        "mail": {"aktiv": z["mail_aktiv"], "antwort_an": (sd.eigene_adressen(cur, kid, z) or [""])[0], "empfaenger": z["mail_empfaenger"] or "", "betreff": z["mail_betreff"] or "", "name": z["mail_name"] or "", "signatur": z["mail_signatur"] or "", "signatur_vorschlag": vorschlag, "bewertung": z["mail_bewertung"], "bewertung_link_da": bool(z["bew_link"] or z["bew_place_id"]), "facebook": z["mail_facebook"] or "", "instagram": z["mail_instagram"] or "", "hinweis": z["mail_hinweis"] or "", "smtp": smtp},
         "fotos": {"aktiv": z["foto_aktiv"], "tage": z["foto_tage"]},
         "kalender": {"aktiv": z["kal_aktiv"], "ical_gesetzt": bool(z["kal_ical_enc"]), "ical_geprueft_am": z["kal_ical_geprueft_am"], "dauer": z["kal_dauer"],
                      "tage": z["kal_tage"], "von": z["kal_von"], "bis": z["kal_bis"], "wochentage": z["kal_wochentage"], "vorlauf_std": z["kal_vorlauf_std"],
