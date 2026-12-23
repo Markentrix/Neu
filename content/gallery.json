@@ -27,6 +27,14 @@
       "before": "innen-vorher-vw-tiguan.jpg",
       "after": "innen-nachher-vw-tiguan.jpg",
       "alt": "Fahrerseite eines VW Tiguan mit Stoffsitz und Gummimatte"
+    },
+    {
+      "title": "Lackpolitur an der hinteren Tür",
+      "sub": "Kratzer im Lack poliert: deutlich reduziert, der Lack spiegelt wieder",
+      "before": "lack-kratzer-tuer-vorher.jpg",
+      "after": "lack-kratzer-tuer-nachher.jpg",
+      "alt": "Hintere Tür eines grauen Autos",
+      "start": false
     }
   ]
 }

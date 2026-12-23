@@ -97,17 +97,5 @@
   }
  ],
  "heroImage": "werkstatt-audi-rs3-front.jpg",
- "compare": {
-  "title": "Lackpolitur: vorher und nachher",
-  "before": {
-   "file": "lack-kratzer-tuer-vorher.jpg",
-   "alt": "Hintere Tür eines grauen Autos mit vielen feinen Kratzern im Lack",
-   "caption": "Vorher: Kratzer in der hinteren Tür"
-  },
-  "after": {
-   "file": "lack-kratzer-tuer-nachher.jpg",
-   "alt": "Dieselbe Tür nach der Politur mit klarer Spiegelung",
-   "caption": "Nachher: poliert, die Kratzer sind deutlich reduziert"
-  }
- }
+ "beforeAfter": "Lackpolitur an der hinteren Tür"
 }

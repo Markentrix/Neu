@@ -617,7 +617,7 @@ def build_home(site, write):
     plan_rows = "".join(plan_row(site, p) for p in reversed(pr["packages"]))  # höchstes Paket zuerst (Preisanker)
 
     tiles, real = [], 0
-    for n, it in enumerate(site.gallery):
+    for n, it in enumerate(g for g in site.gallery if g.get("start", True)):  # "start": false = nur auf der Leistungsseite
         h, has = ba_tile(site, it, n + 1)
         tiles.append((h, has)); real += has
     tiles = [t for t, has in tiles if has] if real else [t for t, _ in tiles]  # sobald echte Fotos da sind, keine Platzhalter mehr

@@ -33,7 +33,7 @@ Jedes Foto lässt sich antippen und im Vollbild ansehen (Wischen, Pfeiltasten, E
 ## Ergänzt am 22.12.2026
 
 - Bremssattel BMW M (IMG_0607/0608): als Regler auf der Startseite (erste Kachel) und auf der Seite Felgenversiegelung. Nachher-Foto am Sattel ausgerichtet (gleicher Ausschnitt).
-- Lackkratzer hintere Tür (IMG_0594/0595): als Bildpaar nebeneinander auf der Seite Lackpolitur. Die beiden Aufnahmen sind aus verschiedenen Winkeln, für einen Regler nicht deckungsgleich.
+- Lackkratzer hintere Tür (IMG_0594/0595): als Regler auf der Seite Lackpolitur. Das Nachher-Foto ist perspektivisch an Türkante, Radlauf und Zierleiste ausgerichtet (anderer Aufnahmewinkel); nur auf der Leistungsseite ("start": false).
 - Entfernt: Scheinwerfer Ford Ka (Vorher/Nachher).
 - Alle vier ohne EXIF/GPS (die Originale enthielten Standortdaten).
 
