@@ -6,6 +6,7 @@ VORLAGE = [
     ("avv", "Auftragsverarbeitungsvertrag (AVV) unterschrieben", "Pflicht, sobald Daten von Kundinnen/Kunden des Kunden verarbeitet werden. Wird automatisch erledigt, sobald die unterschriebene Fassung abgelegt ist.", 20, None, "avv"),
     ("zugang", "Portal-Zugang eingerichtet", "Kunde hat sein Passwort gesetzt und sich einmal angemeldet.", 30, None, "zugang"),
     ("briefing", "Briefing ausgefüllt", "Der Kunde hat den Fragebogen zu Unternehmen, Zielen und Wünschen abgeschickt.", 35, None, "briefing"),
+    ("postfach", "Eigenes E-Mail-Postfach eingerichtet", "Alle Mails an die Kundschaft des Betriebs (Terminbestätigungen, Bestellungen, Rechnungen) gehen von der eigenen Adresse des Betriebs raus, Antworten kommen dort an. Im Kundenportal unter „Formulare & Buchung“ den SMTP-Zugang des Postfachs eintragen. Wird automatisch erkannt, sobald die Verbindung geprüft und gespeichert ist.", 38, None, "postfach"),
     ("stammdaten", "Firmendaten, Öffnungszeiten, Leistungen erfasst", "Wird für Website, Assistent und Berichte gebraucht.", 40, None, None),
     ("branding", "Logo, Farben, Fotos erhalten", "Vom Kunden bekommen oder mit ihm abgestimmt.", 50, None, None),
     ("domain", "Domain erfasst", "Im Kundenblatt unter „Domains“ Inhaber, Registrar und Ablaufdatum eintragen (wird dann automatisch erkannt).", 60, "website", "domain_erfasst"),
@@ -27,6 +28,7 @@ KUNDE_AKTION = {
     "branding": ("unterlagen", "Logo und Fotos hochladen"),
     "konten": ("nachrichten", "Zugänge senden"),
     "stammdaten": ("briefing", "Angaben ergänzen"),
+    "postfach": ("dienste", "Postfach einrichten"),
     "dns": ("website", "Domain umstellen"),
 }
 
@@ -78,6 +80,9 @@ def auto_erkannt(cur, kid) -> set:
     cur.execute("SELECT 1 FROM briefings WHERE kunden_id=%s AND status='abgeschickt'", (kid,))
     if cur.fetchone():
         erkannt.add("briefing")
+    cur.execute("SELECT 1 FROM website_dienste WHERE kunden_id=%s AND smtp_enc IS NOT NULL AND smtp_absender IS NOT NULL", (kid,))
+    if cur.fetchone():
+        erkannt.add("postfach")
     return erkannt
 
 
@@ -124,6 +129,7 @@ def auto_datum(cur, kid) -> dict:
             d[schluessel] = r["t"]
     holen("SELECT min(abgeschickt_am) AS t FROM briefings WHERE kunden_id=%s AND status='abgeschickt'", "briefing")
     holen("SELECT min(unterschrieben_am)::timestamptz AS t FROM avv WHERE kunden_id=%s AND datei IS NOT NULL AND unterschrieben_am IS NOT NULL", "avv")
+    holen("SELECT smtp_geprueft_am AS t FROM website_dienste WHERE kunden_id=%s AND smtp_enc IS NOT NULL AND smtp_absender IS NOT NULL", "postfach")
     holen("SELECT min(erstellt_am) AS t FROM wissensbasis WHERE kunden_id=%s AND aktiv", "wissen")
     holen("SELECT min(angenommen_am) AS t FROM belege WHERE kunden_id=%s AND art='angebot' AND status='angenommen'", "angebot_ok")
     holen("SELECT min(coalesce(versendet_am, erstellt_am)) AS t FROM belege WHERE kunden_id=%s AND art='rechnung' AND status IN ('gestellt','versendet','bezahlt')", "rechnung")
@@ -147,7 +153,7 @@ def lesen(cur, kid) -> list:
 # Phasen der Kunden-Reise: (Schlüssel, Titel, Codes). Eigene Punkte (x-…) zählen zur Phase „Aufbau“.
 PHASEN = [
     ("start", "Start", ("vertrag", "avv", "zugang")),
-    ("material", "Briefing & Material", ("briefing", "stammdaten", "branding", "konten")),
+    ("material", "Briefing & Material", ("briefing", "postfach", "stammdaten", "branding", "konten")),
     ("aufbau", "Aufbau", ("domain", "dns", "wissen", "agent")),
     ("live", "Live & Übergabe", ("website", "google_profil", "einweisung", "rechnung")),
 ]
@@ -172,7 +178,7 @@ def phasenstand(punkte: list) -> dict:
 
 
 # Schritte, bei denen der Kunde am Zug ist; alles andere erledigt das Team.
-KUNDE_AM_ZUG = ("zugang", "avv", "briefing", "stammdaten", "branding", "konten", "dns")
+KUNDE_AM_ZUG = ("zugang", "avv", "briefing", "postfach", "stammdaten", "branding", "konten", "dns")
 
 
 def am_zug(punkte: list) -> dict:

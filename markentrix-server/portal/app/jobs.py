@@ -458,7 +458,7 @@ def aufgaben_automatisch(cfg):
             FROM kunden k
             WHERE k.status = 'onboarding' AND k.erstellt_am < now() - interval '14 days'
               AND NOT EXISTS (SELECT 1 FROM onboarding_punkte p WHERE p.kunden_id = k.id AND p.erledigt_am > now() - interval '14 days')
-              AND EXISTS (SELECT 1 FROM onboarding_punkte p WHERE p.kunden_id = k.id AND NOT p.erledigt AND p.code = ANY(ARRAY['avv','briefing','stammdaten','branding','konten','dns','zugang']))
+              AND EXISTS (SELECT 1 FROM onboarding_punkte p WHERE p.kunden_id = k.id AND NOT p.erledigt AND p.code = ANY(ARRAY['avv','briefing','postfach','stammdaten','branding','konten','dns','zugang']))
             ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id, kunden_id, ticket_id, titel""",
         # Angebot an einen Lead liegt seit 5 Tagen ohne Antwort: nachfassen
         f"""INSERT INTO aufgaben (kunden_id, titel, zustaendig, faellig_am, quelle, auto_schluessel)

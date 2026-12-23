@@ -264,7 +264,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `gobd` | 2 | 96 | `routes_gobd` |
 | `kundenstimmen` | 2 | 128 | `main` |
 | `kundenwerkzeuge` | 2 | 32 | `routes_kundenwerkzeuge` |
-| `onboarding` | 2 | 184 | `aufgabendetail`, `demo`, `jobs`, `routes_admin` und 7 weitere |
+| `onboarding` | 2 | 190 | `aufgabendetail`, `demo`, `jobs`, `routes_admin` und 7 weitere |
 | `partnersatz` | 2 | 67 | `main` |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |

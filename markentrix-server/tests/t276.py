@@ -68,6 +68,9 @@ r=httpx.post(B+f"/site/{sid}/kontakt",headers={"Origin":f"https://antw{sfx}.de",
 chk("Kontaktformular nimmt Anfrage an",r.status_code==200,r.text[:200])
 m=antwort_von(f"chef{sfx}@betrieb.de","Neue Anfrage")
 chk("Anfrage an den Betrieb: Reply-To = Gast",m is not None and gast in str(m["Reply-To"]),m["Reply-To"] if m else None)
+# 6b) Onboarding: Schritt „Eigenes Postfach“ ist für jeden Kunden da und offen
+a.get(f"/api/admin/kunden/{kA}/onboarding")
+chk("Onboarding: Punkt „postfach“ vorhanden und offen vor dem Einrichten",sql(f"select erledigt from onboarding_punkte where kunden_id='{kA}' and code='postfach'")=="f")
 # 7) Eigenes Postfach: Versand mit Absender des Betriebs, bei Ausfall KEIN Ersatzversand über Markentrix an Dritte
 eig=f"info{sfx}@betrieb.de"
 r=cA.put("/api/kunde/website-dienste/smtp",json={"absender":eig,"host":"127.0.0.1","port":8025,"sicherung":"keine","benutzer":"","passwort":"x"}); chk("Eigenes Postfach speichern",r.status_code==200,r.text)
@@ -81,3 +84,7 @@ chk("Postfach fällt aus: Mail an Dritte wird NICHT über Markentrix ersetzt",(n
 ok,via=sd.kundenmail(kA,f"zweite{sfx}@betrieb.de",f"Intern2 {sfx}","Nur Betrieb")
 chk("Postfach fällt aus: interne Mail an den Betrieb geht ersatzweise raus",ok and via=="markentrix",(ok,via))
 sd.smtp_verbinden=orig
+a.get(f"/api/admin/kunden/{kA}/onboarding")
+ob=a.get(f"/api/admin/kunden/{kA}/onboarding").json()
+pk=[p for p in (ob if isinstance(ob,list) else ob.get("punkte",[])) if p["code"]=="postfach"]
+chk("Onboarding: „postfach“ gilt nach dem Einrichten automatisch als erledigt",bool(pk) and pk[0]["fertig"],pk)
