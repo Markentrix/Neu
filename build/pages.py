@@ -220,7 +220,7 @@ def ba_tile(site, item, n, prefix=""):
     else:
         before, after = _ba_placeholder(n)
     return f'''
-        <div class="ba reveal"{f' style="--ba-pos:{ESC(item["focus"])}"' if item.get("focus") else ""}>
+        <div class="ba reveal{" ba--square" if item.get("square") else ""}"{f' style="--ba-pos:{ESC(item["focus"])}"' if item.get("focus") else ""}>
           {before}{after}
           <span class="ba-tag l">{ESC(tags[0]) if has else "Vorher"}</span><span class="ba-tag r">{ESC(tags[1]) if has else "Nachher"}</span>
           <div class="ba-handle"></div>
@@ -617,7 +617,7 @@ def build_home(site, write):
     plan_rows = "".join(plan_row(site, p) for p in reversed(pr["packages"]))  # höchstes Paket zuerst (Preisanker)
 
     tiles, real = [], 0
-    for n, it in enumerate(g for g in site.gallery if g.get("start", True)):  # "start": false = nur auf der Leistungsseite; "focus" = Bildausschnitt (object-position)
+    for n, it in enumerate(g for g in site.gallery if g.get("start", True)):  # "start": false = nur auf der Leistungsseite; "focus" = Bildausschnitt (object-position); "square": true = quadratische Fotos
         h, has = ba_tile(site, it, n + 1)
         tiles.append((h, has)); real += has
     tiles = [t for t, has in tiles if has] if real else [t for t, _ in tiles]  # sobald echte Fotos da sind, keine Platzhalter mehr

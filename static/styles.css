@@ -722,6 +722,7 @@ section.dark { background: var(--anthracite); color: var(--on-anthracite); }
 .ba-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .ba-grid--few { grid-template-columns: repeat(auto-fit, minmax(280px, 460px)); justify-content: center; }
 .ba-grid--few .ba, .ba-single .ba { aspect-ratio: 4 / 5; }
+.ba-single .ba.ba--square { aspect-ratio: 1 / 1; }
 .ba-single { margin: 28px 0; display: grid; gap: 8px; max-width: 520px; }
 .ba {
   position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-m); overflow: hidden;
@@ -1740,6 +1741,7 @@ html.lb-open { overflow: hidden; }
   /* Vorher/Nachher: zwei Regler im Querformat, die übrigen per Knopf */
   .ba-grid--home .ba { aspect-ratio: 4 / 3; }
   .ba-grid--home:not(.is-open) > :nth-child(n+3) { display: none; }
+  .ba-grid--home .ba.ba--square { aspect-ratio: 1 / 1; }  /* quadratische Fotos (Lack) zeigen mehr vom Bauteil */
   .ba-more { display: block; }
   /* Keramik: Foto flacher, Aufzählung entfällt (steht auf der Leistungsseite) */
   .spot-media { min-height: 0; }

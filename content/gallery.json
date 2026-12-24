@@ -13,7 +13,7 @@
       "before": "lack-kratzer-tuer-vorher.jpg",
       "after": "lack-kratzer-tuer-nachher.jpg",
       "alt": "Hintere Tür eines grauen Autos",
-      "focus": "50% 85%"
+      "square": true
     },
     {
       "title": "Innenraum BMW X3",
