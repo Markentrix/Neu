@@ -1083,3 +1083,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Geprüft:** Build; Gate 0 Fehler (Preisprüfung: Beträge nur auf `/preise`; Beschreibungslänge korrigiert); `keyword_check.py` 0 Fehler; axe 91 Seiten 0 auffällig, JS-Fehler 0; Formulare, Website-Check, Einwilligung, Tracking wie zuvor (bekannte Zeile „Bewerbung … mit Haken gesendet: false“ unverändert); Bildschirmfotos der neuen Preisfläche Handy und Rechner angesehen.
 - **Nicht geprüft:** rechtliche Bewertung des neuen Angebots; ob die Seite `/leistungen/marketing/google-ads-lokal` für den Suchbegriff „Google Ads Celle“ besser ranken soll (dafür eigene Keyword-Zuordnung nötig); nichts live (ZIP muss eingespielt werden); Google-Ads-Konto, Abrechnung und Arbeitsabläufe von Markentrix sind nicht Teil dieser Änderung.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (24.12.2026, Google-Ads-Preise: beides einmalig je Kampagne):**
+- **Anlass:** Christian auf die Rückfrage zur Zeitbasis: „Einmalig 249 oder 399 pro Kampagne“. Damit gelten **beide** Preise einmalig je Kampagne (249 € ohne Betreuung, 399 € mit Betreuung), nicht monatlich. Die Annahme „399 € im Monat“ im vorigen Nachtrag war falsch.
+- **Geändert:** `/preise#google-ads`: Preiszeilen „einmalig je Kampagne, netto, nur für Unternehmer“; Hinweis nennt jetzt „Dauer und Umfang der Betreuung“ statt Laufzeit und Kündigung. Wortlaut „laufende Betreuung“ zu „Betreuung“ in elf Dateien (u. a. `google-ads-lokal`, `marketing`, FAQ samt Strukturdaten, Landingpage-Seiten, Blog), weil „laufend“ bei einem Einmalpreis eine Dauer suggeriert, die nicht belegt ist.
+- **OFFEN:** Wie lange die Betreuung bei 399 € dauert (Zeitraum, Anzahl Anpassungen, Berichte) und ob danach eine Verlängerung zu welchem Preis möglich ist; Mindestbudget; AGB und Datenschutz für Google Ads. Steht bewusst nicht auf der Seite, dort nur „im schriftlichen Angebot“.
+- **Geprüft:** Build; Gate 0 Fehler; `keyword_check.py` 0 Fehler. Browser-Tests nicht erneut gefahren (nur Texte und Preiszeilen geändert, Aufbau unverändert).
+- **Nicht geprüft:** rechtliche Bewertung; ob „Betreuung“ bei Einmalpreis für Kunden klar genug ist (Dauer fehlt bewusst).
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
