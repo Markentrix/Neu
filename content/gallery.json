@@ -8,6 +8,14 @@
       "alt": "Blauer M-Bremssattel eines BMW"
     },
     {
+      "title": "Lackpolitur an der hinteren Tür",
+      "sub": "Kratzer im Lack poliert: deutlich reduziert, der Lack spiegelt wieder",
+      "before": "lack-kratzer-tuer-vorher.jpg",
+      "after": "lack-kratzer-tuer-nachher.jpg",
+      "alt": "Hintere Tür eines grauen Autos",
+      "focus": "50% 85%"
+    },
+    {
       "title": "Innenraum BMW X3",
       "sub": "Fußraum, Fußmatten, Leder und Kunststoffe",
       "before": "innen-vorher-bmw-x3.jpg",
@@ -27,14 +35,6 @@
       "before": "innen-vorher-vw-tiguan.jpg",
       "after": "innen-nachher-vw-tiguan.jpg",
       "alt": "Fahrerseite eines VW Tiguan mit Stoffsitz und Gummimatte"
-    },
-    {
-      "title": "Lackpolitur an der hinteren Tür",
-      "sub": "Kratzer im Lack poliert: deutlich reduziert, der Lack spiegelt wieder",
-      "before": "lack-kratzer-tuer-vorher.jpg",
-      "after": "lack-kratzer-tuer-nachher.jpg",
-      "alt": "Hintere Tür eines grauen Autos",
-      "start": false
     }
   ]
 }

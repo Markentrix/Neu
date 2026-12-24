@@ -220,7 +220,7 @@ def ba_tile(site, item, n, prefix=""):
     else:
         before, after = _ba_placeholder(n)
     return f'''
-        <div class="ba reveal">
+        <div class="ba reveal"{f' style="--ba-pos:{ESC(item["focus"])}"' if item.get("focus") else ""}>
           {before}{after}
           <span class="ba-tag l">{ESC(tags[0]) if has else "Vorher"}</span><span class="ba-tag r">{ESC(tags[1]) if has else "Nachher"}</span>
           <div class="ba-handle"></div>
@@ -617,7 +617,7 @@ def build_home(site, write):
     plan_rows = "".join(plan_row(site, p) for p in reversed(pr["packages"]))  # höchstes Paket zuerst (Preisanker)
 
     tiles, real = [], 0
-    for n, it in enumerate(g for g in site.gallery if g.get("start", True)):  # "start": false = nur auf der Leistungsseite
+    for n, it in enumerate(g for g in site.gallery if g.get("start", True)):  # "start": false = nur auf der Leistungsseite; "focus" = Bildausschnitt (object-position)
         h, has = ba_tile(site, it, n + 1)
         tiles.append((h, has)); real += has
     tiles = [t for t, has in tiles if has] if real else [t for t, _ in tiles]  # sobald echte Fotos da sind, keine Platzhalter mehr
@@ -735,7 +735,7 @@ def build_home(site, write):
         <h2 id="vn-h" class="display">Vorher. Nachher. <em>Echte Ergebnisse.</em></h2>
         <p>Fahrzeuge unserer Kundinnen und Kunden, fotografiert vor und nach der Aufbereitung. Ziehen Sie den Regler, um den Unterschied zu sehen.</p>
       </div>
-      <div class="ba-grid ba-grid--home stagger{" ba-grid--few" if len(tiles) < 3 else ""}">{"".join(tiles)}
+      <div class="ba-grid ba-grid--home stagger{" ba-grid--few" if len(tiles) < 3 else ""}" style="--n:{len(tiles)}">{"".join(tiles)}
       </div>{f'<p class="photo-more ba-more"><button class="btn btn-line-light" type="button" aria-expanded="false">Weitere {len(tiles) - 2} Ergebnisse ansehen</button></p>' if len(tiles) > 2 else ""}
       <p class="gallery-note">{ESC(gallery_note)} <a class="text-link" href="{s["social"]["instagram"]}" target="_blank" rel="noopener">Instagram</a> · <a class="text-link" href="{s["social"]["tiktok"]}" target="_blank" rel="noopener">TikTok</a></p>
     </div>
