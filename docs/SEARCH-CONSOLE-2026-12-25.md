@@ -5,7 +5,7 @@ Quellen (Uploads von Christian): `markentrix.de-Performance-on-Search-2026-12-25
 ## Zahlen
 | Kennzahl | 14.10. bis 27.11. (6 Wochen) | 28.11. bis 23.12. (4 Wochen) | gesamt |
 |---|---|---|---|
-| Klicks | 51 (rund 8 je Woche) | 14 (rund 3,5 je Woche) | 65 |
+| Klicks | 51 (7,9 je Woche) | 14 (3,8 je Woche) | 65 |
 | Impressionen | 6.369 | 6.447 | 12.816 |
 | mittlere Position (nach Impressionen gewichtet) | 57,8 | 63,7 | |
 Deutschland 59 Klicks, 12.096 Impressionen, Position 60,9. Handy 45 Klicks, Computer 20.
