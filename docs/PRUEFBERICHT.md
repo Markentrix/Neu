@@ -1181,3 +1181,10 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Anzeige der neuen Formularfelder im Portal; Wirkung auf Anfragen und Ranking; rechtliche Prüfung der neuen Formularfelder und des Datenschutz-Satzes; mobile Ansicht der übrigen Seiten mit der neuen `mx.css` (nur Startseite angesehen).
 - **Preise und Bedingungen:** nicht geändert.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags (Backend: `anfrage.php` auf den Vorstand zurücksetzen).
+
+**Nachtrag (25.12.2026, Auswertung Search Console und Analytics, drei Texteingriffe):**
+- **Anlass:** Christian: Search-Console-Export (14.10. bis 23.12.) und drei GA4-Exporte hochgeladen; frühere Bitte „Seite bei Google deutlich höher ranken“.
+- **Geändert:** erster Absatz von `webdesign-celle` („Webdesign-Agentur und Internetagentur“), `website-relaunch` („Website-Redesign“), `website-check` („testet und prüft Ihre Webseite“); `docs/KEYWORDS.md` (website redesign celle); neues Dokument `docs/SEARCH-CONSOLE-2026-12-25.md` mit Zahlen, Befunden, Empfehlung.
+- **Geprüft:** Build; Gate 0 Fehler (31 Hinweise); Suchbegriff-Prüfung 0 Fehler.
+- **Nicht geprüft / nicht zusagbar:** Wirkung auf Platzierungen (Positionen sind seit dem 30.11. gesunken, Ursache unklar); Platz 1 ist nicht zusagbar, kein Begriff außer der Marke steht auf Seite 1. Keine Daten zu Backlinks, Wettbewerbern, Ads-Konto; Testsendungen in GA4 nicht herausgerechnet.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.

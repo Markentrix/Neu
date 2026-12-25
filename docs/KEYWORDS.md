@@ -22,6 +22,7 @@ Je Suchbegriff genau eine Zielseite. Der Begriff steht dort in Title, H1 und im 
 | webdesigner celle | `/ueber-uns` | aus Search Console (Position 12) ergänzt |
 | website check | `/website-check` | bringt die meisten Klicks laut Search Console |
 | website referenzen celle | `/referenzen` | aus Search Console (Position 28) ergänzt |
+| website redesign celle | `/leistungen/website-relaunch` | neu 25.12.2026 (Search Console: Position 16, 27 Impressionen); Begriff im ersten Absatz, nicht im Title |
 | responsive website erstellen lassen | `/leistungen/webdesign` | aus Search Console (172 Impressionen) ergänzt |
 
 ## Mittelstand-Cluster (25.12.2026)
