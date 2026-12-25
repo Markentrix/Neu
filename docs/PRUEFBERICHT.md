@@ -1099,3 +1099,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Geprüft:** Build; Gate 0 Fehler; `keyword_check.py` 0 Fehler. Browser-Tests nicht erneut gefahren (nur Text).
 - **Nicht geprüft:** rechtliche Bewertung der Befristung.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (25.12.2026, Google Ads: 4 Wochen zählen ab Kampagnenstart):**
+- **Anlass:** Christian: „Die 4 Wochen zählen ab Kampagnenstart.“ Beantwortet den OFFEN-Punkt „Beginn der 4 Wochen“ aus dem vorigen Nachtrag.
+- **Geändert:** `/preise#google-ads` und `/leistungen/marketing/google-ads-lokal` (Karte, Untertitel, Variante 2, Ablauf, FAQ samt Strukturdaten): „höchstens 4 Wochen ab Kampagnenstart“.
+- **OFFEN:** Wer den Kampagnenstart auslöst und wie er dokumentiert wird (Freigabe durch den Kunden?), Umfang der Betreuung in den 4 Wochen, Verlängerung und Preis, AGB und Datenschutz für Google Ads.
+- **Geprüft:** Build; Gate 0 Fehler; `keyword_check.py` 0 Fehler. Browser-Tests nicht erneut gefahren (nur Text).
+- **Nicht geprüft:** rechtliche Bewertung.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
