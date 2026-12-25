@@ -1107,3 +1107,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Geprüft:** Build; Gate 0 Fehler; `keyword_check.py` 0 Fehler. Browser-Tests nicht erneut gefahren (nur Text).
 - **Nicht geprüft:** rechtliche Bewertung.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (25.12.2026, Google Ads: Kunde gibt den Kampagnenstart frei):**
+- **Anlass:** Christian: „Kunde gibt frei“ (auf die Frage, wer den Kampagnenstart auslöst).
+- **Geändert:** `/preise#google-ads` (Hinweis) und `/leistungen/marketing/google-ads-lokal` (Variante 2, Ablaufschritt 3): Der Kunde gibt den Kampagnenstart frei, ab dann zählen die 4 Wochen.
+- **OFFEN:** Form der Freigabe (schriftlich, per Portal oder E-Mail) und ihre Dokumentation; auf der Seite steht bewusst nur „Freigabe“, nicht „schriftlich“. Dazu Umfang der Betreuung, Verlängerung und Preis, AGB und Datenschutz für Google Ads.
+- **Geprüft:** Build; Gate 0 Fehler; `keyword_check.py` 0 Fehler. Browser-Tests nicht erneut gefahren (nur Text).
+- **Nicht geprüft:** rechtliche Bewertung.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
