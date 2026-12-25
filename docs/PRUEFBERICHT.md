@@ -1091,3 +1091,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Geprüft:** Build; Gate 0 Fehler; `keyword_check.py` 0 Fehler. Browser-Tests nicht erneut gefahren (nur Texte und Preiszeilen geändert, Aufbau unverändert).
 - **Nicht geprüft:** rechtliche Bewertung; ob „Betreuung“ bei Einmalpreis für Kunden klar genug ist (Dauer fehlt bewusst).
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (25.12.2026, Google Ads: Betreuung höchstens 4 Wochen je Kampagne):**
+- **Anlass:** Christian: „pro Kampagne maximal 4 Wochen“ (Betreuung bei 399 € einmalig je Kampagne).
+- **Geändert:** `/preise#google-ads` (Karte, Untertitel, Hinweis), `/leistungen/marketing/google-ads-lokal` (Variante 2, Ablaufschritt 4, FAQ samt Strukturdaten): Betreuung „höchstens 4 Wochen je Kampagne“; danach übernehmen Kunde oder Dienstleister.
+- **OFFEN:** Beginn der 4 Wochen (Kampagnenstart oder Auftrag), Umfang innerhalb der Betreuung (Anpassungen, Berichte), Verlängerung und deren Preis, AGB und Datenschutz für Google Ads. Steht nicht auf der Seite, dort „im schriftlichen Angebot“.
+- **Geprüft:** Build; Gate 0 Fehler; `keyword_check.py` 0 Fehler. Browser-Tests nicht erneut gefahren (nur Text).
+- **Nicht geprüft:** rechtliche Bewertung der Befristung.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
