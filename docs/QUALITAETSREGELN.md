@@ -41,3 +41,7 @@ Diese Regeln sind aus echten Fehlern und Prüfberichten entstanden (Stand 21.11.
 - **Nebenseiten vergessen:** Beispielseiten und die Karte hatten weder Impressum noch Datenschutz. Regel: Pflichtlinks gelten für jede Seite.
 - **Zwischenstand geprüft:** Mehrere externe Berichte sahen einen Stand vor dem letzten Einspielen. Regel: vor einem Prüflauf prüfen, was live liegt (`curl`), und im Zweifel neu starten.
 - **Veraltete Vorgaben:** Der Skill beschrieb noch die frühere Markenwelt. Regel: Skill und CI-Handbuch nach jeder Markenänderung aktualisieren (Entwurf in `docs/SKILL-ENTWURF-markentrix-eigene-website.md`).
+
+
+## Zielgruppe (ab 25.12.2026)
+Primäre Zielgruppe ist der deutsche Mittelstand; Vorgabe und Grenzen (was nicht ohne Freigabe auf die Seite darf) stehen in `docs/MITTELSTAND-STRATEGIE.md`. Sie hat Vorrang vor älteren Zielgruppenangaben. Preise, Bedingungen und Angebote werden dadurch nicht geändert.

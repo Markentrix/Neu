@@ -2708,3 +2708,59 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .stufen-mini li span{color:var(--muted);font-size:.9375rem;line-height:1.45}
 .stufen-mini li.is-rec{border:2px solid var(--kupfer)}
 @media (max-width:900px){.stufen-mini{grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0 10px}.stufen-mini li{padding:10px 14px}}
+
+/* Editorial refinement · Markentrix CI */
+.mx-editorial-home .hero--stage{background:#fff;color:var(--tiefsee);padding:clamp(48px,7vw,112px) 0;overflow:hidden}
+.mx-editorial-home .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,84px);align-items:center}
+.mx-editorial-home .hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.mx-editorial-home .hero-copy>*{order:initial!important;margin:0}
+.mx-editorial-kicker{font-size:.78rem;font-weight:700;letter-spacing:.13em;color:var(--pfau);line-height:1.5}
+.mx-editorial-home .hero h1{font-size:clamp(2.6rem,4.6vw,4.9rem);line-height:1.04;letter-spacing:-.055em;color:var(--tiefsee);max-width:13ch}
+.mx-editorial-home .hero h1 .hl{color:var(--pfau);background:none;-webkit-text-fill-color:currentColor}
+.mx-editorial-home .hero .h1-sub{font-size:clamp(1.15rem,1.6vw,1.4rem);font-weight:600;line-height:1.4;color:var(--tiefsee)}
+.mx-editorial-home .hero .lead{font-size:1.05rem;line-height:1.55;color:var(--nebentext)}
+.mx-editorial-home .hero-for{font-size:.95rem;color:var(--nebentext)}
+.mx-editorial-home .hero-proof{padding-top:18px;border-top:1px solid var(--leinen);width:100%;font-size:.9rem;color:var(--nebentext)}
+.mx-editorial-home .hero-visual{min-width:0}
+.mx-editorial-home .real-desk{border-radius:5px;box-shadow:0 12px 35px #0c21281a}
+.mx-editorial-home .real-tabs{justify-content:flex-start;gap:8px}
+.mx-editorial-home .real-tabs button{border-radius:3px}
+.mx-editorial-home .btn{border-radius:4px}
+.mx-proof-band{background:var(--tiefsee);color:#fff;padding:22px 0}
+.mx-proof-line{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center;font-weight:600}
+.mx-service-index{padding:clamp(60px,8vw,112px) 0;background:#fff}
+.mx-service-intro{display:grid;grid-template-columns:1fr .75fr;gap:32px;align-items:end;margin:18px 0 42px}
+.mx-service-intro h2{margin:0;letter-spacing:-.045em;line-height:1.12}
+.mx-service-intro p{margin:0;color:var(--nebentext);font-size:1.15rem;max-width:42ch}
+.mx-service-list{border-top:1px solid var(--leinen)}
+.mx-service-list a{display:grid;grid-template-columns:45px 1fr 1.1fr 24px;gap:24px;align-items:center;padding:25px 0;border-bottom:1px solid var(--leinen);text-decoration:none;color:var(--tiefsee)}
+.mx-service-list a:hover{color:var(--pfau);background:var(--kreide)}
+.mx-service-list a>span:first-child{color:var(--kupfer-dunkel);font-variant-numeric:tabular-nums;font-weight:600}
+.mx-service-list a strong{font-family:var(--f-head);font-size:clamp(1.15rem,2vw,1.65rem);letter-spacing:-.025em}
+.mx-service-list a>span:nth-child(3){color:var(--nebentext)}
+.mx-editorial-home .reveal{opacity:1!important;transform:none!important;animation:none!important}
+@media(max-width:850px){.mx-editorial-home .hero-grid,.mx-service-intro{grid-template-columns:1fr}.mx-editorial-home .hero h1{max-width:15ch}.mx-proof-line{grid-template-columns:repeat(2,1fr)}.mx-service-list a{grid-template-columns:32px 1fr 20px;gap:8px 14px}.mx-service-list a>span:nth-child(3){grid-column:2;grid-row:2}.mx-service-list a>span:last-child{grid-column:3;grid-row:1}.mx-editorial-home .hero-copy{gap:14px}}
+@media(prefers-reduced-motion:reduce){.mx-editorial-home *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Editorial v2: consistent focus, calmer project presentation and readable copy. */
+:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #964F08;outline-offset:4px}
+.mx-editorial-home .hero .lead{max-width:48ch;line-height:1.65}
+.mx-editorial-home .hero .h1-sub{max-width:36ch}
+.mx-editorial-home .hero .hero-actions{gap:12px;flex-wrap:wrap}
+.mx-editorial-home .real-tabs button{min-height:44px}
+.mx-editorial-home .real-desk{box-shadow:none;border:1px solid #E0E6E9}
+.mx-editorial-home .real-slide,.mx-editorial-home .real-phone{transition:none}
+.mx-editorial-home .mx-proof-line{font-size:.95rem}
+@media(max-width:480px){.mx-editorial-home .hero h1{font-size:clamp(2.15rem,9vw,2.65rem);letter-spacing:-.045em}.mx-editorial-home .hero--stage{padding:36px 0 48px}.mx-editorial-home .hero-actions{width:100%}.mx-editorial-home .hero-actions a{width:100%;justify-content:center}.mx-editorial-home .real-tabs{flex-wrap:wrap}.mx-editorial-home .mx-proof-line{font-size:.85rem;gap:12px}.mx-service-list a{padding:20px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Mittelstand-Positionierung: Kompetenzbereiche (nur die Überschrift ist verlinkt) */
+.mx-comp-list{border-top:1px solid var(--leinen,#E0E6E9);margin:0;padding:0;list-style:none}
+.mx-comp-list li{display:grid;grid-template-columns:45px minmax(0,1fr) minmax(0,1.3fr);gap:8px 24px;align-items:baseline;padding:24px 0;border-bottom:1px solid var(--leinen,#E0E6E9)}
+.mx-comp-list .mx-comp-n{color:var(--kupfer-dunkel,#964F08);font-variant-numeric:tabular-nums;font-weight:600}
+.mx-comp-list h3{margin:0;font-size:clamp(1.15rem,2vw,1.65rem);letter-spacing:-.025em}
+.mx-comp-list h3 a{color:var(--tiefsee);text-decoration:none}
+.mx-comp-list h3 a:hover{color:var(--pfau);text-decoration:underline}
+.mx-comp-list p{margin:0;color:var(--nebentext,#465A62)}
+.mx-comp-foot{margin-top:24px;color:var(--nebentext,#465A62);font-size:.95rem}
+@media(max-width:850px){.mx-comp-list li{grid-template-columns:34px minmax(0,1fr);padding:18px 0}.mx-comp-list p{grid-column:2}}

@@ -689,7 +689,7 @@
     on(root, 'focusin', function () { held = true; }); on(root, 'focusout', function () { held = false; });
     if (d.documentElement.classList.contains('reduced') || slides.length < 2) return;
     if ('IntersectionObserver' in w) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { threshold: 0.3 }).observe(root); else visible = true;
-    setInterval(tick, 7000);
+    // Projektauswahl bewusst nur per Klick, keine automatische Rotation.
   }
 
   /* ── Terminbuchung (Portal-Baustein, Shadow DOM): Skript wird erst bei Bedarf geladen (Seite mit Kalender oder Öffnen des Dialogs).

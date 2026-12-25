@@ -24,6 +24,9 @@ Je Suchbegriff genau eine Zielseite. Der Begriff steht dort in Title, H1 und im 
 | website referenzen celle | `/referenzen` | aus Search Console (Position 28) ergänzt |
 | responsive website erstellen lassen | `/leistungen/webdesign` | aus Search Console (172 Impressionen) ergänzt |
 
+## Mittelstand-Cluster (25.12.2026)
+Rechercheansätze, nicht validiert, keine Zielseite zugewiesen: siehe `docs/MITTELSTAND-STRATEGIE.md`, Abschnitt 4. Erst nach Prüfung von Suchvolumen, Wettbewerb und Intention in die Tabelle oben aufnehmen.
+
 ## Was gemacht ist
 Eine H1 je Seite, Title bis 65 Zeichen, Description 70 bis 160, Canonical je Seite, Sitemap mit allen indexierbaren Seiten, strukturierte Daten (Organisation, Angebote, Ablauf, FAQ), interne Links von Startseite und Fuß auf die lokalen Seiten, Seitenladezeit durch statische Seiten und lokale Schriften.
 
