@@ -13,6 +13,7 @@ Je Suchbegriff genau eine Zielseite. Der Begriff steht dort in Title, H1 und im 
 | ki telefonassistent celle | `/leistungen/ki-automatisierung/ki-telefonassistent-celle` | |
 | whatsapp assistent celle | `/leistungen/ki-automatisierung/whatsapp-assistent-celle` | |
 | ki telefonassistent | `/leistungen/ki-automatisierung/ki-telefonassistent` | Hauptseite `/leistungen/ki-automatisierung` trägt „KI-Telefonassistent“ im Title |
+| google ads celle | `/leistungen/marketing/google-ads-lokal` | neu 25.12.2026; Google Ads als Performance-Marketing, Kampagne mit oder ohne Betreuung; Preise nur auf `/preise#google-ads` |
 | google unternehmensprofil optimieren | `/leistungen/google-unternehmensprofil` | |
 | relaunch rankings erhalten | `/leistungen/website-relaunch/relaunch-ohne-rankingverlust` | Titel/H1 ohne „ohne Rankingverlust“ (nicht zusagbar); Relaunch läuft über die Stufe Auftritt |
 | website für handwerker celle | `/website-handwerker` | |

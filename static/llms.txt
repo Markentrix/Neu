@@ -20,6 +20,8 @@ Die Preise stehen ausschliesslich auf https://markentrix.de/preise (netto zzgl. 
 - Einzeln buchbar (netto, 12 Monate Laufzeit): Agent ONE (WhatsApp oder E-Mail, 1.500 Nachrichten); Agent BUSINESS (Telefon und WhatsApp, 600 Minuten, 3.000 Nachrichten); Agent KOMPLETT (Telefon, WhatsApp, E-Mail, 1.000 Minuten, 5.000 Nachrichten); mehrere Standorte nur nach schriftlichem Angebot. Mehrverbrauch nur nach Zustimmung.
 - Social-Media-Betreuung (eigenes Angebot, nicht im Festpreis der Stufen, netto, nur fuer Unternehmer): Social Start (Redaktionsplan, Bilder mit KI, Veroeffentlichung auf Instagram und Facebook, zehn Beitraege im Monat); Social Plus (Redaktionsplan mit 30 Beitraegen im Monat auf Facebook, Instagram, TikTok, YouTube und LinkedIn).
 
+- Google Ads als Performance-Marketing (eigenes Angebot, nicht im Festpreis der Stufen, netto, nur fuer Unternehmer): Kampagne ohne Betreuung 249 Euro einmalig je Kampagne; Kampagne mit Betreuung 399 Euro einmalig je Kampagne, Betreuung hoechstens 4 Wochen ab Kampagnenstart, den der Kunde freigibt. Das Werbebudget zahlt der Kunde direkt an Google. Anzeigen auf anderen Plattformen sind nicht Teil des Angebots.
+
 ## Seiten
 - Startseite: https://markentrix.de/
 - Leistung KI-Automatisierung: https://markentrix.de/leistungen/ki-automatisierung
@@ -112,7 +114,7 @@ Die Preise stehen ausschliesslich auf https://markentrix.de/preise (netto zzgl. 
 - Website-Hosting und Sicherheit in Deutschland (Wo Ihre Website liegt, wie sie gesichert ist und was bei einer Störung passiert.): https://markentrix.de/leistungen/website-pflege/hosting-und-sicherheit
 - Logo erstellen lassen: Ablauf und Kosten (Vom Briefing zum Logo: Ablauf, Dateien, Rechte und die passenden Pakete.): https://markentrix.de/leistungen/corporate-identity/logo-erstellen-lassen
 - Corporate Design: Farben und Schriften (Wie Farbwelt und Schriftwelt einen Betrieb erkennbar machen und was dabei zählt.): https://markentrix.de/leistungen/corporate-identity/farben-und-schriften
-- Google Ads für lokale Betriebe (Wie Anzeigen vor Ort funktionieren, was sie kosten und wie Sie die Kontrolle behalten.): https://markentrix.de/leistungen/marketing/google-ads-lokal
+- Google Ads Celle: Kampagne erstellen lassen (Performance-Marketing: Markentrix erstellt die Kampagne, auf Wunsch mit Betreuung, und wie Sie die Kontrolle behalten.): https://markentrix.de/leistungen/marketing/google-ads-lokal
 - Social Media für lokale Betriebe (Was Beiträge auf Instagram und Facebook bringen und wie ein Redaktionsplan aussieht.): https://markentrix.de/leistungen/marketing/social-media-lokal
 - Blog und Inhalte für mehr Sichtbarkeit (Wie hilfreiche Inhalte Kunden anziehen und welche Themen sich für Betriebe lohnen.): https://markentrix.de/leistungen/marketing/content-und-blog
 - KI-Telefonassistent für Betriebe (Was ein KI-Telefonassistent kann, was nicht und wie Einrichtung und Datenschutz laufen.): https://markentrix.de/leistungen/ki-automatisierung/ki-telefonassistent
