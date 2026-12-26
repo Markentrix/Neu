@@ -881,7 +881,7 @@ html.no-js .statement p,html.no-js .statement p .dim,html.reduced .statement p,h
 .cmp tbody th{font-weight:600;color:var(--navy);width:24%}
 .cmp tbody td{color:var(--text)}
 .cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
-.cmp-wrap>summary{margin-top:14px}
+.cmp-wrap>summary{margin-top:0}
 .band-steps{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:bs}
 .band-steps li{counter-increment:bs;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
 .band-steps li::before{content:counter(bs);width:26px;height:26px;border-radius:50%;background:var(--grad);color:var(--navy);font-weight:700;font-size:0.8125rem;display:grid;place-items:center;grid-row:span 2}
@@ -2764,3 +2764,15 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .mx-comp-list p{margin:0;color:var(--nebentext,#465A62)}
 .mx-comp-foot{margin-top:24px;color:var(--nebentext,#465A62);font-size:.95rem}
 @media(max-width:850px){.mx-comp-list li{grid-template-columns:34px minmax(0,1fr);padding:18px 0}.mx-comp-list p{grid-column:2}}
+
+/* Preise: Stufenkarten zweistufig (Kern sichtbar, Rest unter „Weitere Leistungen“) */
+.tier-more{margin:4px 0 14px;border-top:1px solid var(--border)}
+.tier-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-weight:600;font-size:.9375rem;color:var(--blue-text)}
+.tier-more>summary::-webkit-details-marker{display:none}
+.tier-more>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.tier-more[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.tier-more>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.tier-more .tier-h:first-of-type{margin-top:2px}
+@media (prefers-reduced-motion:reduce){.tier-more>summary::after{transition:none}}
+.cmp-wrap.tier-more{margin-top:16px}
+.tier-more[open]>summary{margin-bottom:8px}
