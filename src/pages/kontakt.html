@@ -2,10 +2,11 @@
 title: Kontakt: Erstgespräch für Ihr Unternehmen | Markentrix
 description: Kostenloses Erstgespräch (30 Minuten) mit Markentrix: Termin online buchen oder Formular senden. Rückmeldung werktags innerhalb von 24 Stunden.
 path: /kontakt
-lastmod: 2026-12-02
+lastmod: 2026-12-26
 footer_cta: false
+body_class: mx-contact-page
 ld: |
-  {"@context":"https://schema.org","@graph":[{"@type":"ContactPage","@id":"https://markentrix.de/kontakt#webpage","url":"https://markentrix.de/kontakt","name":"Kontakt: Erstgespräch für Ihr Unternehmen | Markentrix","isPartOf":{"@id":"https://markentrix.de/#website"},"about":{"@id":"https://markentrix.de/#organization"},"inLanguage":"de-DE","dateModified":"2026-12-02","breadcrumb":{"@id":"https://markentrix.de/kontakt#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://markentrix.de/kontakt#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://markentrix.de/"},{"@type":"ListItem","position":2,"name":"Kontakt","item":"https://markentrix.de/kontakt"}]}]}
+  {"@context":"https://schema.org","@graph":[{"@type":"ContactPage","@id":"https://markentrix.de/kontakt#webpage","url":"https://markentrix.de/kontakt","name":"Kontakt: Erstgespräch für Ihr Unternehmen | Markentrix","isPartOf":{"@id":"https://markentrix.de/#website"},"about":{"@id":"https://markentrix.de/#organization"},"inLanguage":"de-DE","dateModified":"2026-12-26","breadcrumb":{"@id":"https://markentrix.de/kontakt#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://markentrix.de/kontakt#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://markentrix.de/"},{"@type":"ListItem","position":2,"name":"Kontakt","item":"https://markentrix.de/kontakt"}]}]}
 ---
 
 <section class="sec sec--white" aria-labelledby="page-title">
@@ -13,8 +14,9 @@ ld: |
     <ol class="breadcrumb"><li><a href="/">Startseite</a></li><li>Kontakt</li></ol>
     <div class="grid grid--sidebar-left">
       <div>
-        <h1 id="page-title" class="h1--md">Kontakt: kostenloses Erstgespräch, 30 Minuten</h1>
-        <p class="lead">Danach erhalten Sie ein schriftliches Angebot mit Festpreis. Im Erstgespräch klären wir mit Ihnen Ausgangslage, Umfang und Ziel für Ihr Unternehmen. Rund 30 Minuten, per Telefon oder online, kostenlos und ohne Verkaufsdruck. Wir melden uns persönlich werktags innerhalb von 24 Stunden, auf Wunsch per Rückruf, wenn Sie Ihre Telefonnummer angeben.</p>
+        <h1 id="page-title" class="h1--md">Sprechen wir über Ihr Vorhaben.</h1>
+        <p class="lead">In 30 Minuten klären wir, wo Ihr Unternehmen steht, welche Anfragen Sie gewinnen möchten und welche Lösung zu Ihrem Team passt. Kostenlos und unverbindlich. Auf Wunsch erhalten Sie ein schriftliches Festpreis-Angebot.</p>
+        <div class="mx-contact-choices"><a class="btn btn--primary" href="#termin">Termin wählen</a><a class="btn btn--secondary" href="#anfrage">Nachricht schreiben</a></div><p class="tiny muted">Antwort werktags innerhalb von 24 Stunden.</p>
         <dl class="dl dl--lined mt-3">
           <dt>Ansprechpartner</dt><dd>Christian Wien · Inhaber, auch nach dem Projekt Ihr fester Ansprechpartner</dd>
           <dt>E-Mail</dt><dd><a href="mailto:info@markentrix.de">info@markentrix.de</a></dd>
@@ -36,15 +38,15 @@ ld: |
       <div>
       <div class="card card--lg" id="termin">
         <span class="eyebrow">Direkt buchen</span>
-        <h2 class="h3">Termin für Ihr Erstgespräch wählen.</h2>
+        <h2 class="h3">Termin wählen.</h2>
         <p class="muted small" data-book-intro>Wählen Sie einen freien Termin in unserem Kalender. Sie erhalten sofort eine Bestätigung per E-Mail.</p>
-        <div data-mk-erstgespraech data-datenschutz="/datenschutz#s7" data-alternative="Gerade ist online kein Termin buchbar. Rufen Sie uns an: 0176 20370429, oder schreiben Sie uns über das Formular."></div>
+        <div data-mk-erstgespraech data-datenschutz="/datenschutz#s7" data-alternative="Der Kalender lädt noch oder ist momentan nicht erreichbar. Sie können uns alternativ über das Formular kontaktieren."></div>
         <p class="tiny muted mt-2">Lieber telefonisch? <a href="tel:+4917620370429">0176&nbsp;20370429</a>. Oder schreiben Sie uns über das <a href="#anfrage">Formular</a>.</p>
       </div>
 
       <div class="card card--lg mt-4" id="anfrage">
-        <h2 class="h3">Oder schreiben Sie uns.</h2>
-        <p class="muted small">Pflicht sind nur Name, E-Mail, die Einwilligung in die Datenverarbeitung und die Bestätigung, dass Sie als Unternehmer handeln (mit * gekennzeichnet). Alles andere hilft uns, das Erstgespräch auf Ihr Unternehmen abzustimmen.</p>
+        <h2 class="h3">Nachricht schreiben.</h2>
+        <p class="muted small">Name, E-Mail und die beiden Bestätigungen genügen. Wenn Sie uns Ihr Vorhaben kurz schildern, können wir das Gespräch gezielt vorbereiten.</p>
         <form class="form" name="kontakt" data-lead="Kontaktformular" data-success="#kontakt-danke" novalidate>
           <input type="hidden" name="aktion" value="">
           <input type="hidden" name="stufe" value="">
@@ -56,6 +58,24 @@ ld: |
             <div class="field"><label for="k-email">E-Mail *</label><input id="k-email" name="email" type="email" autocomplete="email" required></div>
             <div class="field"><label for="k-tel">Telefon <span class="opt">(optional)</span></label><input id="k-tel" name="tel" type="tel" autocomplete="tel"></div>
           </div>
+          <div class="form-row">
+            <div class="field"><label for="k-thema">Was möchten Sie verbessern? <span class="opt">(optional)</span></label>
+              <select id="k-thema" name="thema">
+                <option value="">Bitte wählen</option>
+                <option>Stufe Auftritt (Website)</option>
+                <option>Stufe Anfragen-System</option>
+                <option>Stufe Immer erreichbar</option>
+                <option>Agent einzeln (ONE, BUSINESS, KOMPLETT)</option>
+                <option>SEO &amp; GEO</option>
+                <option>Performance Marketing (Google Ads / Social Media)</option>
+                <option>Umsetzung der vorhandenen Corporate Identity auf der Website</option>
+                <option>Noch unklar, bitte beraten</option>
+                <option>Website-Check besprechen</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="k-msg">Kurze Beschreibung Ihres Vorhabens <span class="opt">(optional)</span></label><textarea id="k-msg" name="nachricht_text" rows="4" placeholder="Zum Beispiel: neue Website für ein Unternehmen mit mehreren Abteilungen, die bestehende Seite ist von 2018. Nennen Sie gern Standorte und Teamgröße."></textarea></div>
+          <details class="mx-contact-extra"><summary>Weitere Angaben zum Unternehmen (optional)</summary><div class="mx-contact-extra-inner">
           <div class="form-row">
             <div class="field"><label for="k-rolle">Ihre Rolle im Unternehmen <span class="opt">(optional)</span></label>
               <select id="k-rolle" name="rolle"><option value="">Bitte wählen</option><option>Inhaber oder Geschäftsführung</option><option>Bereichs- oder Abteilungsleitung</option><option>Marketing oder Vertrieb</option><option>Sonstige Rolle</option></select>
@@ -77,19 +97,8 @@ ld: |
               <select id="k-zeitplan" name="zeitplan"><option value="">Bitte wählen</option><option>So bald wie möglich</option><option>In den nächsten 1 bis 3 Monaten</option><option>Später im Jahr</option><option>Noch offen</option></select>
             </div>
           </div>
-          <div class="form-row">
-            <div class="field"><label for="k-thema">Gewünschte Leistung</label>
-              <select id="k-thema" name="thema">
-                <option>Stufe Auftritt (Website)</option>
-                <option>Stufe Anfragen-System</option>
-                <option>Stufe Immer erreichbar</option>
-                <option>Agent einzeln (ONE, BUSINESS, KOMPLETT)</option>
-                <option>Noch unklar, bitte beraten</option>
-              </select>
-            </div>
-          </div>
           <div class="field"><label for="k-anrufe">Wie viele Anrufe verpassen Sie etwa pro Woche? <span class="opt">(optional)</span></label><input id="k-anrufe" name="verpasste_anrufe" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
-          <div class="field"><label for="k-msg">Kurze Beschreibung Ihres Vorhabens <span class="opt">(optional)</span></label><textarea id="k-msg" name="nachricht_text" rows="4" placeholder="Zum Beispiel: neue Website für ein Unternehmen mit mehreren Abteilungen, die bestehende Seite ist von 2018. Nennen Sie gern Standorte und Teamgröße."></textarea></div>
+          </div></details>
           <div class="hp" aria-hidden="true"><label for="k-web">Website (bitte leer lassen)</label><input id="k-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <label class="check"><input type="checkbox" name="einwilligung" required><span>Ich stimme der Verarbeitung meiner Angaben gemäß <a href="/datenschutz">Datenschutzerklärung</a> zu. Die Einwilligung ist jederzeit widerrufbar. *</span></label>
           <label class="check"><input type="checkbox" name="unternehmer" required><span>Ich handle als Unternehmer im Sinne des § 14 BGB (gewerblich oder selbstständig beruflich). *</span></label>

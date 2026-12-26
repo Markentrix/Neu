@@ -34,7 +34,7 @@ def today_berlin():
 
 DEAL_RE = re.compile(r'<(a|section)\b[^>]*\bdata-deal-until="(\d{4}-\d{2}-\d{2})"[^>]*>.*?</\1>\s*', re.S)
 
-CARD_RE = re.compile(r'<a class="(card card--hover[^"]*)" href="([^"]+)"([^>]*)>(.*?)</a>', re.S)
+CARD_RE = re.compile(r'<a class="((?:card card--hover[^"]*|post-card))"([^>]*?)\bhref="([^"]+)"([^>]*)>(.*?)</a>', re.S)
 
 EYEBROW_RE = re.compile(r'<span class="eyebrow">[^<]*</span>\s*(?=<h[12]\b)')
 def strip_eyebrows(s):
@@ -45,11 +45,17 @@ def card_links(s):
     """Karten, die als ganzer Block ein Link sind, bekommen den Link nur auf der Überschrift (kurzer, aussagekräftiger Linktext).
     Die ganze Karte bleibt klickbar (Überlagerung per CSS .card-link::after). Betrifft alle Karten mit genau einer H3."""
     def conv(m):
-        cls, href, rest, inner = m.group(1), m.group(2), m.group(3), m.group(4)
-        if len(re.findall(r'<h3[ >]', inner)) != 1 or '<a ' in inner: return m.group(0)
-        link_attrs = ''.join(' ' + x for x in re.findall(r'(?:target|rel)="[^"]*"', rest))
-        div_attrs = re.sub(r'\s*(?:target|rel)="[^"]*"', '', rest)
-        inner = re.sub(r'<h3([^>]*)>(.*?)</h3>', lambda h: f'<h3{h.group(1)}><a class="card-link" href="{href}"{link_attrs}>{h.group(2)}</a></h3>', inner, count=1, flags=re.S)
+        cls, before, href, after, inner = m.groups()
+        rest = before + after
+        heading = r'<h([23])([^>]*)>(.*?)</h\1>'
+        if len(re.findall(heading, inner, flags=re.S)) != 1 or '<a ' in inner: return m.group(0)
+        # Attributes referring to the link stay on the actual link. Layout and filter attributes stay on the wrapper.
+        link_pattern = r'\s+(?:target|rel|aria-label|title)="[^"]*"'
+        link_attrs = ''.join(re.findall(link_pattern, rest))
+        div_attrs = re.sub(link_pattern, '', rest)
+        # Don't change cards with JS-specific link actions without a dedicated test.
+        if re.search(r'data-(?:open-modal|stufe|aktion|bedarf|branche)', rest): return m.group(0)
+        inner = re.sub(heading, lambda h: f'<h{h.group(1)}{h.group(2)}><a class="card-link" href="{href}"{link_attrs}>{h.group(3)}</a></h{h.group(1)}>', inner, count=1, flags=re.S)
         return f'<div class="{cls}"{div_attrs}>{inner}</div>'
     return CARD_RE.sub(conv, s)
 

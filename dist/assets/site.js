@@ -15,13 +15,32 @@
   function $$(sel, root) { return [].slice.call((root || d).querySelectorAll(sel)); }
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
   function fmtEUR(n) { return Math.round(n).toLocaleString('de-DE') + ' €'; }
-  function track(name, params) { try { if (typeof w.gtag === 'function') w.gtag('event', name, params || {}); } catch (e) { } }
+  function track(name, params) { try { if (consentOk() && typeof w.gtag === 'function') w.gtag('event', name, params || {}); } catch (e) { } }
   /* Telefon-, WhatsApp- und E-Mail-Klicks als eigene Ereignisse (getrennt von Formularanfragen); `place` nennt die Stelle auf der Seite */
   d.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"], a[href^="mailto:"], a[href*="wa.me/"]') : null; if (!a) return;
     var h = a.getAttribute('href') || '', name = h.indexOf('tel:') === 0 ? 'phone_click' : (h.indexOf('mailto:') === 0 ? 'mail_click' : 'whatsapp_click');
     var place = a.closest('.site-header') ? 'kopf' : a.closest('.mobile-panel') ? 'menue' : a.closest('.mobile-cta') ? 'leiste' : a.closest('.wa-float') ? 'schwebend' : a.closest('.site-footer') ? 'fuss' : 'inhalt';
     track(name, { location: location.pathname, place: place });
+  });
+
+  /* Funnel-Diagnose: nur feste Zielklassen und Positionen, keine Linktexte, URLs, Kontakte oder Formulardaten. */
+  function ctaKind(href, modal) {
+    if (modal) return 'termin_modal';
+    if (href === '#termin' || /^\/kontakt(?:\?[^#]*)?#termin$/.test(href)) return 'termin_seite';
+    if (href === '#anfrage' || /^\/kontakt(?:\?|#|$)/.test(href)) return 'kontakt';
+    if (/^\/website-check(?:\?|#|$)/.test(href)) return 'website_check';
+    if (/^\/preise(?:\?|#|$)/.test(href)) return 'preise';
+    if (/^\/referenzen(?:\/|#|$)/.test(href)) return 'referenzen';
+    return '';
+  }
+  on(d, 'click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href],button[data-open-modal]') : null;
+    if (!a) return;
+    var kind = ctaKind(a.getAttribute('href') || '', a.hasAttribute('data-open-modal'));
+    if (!kind) return;
+    var place = a.closest('.mobile-panel') ? 'menue' : a.closest('.site-header') ? 'kopf' : a.closest('.mobile-cta') ? 'leiste' : a.closest('#mx-modal') ? 'dialog' : a.closest('.site-footer') ? 'fuss' : a.closest('main > section:first-of-type') ? 'einstieg' : 'inhalt';
+    track('mx_cta_click', { cta_target: kind, cta_place: place, page_path: location.pathname });
   });
 
   /* ── Navigation ─────────────────────────────────────────────────────── */
@@ -31,7 +50,7 @@
     var path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
     $$('.nav-links a, .mobile-panel a').forEach(function (a) {
       var h = a.getAttribute('href') || '';
-      if (h && h !== '/' && path.indexOf(h) === 0) a.setAttribute('aria-current', 'page');
+      if (h && h !== '/' && path.replace(/\/$/, '') === h.replace(/\/$/, '')) a.setAttribute('aria-current', 'page');
       if (h === '/' && (path === '/' || path === '')) a.setAttribute('aria-current', 'page');
     });
     // Dropdown schließen bei Klick außerhalb / Escape
@@ -47,7 +66,15 @@
     function close() { if (!panel.classList.contains('is-open')) return; panel.classList.remove('is-open'); d.body.classList.remove('menu-open'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', 'Menü öffnen'); btn.innerHTML = ICON_OPEN; }
     on(btn, 'click', function () { panel.classList.contains('is-open') ? close() : open(); });
     on(panel, 'click', function (e) { if (e.target.closest('a')) close(); });
-    on(d, 'keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) { close(); btn.focus(); } });
+    on(d, 'keydown', function (e) {
+      if (!panel.classList.contains('is-open')) return;
+      if (e.key === 'Escape') { close(); btn.focus(); return; }
+      if (e.key !== 'Tab') return;
+      var items = [btn].concat($$('a[href],button:not([disabled]),summary', panel).filter(function (x) { return x.getClientRects().length > 0; }));
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && d.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && d.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     on(w, 'resize', function () { if (w.innerWidth > 1060) close(); });
   }
 
@@ -90,7 +117,7 @@
     var ctrl = ('AbortController' in w) ? new AbortController() : null;
     var timer = ctrl && setTimeout(function () { ctrl.abort(); }, 12000);
     return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { clearTimeout(timer); return { ok: r.ok, status: r.status }; })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(timer); return { ok: r.ok && j.ok === true, status: r.status }; }); })
       .catch(function (e) { clearTimeout(timer); return { ok: false, status: 0, timeout: e && e.name === 'AbortError' }; });
   }
   function fieldWrap(input) { return input.closest('.field') || input.closest('.check') || input.parentNode; }
@@ -99,8 +126,9 @@
     wrap.classList.add('has-error'); input.setAttribute('aria-invalid', 'true');
     var err = wrap.querySelector('.error'); if (!err) { err = d.createElement('div'); err.className = 'error'; wrap.appendChild(err); }
     err.textContent = msg;
+    if (input.id) { err.id = input.id + '-error'; input.setAttribute('aria-describedby', err.id); }
   }
-  function clearError(input) { var wrap = fieldWrap(input); if (wrap) wrap.classList.remove('has-error'); input.removeAttribute('aria-invalid'); }
+  function clearError(input) { var wrap = fieldWrap(input); if (wrap) wrap.classList.remove('has-error'); input.removeAttribute('aria-invalid'); if (input.id && input.getAttribute('aria-describedby') === input.id + '-error') input.removeAttribute('aria-describedby'); }
   function validate(form) {
     var first = null;
     $$('[required]', form).forEach(function (inp) {
@@ -108,6 +136,7 @@
       var v = inp.type === 'checkbox' ? inp.checked : inp.value.trim();
       var bad = !v;
       if (!bad && inp.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value.trim())) { bad = true; setError(inp, 'Bitte geben Sie eine gültige E-Mail-Adresse an.'); }
+      else if (!bad && inp.type === 'tel' && !/^\d{6,16}$/.test(inp.value.replace(/\D/g, ''))) { bad = true; setError(inp, 'Bitte geben Sie eine gültige Telefonnummer an.'); }
       else if (bad) setError(inp, inp.type === 'checkbox' ? (inp.name === 'unternehmer' ? 'Bitte bestätigen Sie, dass Sie als Unternehmer handeln. Das Angebot richtet sich nicht an Verbraucher.' : 'Bitte bestätigen Sie die Datenschutzhinweise.') : 'Bitte füllen Sie dieses Feld aus.');
       if (bad && !first) first = inp;
     });
@@ -119,7 +148,7 @@
       var msg = $('.form-msg', form), btn = $('[type=submit]', form), busy = false;
       $$('input,select,textarea', form).forEach(function (i) { on(i, 'input', function () { clearError(i); }); });
       var started = false; // form_start: erste Eingabe, einmal je Seitenaufruf
-      on(form, 'input', function () { if (started) return; started = true; track('form_start', { location: form.getAttribute('data-lead') }); });
+      on(form, 'input', function () { if (started) return; started = true; track('mx_form_start', { location: form.getAttribute('data-lead'), page_path: location.pathname }); });
       on(form, 'submit', function (e) {
         e.preventDefault(); if (busy) return;
         if (msg) { msg.className = 'form-msg'; msg.textContent = ''; }
@@ -132,16 +161,16 @@
           payload[i.name] = i.type === 'checkbox' ? (i.checked ? 'ja' : 'nein') : i.value.trim();
         });
         var cal = form.__cal; if (cal && cal.date && cal.time) { payload.wunschtermin = cal.label(); payload.termin_iso = cal.iso(); }
-        payload.nachricht = Object.keys(payload).filter(function (k) { return ['name', 'email', 'tel', 'firma', 'thema', 'budget', 'bedarf', 'status', 'zeitplan', 'branche', 'aktion', 'stufe', 'verpasste_anrufe', 'empfehlung', 'wunschtermin', 'kanal', 'nachricht_text'].indexOf(k) >= 0 && payload[k]; })
+        payload.nachricht = Object.keys(payload).filter(function (k) { return ['name', 'email', 'tel', 'firma', 'thema', 'budget', 'bedarf', 'status', 'zeitplan', 'branche', 'mitarbeiter', 'rolle', 'aktion', 'stufe', 'verpasste_anrufe', 'empfehlung', 'wunschtermin', 'kanal', 'nachricht_text'].indexOf(k) >= 0 && payload[k]; })
           .map(function (k) { return k + ': ' + payload[k]; }).join('\n');
         busy = true; var orig = btn ? btn.innerHTML : '';
-        if (btn) { btn.classList.add('is-loading'); btn.innerHTML = 'Wird gesendet …'; }
-        var leadType = payload.quelle === 'Website-Check' ? 'website_check_bericht' : payload.quelle === 'Rückruf' ? 'rueckruf' : payload.quelle === 'Checkliste-PDF' ? 'checkliste_pdf' : payload.quelle === 'Potenzial-Check' ? 'erstberatung' : 'kontaktformular';
-        track('form_submit', { location: payload.quelle, lead_type: leadType });
+        if (btn) { btn.classList.add('is-loading'); btn.disabled = true; btn.innerHTML = 'Wird gesendet …'; }
+        var leadType = ({'Website-Check':'website_check_bericht','Rückruf':'rueckruf','Checkliste-PDF':'checkliste_pdf','Potenzial-Check':'erstberatung','Kontaktformular':'kontaktformular','Bewerbung':'bewerbung'})[payload.quelle] || 'sonstiges';
+        track('mx_form_attempt', { location: payload.quelle, lead_type: leadType });
         postLead(payload).then(function (res) {
-          busy = false; if (btn) { btn.classList.remove('is-loading'); btn.innerHTML = orig; }
-          if (res.ok) { form.reset(); if (cal) cal.reset(); if (form.__wizard) form.__wizard.reset(); showOk(); track('generate_lead', { location: payload.quelle, lead_type: leadType, channel: payload.kanal || payload.utm_source || payload.utm_referrer || 'direkt' }); if (form.hasAttribute('data-no-redirect')) { d.dispatchEvent(new CustomEvent('mx:lead', { detail: { quelle: payload.quelle, email: payload.email } })); } else setTimeout(function () { location.href = '/danke?form=' + encodeURIComponent(form.getAttribute('name') || 'anfrage'); }, 700); }
-          else if (msg) { msg.className = 'form-msg is-error'; msg.textContent = res.timeout ? 'Die Verbindung hat zu lange gedauert. Bitte versuchen Sie es erneut oder schreiben Sie an info@markentrix.de.' : 'Ihre Anfrage konnte nicht übermittelt werden. Bitte versuchen Sie es erneut oder schreiben Sie an info@markentrix.de.'; }
+          busy = false; if (btn) { btn.classList.remove('is-loading'); btn.disabled = false; btn.innerHTML = orig; }
+          if (res.ok) { busy = true; if (btn) btn.disabled = true; form.reset(); if (cal) cal.reset(); if (form.__wizard) form.__wizard.reset(); showOk(); track('mx_form_accepted', { location: payload.quelle, lead_type: leadType, page_path: location.pathname }); if (['rueckruf','erstberatung','kontaktformular'].indexOf(leadType) >= 0) { track('generate_lead', { location: payload.quelle, lead_type: leadType }); } else { track('mx_' + leadType + '_accepted', { lead_type: leadType }); } if (form.hasAttribute('data-no-redirect')) { d.dispatchEvent(new CustomEvent('mx:lead', { detail: { quelle: payload.quelle, email: payload.email } })); } else setTimeout(function () { location.href = '/danke?form=' + encodeURIComponent(form.getAttribute('name') || 'anfrage'); }, 700); }
+          else { track('mx_form_error', { lead_type: leadType, reason: res.timeout ? 'timeout' : (res.status ? 'http_' + res.status : 'network') }); if (msg) { msg.className = 'form-msg is-error'; msg.textContent = res.timeout ? 'Die Verbindung hat zu lange gedauert. Wir können den Eingang nicht bestätigen. Bitte kontaktieren Sie uns unter info@markentrix.de, bevor Sie erneut senden.' : 'Ihre Anfrage konnte nicht übermittelt werden. Bitte versuchen Sie es erneut oder schreiben Sie an info@markentrix.de.'; } }
         });
         function showOk() {
           if (msg) { msg.className = 'form-msg is-success'; msg.textContent = 'Vielen Dank. Ihre Anfrage ist eingegangen. Wir melden uns werktags innerhalb von 24 Stunden.'; msg.setAttribute('tabindex', '-1'); msg.focus(); }
@@ -154,13 +183,14 @@
   /* ── Website-Check: ruft /api/check.php auf und zeigt das Ergebnis (nur textContent, kein HTML aus der Antwort) ── */
   function initCheck() {
     var form = $('form[data-check]'); if (!form) return;
-    var pre = (location.search.match(/[?&]url=([^&]+)/) || [])[1];
+    var pre = w.__mxCheckPrefill || '';
+    if (!pre) { try { pre = new URLSearchParams(location.search).get('url') || ''; } catch (e) {} }
     var input = $('input[name=url]', form), btn = $('[type=submit]', form), msg = $('.chk-msg', form), out = $('[data-check-result]'), gate = $('[data-check-gate]'), found = $('[data-check-findings]'), dlg = $('[data-check-dialog]'), lead = $('[data-check-lead]'), upg = $('[data-check-upgrade]'), last = null, busy = false, leadBusy = false;
     var LABEL = { ok: 'In Ordnung', warn: 'Auffällig', bad: 'Mangelhaft', info: 'Hinweis' };
     var MSG = { url: 'Bitte geben Sie eine gültige Adresse an, zum Beispiel www.ihre-seite.de.', rate: 'Sie haben in kurzer Zeit viele Prüfungen gestartet. Bitte versuchen Sie es in ein paar Minuten erneut.', busy: 'Gerade laufen viele Prüfungen. Bitte versuchen Sie es in einer Minute erneut.', server: 'Der Check ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.', origin: 'Der Check ist nur über markentrix.de nutzbar.' };
     function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-    function fail(t) { msg.className = 'chk-msg is-error'; msg.textContent = t; track('website_check_error'); }
-    var HEAD = { stark: 'Starke Grundlagen, wenige Lücken.', gut: 'Solide, aber mit spürbaren Lücken.', mittel: 'Mittelmaß: hier bleiben Anfragen liegen.', schwach: 'Erheblicher Rückstand bei Auffindbarkeit und Vertrauen.' };
+    function fail(t, reason) { msg.className = 'chk-msg is-error'; msg.textContent = t; track('website_check_error', { reason: reason || 'unknown' }); }
+    var HEAD = { stark: 'Starke Grundlagen, wenige Lücken.', gut: 'Solide, aber mit spürbaren Lücken.', mittel: 'Mehrere technische Grundlagen sind noch offen.', schwach: 'Viele Merkmale fehlen oder sind nicht eindeutig erkennbar.' };
     function renderFindings(r) {
       found.textContent = '';
       r.categories.forEach(function (g) {
@@ -241,7 +271,7 @@
       out.hidden = false; out.focus({ preventScroll: true });
       if (out.scrollIntoView) out.scrollIntoView({ behavior: d.documentElement.classList.contains('reduced') ? 'auto' : 'smooth', block: 'start' });
     }
-    var started = false; on(lead, 'input', function () { if (!started) { started = true; track('form_start', { location: 'Website-Check' }); } });
+    var started = false; on(lead, 'input', function () { if (!started) { started = true; track('mx_form_start', { location: 'Website-Check', page_path: location.pathname }); } });
     /* Ergebnis anzeigen: 'uebersicht' (nur Werte, keine Kontaktdaten) oder 'bericht' (mit KI-Potenzial, Befunden, Kurzfassung) */
     function showResult(mode) {
       render(last, mode); upg.hidden = mode === 'bericht';
@@ -289,7 +319,7 @@
       if (!mail) delete contact.email; if (!tel) delete contact.tel; if (!contact.name) delete contact.name;
       if (fHp && fHp.value) { closeDlg(); showResult('bericht'); return; } // Spam: still beenden
       leadBusy = true; var orig = sb.textContent; sb.textContent = 'Wird gesendet …'; sb.disabled = true;
-      track('form_submit', { location: 'Website-Check', lead_type: 'website_check_bericht' });
+      track('mx_form_attempt', { location: 'Website-Check', lead_type: 'website_check_bericht' });
       postLead(JSON.parse(JSON.stringify(contact))).then(function (res) {
         leadBusy = false; sb.textContent = orig; sb.disabled = false;
         if (res.ok) {
@@ -297,10 +327,11 @@
           var mailBox = $('[data-gate-mail]', gate), telBox = $('[data-gate-tel]', gate);
           if (mailBox) mailBox.hidden = !contact.email; if (telBox) telBox.hidden = !!contact.email;
           if (gate) gate.hidden = false;
-          track('generate_lead', { location: 'Website-Check', lead_type: 'website_check_bericht', channel: 'direkt' });
+          track('mx_form_accepted', { location: 'Website-Check', lead_type: 'website_check_bericht' }); track('mx_website_check_bericht_accepted', { lead_type: 'website_check_bericht' });
           d.dispatchEvent(new CustomEvent('mx:lead', { detail: { quelle: 'Website-Check', email: contact.email || '' } }));
           if (found.scrollIntoView) found.scrollIntoView({ behavior: d.documentElement.classList.contains('reduced') ? 'auto' : 'smooth', block: 'start' });
         } else {
+          track('mx_form_error', { lead_type: 'website_check_bericht', reason: res.timeout ? 'timeout' : (res.status ? 'http_' + res.status : 'network') });
           lm.className = 'chk-lead-msg form-msg is-error';
           lm.textContent = (res.timeout ? 'Die Verbindung hat zu lange gedauert.' : 'Ihre Angaben konnten nicht übermittelt werden.') + ' Bitte versuchen Sie es erneut oder wählen Sie die einfache Übersicht. Sie erreichen uns auch unter info@markentrix.de.';
         }
@@ -322,12 +353,12 @@
         .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }).then(function (j) { j.__status = r.status; return j; }); })
         .then(function (j) {
           if (j && j.ok) { msg.textContent = ''; w.__mxCheck = { host: j.host, score: j.score, token: j.token }; last = j; track('website_check', { score: j.score >= 80 ? 'hoch' : j.score >= 55 ? 'mittel' : 'niedrig' }); openDlg('wahl'); }
-          else fail((j && j.message) || MSG[j && j.error] || MSG.server);
+          else fail((j && j.message) || MSG[j && j.error] || MSG.server, j && Object.prototype.hasOwnProperty.call(MSG, j.error) ? j.error : 'server');
         })
-        .catch(function () { fail('Die Prüfung hat zu lange gedauert oder die Verbindung ist abgebrochen. Bitte versuchen Sie es erneut.'); })
+        .catch(function (e) { fail('Die Prüfung hat zu lange gedauert oder die Verbindung ist abgebrochen. Bitte versuchen Sie es erneut.', e && e.name === 'AbortError' ? 'timeout' : 'network'); })
         .then(function () { clearTimeout(timer); clearInterval(stepTimer); if (stepsEl) stepsEl.hidden = true; busy = false; btn.textContent = orig; btn.disabled = false; form.removeAttribute('aria-busy'); });
     });
-    if (pre) { try { input.value = decodeURIComponent(pre.replace(/\+/g, ' ')).slice(0, 300); } catch (e) { } }
+    if (pre) input.value = pre.slice(0, 300);
   }
 
   /* Partnerseite: Klick auf „bewerben“ wählt die Rolle im Formular vor */
@@ -402,10 +433,10 @@
   function initModal() {
     var modal = $('#mx-modal'); if (!modal) return;
     var box = $('.modal-box', modal), last = null;
-    function open(branche, bedarf, aktion) { var pb = $('.burger'); if (pb && pb.getAttribute('aria-expanded') === 'true') pb.click(); modal.hidden = false; modal.classList.add('is-open'); loadBooking(); d.body.classList.add('menu-open'); last = d.activeElement; var f = $('input,select,textarea,button', box); if (f) f.focus(); track('modal_open'); }
+    function open(branche, bedarf, aktion, trigger) { last = trigger || d.activeElement; var pb = $('.burger'); if (pb && pb.getAttribute('aria-expanded') === 'true') pb.click(); modal.hidden = false; modal.classList.add('is-open'); loadBooking(); d.body.classList.add('menu-open'); var f = $('input,select,textarea,button', box); if (f) f.focus(); track('modal_open'); }
     function close() { modal.classList.remove('is-open'); modal.hidden = true; d.body.classList.remove('menu-open'); if (last && last.focus) last.focus(); }
     on(d, 'click', function (e) {
-      var t = e.target.closest('[data-open-modal]'); if (t) { e.preventDefault(); open(t.getAttribute('data-branche'), t.getAttribute('data-bedarf'), t.getAttribute('data-aktion')); return; }
+      var t = e.target.closest('[data-open-modal]'); if (t) { e.preventDefault(); open(t.getAttribute('data-branche'), t.getAttribute('data-bedarf'), t.getAttribute('data-aktion'), t); return; }
       if (e.target.closest('[data-close-modal]') || e.target === modal) close();
     });
     on(d, 'keydown', function (e) {
@@ -576,6 +607,12 @@
 
   /* ── Kurzcheck (Startseite) ─────────────────────────────────────────── */
   function initQuickCheck() {
+    var strip = $('form.mx-check-form');
+    if (strip) on(strip, 'submit', function (e) {
+      var field = $('input[name=url]', strip); if (!field || !field.value.trim()) return;
+      e.preventDefault(); track('mx_check_entry', { page_path: location.pathname });
+      location.href = '/website-check#url=' + encodeURIComponent(field.value.trim().slice(0, 300));
+    });
     var root = $('[data-quickcheck]'); if (!root) return;
     var missed = $('[name=missed]', root), order = $('[name=order]', root), out = $('[data-out=lost]', root);
     function paint(inp) { var pct = (inp.value - inp.min) / (inp.max - inp.min) * 100; inp.style.setProperty('--pct', pct + '%'); var o = $('output[for=' + inp.id + ']', root); if (o) o.textContent = inp.name === 'order' ? fmtEUR(inp.value) : inp.value; }
@@ -600,10 +637,10 @@
       tween(o.lost, lost, fmtEUR);
       if (lost >= 750) {
         o.tier.textContent = 'Immer erreichbar';
-        o.note.textContent = 'Bei Ihren Eingaben gehen rechnerisch bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat verloren. Die Kosten der Stufe stehen auf der Seite Preise.';
+        o.note.textContent = 'Bei Ihren Eingaben liegt das theoretische Rohertragspotenzial bei bis zu ' + fmtEUR(lost) + ' im Monat. Ob ein Telefon-Agent die Kosten deckt, hängt unter anderem von erreichbaren Kunden, Abschlussquote und tatsächlichem Aufwand ab.';
       } else {
-        o.tier.textContent = 'Auftritt';
-        o.note.textContent = 'Bei Ihren Eingaben trägt sich der Agent am Telefon rechnerisch nicht (bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat im Vergleich zu den Kosten der Stufe laut Seite Preise). Die Stufe Auftritt ist dann die passende Wahl.';
+        o.tier.textContent = 'Auftritt prüfen';
+        o.note.textContent = 'Das rechnerische Potenzial liegt bei bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat. Vergleichen Sie die tatsächlichen Kosten und prüfen Sie zuerst den Bedarf; daraus folgt keine automatische Paketempfehlung.';
       }
       if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (lost >= 750 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
     }
@@ -627,11 +664,11 @@
   function initA11y() {
     var root = d.documentElement, scale = 1;
     try { scale = parseFloat(localStorage.getItem('mx-a11y-scale')) || 1; if (localStorage.getItem('mx-a11y-contrast') === '1') root.classList.add('a11y-contrast'); } catch (e) { }
-    function apply() { root.style.setProperty('--a11y-scale', scale); try { localStorage.setItem('mx-a11y-scale', scale); } catch (e) { } }
-    apply();
-    on($('[data-a11y=minus]'), 'click', function () { scale = Math.max(.85, +(scale - .1).toFixed(2)); apply(); });
-    on($('[data-a11y=plus]'), 'click', function () { scale = Math.min(1.4, +(scale + .1).toFixed(2)); apply(); });
-    on($('[data-a11y=reset]'), 'click', function () { scale = 1; apply(); });
+    function apply(persist) { root.style.setProperty('--a11y-scale', scale); if (persist) { try { localStorage.setItem('mx-a11y-scale', scale); } catch (e) { } } }
+    apply(false);
+    on($('[data-a11y=minus]'), 'click', function () { scale = Math.max(.85, +(scale - .1).toFixed(2)); apply(true); });
+    on($('[data-a11y=plus]'), 'click', function () { scale = Math.min(1.4, +(scale + .1).toFixed(2)); apply(true); });
+    on($('[data-a11y=reset]'), 'click', function () { scale = 1; apply(true); });
     var c = $('[data-a11y=contrast]');
     if (c) { c.setAttribute('aria-pressed', root.classList.contains('a11y-contrast') ? 'true' : 'false'); on(c, 'click', function () { var onn = root.classList.toggle('a11y-contrast'); c.setAttribute('aria-pressed', onn ? 'true' : 'false'); try { localStorage.setItem('mx-a11y-contrast', onn ? '1' : '0'); } catch (e) { } }); }
   }
@@ -694,19 +731,50 @@
 
   /* ── Terminbuchung (Portal-Baustein, Shadow DOM): Skript wird erst bei Bedarf geladen (Seite mit Kalender oder Öffnen des Dialogs).
         Bleibt ein Kalender leer (Skript blockiert, Portal nicht erreichbar), erscheint der Alternativtext. ── */
-  var bookingState = 0; // 0 nicht geladen, 1 geladen
-  function loadBooking() {
-    if (bookingState) return; bookingState = 1;
-    var s = d.createElement('script'); s.src = 'https://portal.markentrix.de/static/js/erstgespraech.js'; s.defer = true;
-    function check() {
-      $$('[data-mk-erstgespraech]').forEach(function (host) {
-        if (host.childNodes.length || host.shadowRoot) return;
-        var intro = $('[data-book-intro]'); if (intro) intro.hidden = true;
-        var alt = host.getAttribute('data-alternative'); if (alt) { host.textContent = alt; host.className = 'note'; }
-      });
+  var bookingState = 0; // 0 = not loaded/error, 1 = loading, 2 = loaded
+  var bookingPoll = null;
+  function bookingStatus(host, state) {
+    var status = host.__mxBookStatus;
+    if (!status) {
+      status = d.createElement('div'); status.className = 'mx-book-status';
+      status.setAttribute('role','status'); host.after(status); host.__mxBookStatus = status;
     }
-    on(s, 'error', check); on(s, 'load', function () { setTimeout(check, 3000); });
-    d.head.appendChild(s);
+    if (status.__mxState === state && status.__mxLoader === bookingState) return;
+    status.__mxState = state; status.__mxLoader = bookingState;
+    status.textContent = '';
+    if (state === 'ready') { status.hidden = true; return; }
+    status.hidden = false;
+    status.appendChild(d.createTextNode(state === 'loading' ? 'Termine werden geladen …' : (host.getAttribute('data-alternative') || 'Der Kalender ist momentan nicht erreichbar.')));
+    if (state === 'error' && bookingState === 0) {
+      var retry = d.createElement('button'); retry.type='button'; retry.textContent='Kalender erneut laden';
+      retry.addEventListener('click', loadBooking); status.appendChild(d.createElement('br')); status.appendChild(retry);
+    }
+  }
+  function bookingReady(host) {
+    return !!(host.shadowRoot && host.shadowRoot.childNodes.length || host.childNodes.length);
+  }
+  function watchBooking() {
+    clearInterval(bookingPoll);
+    var started = Date.now(), limit = 12000;
+    function inspect() {
+      var anyPending = false;
+      $$('[data-mk-erstgespraech]').forEach(function(host) {
+        if (host.closest('#mx-modal[hidden]')) return;
+        if (bookingReady(host)) bookingStatus(host,'ready');
+        else { anyPending = true; bookingStatus(host, bookingState === 0 || Date.now()-started > limit ? 'error' : 'loading'); }
+      });
+      if (!anyPending || Date.now()-started > 45000 || bookingState === 0) { clearInterval(bookingPoll); return false; }
+      return true;
+    }
+    if (inspect()) bookingPoll = setInterval(inspect, 1000);
+  }
+  function loadBooking() {
+    if (bookingState) { watchBooking(); return; }
+    bookingState = 1;
+    var s = d.createElement('script'); s.src = 'https://portal.markentrix.de/static/js/erstgespraech.js'; s.defer = true;
+    on(s, 'error', function() { bookingState=0; s.remove(); watchBooking(); track('mx_booking_error',{reason:'script'}); });
+    on(s, 'load', function() { bookingState=2; watchBooking(); });
+    d.head.appendChild(s); watchBooking();
   }
 
   /* ── Stufenwahl am Handy: Vergleichstabellen und Stufenkarten zeigen nur die gewählte Stufe (Umschalter), ohne Skript alle untereinander ── */
@@ -773,7 +841,9 @@
   /* Stufe aus der Adresse (?stufe=1 bis 3) in das Kontaktformular übernehmen; Klick auf einen Stufenknopf als Ereignis (nur mit Einwilligung) */
   function initStufe() {
     var s = ''; try { s = new URLSearchParams(w.location.search).get('stufe') || ''; } catch (e) { }
-    if (/^[123]$/.test(s)) $$('form input[name=stufe]').forEach(function (i) { if (!i.value) i.value = s; });
+    if (/^[123]$/.test(s)) { $$('form input[name=stufe]').forEach(function (i) { if (!i.value) i.value = s; }); var sel = $('#k-thema'); if (sel) sel.selectedIndex = Number(s); }
+    var select = $('#k-thema'); if (select && !/^[123]$/.test(s)) { try { if (new URLSearchParams(w.location.search).get('anliegen') === 'website-check') select.value = 'Website-Check besprechen'; } catch (e) {} }
+    if (select) on(select, 'change', function () { var input = $('input[name=stufe]', select.form); if (input) input.value = select.selectedIndex >= 1 && select.selectedIndex <= 3 ? String(select.selectedIndex) : ''; });
     var n = ''; try { n = new URLSearchParams(w.location.search).get('anrufe') || ''; } catch (e) { }
     if (/^\d{1,3}$/.test(n)) $$('form input[name=verpasste_anrufe]').forEach(function (i) { if (!i.value) i.value = n; });
     on(d, 'click', function (e) { var b = e.target.closest ? e.target.closest('[data-stufe]') : null; if (b) track('stufe_gewaehlt', { stufe: b.getAttribute('data-stufe') }); });
@@ -781,7 +851,7 @@
 
   function initBooking() {
     // Erfolgreiche Buchung: Ereignis des Portal-Bausteins (enthält nur den Termin als Text, wird nicht weitergegeben). Zählt nur nach Einwilligung (track).
-    d.addEventListener('mk-erstgespraech-gebucht', function () { track('generate_lead', { location: 'Terminbuchung', lead_type: 'terminbuchung' }); });
+    d.addEventListener('mk-erstgespraech-gebucht', function (e) { if (e.__mxTracked) return; e.__mxTracked = true; track('mx_booking_confirmed', { lead_type: 'terminbuchung' }); track('generate_lead', { location: 'Terminbuchung', lead_type: 'terminbuchung' }); });
     var onPage = $$('[data-mk-erstgespraech]').filter(function (h) { return !h.closest('#mx-modal'); });
     if (onPage.length) loadBooking();
   }

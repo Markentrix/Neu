@@ -5,6 +5,21 @@
   var METRICOOL_HASH = 'd4608fdaed9383e42d93839cf230e49f';
   var KEY = 'mx-consent', VERSION = 2, MAX_AGE = 1000 * 60 * 60 * 24 * 180; // 6 Monate
   var DS = '/datenschutz#s11';
+  // Die geprüfte Adresse wird nur an das lokale Check-Formular übergeben, nicht als URL an Statistikdienste.
+  // Alte Direktlinks mit ?url= bleiben nutzbar; neue Einstiege verwenden den Fragment-Transport.
+  try {
+    if (/^\/(?:website-check|lp\/website-check)(?:\.html)?\/?$/.test(location.pathname)) {
+      var checkUrl = new URL(location.href), params = new URLSearchParams(checkUrl.hash.replace(/^#/, ''));
+      var pre = params.get('url') || checkUrl.searchParams.get('url');
+      if (pre !== null) {
+        window.__mxCheckPrefill = pre.slice(0, 300);
+        checkUrl.searchParams.delete('url');
+        if (params.has('url')) checkUrl.hash = '';
+        history.replaceState(history.state, '', checkUrl.pathname + checkUrl.search + checkUrl.hash);
+      }
+    }
+  } catch (e) {}
+
 
   /* Gültige Einwilligung: richtige Version, Zeitstempel in der Vergangenheit und höchstens 6 Monate alt, Wahl als Wahrheitswert.
      Alles andere (fehlend, abgelaufen, alte Version, beschädigt) gilt als „keine Entscheidung“; dann fragt das Banner erneut.

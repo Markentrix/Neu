@@ -214,6 +214,7 @@ function applyView(){
   });
 }
 function flyTo(cx,cy,w,ms){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){tween=null;view.cx=cx;view.cy=cy;view.w=w;applyView();return;}
   var a={cx:view.cx,cy:view.cy,w:view.w},t0=performance.now(),id={};tween=id;
   (function step(now){if(tween!==id)return;var t=Math.min(1,(now-t0)/ms),e=ease(t);
     view.cx=a.cx+(cx-a.cx)*e;view.cy=a.cy+(cy-a.cy)*e;view.w=a.w+(w-a.w)*e;applyView();if(t<1)requestAnimationFrame(step);})(t0);
@@ -429,6 +430,18 @@ function setData(src,demo){
   ["s1l","s2l","s3l"].forEach(function(id,i){document.getElementById(id).textContent=L[i];});
   document.getElementById("note").style.display=MODE==="intern"?"none":"";
   if(demo&&MODE==="public")document.getElementById("note").firstChild.textContent="Beispieldaten – keine echten Betriebe. · Postleitzahlen: ";
+  var directory=document.getElementById("map-directory-list");
+  if(directory){
+    directory.textContent="";
+    if(!DATA.length){var empty=document.createElement("li");empty.textContent="Aktuell keine Betriebe in der Liste.";directory.appendChild(empty);}
+    DATA.forEach(function(customer,index){
+      var li=document.createElement("li"), btn=document.createElement("button");
+      btn.type="button";btn.textContent=[customer.n,customer.ort,customer.b].filter(Boolean).join(" · ");
+      btn.addEventListener("click",function(){selectPin(index,true);document.getElementById("map-directory").open=false;document.querySelector("#map-directory summary").focus();});
+      li.appendChild(btn);if(safeUrl(customer.web)){var link=document.createElement("a");link.href=customer.web;link.textContent="Website von "+customer.n;link.target="_blank";link.rel="noopener noreferrer";li.appendChild(link);}
+      directory.appendChild(li);
+    });
+  }
   filter="Alle";sel=null;near=null;chips();idle();setupTimeline();build(true);
   if(DATA.length&&MODE==="public"){var hv=homeView();flyTo(hv.cx,hv.cy,hv.w,1800);}
   if(!DATA.length&&MODE==="public"){var c=document.getElementById("card");c.className="card";c.innerHTML="<div class='acc' style='background:linear-gradient(#28C7F7,#8B5CF6)'></div><h2>Noch keine Betriebe freigegeben</h2><div class='meta'>Sobald Betriebe zustimmen, erscheinen sie hier.</div>";}
