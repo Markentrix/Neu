@@ -2964,3 +2964,61 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
   .mx-price-page .tabbar a{white-space:normal;justify-content:center;text-align:center;min-height:44px;padding:8px 10px}
 }
 .mx-hub-visual figcaption a{text-decoration:underline;text-underline-offset:.15em}
+
+/* V4.1 — redaktionelle Hierarchie, echte Beispiele und vergleichbare Preise.
+   Alle Ergänzungen bleiben auf den betroffenen Seitentypen begrenzt. */
+.mx-home-copy h1{font-size:clamp(2.4rem,4.05vw,4.75rem);letter-spacing:-.043em;line-height:1.07;margin-bottom:14px;max-width:16ch}
+.mx-home-claim{color:#E0E6E9;font:600 clamp(1.05rem,1.8vw,1.45rem)/1.35 var(--f-head);margin:0 0 16px}
+.mx-home-hero .mx-home-link{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.mx-role-hero{padding:clamp(20px,3vw,34px);background:#F4F6F7;border-top:4px solid #045268;min-width:0}
+.mx-role-hero h2,.mx-search-example h2{margin:0 0 12px}
+.mx-role-hero>p{margin:0 0 16px}
+.mx-role-list{margin:0 0 18px}
+.mx-role-list>div{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.2fr);gap:12px;border-top:1px solid #E0E6E9;padding:14px 0}
+.mx-role-list>div:last-child{border-bottom:1px solid #E0E6E9}
+.mx-role-list dt,.mx-search-example dt{font-weight:700;color:#0C2128}
+.mx-role-list dd,.mx-search-example dd{margin:0;color:#465A62}
+.mx-portal-preview{min-width:0;align-self:center}
+.mx-editorial-issues{max-width:72rem;display:grid;gap:0;border-top:1px solid #E0E6E9}
+.mx-editorial-issues .problem-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(12px,3vw,40px);padding:20px 0;border:0;border-bottom:1px solid #E0E6E9}
+.mx-editorial-issues .problem-item b{margin:0}
+.mx-editorial-rows,.mx-case-rows{display:grid;gap:0;border-top:1px solid #E0E6E9}
+.mx-editorial-rows>.card,.mx-case-rows>.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start;gap:clamp(12px,3vw,42px);border:0;border-bottom:1px solid #E0E6E9;border-radius:0;background:transparent;box-shadow:none;padding:clamp(18px,3vw,28px) 0}
+.mx-editorial-rows>.card>h3,.mx-case-rows>.card>h3{margin:0}
+.mx-editorial-rows>.card>.card-icon{display:none}
+.mx-editorial-rows>.card>p,.mx-case-rows>.card>p{margin:0}
+.mx-search-example{background:#F4F6F7;padding:clamp(20px,3vw,32px);border-top:4px solid #045268;min-width:0}
+.mx-search-example dl{margin:0 0 16px}
+.mx-search-example dl>div{padding:12px 0;border-bottom:1px solid #E0E6E9}
+.mx-search-example dd{font-size:1.05rem;margin-top:3px}
+.mx-brand-example{margin:0 0 16px}
+.mx-price-page .tiers{gap:0;border-top:1px solid #E0E6E9;border-bottom:1px solid #E0E6E9;background:#fff}
+.mx-price-page .tier{border:0;border-top:4px solid #E0E6E9;border-radius:0;box-shadow:none;padding:clamp(18px,2.4vw,32px);min-width:0}
+.mx-price-page .tier+.tier{border-left:1px solid #E0E6E9}
+.mx-price-page .tier--rec{border-top-color:#C67432;background:#F4F6F7}
+.mx-price-page .tier--top{border-top-color:#045268}
+.mx-price-page .tier-flag{border-radius:0;letter-spacing:0;text-transform:none;font-size:.875rem;background:transparent;color:#045268;padding:0;margin:0 0 7px}
+.mx-price-page .tier-list{gap:0;margin-top:2px}
+.mx-price-page .tier-list li{padding:9px 0;border-bottom:1px solid #E0E6E9}
+.mx-price-page .tier-list li::before{content:none}
+.mx-price-page .tier-price{padding:14px 0;border-block:1px solid #E0E6E9;margin:12px 0}
+.mx-price-page .tier-more>summary{min-height:48px}
+@media(min-width:901px){
+  .mx-price-page .tier h3{min-height:2.6rem}
+}
+@media(max-width:900px){
+  .mx-price-page .tier+.tier{border-left:none;border-top-width:4px}
+  .mx-price-page .tier{padding:24px clamp(16px,5vw,36px)}
+}
+@media(max-width:600px){
+  .mx-home-copy h1{font-size:clamp(2.3rem,8vw,3rem);max-width:18ch}
+  .mx-home-hero .mx-home-link{min-height:44px}
+  .mx-role-list>div,.mx-editorial-issues .problem-item,.mx-editorial-rows>.card,.mx-case-rows>.card{grid-template-columns:1fr;gap:5px}
+}
+.mx-price-page .mx-tier-head{display:flex;flex-direction:column;gap:6px}
+.mx-price-page .mx-tier-head .tier-sub,.mx-price-page .mx-tier-head .tier-plus{margin:0}
+@media(min-width:901px){
+  .mx-price-page .mx-tier-head{min-height:11.5rem}
+  .mx-price-page .tier:first-child .mx-tier-head{padding-top:1.55rem}
+  .mx-price-page .tier h3{min-height:0}
+}

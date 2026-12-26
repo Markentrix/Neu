@@ -14,12 +14,22 @@ ld: |
       <div>
         <div class="sec-head">
       <h1 id="page-title" class="h1--md">Webdesign für den Mittelstand: Anfragen klar zugeordnet</h1>
-      <p class="lead">Im Mittelstand ist nicht nur die Zahl der Anfragen entscheidend, sondern was anschließend mit ihnen passiert. Wir verbinden Website, optionalen Agenten und Kundenportal. Ihre Mitarbeiter erhalten nachvollziehbare Anfragewege und abgestimmte Rollen. Im Erstgespräch klären wir, welche Kernleistungen, Standorte und Teams Ihre Website abbilden soll.</p>
+      <p class="lead">Webdesign für den Mittelstand bedeutet für uns: Ihre Leistungsbereiche erklären und Anfragen dem zuständigen Team zugänglich machen. Jede Website-Stufe enthält einen Login zum Kundenportal. Je nach Stufe erfasst ein Agent weitere Anliegen aus WhatsApp, E-Mail oder Telefon. Im Erstgespräch legen wir mit Ihnen fest, welche Standorte, Leistungen und Zugriffsrechte nötig sind.</p>
       <div class="row mt-3"><a class="btn btn--primary btn--lg" href="/kontakt" data-open-modal>Erstgespräch buchen</a><a class="btn btn--secondary btn--lg" href="/preise#stufen">Preise ansehen</a></div>
     </div>
       {{> hero-proof}}
       </div>
-      <div class="mx-hub-route"><h2 class="h3">Ein System für mehrere Teams</h2><ol><li><b>Geschäftsführung</b><span>Überblick über Anfragen und Zuständigkeiten</span></li><li><b>Vertrieb und Büro</b><span>Klare Wege für Kundenanliegen und Termine</span></li><li><b>Individuelle Abstimmung</b><span>Rollen, Standorte und Umfang gemeinsam festlegen</span></li></ol><a class="mx-textlink" href="/portal">Kundenportal ansehen</a></div>
+      <div class="mx-role-hero">
+        <h2 class="h3">Wer bearbeitet welche Anfrage?</h2>
+        <p>Beispiel für die Rollenverteilung im Kundenportal:</p>
+        <dl class="mx-role-list">
+          <div><dt>Geschäftsführung</dt><dd>Überblick über Anfragen, Termine und Besucherzahlen</dd></div>
+          <div><dt>Vertrieb</dt><dd>Anfragen ansehen und bearbeiten</dd></div>
+          <div><dt>Büro</dt><dd>Termine und Rückrufwünsche ansehen</dd></div>
+        </dl>
+        <p class="small muted">Die Rollen und Zugriffsrechte stimmen wir mit Ihnen ab.</p>
+        <a class="mx-textlink" href="/portal">Kundenportal ansehen</a>
+      </div>
     </div>
   </div>
 </section>
@@ -27,7 +37,7 @@ ld: |
 <section class="sec" aria-labelledby="problem-title">
   <div class="wrap">
     <h2 id="problem-title" class="problem-h">Wo es in größeren Unternehmen hakt.</h2>
-    <div class="grid grid--3 problem-grid">
+    <div class="mx-editorial-issues">
       <p class="problem-item"><b>Die Zentrale ist besetzt oder geschlossen.</b> Anrufe und Nachrichten kommen zu Zeiten, in denen niemand zuständig ist.</p>
       <p class="problem-item"><b>Mehrere Postfächer, mehrere Zuständige.</b> Formular, WhatsApp und E-Mail landen bei verschiedenen Kollegen, und keiner weiß, was schon beantwortet ist.</p>
       <p class="problem-item"><b>Termine laufen nebeneinander.</b> Jede Abteilung führt ihren eigenen Kalender, mit Doppelungen und Lücken.</p>
@@ -50,21 +60,7 @@ ld: |
         </ul>
         <p class="mt-2"><a class="link-arrow" href="/portal">So funktioniert das Portal</a></p>
       </div>
-      <div class="reveal" data-delay="1">
-        <span class="pill">Beispiel, keine feste Vorgabe</span>
-        <div class="table-wrap mt-1" tabindex="0" role="region" aria-label="Beispiel für Rollen im Portal, seitlich scrollbar">
-          <table class="cmp">
-            <caption class="sr-only">Beispiel für Rollen und Rechte im Portal</caption>
-            <thead><tr><th scope="col">Beispiel-Rolle</th><th scope="col">Sieht im Portal</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Geschäftsführung</th><td>Alles</td></tr>
-              <tr><th scope="row">Vertrieb</th><td>Anfragen</td></tr>
-              <tr><th scope="row">Büro</th><td>Termine</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="small muted mt-1">Das ist ein Beispiel. Welche Rollen Ihr Portal hat und wer was sieht, richtet sich nach Ihrem Unternehmen.</p>
-      </div>
+      <div class="mx-portal-preview">{{> portal-uebersicht}}</div>
     </div>
   </div>
 </section>
@@ -76,9 +72,9 @@ ld: |
       <h2 id="team-title" class="problem-h">Was sich für Vertrieb, Büro und Geschäftsführung ändert.</h2>
       <p class="lead">Ihre Mitarbeiter arbeiten im selben Portal, jeder mit eigenem Zugang und nur mit den Rechten seiner Rolle. Die Rollen im Beispiel sind keine feste Vorgabe, wir legen sie im Erstgespräch mit Ihnen fest.</p>
     </div>
-    <div class="grid grid--3">
-      <div class="card reveal"><h3>Vertrieb</h3><p class="muted">Neue Anfragen aus Website und Agent liegen an einem Ort, nicht mehr verstreut in E-Mail, WhatsApp und auf dem Anrufbeantworter. Bei jeder neuen Anfrage kommt eine Mitteilung aufs Handy. Der Agent übergibt nach den Regeln, die Sie vorab festlegen, an Ihr Team.</p></div>
-      <div class="card reveal" data-delay="1"><h3>Büro und Zentrale</h3><p class="muted">Termine und Rückruf-Anfragen sehen Sie im Portal, am Rechner oder auf dem Smartphone. Es muss nichts installiert werden. Der Agent nimmt Anliegen auf und beantwortet die Fragen, die Sie ihm freigegeben haben, alles andere übergibt er an Sie.</p></div>
+    <div class="mx-editorial-rows">
+      <div class="card reveal"><h3>Vertrieb</h3><p class="muted">Neue Anfragen aus der Website und den gebuchten Agentenkanälen liegen im Kundenportal. Bei jeder neuen Anfrage kommt eine Mitteilung aufs Handy. Wenn ein Agent enthalten ist, übergibt er die Anliegen nach den zuvor vereinbarten Regeln an Ihr Team.</p></div>
+      <div class="card reveal" data-delay="1"><h3>Büro und Zentrale</h3><p class="muted">Termine und Rückruf-Anfragen sehen Sie im Portal, am Rechner oder auf dem Smartphone. Es muss nichts installiert werden. Ein gebuchter Agent nimmt Anliegen auf und beantwortet freigegebene Fragen. Sonderfälle übernimmt Ihr Team.</p></div>
       <div class="card reveal" data-delay="2"><h3>Geschäftsführung</h3><p class="muted">Sie sehen alle Anfragen, Termine und Besucherzahlen und bestimmen, wer was sehen darf. Wichtige Aktionen im Portal werden protokolliert. Bis zu 5 Zugänge sind enthalten, weitere auf Anfrage.</p></div>
     </div>
     <p class="small muted mt-2">Was der Agent beantworten darf und wann er an wen übergibt, legen Sie vor dem Livegang fest und testen es mit uns. Wie viele Anfragen sich dadurch ändern, können wir nicht zusagen.</p>
@@ -118,7 +114,7 @@ ld: |
   <div class="wrap">
     <h2 id="bsp-title" class="problem-h">Drei Beispiele aus dem Alltag.</h2>
     <p class="muted">Beispielszenarien, frei erfunden, ohne Kennzahlen.</p>
-    <div class="grid grid--3">
+    <div class="mx-case-rows">
       <div class="card reveal"><h3>Zulieferer mit Vertrieb und Einkauf</h3><p class="muted">Lieferanfragen kommen per E-Mail, oft nach Feierabend. Der Agent nimmt sie an, fragt Anliegen, Menge und Wunschtermin ab und legt alles im Portal ab. Der Vertrieb sieht am Morgen, was offen ist. Das passt zur Stufe Anfragen-System.</p></div>
       <div class="card reveal" data-delay="1"><h3>Dienstleister mit mehreren Abteilungen</h3><p class="muted">Das Büro ist von 8 bis 16 Uhr besetzt, Anrufe kommen früher und später. Der Agent nimmt Anrufe an, erfasst Rückrufwünsche und trägt Termine ein. Sensible Anliegen gehen nach festen Regeln an eine Person. Das passt zur Stufe Immer erreichbar.</p></div>
       <div class="card reveal" data-delay="2"><h3>Autohaus mit Werkstatt</h3><p class="muted">Terminwünsche kommen per WhatsApp. Der Agent nimmt sie an und bietet Termine aus dem vereinbarten Kalender an. Das passt zur Stufe Anfragen-System. Wenn auch das Telefon beantwortet werden soll, passt die Stufe Immer erreichbar.</p></div>

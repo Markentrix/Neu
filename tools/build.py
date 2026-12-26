@@ -14,7 +14,8 @@ Front-Matter-Schlüssel: title, description, path (URL-Pfad, z. B. /preise), rob
 og_type, body_class, lastmod (YYYY-MM-DD), sitemap (true/false), ld (JSON-LD-Block),
 layout (lp = schlankes Layout ohne Menü für Anzeigen-Seiten), head_extra (zusätzliche Head-Zeilen), footer_cta (false blendet den Kontaktblock vor der Fußzeile aus; er entfällt ohnehin, wenn die Seite mit dem Abschlussband id="cta-title" endet).
 """
-import json, os, re, shutil, sys, time, html, datetime
+import json, os, re, shutil, sys, time, html, datetime, math
+from html.parser import HTMLParser
 try:
     from zoneinfo import ZoneInfo
 except ImportError:  # pragma: no cover
@@ -125,6 +126,71 @@ def parse_front_matter(text):
     if key:
         meta[key] = '\n'.join(buf).strip()
     return meta, body
+
+
+class ReadingText(HTMLParser):
+    """Artikeltext ohne Navigation, Metadaten, Quellenliste oder Seiten-CTA.
+
+    Überschrift, Einleitung, Artikel, Praxisabschnitt und FAQ zählen. Die
+    geschätzte Lesedauer verwendet einheitlich 200 Wörter pro Minute
+    (aufgerundet). Kein externes Paket und keine Nutzermessung erforderlich.
+    """
+    VOID = frozenset('area base br col embed hr img input link meta param source track wbr use'.split())
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.text = [], []
+        self.sources = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get('id') == 'quellen':
+            self.sources = True
+        if tag not in self.VOID:
+            self.stack.append((tag, attrs.get('class', '').split()))
+
+    def handle_startendtag(self, tag, attrs):
+        pass
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        if self.sources or not data.strip() or any(tag in ('script', 'style', 'svg', 'nav') or
+                'post-meta' in classes for tag, classes in self.stack):
+            return
+        if any(tag == 'h1' or (tag == 'p' and 'lead' in classes) or
+                (tag == 'article' and 'prose' in classes and not self.sources)
+                for tag, classes in self.stack):
+            self.text.append(data)
+
+
+def reading_time(body):
+    parser = ReadingText()
+    parser.feed(body)
+    words = len(re.findall(r"\b[\w]+(?:[-’'][\w]+)*\b", ' '.join(parser.text)))
+    if not words:
+        raise ValueError('Kein lesbarer Artikeltext')
+    return max(1, math.ceil(words / 200))
+
+
+def blog_reading_times(parsed):
+    """Eine Quelle für Artikel und Blog-Übersicht, vor dem Rendern."""
+    minutes = {meta['path']: reading_time(body) for meta, body, _ in parsed
+               if meta['path'].startswith('/blog/')}
+    result = []
+    for meta, body, rel in parsed:
+        path = meta['path']
+        if path in minutes:
+            body = body.replace('{{reading_time}}', str(minutes[path]))
+        elif path == '/blog':
+            body = re.sub(r'\{\{reading_time:(/blog/[a-z0-9-]+)\}\}',
+                          lambda m: str(minutes[m.group(1)]), body)
+        result.append((meta, body, rel))
+    return result
 
 
 def load_partials():
@@ -289,6 +355,7 @@ def build(check=False):
             rel = os.path.relpath(src, os.path.join(SRC, 'pages'))
             meta.setdefault('path', '/' if rel == 'index.html' else '/' + rel[:-5])
             parsed.append((meta, body, rel))
+    parsed = blog_reading_times(parsed)
     overview = seitenuebersicht([(m, r) for m, _, r in parsed])
     pages = []
     for meta, body, rel in parsed:
