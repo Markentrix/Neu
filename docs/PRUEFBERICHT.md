@@ -1300,3 +1300,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Rechtswirksamkeit.
 - **OFFEN:** Preis, Erstlaufzeit, Umfang der Profilpflege, SEO-Maßnahmen und Berichte, Blog-Details, juristische Prüfung (Liste im Dokument).
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Entscheidungen zur laufenden Betreuung
+- **Entschieden (Christian):** Erstlaufzeit 6 Monate; nur als Paket (SEO/GEO, Profilpflege, Blog mit drei Beiträgen pro Monat, ein Monatspreis); Profilpflege umfasst Angaben, Fotos, Beiträge im Profil und Antworten auf Bewertungen (Markentrix formuliert, Kunde gibt frei); nicht freigegebene Blogbeiträge verfallen.
+- **Geändert:** nur `docs/ANGEBOTSBAUSTEIN-BETREUUNG-2026-12-28.md` (Entscheidungen eingetragen, Platzhalter angepasst, OFFEN-Liste gekürzt). Website und AGB unverändert; die Website nennt weder Laufzeit noch Preis noch Verfallregel.
+- **Geprüft:** Abgleich mit AGB § 9 (Erstlaufzeit 6 Monate zulässig, Kündigungsfristen) und § 7.
+- **Nicht geprüft:** Rechtswirksamkeit, insbesondere der Verfallregel.
+- **OFFEN:** Preis, SEO-Maßnahmen und Berichte, Blog- und Profil-Details, Pause bei fehlender Mitwirkung, juristische Prüfung.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.

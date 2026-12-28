@@ -14,35 +14,41 @@ Stand 28.12.2026. Grundlage: Angabe Christian am 28.12.2026: Markentrix betreut 
 
 Die AGB wurden deshalb **nicht geändert**. Das Angebot muss nur die unten genannten Punkte ausfüllen.
 
+## Entscheidungen 28.12.2026 (Christian)
+1. **Erstlaufzeit: 6 Monate** (AGB § 9 (1)). Danach läuft die Betreuung weiter und ist mit einem Monat Frist zum Vertragsmonatsende kündbar (§ 9 (3)); die Kündigung zum Ende der Erstlaufzeit ebenfalls mit einem Monat Frist. Das Angebot nennt den Leistungsbeginn und bestätigt Beginn und Ende der Erstlaufzeit in Textform (§ 9 (2)).
+2. **Aufbau: nur als Paket.** SEO/GEO, Pflege des Google-Profils und Blog mit drei Beiträgen pro Monat werden zusammen und zu einem Monatspreis angeboten, keine Einzelbausteine. Die Website sagt das bereits so („SEO und GEO, Pflege des Google-Profils und ein Blog mit drei Beiträgen pro Monat“) und bleibt unverändert.
+3. **Profilpflege umfasst:** Angaben aktuell halten, Fotos einstellen, Beiträge im Profil, Antworten auf Bewertungen. Antworten auf Bewertungen formuliert Markentrix und der Kunde gibt sie frei (vorgeschlagene Ablaufregel im Muster unten, noch zu bestätigen).
+4. **Blog: Nicht freigegebene Beiträge verfallen.** Gibt der Kunde einen Beitrag im Monat nicht frei, zählt er als geliefert, ein Nachholen gibt es nicht. Wichtig: Das im Angebot ausdrücklich und für den Kunden gut sichtbar regeln, mit Frist für die Freigabe. **Juristisch prüfen lassen**, ob und wie eine solche Regel zur Abnahme (§ 7 AGB) passt; auf der Website steht dazu nichts.
+
 ## Muster-Gliederung des schriftlichen Angebots
 
 **1. Gegenstand.** Laufende Betreuung der Website [Domain] von Markentrix, bestehend aus den unter 2 bis 4 ausgewählten Bausteinen. Die Leistungen der Stufen (Website, Portal, Hosting, Pflege im Monatsbeitrag) bleiben davon unberührt.
 
-**2. Baustein SEO und GEO** (Auswahl ja/nein)
+**2. Baustein SEO und GEO** (Teil des Pakets)
 - Inhalt: [Technische Prüfung der Seiten, Pflege von Titeln, Beschreibungen und strukturierten Daten, Anpassungen an bestehenden Seiten, Auswertung der Suchdaten, weitere Punkte nach Entscheidung Christian].
 - Rhythmus und Umfang: [zum Beispiel Prüfung je Monat oder Quartal; Stunden- oder Maßnahmenrahmen].
 - Zugänge, die der Kunde bereitstellt: [Google Search Console, gegebenenfalls Analytics].
 - Bericht: [Inhalt, Rhythmus, Form].
 - Abgrenzung: **Keine Zusage** einer Platzierung, von Besucher- oder Anfragezahlen oder einer Nennung in KI-Antworten (§ 3 (3) AGB). Ergebnisse hängen von Wettbewerb, Suchmaschinen und Inhalten ab.
 
-**3. Baustein Pflege des Google-Unternehmensprofils** (Auswahl ja/nein)
-- Inhalt: [zum Beispiel Öffnungszeiten und Angaben aktuell halten, Fotos, Beiträge im Profil, Antworten auf Bewertungen: **jeweils einzeln entscheiden, ob enthalten**].
-- Rhythmus: [je Monat, Anzahl Beiträge].
+**3. Baustein Pflege des Google-Unternehmensprofils** (Teil des Pakets)
+- Inhalt (entschieden): Angaben aktuell halten, Fotos einstellen (vom Kunden gelieferte oder lizenzfreie), Beiträge im Profil, Antworten auf Bewertungen.
+- Rhythmus: [Anzahl Beiträge im Profil je Monat; Reaktionszeit auf neue Bewertungen].
 - Zugang: Der Kunde bleibt Inhaber des Profils und gibt Markentrix die nötige Verwaltungsberechtigung; der Zugang endet mit der Laufzeit.
-- Antworten auf Bewertungen: [im Namen des Kunden, nach Freigabe oder selbstständig] und Ton/Inhalt vorab abgestimmt. Keine gekauften oder gefilterten Bewertungen.
+- Antworten auf Bewertungen: Markentrix formuliert, der Kunde gibt vor Veröffentlichung frei [Freigabefrist; was bei ausbleibender Freigabe gilt], Ton und Inhalt vorab abgestimmt. Keine gekauften oder gefilterten Bewertungen.
 
-**4. Baustein Blog mit drei Beiträgen pro Monat** (Auswahl ja/nein)
+**4. Baustein Blog mit drei Beiträgen pro Monat** (Teil des Pakets)
 - Umfang: drei Beiträge je Kalendermonat, [Länge je Beitrag], Themenplanung [je Quartal/Monat].
 - Ablauf: Themenvorschlag, Entwurf, Prüfung und **Freigabe durch den Kunden vor Veröffentlichung**, Veröffentlichung auf der Website [durch Markentrix / Kunde]. Fachliche Richtigkeit gegenüber den Angaben des Kunden prüft der Kunde.
-- Fristen: [Zeit für Entwurf; Zeit für Freigabe durch den Kunden]. Ohne Freigabe erscheint nichts. Nicht genutzte Beiträge eines Monats: [verfallen / werden nachgeholt] (**Entscheidung**).
+- Fristen: [Zeit für Entwurf; Zeit für Freigabe durch den Kunden]. Ohne Freigabe erscheint nichts. Beiträge, die der Kunde im Monat nicht freigibt, verfallen: sie zählen als geliefert, ein Nachholen gibt es nicht (entschieden, **juristisch prüfen**; deutlich sichtbar im Angebot mit Frist).
 - Korrekturen: [Zahl der Korrekturschleifen je Beitrag; Standard-AGB-Regeln zur Abnahme gelten, soweit das Angebot nichts anderes nennt].
 - Bilder: [Markentrix liefert lizenzfreie/eigene Bilder / Kunde liefert]. Keine Fremdbilder ohne Lizenz.
 - Nutzungsrechte: Nach vollständiger Zahlung einfaches Nutzungsrecht (§ 11 (1) AGB); [ausschließlich: ja/nein].
 - Hinweis: Eigene Aussagen über Preise, Leistungen oder Ergebnisse des Kunden nur mit seinen Angaben; keine erfundenen Kennzahlen, Zitate oder Referenzen.
 
-**5. Vergütung.** [Festpreis je Monat je Baustein oder Gesamtpreis], netto zzgl. USt., nur für Unternehmer. Zahlungsweise nach § 8 AGB: [monatlich im Voraus / nach Rechnung]. Änderungen des Umfangs nur nach § 3 (5) AGB.
+**5. Vergütung.** [Monatspreis für das Gesamtpaket, keine Einzelpreise], netto zzgl. USt., nur für Unternehmer. Zahlungsweise nach § 8 AGB: [monatlich im Voraus / nach Rechnung]. Änderungen des Umfangs nur nach § 3 (5) AGB.
 
-**6. Laufzeit und Kündigung.** Leistungsbeginn: [Datum oder Voraussetzung nach § 9 (2) AGB]. Erstlaufzeit: [3 / 6 / 12 Monate oder unbefristet] (**Entscheidung**). Kündigung nach § 9 AGB: einen Monat zum Ende der Erstlaufzeit, danach monatlich. [Gegebenenfalls Hinweis, dass die Betreuung unabhängig von der Laufzeit der Stufen kündbar ist.]
+**6. Laufzeit und Kündigung.** Leistungsbeginn: [Datum oder Voraussetzung nach § 9 (2) AGB]. Erstlaufzeit: 6 Monate (entschieden). Kündigung nach § 9 AGB: einen Monat zum Ende der Erstlaufzeit, danach monatlich mit einem Monat Frist zum Vertragsmonatsende. [Hinweis, dass die Betreuung unabhängig von der Laufzeit der Stufen kündbar ist, falls so gewollt.]
 
 **7. Mitwirkung (§ 6 AGB).** Zugänge (Website, Search Console, Google-Profil), Ansprechpartner mit Freigabebefugnis, Reaktionszeit des Kunden: [Frist]. Bei fehlender Mitwirkung verschieben sich Leistungen im tatsächlich betroffenen Umfang.
 
@@ -50,14 +56,13 @@ Die AGB wurden deshalb **nicht geändert**. Das Angebot muss nur die unten genan
 
 **9. Referenz.** Nennung des Kunden als Referenz nur mit Zustimmung (§ 10 (2) AGB).
 
-## OFFEN (Entscheidung Christian, danach juristisch prüfen)
-1. **Preis** je Baustein oder gesamt; ob Pakete (Blog allein, SEO allein) möglich sind oder nur die Kombination.
-2. **Erstlaufzeit** (3/6/12 Monate oder unbefristet) und ob ein automatisches Ende vorgesehen ist.
-3. **Was „Pflege des Profils“ konkret umfasst** (Beiträge, Antworten auf Bewertungen, Fotos) und wer antwortet.
-4. **SEO/GEO-Inhalt und Berichte:** Maßnahmenliste, Rhythmus, Berichtsform; Zugänge.
-5. **Blog:** Länge, Freigabefrist, Umgang mit nicht abgenommenen Monaten, Bildquelle, Veröffentlichung durch wen, Nutzungsrechte (einfach/ausschließlich), Umgang mit KI-gestützter Texterstellung (Offenlegung, Prüfung auf Fremdtexte).
-6. **Kündigung/Pause** bei fehlender Mitwirkung des Kunden.
-7. **Juristische Prüfung** der Formulierung „Wir betreuen Kunden auch langfristig“ auf der Website (Werbeaussage; keine Erfolgszusage enthalten) und des Angebots insgesamt.
+## OFFEN (nach den Entscheidungen vom 28.12.2026)
+1. **Preis:** Monatspreis des Gesamtpakets (netto zzgl. USt., nur für Unternehmer).
+2. **SEO/GEO-Inhalt und Berichte:** Maßnahmenliste, Rhythmus, Berichtsform, benötigte Zugänge (Search Console, Analytics).
+3. **Profilpflege, Zahlen:** Anzahl Beiträge im Profil je Monat; Frist für die Freigabe von Bewertungsantworten und was bei ausbleibender Freigabe gilt.
+4. **Blog-Details:** Länge der Beiträge, Frist für Entwurf und Freigabe, Bildquelle, Veröffentlichung durch wen, Nutzungsrechte (einfach oder ausschließlich), Umgang mit KI-gestützter Texterstellung (Offenlegung, Prüfung auf Fremdtexte).
+5. **Pause/Kündigung bei fehlender Mitwirkung** des Kunden.
+6. **Juristische Prüfung:** Verfallregel für nicht freigegebene Blogbeiträge, die Formulierung „Wir betreuen Kunden auch langfristig“ auf der Website und das Angebot insgesamt.
 
 ## Nicht geprüft
 Rechtswirksamkeit; Vereinbarkeit mit dem tatsächlichen Betreuungsablauf; Kapazität für drei Beiträge je Monat und Kunde. Die Website sagt keinen Preis und keine Laufzeit.
