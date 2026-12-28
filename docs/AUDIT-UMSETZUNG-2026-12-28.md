@@ -10,7 +10,7 @@ Jeder Befund wurde am aktuellen Code geprüft. Status: **umgesetzt**, **schon be
 | Referenzen: Vorschaubilder uneinheitlich / abgeschnittener Text | umgesetzt | Einheitliches Format 3:2, Beschnitt rechts (links oben bleibt sichtbar). |
 | ElbDetail: Fallstudie dünn | umgesetzt | Block „Auf einen Blick“ (Ausgangslage, Entscheidungen, Umsetzung, Nachweis) nur aus vorhandenen Angaben der Seite. Keine Messwerte, keine Zitate. |
 | Portal-Seite: Beispiel | schon vorhanden | Beispielansicht mit fiktiven Daten und „Beispielablauf, frei erfunden“ sind bereits gekennzeichnet. |
-| Logo-Seite widerspricht sich | schon behoben | Title, H1 und erster Absatz sagen bereits „Markentrix erstellt keine Logos“. URL bleibt (kein Redirect nötig). |
+| Logo-Seite widerspricht sich | umgesetzt (neu entschieden) | Christian: Markentrix entwickelt Logos und Corporate Identity. Alle Aussagen „erstellt keine Logos“ entfernt (Logo-Seite, Hub, FAQ samt Schema, Blog, Leistungsumfang, llms.txt, Kontaktformular-Auswahl), jetzt „auf Anfrage als eigenes Angebot, nicht im Festpreis“. Adresse passt wieder zum Inhalt. **OFFEN:** Preis, Umfang, Ablauf, Nutzungsrechte. |
 | Social Plus „30 Beiträge auf fünf Plattformen“ unklar | umgesetzt (Text) | Hinweis: Beiträge je Plattform, Videoformate und Korrekturablauf stehen im schriftlichen Angebot. Preis 399/599 € unverändert. |
 | Google Ads: Umfang unklar | umgesetzt (Text) | Hinweis: Tracking, Auswertung und Weiterführung nach 4 Wochen stehen im Angebot. 249/399 € unverändert. **OFFEN:** konkrete Festlegungen (Christian). |
 | „Website, Agent und Google“ (Preise) | umgesetzt | „Google-Unternehmensprofil“. |

@@ -55,7 +55,7 @@ Grundlage: Search-Console-Export vom 25.12.2026 (Tageszeilen 14.10. bis 23.12.20
 | marketing agentur celle, online marketing agentur celle | `/leistungen/marketing` | Google Ads und Social Media: Umfang und Preise |
 | google ads celle | `/leistungen/marketing/google-ads-lokal` | Kampagne erstellen lassen |
 | geo marketing | `/leistungen/seo-geo/geo-marketing` | Unterscheidung GEO (KI-Antworten) und Geomarketing; Traffic mit Standort-Absicht passt nur teilweise. Impressionen nicht als Vertriebserfolg werten. |
-| logo erstellen lassen | `/leistungen/corporate-identity/logo-erstellen-lassen` | Ratgeber: Markentrix erstellt keine Logos. URL bleibt (vorhandene Verlinkung, keine 301). **OFFEN (Christian):** Slug in „logo-fuer-ihre-website“ ändern und mit 301 umleiten, oder eine Logo-Leistung definieren. |
+| logo erstellen lassen | `/leistungen/corporate-identity/logo-erstellen-lassen` | Was muss ein Logo können, entwickelt Markentrix eines? Ja, auf Anfrage als eigenes Angebot (seit 28.12.2026, Angabe Christian). Adresse passt jetzt zum Inhalt, keine 301 nötig. **OFFEN:** Preis, Umfang, Ablauf, Nutzungsrechte und Lieferdateien, bis dahin nur „Umfang und Preis im schriftlichen Angebot“. |
 | website check | `/website-check` | Kostenloser Check |
 
 `llms.txt` und FAQ-Markup sind kein Rankinghebel (Google bestätigt das für beide; FAQ-Rich-Results werden nicht mehr angezeigt). Beides bleibt als Beschreibung der Inhalte, die Seiten versprechen davon nichts. `tools/qa.py` prüft jetzt, dass jede Adresse in `llms.txt` im Build existiert.
