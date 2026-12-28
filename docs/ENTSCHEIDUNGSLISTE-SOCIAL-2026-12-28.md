@@ -17,7 +17,7 @@ Offen ist, ob die 30 **Inhalte insgesamt** oder **Veröffentlichungen je Plattfo
 | C | 30 Beiträge je Plattform | Dann entspräche das bis zu 150 Veröffentlichungen im Monat; Preis und Aufwand wären neu zu prüfen |
 
 Zusätzlich: Crossposting (derselbe Inhalt auf mehreren Plattformen) ja oder nein? Gibt es eine Mindestzahl je Plattform?
-Entscheidung: ______
+**Entschieden (Christian, 28.12.2026): Option A, 30 Inhalte insgesamt, verteilt auf die Plattformen; ein Inhalt kann auf mehreren Plattformen erscheinen. Umgesetzt auf Preisseite, Leistungsseite, FAQ und llms.txt.** Offen aus dieser Frage: Mindestzahl je Plattform (nicht festgelegt, steht nicht auf der Seite).
 
 ## Entscheidung 2: Was liefert YouTube ohne Video?
 Die Seite nennt YouTube als Plattform von Social Plus, Videos sind aber „nach Absprache“. Ohne Festlegung ist unklar, was auf YouTube erscheint.

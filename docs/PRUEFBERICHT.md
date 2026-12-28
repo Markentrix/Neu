@@ -1360,3 +1360,8 @@ Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begrü
 - **NICHT geprüft:** Portal-Kalender (Quellcode nicht verfügbar), echte Fremdseiten mit HTTPS, Mailversand, echte Google-Antwort, Cron-Löschjob auf dem Server.
 - **OFFEN:** Portal-Regeln, Social-Präzisierungen (Zählweise, YouTube, Community-Management), Cron-Job, echte Portal-Demo und Belege, PageSpeed-Schlüssel nach rechtlicher Prüfung.
 - **Zurückrollen:** `git revert` der Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Social Plus, Zählweise „30 Inhalte insgesamt“ (Entscheidung Christian, Option A)
+- **Geändert:** `social-stufen.html` und `social-stufen-kurz.html` (Preisseite und Leistungsseite), FAQ auf `faq.html` und `social-media-lokal.html` (sichtbar und strukturierte Daten), `llms.txt`: „30 eigene Inhalte im Monat insgesamt, verteilt auf Facebook, Instagram, TikTok, YouTube und LinkedIn; ein Inhalt kann auf mehreren Plattformen erscheinen“. Preise unverändert.
+- **OFFEN (unverändert):** Entscheidungen 2 bis 4 der Liste (YouTube ohne Video, Grenzen beim Community-Management, Korrekturschleifen, Freigabefrist, Zugänge, Bildrechte); Mindestzahl je Plattform nicht festgelegt.
+- **Zurückrollen:** `git revert` des Commits.
