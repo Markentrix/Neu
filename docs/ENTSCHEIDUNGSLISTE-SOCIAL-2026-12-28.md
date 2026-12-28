@@ -28,7 +28,7 @@ Die Seite nennt YouTube als Plattform von Social Plus, Videos sind aber „nach 
 | B | Auch ohne Video etwas Festes, zum Beispiel Community-Beiträge oder Shorts aus vorhandenem Material (nur, wenn Sie das wirklich liefern können; bitte konkret benennen) |
 | C | YouTube aus der festen Liste nehmen und als Zusatz nach Absprache führen |
 
-Entscheidung: ______ Wenn B: was konkret, wie oft? ______
+**Entschieden (Christian, 28.12.2026): Option A, YouTube nur mit vereinbarten Videos.** Umgesetzt auf Preisseite, Leistungsseite, FAQ und llms.txt: Social Plus nennt Facebook, Instagram, TikTok und LinkedIn fest; YouTube nur, wenn im Angebot Videos vereinbart sind. Die Anzahl der Videos bleibt Angebotssache (Entscheidung 4).
 
 ## Entscheidung 3: Grenzen beim Community-Management
 Social Plus enthält „Antworten auf Kommentare und Nachrichten durch Markentrix“, aber ohne sichtbare Menge oder Zeit. Das lädt zu der Erwartung unbegrenzter Betreuung ein.

@@ -1365,3 +1365,8 @@ Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begrü
 - **Geändert:** `social-stufen.html` und `social-stufen-kurz.html` (Preisseite und Leistungsseite), FAQ auf `faq.html` und `social-media-lokal.html` (sichtbar und strukturierte Daten), `llms.txt`: „30 eigene Inhalte im Monat insgesamt, verteilt auf Facebook, Instagram, TikTok, YouTube und LinkedIn; ein Inhalt kann auf mehreren Plattformen erscheinen“. Preise unverändert.
 - **OFFEN (unverändert):** Entscheidungen 2 bis 4 der Liste (YouTube ohne Video, Grenzen beim Community-Management, Korrekturschleifen, Freigabefrist, Zugänge, Bildrechte); Mindestzahl je Plattform nicht festgelegt.
 - **Zurückrollen:** `git revert` des Commits.
+
+## Nachtrag 28.12.2026: Social Plus, YouTube nur mit vereinbarten Videos (Entscheidung Christian, Option A)
+- **Geändert:** `social-stufen.html` und `social-stufen-kurz.html` (Preis- und Leistungsseite: Kartenuntertitel „bis zu fünf Plattformen“, Stichpunkt, Hinweistext), FAQ auf `faq.html` und `social-media-lokal.html` (sichtbar und strukturierte Daten), `llms.txt`. Preise und Leistungsumfang sonst unverändert.
+- **OFFEN:** Entscheidungen 3 und 4 (Community-Management, Korrekturschleifen, Videozahl, Freigabefrist, Zugänge, Bildrechte).
+- **Zurückrollen:** `git revert` des Commits.
