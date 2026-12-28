@@ -1311,3 +1311,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 
 ## Nachtrag 28.12.2026: Preis der laufenden Betreuung
 - **Entschieden (Christian):** Preis nach Absprache, individuell je Kunde. **Geändert:** nur `docs/ANGEBOTSBAUSTEIN-BETREUUNG-2026-12-28.md`. Website unverändert („Umfang und Preis im schriftlichen Angebot“). **Nicht geprüft:** Rechtswirksamkeit. **OFFEN:** SEO-Maßnahmen und Berichte, Blog- und Profil-Details, Pause bei fehlender Mitwirkung, juristische Prüfung. **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Umfang Social Media und Google Ads
+- **Entschieden (Christian):** Social: 30 Beiträge sind 30 eigene Inhalte; Videos nach Absprache im Angebot; Community-Management nur in Social Plus; Bilder mit KI plus Kundenmaterial; Monatsplan vorab freigeben; monatlicher Kurzbericht. Google Ads: Erfolgsmessung für Formular sowie Telefon- und WhatsApp-Klicks, Bericht nach 4 Wochen, danach Kampagne pausiert bis Weiterbetreuung vereinbart.
+- **Geändert:** `partials/social-stufen` (Listen und Hinweis), `leistungen/marketing/social-media-lokal` (Bausteine, FAQ-Text), `preise` (Ads-Stufe mit Betreuung: Messung, Bericht; Hinweis zur Pause), `leistungen/marketing/google-ads-lokal` (Schritt 4), `faq`, `llms.txt`. **Preise unverändert**; Vertragsleistungen nur in dem Umfang, den Christian entschieden hat.
+- **Geprüft:** Build; Gate 0 Fehler; Suchbegriff-Prüfung; masterclass-static/-release/-v41/-logic; axe 91 Seiten 0 auffällig; Formulare; Website-Check; Screenshots Social- und Ads-Abschnitt (390 px).
+- **Nicht geprüft:** Rechtswirksamkeit; ob Tracking und Berichte praktisch in jeder Kampagne leistbar sind; Auswirkung auf AGB (nicht geändert).
+- **OFFEN:** Korrekturschleifen bei Social (AGB § 7 gilt für Abnahme von Arbeitsergebnissen, bei laufenden Leistungen im Angebot festlegen), Videozahl, Beiträge je Plattform, Tracking bei „Kampagne ohne Betreuung“, Berichtsform.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
