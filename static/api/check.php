@@ -1040,6 +1040,7 @@ $response = [
   'ok' => true, 'token' => $token, 'url' => $finalUrl, 'host' => $host, 'status' => $status, 'score' => $score, 'grade' => $grade, 'cap' => $capReason,
   'counts' => $counts, 'categories' => $pubCats, 'top' => $top, 'sample' => $samplePublic, 'ki' => $ki, 'checks' => count($all) - $counts['info'],
   'seconds' => round(microtime(true) - $T0, 1),
+  'messung' => (string) (getenv('MX_PSI_KEY') ?: '') !== '', // Schaltfläche „Ladezeit messen“ nur, wenn der Server dafür freigeschaltet ist (siehe messung.php)
 ];
 http_response_code(200);
 echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

@@ -247,6 +247,56 @@
       var a2 = el('a', 'btn btn--secondary btn--lg', 'KI-Automatisierung ansehen'); a2.href = '/leistungen/ki-automatisierung'; row.appendChild(a2); box.appendChild(row);
       return box;
     }
+    /* Optionale Ladezeit-Messung (Lighthouse über Google PageSpeed Insights): nur nach Klick, nur wenn der Server freigeschaltet ist */
+    var PSI_ERR = { rate: 'Sie haben die Messung in kurzer Zeit mehrfach gestartet. Bitte versuchen Sie es in ein paar Minuten erneut.', busy: 'Die Messung ist gerade ausgelastet. Bitte versuchen Sie es später erneut.', expired: 'Das Ergebnis ist abgelaufen. Bitte starten Sie den Check erneut.', timeout: 'Die Messung hat zu lange gedauert. Bitte versuchen Sie es später erneut.', off: 'Die Messung ist derzeit nicht verfügbar.' };
+    var FIELD = { FAST: 'gut', AVERAGE: 'verbesserungsbedürftig', SLOW: 'schlecht' };
+    function renderPsiResult(box, m) {
+      box.textContent = '';
+      if (m.cats && m.cats.length) {
+        var bars = el('div', 'chk-bars');
+        m.cats.forEach(function (c) {
+          var row = el('div', 'chk-bar ' + (c.score >= 90 ? 'is-good' : c.score >= 50 ? 'is-mid' : 'is-low'));
+          row.appendChild(el('span', 'chk-bar-t', c.title)); var tr = el('span', 'chk-bar-track'); var f = el('i'); f.style.width = c.score + '%'; tr.appendChild(f); row.appendChild(tr);
+          row.appendChild(el('b', null, c.score + ' / 100')); bars.appendChild(row);
+        });
+        box.appendChild(bars);
+      }
+      if (m.metrics && m.metrics.length) {
+        var ul = el('ul', 'chk-list');
+        m.metrics.forEach(function (x) {
+          var li = el('li', 'chk-item is-' + (x.status === 'bad' ? 'bad' : x.status === 'warn' ? 'warn' : 'ok'));
+          li.appendChild(el('span', 'chk-badge', LABEL[x.status] || LABEL.info));
+          var bd = el('div'); bd.appendChild(el('b', null, x.title + ': ' + x.value)); bd.appendChild(el('p', 'tiny muted', x.hint)); li.appendChild(bd); ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      if (m.field && m.field.length) box.appendChild(el('p', 'tiny', 'Echte Besucherdaten (Chrome-Nutzerbericht, letzte 28 Tage): ' + m.field.map(function (x) { return x.title + ' ' + (FIELD[x.category] || ''); }).join(', ') + '.'));
+      box.appendChild(el('p', 'tiny muted', 'Messung vom ' + (m.at || '') + ' mit Lighthouse über Google PageSpeed Insights, Smartphone-Profil, einmalige Messung. Die Werte schwanken von Messung zu Messung; sie sind ein Anhaltspunkt, keine Garantie für ein Google-Ranking.'));
+    }
+    function renderPsi(token) {
+      var sec = el('section', 'chk-top chk-psi'); sec.setAttribute('aria-labelledby', 'chk-psi-title');
+      var h = el('h3', null, 'Ladezeit auf dem Smartphone messen (optional)'); h.id = 'chk-psi-title'; sec.appendChild(h);
+      sec.appendChild(el('p', 'muted', 'Der Check selbst misst keine Ladezeiten. Auf Wunsch lassen wir die Seite von Google PageSpeed Insights (Lighthouse) in einem Testbrowser laden. Dafür wird die geprüfte Adresse an Google übermittelt, keine Kontaktdaten und keine Daten zu Ihrer Person. Ohne Klick passiert nichts. Die Messung dauert bis zu einer Minute.'));
+      var row = el('div', 'row'); var b = el('button', 'btn btn--secondary', 'Ladezeit jetzt messen'); b.type = 'button'; row.appendChild(b); sec.appendChild(row);
+      var status = el('p', 'chk-msg'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); sec.appendChild(status);
+      var box = el('div'); sec.appendChild(box);
+      var busy = false;
+      on(b, 'click', function () {
+        if (busy) return; busy = true; b.disabled = true; status.className = 'chk-msg'; status.textContent = 'Messung läuft, das dauert bis zu einer Minute …';
+        track('website_check_psi_start', {});
+        var ctrl = w.AbortController ? new AbortController() : null; var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 70000);
+        fetch('/api/messung.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token }), signal: ctrl ? ctrl.signal : undefined })
+          .then(function (res) { return res.json().catch(function () { return { ok: false, error: 'failed' }; }); })
+          .then(function (j) {
+            clearTimeout(to);
+            if (j && j.ok) { status.textContent = ''; b.hidden = true; renderPsiResult(box, j); track('website_check_psi_done', {}); return; }
+            status.className = 'chk-msg is-error'; status.textContent = PSI_ERR[j && j.error] || 'Die Messung war nicht möglich. Die Seite blockiert Testbrowser oder ist nicht schnell genug erreichbar. Bitte versuchen Sie es später erneut.';
+            busy = false; b.disabled = false; track('website_check_psi_error', { reason: (j && j.error) || 'unknown' });
+          })
+          .catch(function () { clearTimeout(to); status.className = 'chk-msg is-error'; status.textContent = PSI_ERR.timeout; busy = false; b.disabled = false; track('website_check_psi_error', { reason: 'network' }); });
+      });
+      return sec;
+    }
     function render(r, mode) {
       out.textContent = '';
       var score = r.score, tone = score >= 80 ? 'good' : score >= 55 ? 'mid' : 'low';
@@ -282,6 +332,7 @@
         tp.appendChild(tl); out.appendChild(tp);
       }
       if (r.ki && mode === 'bericht') out.appendChild(renderKi(r.ki));
+      if (r.messung && r.token) out.appendChild(renderPsi(r.token));
       found.textContent = ''; found.hidden = true;
       if (gate) gate.hidden = true;
       out.hidden = false; out.focus({ preventScroll: true });

@@ -3057,3 +3057,7 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .chk-top>p{margin-bottom:12px}
 .chk-top .chk-item p.tiny{margin:2px 0 6px}
 .chk-top .chk-item p b{display:inline}
+
+.chk-psi{border-top:1px solid var(--border,#E0E6E9);padding-top:24px}
+.chk-psi .chk-bars{margin:16px 0}
+.chk-psi .chk-msg{margin-top:12px}

@@ -108,4 +108,25 @@ async function run(p){ await p.fill('form[data-check] [name=url]','www.beispiel.
   const w = await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth); ok(w, 'Handy 390 px: kein seitliches Scrollen');
   await ctx.close(); }
 
+// 8) Optionale Ladezeit-Messung: Schaltfläche nur wenn freigeschaltet, nichts ohne Klick, Ergebnis als Text, Fehlerfall
+{ for (const enabled of [false, true]) {
+    const ctx = await b.newContext({viewport:{width:390,height:800}}); const p = await ctx.newPage(); const calls=[]; let mode='ok';
+    await p.addInitScript(()=>{ try{localStorage.setItem('mx-consent',JSON.stringify({v:2,analytics:false,ts:Date.now()}))}catch(e){} });
+    await p.route('**/api/check.php', r => r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...CHECK, messung: enabled})}));
+    await p.route('**/api/messung.php', async r => { calls.push(JSON.parse(r.request().postData()||'{}'));
+      if (mode==='fail') return r.fulfill({status:200,contentType:'application/json',body:'{"ok":false,"error":"failed"}'});
+      return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,at:'28.12.2026 10:00',cats:[{key:'performance',title:'Geschwindigkeit',score:62}],metrics:[{id:'lcp',title:'Größter sichtbarer Inhalt (LCP)',value:'<b>4,6 s</b>',status:'bad',hint:'Hinweis.'}],field:[{title:'LCP',category:'SLOW'}]})}); });
+    await p.goto(BASE+'/website-check.html',{waitUntil:'networkidle'}); await run(p); await p.click('dialog [data-chk-choose=uebersicht]');
+    const btn = p.locator('[data-check-result] .chk-psi button');
+    if (!enabled) { ok(await btn.count()===0, 'Messung: ohne Freischaltung keine Schaltfläche'); await ctx.close(); continue; }
+    ok(await btn.isVisible(), 'Messung: Schaltfläche sichtbar, wenn freigeschaltet');
+    ok((await p.locator('[data-check-result] .chk-psi').textContent()).includes('Google PageSpeed Insights') && calls.length===0, 'Messung: Hinweis auf Google sichtbar, vor dem Klick kein Abruf');
+    mode='fail'; await btn.click(); await p.waitForTimeout(500);
+    ok(calls.length===1 && calls[0].token==='a'.repeat(32) && await btn.isEnabled() && (await p.locator('.chk-psi .chk-msg').textContent()).length>10, 'Messung: Fehler zeigt Meldung, Schaltfläche wieder bedienbar, nur Token gesendet');
+    mode='ok'; await btn.click(); await p.waitForTimeout(500);
+    ok(calls.length===2 && await p.locator('.chk-psi .chk-bar').count()===1 && await p.locator('.chk-psi .chk-list .chk-item').count()===1, 'Messung: Ergebnis mit Wert und Messgröße');
+    ok((await p.locator('.chk-psi').innerHTML()).includes('&lt;b&gt;4,6 s&lt;/b&gt;') && (await p.locator('.chk-psi').textContent()).includes('LCP schlecht'), 'Messung: Markup als Text, Nutzerdaten genannt');
+    ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth), 'Messung: Handy 390 px ohne seitliches Scrollen');
+    await ctx.close(); } }
+
 await b.close(); console.log(fails ? fails+' Fehler' : 'alle bestanden'); process.exit(fails?1:0);

@@ -1337,3 +1337,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Lauf gegen echte öffentliche Seiten mit HTTPS (Zertifikatsauslese, HTTP/2, Cache-Header, Mail-DNS-Einträge nur im Code, nicht gegen echte Domains getestet); Laufzeit bei langsamen fremden Servern (Zusatzprüfungen werden dann ausgelassen); Fehlalarme bei ungewöhnlichen Seitenaufbauten; rechtliche Prüfung der Datenschutz-Ergänzung.
 - **OFFEN:** nicht umgesetzt, weil von außen nicht belastbar messbar: echte Ladezeit (Core Web Vitals), Farbkontraste, Backlinks, Rankings, Tastaturbedienung im Browser, Cookies, die erst per Skript entstehen, Inhalt der Datenschutzerklärung. Dafür bräuchte es Lighthouse oder eine Browser-Messung auf dem Server.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Ladezeit-Messung (Lighthouse) für den Website-Check vorbereitet, ausgeschaltet
+- **Geändert:** neue `api/messung.php` (PageSpeed-Insights-API, nur mit gesetztem `MX_PSI_KEY`), `api/check.php` (Feld `messung` nur als Schalter), `assets/site.js` (Abschnitt mit Schaltfläche, Abruf erst nach Klick, Ergebnis per `textContent`), `mx.css`, Datenschutzerklärung 5a (Absatz „Optionale Ladezeit-Messung“), Browsertest `website-check.mjs` (acht Prüfungen), Anleitung `docs/LIGHTHOUSE-MESSUNG-2026-12-28.md`.
+- **Wirkung heute:** keine. Ohne Schlüssel erscheint nichts, es geht nichts an Google.
+- **Geprüft:** siehe Anleitung (Attrappe der Google-API, Browser, Screenshot, Ratenbegrenzung, Fehlerfälle).
+- **NICHT geprüft:** echte Google-Antwort, Kontingent, Dauer; juristische Prüfung der Datenschutz-Ergänzung.
+- **OFFEN:** Schlüssel anlegen und setzen (Christian); Datenschutztext prüfen lassen, bevor der Schlüssel gesetzt wird.
+- **Zurückrollen:** `git revert` des Commits; zum bloßen Abschalten `MX_PSI_KEY` entfernen.
