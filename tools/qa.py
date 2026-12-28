@@ -138,6 +138,15 @@ for _a in ('data-once', 'data-month', 'data-base-once', 'data-base-month'):
     for _v in re.findall(_a + r'="(\d+)"', _roi):
         if _v != '0' and _de(_v) not in _pt: err(f'roi-rechner.html: {_a}="{_v}" ({_de(_v)}) steht nicht auf /preise')
 
+# 4e llms.txt: jede genannte Adresse muss im Build existieren, kein Logo-Versprechen, keine veraltete Zielgruppe
+_llms = open(os.path.join(ROOT, 'static', 'llms.txt'), encoding='utf-8').read() if 'ROOT' in globals() else open('static/llms.txt', encoding='utf-8').read()
+for _u in sorted(set(re.findall(r'https://markentrix\.de(/[^\s)]*)', _llms))):
+    _f = DIST + ('/index.html' if _u == '/' else _u.rstrip('/') + '.html')
+    if _u.split('.')[-1] in ('xml', 'txt'): continue
+    if not os.path.exists(_f): err(f'llms.txt: Adresse {_u} existiert nicht im Build')
+if re.search(r'mittelst(ae|ä)ndisch', _llms, re.I): err('llms.txt: Zielgruppe nennt noch „mittelständische“ Unternehmen')
+if re.search(r'Logo erstellen lassen:', _llms): err('llms.txt: beschreibt die Logo-Seite als Leistung, Markentrix erstellt keine Logos')
+
 # 5 Ausgabe -----------------------------------------------------------------------------------------------------------
 for n in sorted(set(notes)): print('HINWEIS', n)
 for e in errors: print('FEHLER ', e)

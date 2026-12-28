@@ -40,3 +40,22 @@ Ein Platz auf Seite 1 bei Google lässt sich nicht garantieren. Er hängt von We
 2. Einträge und Erwähnungen mit gleichem Namen, Adresse und Telefon (`docs/EINTRAEGE-UND-ERWAEHNUNGEN.md`), Rückverlinkung von den Kundenseiten (Anadolu Market verlinkt noch nicht auf markentrix.de).
 3. Search Console auswerten (Suchanfragen, Seiten, Klickrate) und danach nachschärfen: Export fehlt noch, ohne ihn ist nicht erkennbar, welche der 93 Seiten Besucher bringen. Regional- und Branchenseiten erst danach zusammenlegen.
 4. Vier Wochen Messwerte vor dem Umbau und danach vergleichen.
+
+## Suchintention je Seite (Abgleich 28.12.2026)
+Grundlage: Search-Console-Export vom 25.12.2026 (Tageszeilen 14.10. bis 23.12.2026, sehr kleine Zahlen, historische Durchschnittspositionen, keine Aussage zur Wirkung der Überarbeitung vom 26.12.). Jede URL hat genau eine Hauptfrage; ähnliche Seiten werden nicht zusammengeführt, ohne vorher Anfragen und URLs abzugleichen.
+
+| Suchanfrage (Beispiel) | Zielseite | Nutzerfrage |
+|---|---|---|
+| webdesign celle | `/` | Wer baut mir als inhabergeführtem Unternehmen in Celle eine Website, was kostet das ungefähr? |
+| webagentur celle, webdesign agentur celle | `/leistungen/webdesign/webdesign-celle` | Wie arbeitet die Agentur vor Ort, was bekomme ich? |
+| webdesigner celle | `/ueber-uns` | Wer ist die Person dahinter? |
+| website erstellen lassen celle | `/leistungen/webdesign/website-erstellen-lassen` | Kosten, Umfang, Ablauf |
+| seo agentur celle, seo celle | `/seo-celle` | Was leistet SEO bei Markentrix (Grundlagen in jeder Website, keine laufende Betreuung)? |
+| ki agentur celle | `/leistungen/ki-automatisierung/ki-agentur-celle` | Welche Assistenten für Telefon, WhatsApp, E-Mail? |
+| marketing agentur celle, online marketing agentur celle | `/leistungen/marketing` | Google Ads und Social Media: Umfang und Preise |
+| google ads celle | `/leistungen/marketing/google-ads-lokal` | Kampagne erstellen lassen |
+| geo marketing | `/leistungen/seo-geo/geo-marketing` | Unterscheidung GEO (KI-Antworten) und Geomarketing; Traffic mit Standort-Absicht passt nur teilweise. Impressionen nicht als Vertriebserfolg werten. |
+| logo erstellen lassen | `/leistungen/corporate-identity/logo-erstellen-lassen` | Ratgeber: Markentrix erstellt keine Logos. URL bleibt (vorhandene Verlinkung, keine 301). **OFFEN (Christian):** Slug in „logo-fuer-ihre-website“ ändern und mit 301 umleiten, oder eine Logo-Leistung definieren. |
+| website check | `/website-check` | Kostenloser Check |
+
+`llms.txt` und FAQ-Markup sind kein Rankinghebel (Google bestätigt das für beide; FAQ-Rich-Results werden nicht mehr angezeigt). Beides bleibt als Beschreibung der Inhalte, die Seiten versprechen davon nichts. `tools/qa.py` prüft jetzt, dass jede Adresse in `llms.txt` im Build existiert.

@@ -3043,3 +3043,5 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 /* Referenzen: einheitliche Vorschauformate (28.12.2026); ElbDetail wird rechts beschnitten, nie links, damit Logo und Aussage sichtbar bleiben */
 .proj-strip img{aspect-ratio:3/2;height:auto;object-fit:cover;object-position:left top}
 .mx-reference-page .img-frame img,.mx-project-img img{aspect-ratio:3/2;height:auto;object-fit:cover;object-position:left top}
+.mx-service-more{margin:22px 0 0;max-width:70ch;color:var(--nebentext,#465A62);font-size:1rem;line-height:1.6}
+.mx-service-more a{color:var(--pfau,#045268);text-decoration:underline;text-underline-offset:.15em}

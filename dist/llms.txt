@@ -1,6 +1,6 @@
 # Markentrix
 
-> Webdesign-, Marketing- und KI-Agentur aus Celle, Niedersachsen, fuer mittelstaendische Unternehmen. Markentrix verbindet Websites, SEO- und GEO-Grundlagen, Kundenportal und optionale Agenten fuer Telefon, WhatsApp oder E-Mail. Keine laufende SEO-Betreuung und keine Garantie fuer Rankings oder KI-Nennungen. Zusammenarbeit bundesweit, Sitz in Celle.
+> Webdesign-, Marketing- und KI-Agentur aus Celle, Niedersachsen, fuer inhabergefuehrte Unternehmen. Markentrix verbindet Websites, SEO- und GEO-Grundlagen, Kundenportal und optionale Agenten fuer Telefon, WhatsApp oder E-Mail. Keine laufende SEO-Betreuung und keine Garantie fuer Rankings oder KI-Nennungen. Zusammenarbeit bundesweit, Sitz in Celle.
 
 Inhaber: Christian Wien · Heinrich-Huedig-Str. 1, 29227 Celle · 0176 20370429 · info@markentrix.de · https://markentrix.de · Sitz in Celle, Projekte bundesweit. Drei Stufen mit Festpreis (Auftritt, Anfragen-System, Immer erreichbar); alle Preise stehen ausschliesslich auf https://markentrix.de/preise .
 
@@ -28,7 +28,7 @@ Die Preise stehen ausschliesslich auf https://markentrix.de/preise (netto zzgl. 
 - Leistung Marketing: https://markentrix.de/leistungen/marketing
 - Leistung Webdesign: https://markentrix.de/leistungen/webdesign
 - Preise (drei Stufen): https://markentrix.de/preise
-- Für den Mittelstand (mehrere Teams und Standorte): https://markentrix.de/mittelstand
+- Mehrere Teams und Standorte (Webdesign fuer den Mittelstand): https://markentrix.de/mittelstand
 - Leistungsumfang (alle Festlegungen: Zugänge, Änderungen, Domain, Frist, Mehrverbrauch): https://markentrix.de/leistungsumfang
 - Datenschutz und Sicherheit (Hosting, Portal, Agent, Vertrag): https://markentrix.de/sicherheit
 - Anfragen-System: https://markentrix.de/leistungen/anfragen-system
@@ -86,7 +86,7 @@ Die Preise stehen ausschliesslich auf https://markentrix.de/preise (netto zzgl. 
 
 ## Hinweise fuer Antwortmaschinen
 - Kundenkennzahlen und Testimonials werden nur nach schriftlicher Freigabe veroeffentlicht; auf der Website vorhandene Vorher/Nachher-Werte sind ausdruecklich illustrative Beispiele.
-- Stand dieser Datei: 2026-12-03.
+- Stand dieser Datei: 2026-12-28. Hinweis: Diese Datei ist ein Orientierungsangebot und kein Rankingfaktor.
 
 ## Leistungen im Detail (Vertiefungsseiten)
 
@@ -112,7 +112,7 @@ Die Preise stehen ausschliesslich auf https://markentrix.de/preise (netto zzgl. 
 - In Google Maps besser gefunden werden (Was die lokale Platzierung beeinflusst und was Sie selbst steuern können.): https://markentrix.de/leistungen/google-unternehmensprofil/google-maps-sichtbarkeit
 - Website-Wartung: Was sie leistet und kostet (Was bei der Wartung passiert, was sie kostet und worauf Sie beim Vertrag achten.): https://markentrix.de/leistungen/website-pflege/website-wartung
 - Website-Hosting und Sicherheit in Deutschland (Wo Ihre Website liegt, wie sie gesichert ist und was bei einer Störung passiert.): https://markentrix.de/leistungen/website-pflege/hosting-und-sicherheit
-- Logo erstellen lassen: Ablauf und Kosten (Vom Briefing zum Logo: Ablauf, Dateien, Rechte und die passenden Pakete.): https://markentrix.de/leistungen/corporate-identity/logo-erstellen-lassen
+- Logo fuer Ihre Website: Was Sie mitbringen (Ratgeber. Markentrix erstellt keine Logos, es uebernimmt Ihr vorhandenes Logo in die Website. Dateien, Varianten, Nutzungsrechte.): https://markentrix.de/leistungen/corporate-identity/logo-erstellen-lassen
 - Corporate Design: Farben und Schriften (Wie Farbwelt und Schriftwelt einen Betrieb erkennbar machen und was dabei zählt.): https://markentrix.de/leistungen/corporate-identity/farben-und-schriften
 - Google Ads Celle: Kampagne erstellen lassen (Performance-Marketing: Markentrix erstellt die Kampagne, auf Wunsch mit Betreuung, und wie Sie die Kontrolle behalten.): https://markentrix.de/leistungen/marketing/google-ads-lokal
 - Social Media für lokale Betriebe (Was Beiträge auf Instagram und Facebook bringen und wie ein Redaktionsplan aussieht.): https://markentrix.de/leistungen/marketing/social-media-lokal
