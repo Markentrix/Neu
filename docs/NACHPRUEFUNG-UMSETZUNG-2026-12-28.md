@@ -22,6 +22,6 @@ Grundlage: „Markentrix_Nachpruefung_2026-12-28.md“ und CSV (94 Seiten) vom N
 
 **Google Ads (Befund 4):** Welche Erfolgsmessung wird im Festpreis eingerichtet (Conversion-Tracking für Formular/Anruf)? Welchen Bericht erhält der Kunde und wann? Was passiert nach den 4 Wochen: übergeben, pausiert oder separat weiterbetreut?
 
-**Laufende SEO-Betreuung (neu):** Gehören auch die laufende Pflege des Google-Profils, Blog-/Inhaltsbetreuung und Berichte dazu? Aktuell steht auf der Seite nur „SEO- und GEO-Betreuung“; Profilpflege und Blog bleiben „nicht im Festpreis“, Blog-Betreuung weiterhin „bieten wir nicht an“.
+**Laufende Betreuung (entschieden 28.12.2026 durch Christian):** SEO und GEO, Pflege des Google-Profils und ein Blog mit drei Beiträgen pro Monat, als eigenes Angebot auf Anfrage. OFFEN: Preis, Laufzeit, Berichte, was „Pflege des Profils“ konkret umfasst (Beiträge, Antworten auf Rezensionen), Ablauf der Freigabe der Blogbeiträge. Auf der Website steht nur „auf Anfrage als eigenes Angebot, nicht im Festpreis der drei Stufen; Umfang und Preis im schriftlichen Angebot“.
 
 **Website-Check (Befund 6), Vorschlag:** Zwei bis drei offene Punkte mit höchster Wirkung samt kurzer Maßnahme im Ergebnis zeigen, die vollständige Liste weiter per E-Mail. Aufwand: `check.php` (Antwort um `top` erweitern), `initCheck()`, Datenschutztext. Test nur mit Staging-PHP.

@@ -874,7 +874,7 @@
   function initStufe() {
     var s = '', q = null; try { q = new URLSearchParams(w.location.search); s = q.get('stufe') || ''; } catch (e) { }
     var anl = q ? q.get('anliegen') || '' : '';
-    var THEMA = { 'agent-einzeln': 'Agent einzeln (ONE, BUSINESS, KOMPLETT)', 'ergebnis-besprechen': 'Noch unklar, bitte beraten', 'stufe-immer-erreichbar': 'Stufe Immer erreichbar', 'website-check': 'Website-Check besprechen' };
+    var THEMA = { 'agent-einzeln': 'Agent einzeln (ONE, BUSINESS, KOMPLETT)', 'ergebnis-besprechen': 'Noch unklar, bitte beraten', 'stufe-immer-erreichbar': 'Stufe Immer erreichbar', 'website-check': 'Website-Check besprechen', 'betreuung': 'Laufende Betreuung (SEO, Google-Profil, Blog)' };
     if (anl === 'stufe-immer-erreichbar') s = '3';
     if (/^[123]$/.test(s)) { $$('form input[name=stufe]').forEach(function (i) { if (!i.value) i.value = s; }); var sel = $('#k-thema'); if (sel) sel.selectedIndex = Number(s); }
     else if (THEMA[anl]) { var sel2 = $('#k-thema'); if (sel2) sel2.value = THEMA[anl]; }

@@ -1285,3 +1285,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Portal-Buchungskalender (Feiertage, Freitag), Formularversand/Mailzustellung, Lighthouse/Core Web Vitals, reale Geräte, Ranking-Wirkung.
 - **OFFEN:** Portal-Slotregeln; Umfang Social und Google Ads (Fragen in `docs/NACHPRUEFUNG-UMSETZUNG-2026-12-28.md`); ob Profilpflege/Blog zur laufenden Betreuung gehören; Website-Check mit Einzelbefunden (Entscheidung); echte Portal-Demo; juristische Prüfung der Logo-/CI-Rechte; Preis und Umfang laufender SEO-Betreuung stehen nur im schriftlichen Angebot.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Laufende Betreuung (SEO/GEO, Google-Profil, Blog mit drei Beiträgen pro Monat)
+- **Anlass:** Christian: Profilpflege gehört dazu, Blog mit drei Beiträgen pro Monat.
+- **Geändert:** Aussagen „keine laufende Profilpflege/Blog-Betreuung“ ersetzt durch „auf Anfrage als eigenes Angebot, nicht im Festpreis der drei Stufen; Umfang und Preis im schriftlichen Angebot“: `leistungen/marketing/content-und-blog` (Beschreibung, Einleitung, Kurzfassung, Abschnitt, FAQ samt Schema), `leistungen/marketing`, `leistungen/google-unternehmensprofil`, `leistungen/webdesign`, Blog „Google-Unternehmensprofil pflegen“ und „SEO und GEO“, FAQ, SEO-Seiten, Leistungsumfang, `llms.txt`. Neu: Abschnitt „Laufende Betreuung nach dem Livegang“ auf `/preise` (ohne Betrag), Kontakt-Option „Laufende Betreuung (SEO, Google-Profil, Blog)“ mit Vorauswahl über `?anliegen=betreuung`. lastmod 28.12. auf 11 geänderten Seiten.
+- **Geprüft:** Build; Gate 0 Fehler; Suchbegriff-Prüfung 0 Fehler; masterclass-static/-release/-v41/-logic; axe 91 Seiten 0 auffällig; Formulare; Website-Check; Vorauswahl im Kontaktformular und Abschnitt auf /preise im Browser (390 px, Screenshot).
+- **Nicht geprüft:** Ob das Angebot vertraglich/AGB-seitig abgedeckt ist (AGB nicht geändert); Formularversand; Ranking-Wirkung.
+- **OFFEN:** Preis, Laufzeit, Berichte, Umfang der Profilpflege, Freigabeablauf der Blogbeiträge; „drei Beiträge pro Monat“ steht jetzt öffentlich, Bestätigung der Zusage durch Christian liegt vor, vertragliche Prüfung nicht.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
