@@ -1380,3 +1380,8 @@ Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begrü
 - **Geändert:** Hinweistext unter den Social-Stufen (`social-stufen.html`, `social-stufen-kurz.html`, damit Preisseite und Leistungsseite): zwei Korrekturschleifen je Monatsplan; nicht rechtzeitig freigegebene Beiträge werden nicht veröffentlicht und verfallen (Frist im Angebot); Zugänge für die vereinbarten Plattformen; Zusicherung des Kunden zu Bildrechten und Einwilligungen; Videomenge im Angebot. Preise unverändert.
 - **OFFEN:** konkrete Freigabefrist (nicht genannt, nicht erfunden); AGB-Abgleich (Korrekturschleifen und Verfall für Social-Monatspläne); juristische Prüfung der Bildrechte-Zusicherung und der Verfallregel.
 - **Zurückrollen:** `git revert` des Commits.
+
+## Nachtrag 28.12.2026: Social, Freigabefrist sieben Tage vor Monatsbeginn
+- **Geändert:** Hinweistext der Social-Stufen (Preisseite und Leistungsseite): „Der Monatsplan ist bis sieben Tage vor Monatsbeginn freigegeben; Beiträge ohne Freigabe bis dahin werden nicht veröffentlicht und verfallen.“ Preise unverändert.
+- **OFFEN:** Die Verfallregel (und Korrekturschleifen für Social-Monatspläne) steht noch nicht ausdrücklich in den AGB; juristische Prüfung. Nicht geklärt: Erster Monat nach Vertragsbeginn (Freigabefrist dann nicht einhaltbar).
+- **Zurückrollen:** `git revert` des Commits.
