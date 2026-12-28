@@ -53,6 +53,9 @@ Zu klären (bitte nur, was Sie wirklich leisten wollen):
 
 **Entschieden (Christian, 28.12.2026):** Korrekturen: zwei Schleifen je Monatsplan (wie AGB § 7 für den Projektpreis). Freigabe: ohne rechtzeitige Freigabe wird der Beitrag nicht veröffentlicht und verfällt; Freigabefrist: sieben Tage vor Monatsbeginn (Entscheidung Christian, 28.12.2026, danach nachgereicht). Videos: Menge und Aufpreis nur im Angebot. Zugänge: allgemein „nötige Zugänge für die vereinbarten Plattformen“. Bildrechte: Kunde stellt sicher, dass er an gelieferten Fotos die Rechte hat und abgebildete Personen eingewilligt haben. Umgesetzt im Hinweistext der Social-Stufen auf Preisseite und Leistungsseite. **OFFEN:** juristische Prüfung der Bildrechte-Zusicherung und der Verfallregel; ob die AGB für Social-Monatspläne dieselben zwei Korrekturschleifen und die Verfallregel ausdrücklich nennen (AGB § 7 nennt Korrekturschleifen nur für den Projektpreis, § 4 den Verfall von Kontingenten allgemein, § 6 Abs. 3 verlangt die Rechte an Kundenmaterial, nennt die Einwilligung abgebildeter Personen aber nicht ausdrücklich (Ergänzung der AGB prüfen)).
 
+## AGB (28.12.2026)
+Auf Wunsch von Christian sind alle vier Entscheidungen in die AGB eingebaut: neuer **§ 9a** (Stand der AGB 28.12.2026), Entwurf und Prüfpunkte in `docs/PRUEFAUFTRAG-AGB-9A-2026-12-28.md`. Die Preis- und Leistungsseite verweist auf § 9a. Juristisch prüfen lassen.
+
 ## Wie es danach weitergeht
 Sie antworten kurz (zum Beispiel „1 A, 2 A, 3: Werktage, Reaktion innerhalb eines Werktags, Rest im Angebot“). Ich ändere dann **Preisseite, Leistungsseite, FAQ, `llms.txt` und die strukturierten Daten gemeinsam** (die Karten auf Preisseite und Leistungsseite sind jetzt über das Gate gekoppelt, sie können nicht mehr auseinanderlaufen), baue, prüfe und liefere ein neues ZIP. Alles, was Sie offen lassen, bleibt im schriftlichen Angebot und wird nicht auf die Seite geschrieben.
 

@@ -1385,3 +1385,9 @@ Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begrü
 - **Geändert:** Hinweistext der Social-Stufen (Preisseite und Leistungsseite): „Der Monatsplan ist bis sieben Tage vor Monatsbeginn freigegeben; Beiträge ohne Freigabe bis dahin werden nicht veröffentlicht und verfallen.“ Preise unverändert.
 - **OFFEN:** Die Verfallregel (und Korrekturschleifen für Social-Monatspläne) steht noch nicht ausdrücklich in den AGB; juristische Prüfung. Nicht geklärt: Erster Monat nach Vertragsbeginn (Freigabefrist dann nicht einhaltbar).
 - **Zurückrollen:** `git revert` des Commits.
+
+## Nachtrag 28.12.2026: AGB § 9a (Social Media und Betreuung)
+- **Geändert:** `agb.html`: neuer § 9a (Inhalte zählen einmal, Videos/YouTube nur vereinbart, Freigabe sieben Tage vor Monatsbeginn mit Hinweispflicht, Verfall nicht freigegebener Beiträge, zwei Korrekturschleifen, Zugänge, Bildrechte und Einwilligung, Community-Management, keine Erfolgszusage), Stand der AGB und Änderungsdatum 28. Dezember 2026; Verweis auf § 9a im Hinweistext der Social-Stufen (Preisseite, Leistungsseite). Bestehende Nummerierung und Preise unverändert. Entwurf und Prüfpunkte: `docs/PRUEFAUFTRAG-AGB-9A-2026-12-28.md`.
+- **NICHT geprüft:** rechtliche Wirksamkeit (insbesondere Verfallregel, Bildrechte-Zusicherung), Einbeziehung bei Bestandskunden.
+- **OFFEN:** Uhrzeiten, Bewertungsplattformen, Verhalten bei dauerhaft fehlender Freigabe, Pause bei fehlender Mitwirkung, Frist für Blogbeiträge und erster Monat (stehen im Angebot).
+- **Zurückrollen:** `git revert` des Commits.

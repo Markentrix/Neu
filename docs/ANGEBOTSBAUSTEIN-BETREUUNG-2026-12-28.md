@@ -12,7 +12,7 @@ Stand 28.12.2026. Grundlage: Angabe Christian am 28.12.2026: Markentrix betreut 
 - **§ 11:** Nutzungsrechte nach vollständiger Zahlung (einfaches Nutzungsrecht, soweit das Angebot nichts anderes nennt).
 - **§ 14:** Haftung.
 
-Die AGB wurden deshalb **nicht geändert**. Das Angebot muss nur die unten genannten Punkte ausfüllen.
+Die AGB wurden zunächst **nicht geändert**. **Nachtrag 28.12.2026:** Auf Wunsch von Christian wurde § 9a (Laufende Marketingleistungen: Social Media und Betreuung) ergänzt, u. a. mit der Verfallregel für nicht freigegebene Beiträge (auch Blog, Frist laut Angebot). Das Angebot muss weiterhin die unten genannten Punkte ausfüllen.
 
 ## Entscheidungen 28.12.2026 (Christian)
 1. **Erstlaufzeit: 6 Monate** (AGB § 9 (1)). Danach läuft die Betreuung weiter und ist mit einem Monat Frist zum Vertragsmonatsende kündbar (§ 9 (3)); die Kündigung zum Ende der Erstlaufzeit ebenfalls mit einem Monat Frist. Das Angebot nennt den Leistungsbeginn und bestätigt Beginn und Ende der Erstlaufzeit in Textform (§ 9 (2)).
