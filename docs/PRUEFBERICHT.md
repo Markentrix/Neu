@@ -1375,3 +1375,8 @@ Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begrü
 - **Geändert:** Preis- und Leistungsseite (`social-stufen*.html`: zwei Stichpunkte), FAQ auf `faq.html` und `social-media-lokal.html` (sichtbar und strukturierte Daten), `llms.txt`: Antworten auf Kommentare, Nachrichten und Bewertungen werktags ohne feste Reaktionszeit; Standardantworten einmal vorab freigegeben, Sonderfälle (Preise, Beschwerden, Rechtliches, Gesundheit) nach Freigabe des Kunden. Preise unverändert.
 - **OFFEN:** Uhrzeiten, Feiertage, Verhalten bei ausbleibender Freigabe, Bewertungsplattformen; Entscheidung 4 (Korrekturschleifen, Videozahl, Freigabefrist, Zugänge, Bildrechte). Aussagen zu Gesundheit/Recht vor Veröffentlichung juristisch prüfen.
 - **Zurückrollen:** `git revert` des Commits.
+
+## Nachtrag 28.12.2026: Social, Entscheidung 4 (Korrekturen, Freigabe, Videos, Zugänge, Bildrechte)
+- **Geändert:** Hinweistext unter den Social-Stufen (`social-stufen.html`, `social-stufen-kurz.html`, damit Preisseite und Leistungsseite): zwei Korrekturschleifen je Monatsplan; nicht rechtzeitig freigegebene Beiträge werden nicht veröffentlicht und verfallen (Frist im Angebot); Zugänge für die vereinbarten Plattformen; Zusicherung des Kunden zu Bildrechten und Einwilligungen; Videomenge im Angebot. Preise unverändert.
+- **OFFEN:** konkrete Freigabefrist (nicht genannt, nicht erfunden); AGB-Abgleich (Korrekturschleifen und Verfall für Social-Monatspläne); juristische Prüfung der Bildrechte-Zusicherung und der Verfallregel.
+- **Zurückrollen:** `git revert` des Commits.
