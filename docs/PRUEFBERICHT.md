@@ -1293,3 +1293,10 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Ob das Angebot vertraglich/AGB-seitig abgedeckt ist (AGB nicht geändert); Formularversand; Ranking-Wirkung.
 - **OFFEN:** Preis, Laufzeit, Berichte, Umfang der Profilpflege, Freigabeablauf der Blogbeiträge; „drei Beiträge pro Monat“ steht jetzt öffentlich, Bestätigung der Zusage durch Christian liegt vor, vertragliche Prüfung nicht.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Angebotsbaustein Laufende Betreuung
+- **Geändert:** nur Doku: `docs/ANGEBOTSBAUSTEIN-BETREUUNG-2026-12-28.md` (Muster-Gliederung für das schriftliche Angebot: SEO/GEO, Profilpflege, Blog mit drei Beiträgen pro Monat; Bezug auf AGB § 3, 6, 8, 9, 10, 11, 13, 14). Die Website und die AGB wurden nicht geändert.
+- **Geprüft:** AGB-Abschnitte gegen den Wortlaut gelesen; keine neue Klausel nötig, das Angebot füllt Umfang, Rhythmus, Laufzeit und Vergütung aus.
+- **Nicht geprüft:** Rechtswirksamkeit.
+- **OFFEN:** Preis, Erstlaufzeit, Umfang der Profilpflege, SEO-Maßnahmen und Berichte, Blog-Details, juristische Prüfung (Liste im Dokument).
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
