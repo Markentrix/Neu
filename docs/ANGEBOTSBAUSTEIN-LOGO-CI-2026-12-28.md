@@ -23,7 +23,16 @@ Die AGB wurden deshalb **nicht geändert**. Meine frühere Aussage im Nachtrag v
 7. **Folge für die Website-Frist:** Die Zielfrist von 15 Werktagen läuft laut Angebotsbaustein erst, sobald Logo, Fotos und Antworten vorliegen. Wird das Logo erst entwickelt, im Angebot festhalten, ab welcher Freigabe sie läuft.
 8. **Referenz:** Nennung des Logos als Referenz nur mit Zustimmung (AGB § 10 (2)).
 
+## Entscheidung 28.12.2026 (Christian): Logo und CI standardmäßig mit ausschließlichen Nutzungsrechten
+Formulierungsvorschlag für das schriftliche Angebot (juristisch prüfen lassen):
+„Das Logo und die weiteren im Angebot genannten Corporate-Identity-Ergebnisse sind als **exklusiv** vereinbart. Nach vollständiger Zahlung räumt Markentrix dem Kunden daran die ausschließlichen Nutzungsrechte für den vereinbarten Zweck ein (§ 11 Abs. 2 AGB). Bestandteile, die diese Exklusivität einschränken, etwa vorbestehende, fremde oder KI-generierte Elemente, nennt Markentrix vor Vertragsschluss. Eine Prüfung der markenrechtlichen Verfügbarkeit ist [enthalten / nicht enthalten].“
+Folgen und Grenzen:
+- Die AGB bleiben unverändert: § 11 (2) greift, sobald das Angebot die Exklusivität ausdrücklich nennt. Ohne diesen Satz im Angebot gilt nur das einfache Nutzungsrecht.
+- Zusage der Exklusivität nur, wenn sie eingehalten werden kann: Bei KI-generierten oder aus Vorlagen/Fremdmaterial abgeleiteten Bestandteilen ist sie eingeschränkt oder rechtlich unsicher. Entwurfsarbeit deshalb ohne fremde Vorlagen und mit dokumentierter Herkunft; im Zweifel Einschränkung vorher offenlegen.
+- Exklusiv heißt nicht „markenrechtlich geschützt“: Ohne Markenrecherche und Anmeldung bleibt offen, ob Dritte ältere Rechte haben. Das dem Kunden im Angebot sagen.
+- Auf der Website steht dazu bewusst nichts (öffentliche Vertragszusage). **Entscheidung offen:** ob „exklusive Nutzungsrechte“ auf der Logo-Seite als Hinweis erscheinen soll, wenn die Formulierung juristisch geprüft ist.
+
 ## OFFEN
 - Preis oder Preisrahmen: bewusst nicht veröffentlicht („auf Anfrage“).
-- Die Punkte 1 bis 8 sind noch nicht entschieden.
-- Juristische Prüfung der Klauseln insgesamt, insbesondere Standard „einfaches Nutzungsrecht“ gegenüber der Kundenerwartung „exklusiv“ bei Logos.
+- Die Punkte 1, 2 und 4 bis 8 sind noch nicht entschieden (Punkt 3, Nutzungsrechte: exklusiv, siehe oben).
+- Juristische Prüfung der Klauseln insgesamt, insbesondere Formulierung der Exklusivität im Angebot und Umgang mit KI- oder Fremdanteilen.

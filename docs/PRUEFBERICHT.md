@@ -1261,3 +1261,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** rechtliche Wirksamkeit der AGB, Zusammenspiel mit dem Verbraucher- und AGB-Recht, Passung auf Logo-Aufträge im Einzelfall.
 - **OFFEN:** Entscheidungen zu Umfang, Zahl der Entwürfe, Exklusivität, Markenprüfung, Lieferdateien, Preis, Fristfolge; juristische Prüfung.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (28.12.2026, Entscheidung Nutzungsrechte Logo/CI):**
+- **Entscheidung Christian:** Logo und CI werden standardmäßig mit ausschließlichen Nutzungsrechten angeboten.
+- **Geändert:** nur `docs/ANGEBOTSBAUSTEIN-LOGO-CI-2026-12-28.md` (Entscheidung, Formulierungsvorschlag für das Angebot, Grenzen). Website und AGB unverändert: § 11 (2) AGB deckt die Exklusivität ab, sobald das Angebot sie ausdrücklich nennt; eine öffentliche Vertragszusage ohne juristische Prüfung stelle ich nicht auf die Seite.
+- **Geprüft:** Lektüre § 11 AGB; kein Build nötig.
+- **Nicht geprüft:** Rechtswirksamkeit; ob Exklusivität bei KI- oder Fremdanteilen einhaltbar ist; Markenverfügbarkeit.
+- **OFFEN:** Hinweis „exklusive Nutzungsrechte“ auf der Logo-Seite ja oder nein (nach juristischer Prüfung); übrige Punkte des Angebotsbausteins.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
