@@ -1252,3 +1252,12 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Wirkung auf Suche und Anfragen; die AGB wurden nicht geändert (sie enthalten keine Logo-Aussage), eine Regelung für Entwicklungsleistungen fehlt dort.
 - **OFFEN (Christian, vor allem rechtlich relevant):** Preis oder Preisrahmen für Logo/CI (ein früheres Preisblatt nannte „CI ab 1.290 €“, ich habe das nicht übernommen, weil es nicht mehr aktuell sein muss); Umfang (Entwürfe, Korrekturrunden, Markenhandbuch, Geschäftsausstattung); Übertragung der Nutzungsrechte und Lieferdateien; Auswirkung auf die 15-Werktage-Frist, wenn das Logo erst entwickelt wird; Regelung in AGB oder Angebot.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (28.12.2026, AGB-Prüfung Logo/CI; Korrektur):**
+- **Anlass:** Christian: „AGB-Lücke vorbereiten bzw. direkt umsetzen.“ Ich habe die AGB (Stand 1. Dezember 2026) Paragraf für Paragraf gelesen.
+- **Korrektur meiner früheren Aussage:** Im Nachtrag „Logo und Corporate Identity“ stand, in den AGB fehle eine Regelung für Entwicklungsleistungen. Das stimmt so nicht: § 1 nennt Corporate Design, § 7 regelt Abnahme und zwei Korrekturschleifen, § 11 (2) die ausschließlichen Nutzungsrechte an CI-Ergebnissen und die Markenprüfung nur bei Vereinbarung. Eine Lücke besteht nicht, offen sind Entscheidungen für das **Angebot**.
+- **Geändert:** nichts an Website oder AGB (eigene Vertragsklauseln zu erfinden wäre falsch, die bestehenden sind vollständig). Neu: `docs/ANGEBOTSBAUSTEIN-LOGO-CI-2026-12-28.md` mit der Prüfung und acht Punkten, die das schriftliche Angebot für Logo/CI festlegen muss.
+- **Geprüft:** nur Lektüre der AGB-Paragrafen; kein Build nötig, das ZIP vom selben Tag bleibt gültig.
+- **Nicht geprüft:** rechtliche Wirksamkeit der AGB, Zusammenspiel mit dem Verbraucher- und AGB-Recht, Passung auf Logo-Aufträge im Einzelfall.
+- **OFFEN:** Entscheidungen zu Umfang, Zahl der Entwürfe, Exklusivität, Markenprüfung, Lieferdateien, Preis, Fristfolge; juristische Prüfung.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
