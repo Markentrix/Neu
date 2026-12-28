@@ -262,6 +262,23 @@ function robots_blocks(string $robots, string $agent): bool {
   return $dis && !$allow;
 }
 
+/** Liest das Zertifikat per TLS-Handshake (nur Ablaufdatum und Aussteller). */
+function tls_info(string $host, string $ip, int $port): ?array {
+  global $ALLOW_PRIVATE;
+  if (!$ALLOW_PRIVATE && !is_public_ip($ip)) return null;
+  $ctx = stream_context_create(['ssl' => ['capture_peer_cert' => true, 'verify_peer' => false, 'verify_peer_name' => false, 'SNI_enabled' => true, 'peer_name' => $host]]);
+  $errno = 0; $err = '';
+  $target = (strpos($ip, ':') !== false ? '[' . $ip . ']' : $ip) . ':' . $port;
+  $fh = @stream_socket_client('ssl://' . $target, $errno, $err, 4, STREAM_CLIENT_CONNECT, $ctx);
+  if (!$fh) return null;
+  $params = stream_context_get_params($fh); fclose($fh);
+  if (empty($params['options']['ssl']['peer_certificate'])) return null;
+  $c = @openssl_x509_parse($params['options']['ssl']['peer_certificate']);
+  if (!$c || empty($c['validTo_time_t'])) return null;
+  $iss = (string) ($c['issuer']['O'] ?? $c['issuer']['CN'] ?? '');
+  return ['days' => (int) floor(($c['validTo_time_t'] - time()) / 86400), 'issuer' => cut($iss, 40)];
+}
+
 // ── Abruf der Startseite ────────────────────────────────────────────────────
 $main = safe_fetch($input, MAX_BYTES, 9);
 if (!$main['ok']) {
@@ -719,6 +736,232 @@ function notify_owner(array $r): void {
   $headers = ['From: =?UTF-8?B?' . base64_encode('Markentrix Website') . '?= <' . $c['from'] . '>', 'MIME-Version: 1.0', 'Content-Type: multipart/alternative; boundary="' . $b . '"', 'X-Mailer: markentrix-website'];
   deliver($c, $to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
 }
+
+// ===== ZUSATZPRÜFUNGEN =====
+// Weitere Abrufe und Messungen. Jede Prüfung läuft nur, wenn noch Zeit bleibt (time_left); fehlt die Zeit oder die Antwort,
+// entsteht kein Befund, es wird nichts geraten. Alle Abrufe laufen über safe_fetch (nur öffentliche Adressen, begrenzte Größe).
+$xBase = $scheme . '://' . $host . (isset($fp['port']) ? ':' . $fp['port'] : '');
+$xAbs = function (string $h) use ($scheme, $origin, $xBase): string {
+  $h = trim($h);
+  if (preg_match('#^https?://#i', $h)) return $h;
+  if (preg_match('#^//#', $h)) return $scheme . ':' . $h;
+  if ($h === '' || $h[0] === '#' || preg_match('#^(mailto:|tel:|javascript:|data:|whatsapp:|sms:)#i', $h)) return '';
+  return $h[0] === '/' ? $origin . $h : $origin . '/' . ltrim($h, './');
+};
+$xSame = function (string $u) use ($bareHost): bool {
+  $hh = strtolower((string) parse_url($u, PHP_URL_HOST));
+  return $hh !== '' && ($hh === strtolower($bareHost) || substr($hh, -strlen($bareHost) - 1) === '.' . strtolower($bareHost));
+};
+$xFetch = function (string $u, int $max = 2000, int $to = 4): ?array { return time_left() < 4 ? null : safe_fetch($u, $max, $to); };
+$isIpHost = (bool) filter_var($host, FILTER_VALIDATE_IP);
+$isNamed = !$isIpHost && strpos($host, '.') !== false;
+
+// -- Verbindung: http → https, mit/ohne www, Zertifikat, Mischinhalte --
+if ($https && !$isIpHost && (!isset($fp['port']) || (int) $fp['port'] === 443)) {
+  $xr = $xFetch('http://' . $host . '/', 3000, 4);
+  if ($xr && !empty($xr['ok'])) {
+    $first = (int) ($xr['chain'][0]['status'] ?? 0);
+    if (strncasecmp($xr['final'], 'https://', 8) === 0 && $first >= 300 && $first < 400) {
+      $perm = in_array($first, [301, 308], true);
+      add('tech', $perm ? 'ok' : 'warn', 'mid', $perm ? 'Adressen ohne HTTPS werden dauerhaft umgeleitet' : 'Umleitung auf HTTPS ist nur vorläufig (Status ' . $first . ')',
+        $perm ? 'Wer „http://“ eintippt oder einen alten Link nutzt, landet automatisch auf der sicheren Seite.' : 'Suchmaschinen übernehmen die sichere Adresse bei einer vorläufigen Umleitung langsamer.',
+        $perm ? '' : 'Die Umleitung von http auf https als dauerhaft (301 oder 308) einrichten.');
+    } elseif (strncasecmp($xr['final'], 'http://', 7) === 0 && $xr['status'] < 400) {
+      add('tech', 'bad', 'high', 'Die Seite ist auch ohne HTTPS erreichbar', 'Unter „http://“ wird die Seite unverschlüsselt ausgeliefert, ohne Weiterleitung auf die sichere Adresse. Besucher und Suchmaschinen sehen zwei Versionen.',
+        'Alle Aufrufe über http dauerhaft (301) auf https umleiten.');
+    }
+  }
+}
+if ($isNamed && $host !== 'localhost') {
+  $xAlt = stripos($host, 'www.') === 0 ? substr($host, 4) : 'www.' . $host;
+  $xr = $xFetch($scheme . '://' . $xAlt . (isset($fp['port']) ? ':' . $fp['port'] : '') . '/', 3000, 4);
+  if ($xr && !empty($xr['ok'])) {
+    $same = strcasecmp((string) parse_url($xr['final'], PHP_URL_HOST), $host) === 0;
+    add('seo', $same ? 'ok' : 'warn', 'mid', $same ? 'Mit und ohne „www“ führt zur selben Seite' : 'Mit und ohne „www“ liefern jeweils eine eigene Seite',
+      $same ? 'Eine Adressvariante leitet auf die andere um, es gibt keine doppelte Version.' : 'Dieselbe Seite ist unter zwei Adressen erreichbar. Suchmaschinen müssen sich für eine entscheiden, Bewertungen und Links verteilen sich.',
+      $same ? '' : 'Eine Variante festlegen und die andere dauerhaft (301) darauf umleiten.');
+  } elseif ($xr && ($xr['error'] ?? '') === 'tls') {
+    add('tech', 'warn', 'mid', 'Zertifikatsfehler bei der Adressvariante „' . $xAlt . '“', 'Wer die Seite mit oder ohne „www“ aufruft, bekommt von dieser Variante eine Sicherheitswarnung des Browsers.', 'Das Zertifikat auf beide Varianten ausstellen oder die Variante dauerhaft umleiten.');
+  }
+}
+if ($https && time_left() > 4) {
+  $xIp = resolve_public($host);
+  $xPort = (int) ($fp['port'] ?? 443);
+  $cert = $xIp ? tls_info($host, $xIp, $xPort) : null;
+  if ($cert !== null) {
+    $d = $cert['days'];
+    add('tech', $d < 5 ? 'bad' : ($d < 14 ? 'warn' : 'ok'), $d < 14 ? 'high' : 'low', $d < 0 ? 'Zertifikat ist abgelaufen' : 'Zertifikat noch ' . $d . ' Tage gültig',
+      $d < 14 ? 'Läuft das Zertifikat ab, zeigen Browser eine Sicherheitswarnung und Besucher springen ab.' : 'Das Zertifikat ist gültig' . ($cert['issuer'] !== '' ? ' (ausgestellt von ' . $cert['issuer'] . ')' : '') . '.',
+      $d < 14 ? 'Automatische Verlängerung beim Hoster prüfen oder das Zertifikat jetzt erneuern.' : '');
+  }
+}
+if ($https) {
+  $mixed = ['active' => 0, 'passive' => 0];
+  foreach ($q('//script[@src]|//link[@rel="stylesheet" and @href]|//iframe[@src]') as $n) { if (preg_match('#^http://#i', $n->getAttribute($n->hasAttribute('src') ? 'src' : 'href'))) $mixed['active']++; }
+  foreach ($q('//img[@src]|//source[@src]|//video[@src]|//audio[@src]') as $n) { if (preg_match('#^http://#i', $n->getAttribute('src'))) $mixed['passive']++; }
+  $mt = $mixed['active'] + $mixed['passive'];
+  add('tech', $mt === 0 ? 'ok' : ($mixed['active'] > 0 ? 'bad' : 'warn'), 'mid', $mt === 0 ? 'Keine unverschlüsselt geladenen Dateien' : $mt . ' Datei(en) werden unverschlüsselt (http) geladen',
+    $mt === 0 ? 'Alle eingebundenen Dateien kommen über HTTPS.' : 'Browser blockieren solche Dateien oder zeigen eine Warnung („Mischinhalt“). Bilder oder Skripte fehlen dann oder die Seite gilt als nicht ganz sicher.',
+    $mt === 0 ? '' : 'Alle Adressen von Bildern, Skripten und Stilen auf https umstellen.');
+}
+// Software-Hinweise in den Antwortkopfzeilen und im Quelltext
+$xp = $H['x-powered-by'] ?? ''; $xs = $H['server'] ?? '';
+if (preg_match('#PHP/(\d+)\.(\d+)#i', $xp, $m)) {
+  $pv = (int) $m[1] * 100 + (int) $m[2];
+  add('tech', $pv >= 802 ? 'ok' : 'warn', 'mid', $pv >= 802 ? 'PHP-Version aktuell genug (' . $m[1] . '.' . $m[2] . ')' : 'Veraltete PHP-Version (' . $m[1] . '.' . $m[2] . ')',
+    $pv >= 802 ? 'Der Server meldet eine Version, die noch Sicherheitsupdates erhält.' : 'PHP 8.1 und älter erhält keine Sicherheitsupdates mehr. Das erhöht das Risiko, dass die Seite gehackt wird, und kann langsamer sein.',
+    $pv >= 802 ? '' : 'Beim Hoster auf PHP 8.3 oder neuer umstellen und Plug-ins und Theme darauf prüfen.');
+}
+$xgen = $P['q']('//meta[translate(@name,"GENRTO","genrto")="generator"]');
+$cms = $xgen ? trim((string) $xgen[0]->getAttribute('content')) : '';
+if (preg_match('/\d+\.\d+/', $cms) || preg_match('#(Apache|nginx|Microsoft-IIS)/\d#i', $xs) || preg_match('#/\d+\.\d+#', $xp)) {
+  add('tech', 'warn', 'low', 'Die Seite verrät Software-Versionen', 'Version und Software stehen in den Antwortkopfzeilen oder im Quelltext' . ($cms !== '' ? ' (' . cut($cms, 40) . ')' : '') . '. Angreifer suchen gezielt nach bekannten Lücken dieser Versionen.',
+    'Versionsangaben beim Hoster oder im CMS ausblenden und das CMS aktuell halten.');
+}
+// Cookies, die der Server schon beim ersten Aufruf setzt (nur Feststellung, keine rechtliche Bewertung)
+$xc = $H['set-cookie'] ?? '';
+$ck = [];
+if ($xc !== '' && preg_match_all('/(?:^|, )([A-Za-z0-9_\-\.]+)=/', $xc, $mm)) $ck = array_values(array_unique($mm[1]));
+if ($ck) {
+  add('trust', 'info', 'low', 'Der Server setzt beim ersten Aufruf ' . count($ck) . ' Cookie(s): ' . implode(', ', array_slice($ck, 0, 4)), 'Technisch notwendige Cookies sind in der Regel erlaubt, für alle anderen ist eine Einwilligung nötig. Ob die genannten notwendig sind, kann dieser Check nicht beurteilen.');
+} else {
+  add('trust', 'ok', 'low', 'Beim ersten Aufruf setzt der Server keine Cookies', 'Die Antwort der Startseite enthält keine Set-Cookie-Kopfzeile. Cookies, die erst per Skript entstehen, erfasst dieser Check nicht.');
+}
+
+// -- Dateien: Größe, Komprimierung, Zwischenspeicher (Stichprobe) --
+$res = ['css' => [], 'js' => [], 'img' => []];
+foreach ($q('//link[@rel="stylesheet" and @href]') as $n) { $u = $xAbs($n->getAttribute('href')); if ($u !== '' && $xSame($u) && count($res['css']) < 2) $res['css'][$u] = true; }
+foreach ($q('//script[@src]') as $n) { $u = $xAbs($n->getAttribute('src')); if ($u !== '' && $xSame($u) && count($res['js']) < 2) $res['js'][$u] = true; }
+foreach ($q('//img[@src]') as $n) { $u = $xAbs($n->getAttribute('src')); if ($u !== '' && $xSame($u) && !preg_match('/\.svg(\?|$)/i', $u) && count($res['img']) < 3) $res['img'][$u] = true; }
+$meas = [];
+foreach ($res as $kind => $urls) foreach (array_keys($urls) as $u) {
+  $xr = $xFetch($u, 1500, 4);
+  if (!$xr || empty($xr['ok']) || $xr['status'] >= 400) continue;
+  $hh = $xr['headers']; $cc = strtolower($hh['cache-control'] ?? '');
+  $age = preg_match('/max-age=(\d+)/', $cc, $am) ? (int) $am[1] : (isset($hh['expires']) && strtotime($hh['expires']) ? max(0, strtotime($hh['expires']) - time()) : 0);
+  $meas[] = ['kind' => $kind, 'url' => $u, 'size' => isset($hh['content-length']) ? (int) $hh['content-length'] : -1, 'enc' => strtolower($hh['content-encoding'] ?? ''),
+             'cached' => $age >= 604800 || strpos($cc, 'immutable') !== false, 'nostore' => strpos($cc, 'no-store') !== false || strpos($cc, 'no-cache') !== false];
+}
+$mText = array_values(array_filter($meas, fn($x) => $x['kind'] !== 'img' && $x['size'] > 3000 && $x['enc'] === ''));
+$mTextAll = array_filter($meas, fn($x) => $x['kind'] !== 'img');
+if ($mTextAll) add('tech', $mText ? 'warn' : 'ok', 'mid', $mText ? 'CSS oder JavaScript werden unkomprimiert übertragen' : 'CSS und JavaScript werden komprimiert übertragen',
+  $mText ? 'Stichprobe: ' . count($mText) . ' von ' . count($mTextAll) . ' Dateien ohne Komprimierung. Das verlängert die Ladezeit, vor allem auf dem Smartphone.' : 'Stichprobe: Dateien kommen komprimiert an.',
+  $mText ? 'Gzip oder Brotli am Server für CSS und JavaScript einschalten.' : '');
+if ($meas) {
+  $nCached = count(array_filter($meas, fn($x) => $x['cached']));
+  $nStore = count(array_filter($meas, fn($x) => $x['nostore']));
+  $okC = $nCached >= ceil(count($meas) / 2);
+  add('tech', $okC ? 'ok' : 'warn', 'mid', $okC ? 'Dateien werden im Browser zwischengespeichert' : 'Dateien werden bei jedem Besuch neu geladen',
+    $okC ? 'Stichprobe: ' . $nCached . ' von ' . count($meas) . ' Dateien mit langer Speicherzeit. Wiederkehrende Besucher laden weniger.' : 'Stichprobe: nur ' . $nCached . ' von ' . count($meas) . ' Dateien haben eine Speicherzeit von mindestens einer Woche' . ($nStore ? ' (' . $nStore . ' mit „no-cache“ oder „no-store“)' : '') . '. Wiederkehrende Besucher laden alles erneut.',
+    $okC ? '' : 'Für Bilder, Stile und Skripte eine lange Cache-Dauer (Cache-Control: max-age) setzen und Dateinamen bei Änderungen versionieren.');
+}
+$bigImg = array_values(array_filter($meas, fn($x) => $x['kind'] === 'img' && $x['size'] > 300000));
+$imgM = array_filter($meas, fn($x) => $x['kind'] === 'img' && $x['size'] >= 0);
+if ($imgM) {
+  $maxKb = (int) round(max(array_map(fn($x) => $x['size'], $imgM)) / 1024);
+  add('tech', $bigImg ? ($maxKb > 1000 ? 'bad' : 'warn') : 'ok', 'mid', $bigImg ? 'Große Bilddateien (bis ' . $maxKb . ' KB)' : 'Bilddateien der Stichprobe sind schlank',
+    $bigImg ? 'Stichprobe: ' . count($bigImg) . ' von ' . count($imgM) . ' Bildern über 300 KB. Große Bilder sind die häufigste Ursache langsamer Seiten, besonders mobil.' : 'Stichprobe: ' . count($imgM) . ' Bilder, das größte ca. ' . $maxKb . ' KB.',
+    $bigImg ? 'Bilder in passender Größe exportieren und als WebP oder AVIF ausliefern (Zielwert unter 200 KB).' : '');
+}
+
+// -- Interne Links auf der Startseite (Stichprobe) --
+$xl = [];
+foreach ($q('//a[@href]') as $a) {
+  $u = $xAbs($a->getAttribute('href')); if ($u === '' || !$xSame($u)) continue;
+  $pp = parse_url($u); $path = (string) ($pp['path'] ?? '/');
+  if (preg_match('#\.(pdf|jpe?g|png|webp|gif|zip|docx?|xlsx?|mp4|svg)$#i', $path)) continue;
+  $key = $path . (isset($pp['query']) ? '?' . $pp['query'] : '');
+  if ($path === '/' || $path === '' || isset($xl[$key])) continue;
+  $xl[$key] = strtok($u, '#');
+  if (count($xl) >= 8) break;
+}
+if (count($xl) >= 2) {
+  $dead = []; $checked = 0; $err5 = 0;
+  foreach ($xl as $u) {
+    $xr = $xFetch($u, 1500, 4); if (!$xr) break;
+    if (empty($xr['ok'])) { if (($xr['error'] ?? '') === 'timeout' || ($xr['error'] ?? '') === 'tls') continue; $checked++; $dead[] = (string) parse_url($u, PHP_URL_PATH); continue; }
+    $checked++;
+    if (in_array($xr['status'], [404, 410], true)) $dead[] = (string) parse_url($u, PHP_URL_PATH);
+    elseif ($xr['status'] >= 500) $err5++;
+  }
+  if ($checked >= 2) {
+    $bad = count($dead);
+    add('seo', $bad === 0 ? ($err5 ? 'warn' : 'ok') : 'bad', 'mid', $bad === 0 ? ($err5 ? $err5 . ' interne Link(s) melden einen Serverfehler' : 'Geprüfte interne Links funktionieren (' . $checked . ')') : $bad . ' von ' . $checked . ' geprüften internen Links führen ins Leere',
+      $bad === 0 ? ($err5 ? 'Seiten, die auf Anfragen mit einem Serverfehler antworten, verlieren Besucher und Vertrauen.' : 'Stichprobe der Links auf der Startseite: keine Fehlerseiten.') : 'Beispiele: ' . implode(', ', array_slice($dead, 0, 3)) . '. Tote Links frustrieren Besucher und verschwenden die Aufmerksamkeit von Suchmaschinen.',
+      $bad === 0 ? '' : 'Links auf diese Adressen korrigieren oder die Seiten per 301 auf passende Ziele umleiten.');
+  }
+}
+$robotsNamesSitemap = $robotsOk && (bool) preg_match('/^\s*Sitemap:\s*\S+/im', $robots['body']);
+if ($robotsNamesSitemap) add('seo', 'ok', 'low', 'Sitemap in der robots.txt genannt', 'Suchmaschinen finden die Sitemap ohne Umweg.');
+elseif ($robotsOk && $sitemapOk) add('seo', 'warn', 'low', 'Sitemap nicht in der robots.txt genannt', 'Die Sitemap existiert, wird aber in der robots.txt nicht genannt. Suchmaschinen finden sie dadurch nicht automatisch.', 'Zeile „Sitemap: https://…/sitemap.xml“ in die robots.txt aufnehmen.');
+
+// -- Vertrauen: Impressum und Datenschutzerklärung tatsächlich abrufbar (nur Merkmale, keine rechtliche Prüfung) --
+$legal = ['imp' => '', 'ds' => ''];
+foreach ($q('//a[@href]') as $a) {
+  $hr = trim($a->getAttribute('href')); $lt = lc(norm($a->textContent)); $u = $xAbs($hr); if ($u === '' || !$xSame($u)) continue;
+  if ($legal['imp'] === '' && (strpos(strtolower($hr), 'impressum') !== false || strpos($lt, 'impressum') !== false)) $legal['imp'] = $u;
+  if ($legal['ds'] === '' && (preg_match('/datenschutz|privacy/i', $hr) || strpos($lt, 'datenschutz') !== false)) $legal['ds'] = $u;
+}
+$dsText = '';
+if ($legal['imp'] !== '' && ($xr = $xFetch($legal['imp'], 400000, 5)) !== null) {
+  if (empty($xr['ok']) || $xr['status'] >= 400) {
+    add('trust', 'bad', 'high', 'Impressum-Link führt ins Leere', 'Der Link zum Impressum lässt sich nicht öffnen (' . ($xr['status'] ?: 'keine Antwort') . '). Ein fehlendes Impressum ist abmahnfähig.', 'Impressum unter der verlinkten Adresse bereitstellen.');
+  } else {
+    $pg = parse_page($xr['body']); $tx = $pg['text'];
+    $has = ['Anschrift' => (bool) preg_match('/\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß]/u', $tx), 'E-Mail-Adresse' => (bool) preg_match('/[A-Z0-9._%+\-]+(@|\s?\[at\]\s?|\s?\(at\)\s?)[A-Z0-9.\-]+\.[A-Z]{2,}/i', $tx) || (bool) $pg['q']('//a[starts-with(@href,"mailto:")]'),
+            'Telefonnummer' => (bool) preg_match('/(\+49|0)[\d\s\/\-\(\)]{7,}\d/', $tx) || (bool) $pg['q']('//a[starts-with(@href,"tel:")]')];
+    $n3 = count(array_filter($has)); $miss = array_keys(array_filter($has, fn($v) => !$v));
+    add('trust', $n3 === 3 ? 'ok' : 'warn', 'mid', $n3 === 3 ? 'Impressum abrufbar mit Anschrift, E-Mail und Telefon' : 'Im Impressum nicht erkennbar: ' . implode(', ', $miss),
+      $n3 === 3 ? 'Die drei häufigsten Pflichtangaben sind erkennbar. Ob das Impressum vollständig und rechtlich ausreichend ist, prüft dieser Check nicht.' : 'Das Impressum muss eine ladungsfähige Anschrift sowie E-Mail-Adresse und eine weitere schnelle Kontaktmöglichkeit nennen. Ob weitere Angaben nötig sind (zum Beispiel Register, USt-IdNr., Aufsicht), hängt von der Branche ab.',
+      $n3 === 3 ? '' : 'Das Impressum um die fehlenden Angaben ergänzen und im Zweifel rechtlich prüfen lassen.');
+  }
+}
+if ($legal['ds'] !== '' && ($xr = $xFetch($legal['ds'], 600000, 5)) !== null) {
+  if (empty($xr['ok']) || $xr['status'] >= 400) {
+    add('trust', 'bad', 'high', 'Link zur Datenschutzerklärung führt ins Leere', 'Der Link lässt sich nicht öffnen (' . ($xr['status'] ?: 'keine Antwort') . ').', 'Datenschutzerklärung unter der verlinkten Adresse bereitstellen.');
+  } else {
+    $pg = parse_page($xr['body']); $dsText = lc($pg['text']); $w = $pg['words'];
+    add('trust', $w >= 400 ? 'ok' : 'warn', 'mid', $w >= 400 ? 'Datenschutzerklärung abrufbar (' . $w . ' Wörter)' : 'Datenschutzerklärung sehr kurz (' . $w . ' Wörter)',
+      $w >= 400 ? 'Die Seite ist ausführlich genug, um mehr als einen Platzhalter zu enthalten. Ihren Inhalt prüft dieser Check nicht.' : 'Sehr kurze Erklärungen decken eingesetzte Dienste, Rechte der Betroffenen und Speicherdauern oft nicht ab.',
+      $w >= 400 ? '' : 'Die Erklärung auf die tatsächlich eingesetzten Dienste abstimmen (Generator mit anschließender Prüfung oder Beratung).');
+    $svc = ['Google Fonts von Google-Servern' => '/google fonts|schriftart|web ?fonts/', 'YouTube-Einbettung' => '/youtube/', 'Google Maps' => '/google maps|kartendienst|maps/', 'Tracking oder Werbedienste' => '/analytics|tag manager|matomo|facebook|meta pixel|tiktok|hotjar|clarity|linkedin|pinterest|etracker|doubleclick|werbe|tracking|statistik|reichweitenmessung/'];
+    $notNamed = [];
+    foreach (array_keys($privacy) as $kname) if (isset($svc[$kname]) && !preg_match($svc[$kname], $dsText)) $notNamed[] = $kname;
+    if ($privacy) add('trust', $notNamed ? 'warn' : 'ok', 'high', $notNamed ? 'Datenschutzerklärung nennt eingebundene Dienste nicht: ' . implode(', ', $notNamed) : 'Datenschutzerklärung erwähnt die eingebundenen Dienste',
+      $notNamed ? 'Auf der Startseite werden diese Dienste geladen, die Erklärung nennt sie nach Stichwortsuche nicht. Das ist ein häufiger Anlass für Abmahnungen und Beschwerden.' : 'Zu den erkannten Diensten finden sich Stichworte in der Erklärung. Ob die Texte inhaltlich passen, prüft dieser Check nicht.',
+      $notNamed ? 'Die Datenschutzerklärung um die genannten Dienste ergänzen oder die Dienste entfernen.' : '');
+  }
+}
+// -- E-Mail-Absender: SPF und DMARC (nur wenn die Domain Mail empfängt) --
+if ($isNamed && function_exists('dns_get_record') && time_left() > 3) {
+  $mxr = @dns_get_record($bareHost, DNS_MX);
+  if (is_array($mxr) && $mxr) {
+    $txt = (array) @dns_get_record($bareHost, DNS_TXT); $dm = (array) @dns_get_record('_dmarc.' . $bareHost, DNS_TXT);
+    $spf = false; foreach ($txt as $t) if (stripos((string) ($t['txt'] ?? ''), 'v=spf1') === 0) $spf = true;
+    $dmarc = false; foreach ($dm as $t) if (stripos((string) ($t['txt'] ?? ''), 'v=DMARC1') === 0) $dmarc = true;
+    $okm = $spf && $dmarc;
+    add('trust', $okm ? 'ok' : ($spf || $dmarc ? 'warn' : 'bad'), 'mid', $okm ? 'E-Mail-Absender abgesichert (SPF und DMARC)' : 'E-Mail-Absender nicht vollständig abgesichert: ' . implode(' und ', array_filter([$spf ? '' : 'SPF fehlt', $dmarc ? '' : 'DMARC fehlt'])),
+      $okm ? 'Für die Domain sind SPF und DMARC hinterlegt. So landen Mails von dieser Adresse seltener im Spam und sind schwerer zu fälschen.' : 'Ohne diese Einträge landen Mails an Kunden eher im Spam, und Dritte können Ihre Absenderadresse leichter fälschen.',
+      $okm ? '' : 'Beim Mail- und DNS-Anbieter SPF und DMARC einrichten lassen (DKIM zusätzlich empfohlen).');
+  }
+}
+
+// -- Zugänglichkeit: weitere Merkmale --
+$hs = []; foreach ($q('//h1|//h2|//h3|//h4|//h5|//h6') as $n) $hs[] = (int) substr($n->nodeName, 1);
+$jumps = 0; for ($i = 1; $i < count($hs); $i++) if ($hs[$i] - $hs[$i - 1] > 1) $jumps++;
+if (count($hs) >= 3) add('ux', $jumps === 0 ? 'ok' : 'warn', 'low', $jumps === 0 ? 'Überschriften folgen einer sauberen Reihenfolge' : 'Überschriftenebenen werden übersprungen (' . $jumps . 'x)',
+  $jumps === 0 ? 'Vorlesehilfen und Suchmaschinen können die Gliederung nachvollziehen.' : 'Zum Beispiel springt die Gliederung von H2 auf H4. Vorlesehilfen und Suchmaschinen verlieren die Struktur.', $jumps === 0 ? '' : 'Überschriften nach Bedeutung in lückenloser Reihenfolge verwenden, nicht nach Schriftgröße.');
+add('ux', $skip ? 'ok' : 'info', 'low', $skip ? 'Sprunglink zum Inhalt vorhanden' : 'Kein Sprunglink zum Inhalt erkennbar', $skip ? 'Tastaturnutzer kommen am Menü vorbei direkt zum Inhalt.' : 'Wer nur mit der Tastatur arbeitet, muss sonst bei jeder Seite das gesamte Menü durchlaufen.', $skip ? '' : 'Am Seitenanfang einen Link „Zum Inhalt springen“ einbauen.');
+$noTitleFrames = 0; foreach ($q('//iframe') as $n) if (trim($n->getAttribute('title')) === '' && !$n->hasAttribute('aria-label')) $noTitleFrames++;
+if ($q('//iframe')) add('ux', $noTitleFrames === 0 ? 'ok' : 'warn', 'low', $noTitleFrames === 0 ? 'Eingebettete Inhalte haben einen Titel' : $noTitleFrames . ' eingebettete Inhalte (iframe) ohne Titel', $noTitleFrames === 0 ? 'Vorlesehilfen können die Einbettungen benennen.' : 'Karten und Videos ohne Titel werden von Vorlesehilfen nur als „Frame“ angesagt.', $noTitleFrames === 0 ? '' : 'Jedem iframe ein title-Attribut geben.');
+$btnNoName = 0; foreach ($q('//button') as $n) if (norm($n->textContent) === '' && !$n->hasAttribute('aria-label') && !$n->hasAttribute('aria-labelledby') && !$n->hasAttribute('title')) $btnNoName++;
+if ($q('//button')) add('ux', $btnNoName === 0 ? 'ok' : 'warn', 'mid', $btnNoName === 0 ? 'Schaltflächen haben einen Namen' : $btnNoName . ' Schaltfläche(n) ohne Namen', $btnNoName === 0 ? 'Vorlesehilfen können jede Schaltfläche benennen.' : 'Schaltflächen nur mit Symbol werden von Vorlesehilfen als „Schaltfläche“ ohne Zweck angesagt.', $btnNoName === 0 ? '' : 'Jeder Schaltfläche einen Text oder ein aria-label geben.');
+$posTab = count($q('//*[@tabindex and number(@tabindex)>0]'));
+if ($posTab > 0) add('ux', 'warn', 'low', $posTab . ' Element(e) mit positivem tabindex', 'Positive tabindex-Werte ändern die Tab-Reihenfolge und verwirren Tastaturnutzer.', 'tabindex-Werte über 0 entfernen und die Reihenfolge im Quelltext bestimmen.');
+$auto = count($q('//video[@autoplay]|//audio[@autoplay]'));
+if ($auto > 0) add('ux', 'warn', 'low', 'Automatisch startende Medien (' . $auto . ')', 'Automatisch startende Videos oder Töne stören, verbrauchen mobile Daten und sind für viele Menschen ein Hindernis.', 'Autoplay entfernen oder stumm schalten und eine Pausentaste anbieten.');
+$lm = count($q('//header|//*[@role="banner"]')) > 0 && count($q('//nav|//*[@role="navigation"]')) > 0 && count($q('//footer|//*[@role="contentinfo"]')) > 0;
+add('ux', $lm ? 'ok' : 'info', 'low', $lm ? 'Seitenbereiche ausgezeichnet (Kopf, Navigation, Fuß)' : 'Kopf-, Navigations- oder Fußbereich nicht ausgezeichnet', $lm ? 'Vorlesehilfen können zwischen den Bereichen springen.' : 'Mit header, nav und footer können Vorlesehilfen direkt zu den Bereichen springen.', $lm ? '' : 'Die semantischen Elemente header, nav und footer verwenden.');
 
 // ── KI-Potenzial (regelbasiert aus den bereits abgerufenen Seiten, kein weiterer Abruf, keine KI-Anfrage) ──
 require_once __DIR__ . '/ki-potenzial.php';
