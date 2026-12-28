@@ -24,3 +24,7 @@ Genaue Uhrzeiten und Reaktionszeiten, Bewertungsplattformen (Google-Profil nur n
 
 ## Test
 Gate `tools/qa.py` 0 Fehler (Fragment-Link `/agb#agb-9a`), axe, Masterclass-Tests; keine rechtliche Prüfung durchgeführt.
+
+## Nachtrag nach Prüfung V5 (28.12.2026)
+Änderungen am Entwurf: Abs. 2 (Hinweispflicht in Textform, angemessene Prüfzeit, Teilfreigaben, Verlängerung bei Korrektur), Abs. 3 (differenzierte Vergütung statt „Vergütung unberührt“, Definition „bereitgestellt“, weitere Ausnahmen), Abs. 4 (redaktionelle Freigabe ersetzt keine Abnahme), Abs. 5 (Ausnahme für Agenturmaterial), § 8 Abs. 2 (Anzahlung ausdrücklich). Die ursprüngliche pauschale Fassung war „Beiträge … gelten als bereitgestellt, Vergütung bleibt unberührt“; sie ist ersetzt, weil sie erbrachte und nicht erbrachte Leistungen nicht trennte. Status und Tests je Befund: `docs/PRUEFUNG-V5-UMSETZUNG-2026-12-28.md`.
+**Zur Entscheidung beim Anwalt:** gesetzliche Vergütungsfolge für nicht mehr ausgeführte Leistungen (§ 615 BGB beim Dienstvertrag, § 642 BGB beim Werk) und ob die AGB das genauer fassen sollen; Anzahlung statt Abschlag; Einbeziehung bei Bestandskunden (§ 311 Abs. 1 BGB).

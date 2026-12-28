@@ -1391,3 +1391,11 @@ Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begrü
 - **NICHT geprüft:** rechtliche Wirksamkeit (insbesondere Verfallregel, Bildrechte-Zusicherung), Einbeziehung bei Bestandskunden.
 - **OFFEN:** Uhrzeiten, Bewertungsplattformen, Verhalten bei dauerhaft fehlender Freigabe, Pause bei fehlender Mitwirkung, Frist für Blogbeiträge und erster Monat (stehen im Angebot).
 - **Zurückrollen:** `git revert` des Commits.
+
+## Nachtrag 28.12.2026: Prüfung V5 und AGB § 9a umgesetzt
+Tabelle je Befund (BEHOBEN / BEREITS ERLEDIGT / OFFEN, Test): `docs/PRUEFUNG-V5-UMSETZUNG-2026-12-28.md`.
+- **Geändert:** `agb.html` (§ 9a Abs. 2 bis 5 überarbeitet, § 8 Abs. 2 Anzahlung), Social-Karten auf Preis- und Leistungsseite (Freigabe-Kurztext, Bildrechte, „an Arbeitstagen“), FAQ, `llms.txt`, Preisseite (Schritt 4: Abnahme statt Livegang), `api/check.php` (Cache-Direktiven nach Vorrang, Aufräumen je Dateityp), `api/messung.php` (Aufräumen globale Stundendatei), neue Testfälle in `tools/tests/website-check-backend.py` (isoliertes Temp-Verzeichnis).
+- **Geprüft:** Backend-Test mit echtem PHP (alter Code besteht die neuen Fälle nicht, neuer Code schon), Gate, axe, Masterclass-Tests.
+- **NICHT geprüft:** rechtliche Wirksamkeit, Live-Betrieb, Server-Cron.
+- **OFFEN:** siehe Umsetzungsdokument (Geschäftsentscheidungen, Bestandskunden, juristische Prüfung).
+- **Zurückrollen:** `git revert` der Commits.

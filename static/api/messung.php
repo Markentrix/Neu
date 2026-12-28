@@ -50,7 +50,7 @@ $token = is_array($data) ? (string) ($data['token'] ?? '') : '';
 if (!preg_match('/^[a-f0-9]{32}$/', $token)) out(422, ['ok' => false, 'error' => 'token']);
 $file = sys_get_temp_dir() . '/mx-report-' . $token . '.json';
 foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); } // abgelaufene Ergebnisse löschen
-foreach ((array) glob(sys_get_temp_dir() . '/mx-psi-*.json') as $old) { if ($old !== sys_get_temp_dir() . '/mx-psi-global.json' && @filemtime($old) < time() - PSI_RATE_WINDOW - 60) @unlink($old); }
+foreach ((array) glob(sys_get_temp_dir() . '/mx-psi-*.json') as $old) { $keep = basename($old) === 'mx-psi-global.json' ? 3600 + 60 : PSI_RATE_WINDOW + 60; if (@filemtime($old) < time() - $keep) @unlink($old); } // IP-Zähler zehn Minuten, globale Stundendatei eine Stunde
 $report = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
 if (!is_array($report) || empty($report['url']) || (int) ($report['created'] ?? 0) < time() - 7200) { if (is_file($file)) @unlink($file); out(410, ['ok' => false, 'error' => 'expired']); }
 if (!empty($report['messung'])) out(200, ['ok' => true] + $report['messung']); // schon gemessen: kein zweiter Abruf

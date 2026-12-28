@@ -903,12 +903,18 @@ if ($mPlain) {
 // Browser-Zwischenspeicher: gemessene Cache-Regeln unterscheiden (keine Angabe, Prüfung bei jedem Aufruf, kurz, lang)
 if ($meas) {
   $nM = count($meas);
-  $nLong = count(array_filter($meas, fn($x) => $x['immutable'] || $x['age'] >= 604800));
-  $nMid = count(array_filter($meas, fn($x) => !$x['immutable'] && $x['age'] >= 3600 && $x['age'] < 604800));
-  $nStore = count(array_filter($meas, fn($x) => $x['nostore']));
-  $nReval = count(array_filter($meas, fn($x) => !$x['nostore'] && !$x['immutable'] && $x['reval']));
-  $nShort = count(array_filter($meas, fn($x) => !$x['nostore'] && !$x['immutable'] && !$x['reval'] && $x['age'] > 0 && $x['age'] < 3600));
-  $nNone = count(array_filter($meas, fn($x) => !$x['nostore'] && !$x['immutable'] && !$x['reval'] && $x['age'] < 0));
+  // Vorrang der Direktiven: no-store (nicht wiederverwendbar) vor no-cache/0 Sekunden (Prüfung bei jeder Nutzung) vor der Speicherdauer; immutable zählt nur mit einer Speicherzeit von mindestens einer Stunde
+  $cat = function (array $x): string {
+    if ($x['nostore']) return 'store';
+    if ($x['reval']) return 'reval';
+    if ($x['immutable'] && $x['age'] >= 3600) return 'long';
+    if ($x['age'] >= 604800) return 'long';
+    if ($x['age'] >= 3600) return 'mid';
+    if ($x['age'] > 0) return 'short';
+    return 'none';
+  };
+  $cnt = array_count_values(array_map($cat, $meas));
+  $nLong = $cnt['long'] ?? 0; $nMid = $cnt['mid'] ?? 0; $nStore = $cnt['store'] ?? 0; $nReval = $cnt['reval'] ?? 0; $nShort = $cnt['short'] ?? 0; $nNone = $cnt['none'] ?? 0;
   if ($nLong + $nMid >= ceil($nM / 2)) {
     add('tech', 'ok', 'mid', $nLong >= ceil($nM / 2) ? 'Dateien werden lange im Browser zwischengespeichert' : 'Dateien werden im Browser zwischengespeichert (mittlere Dauer)',
       'Stichprobe von ' . $nM . ' Dateien: ' . $nLong . ' mit mindestens einer Woche, ' . $nMid . ' mit einer Stunde bis unter einer Woche Speicherzeit. Wiederkehrende Besucher laden weniger.', $nLong >= ceil($nM / 2) ? '' : '');
@@ -1091,7 +1097,10 @@ $report = ['host' => $host, 'url' => $finalUrl, 'score' => $score, 'grade' => $g
            'categories' => $cats, 'top' => $top, 'sample' => $samplePublic, 'ki' => $ki, 'date' => date('d.m.Y'), 'created' => time()];
 // Aufräumen: Ergebnisse nach zwei Stunden, Zähldateien der Ratenbegrenzung (gehashte IP) nach Ablauf ihres Zeitfensters löschen
 foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); }
-foreach ((array) glob(sys_get_temp_dir() . '/mx-{check,psi}-*.json', GLOB_BRACE) as $old) { if (@filemtime($old) < time() - RATE_WINDOW - 60) @unlink($old); }
+foreach ((array) glob(sys_get_temp_dir() . '/mx-{check,psi}-*.json', GLOB_BRACE) as $old) { // je Dateityp eigene Aufbewahrung: die globale Stundendatei der Messung gilt eine Stunde, die IP-Zähler zehn Minuten
+  $keep = basename($old) === 'mx-psi-global.json' ? 3600 + 60 : RATE_WINDOW + 60;
+  if (@filemtime($old) < time() - $keep) @unlink($old);
+}
 @file_put_contents(sys_get_temp_dir() . '/mx-report-' . $token . '.json', json_encode($report, JSON_UNESCAPED_UNICODE));
 // Öffentliche Kurzfassung: Zähler je Bereich, was bereits in Ordnung ist und die drei wichtigsten offenen Punkte ('top'); alle weiteren Befunde bleiben im internen Bericht
 $pubCats = array_map(function ($c) {
