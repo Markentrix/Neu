@@ -1308,3 +1308,6 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Rechtswirksamkeit, insbesondere der Verfallregel.
 - **OFFEN:** Preis, SEO-Maßnahmen und Berichte, Blog- und Profil-Details, Pause bei fehlender Mitwirkung, juristische Prüfung.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Preis der laufenden Betreuung
+- **Entschieden (Christian):** Preis nach Absprache, individuell je Kunde. **Geändert:** nur `docs/ANGEBOTSBAUSTEIN-BETREUUNG-2026-12-28.md`. Website unverändert („Umfang und Preis im schriftlichen Angebot“). **Nicht geprüft:** Rechtswirksamkeit. **OFFEN:** SEO-Maßnahmen und Berichte, Blog- und Profil-Details, Pause bei fehlender Mitwirkung, juristische Prüfung. **Zurückrollen:** `git revert` des Commits dieses Nachtrags.

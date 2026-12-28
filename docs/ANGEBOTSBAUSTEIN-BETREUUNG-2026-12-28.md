@@ -46,7 +46,7 @@ Die AGB wurden deshalb **nicht geändert**. Das Angebot muss nur die unten genan
 - Nutzungsrechte: Nach vollständiger Zahlung einfaches Nutzungsrecht (§ 11 (1) AGB); [ausschließlich: ja/nein].
 - Hinweis: Eigene Aussagen über Preise, Leistungen oder Ergebnisse des Kunden nur mit seinen Angaben; keine erfundenen Kennzahlen, Zitate oder Referenzen.
 
-**5. Vergütung.** [Monatspreis für das Gesamtpaket, keine Einzelpreise], netto zzgl. USt., nur für Unternehmer. Zahlungsweise nach § 8 AGB: [monatlich im Voraus / nach Rechnung]. Änderungen des Umfangs nur nach § 3 (5) AGB.
+**5. Vergütung.** Monatspreis für das Gesamtpaket, **nach Absprache individuell vereinbart** (Entscheidung Christian 28.12.2026): [vereinbarter Betrag je Monat], keine Einzelpreise, netto zzgl. USt., nur für Unternehmer. Zahlungsweise nach § 8 AGB: [monatlich im Voraus / nach Rechnung]. Änderungen des Umfangs nur nach § 3 (5) AGB.
 
 **6. Laufzeit und Kündigung.** Leistungsbeginn: [Datum oder Voraussetzung nach § 9 (2) AGB]. Erstlaufzeit: 6 Monate (entschieden). Kündigung nach § 9 AGB: einen Monat zum Ende der Erstlaufzeit, danach monatlich mit einem Monat Frist zum Vertragsmonatsende. [Hinweis, dass die Betreuung unabhängig von der Laufzeit der Stufen kündbar ist, falls so gewollt.]
 
@@ -57,7 +57,7 @@ Die AGB wurden deshalb **nicht geändert**. Das Angebot muss nur die unten genan
 **9. Referenz.** Nennung des Kunden als Referenz nur mit Zustimmung (§ 10 (2) AGB).
 
 ## OFFEN (nach den Entscheidungen vom 28.12.2026)
-1. **Preis:** Monatspreis des Gesamtpakets (netto zzgl. USt., nur für Unternehmer).
+1. **Preis:** nach Absprache je Kunde (entschieden). Im Angebot steht der vereinbarte Monatsbetrag, netto zzgl. USt., nur für Unternehmer. Es gibt keine öffentliche Preisliste; die Website nennt keinen Betrag (qa-Regel: Beträge nur auf `/preise`).
 2. **SEO/GEO-Inhalt und Berichte:** Maßnahmenliste, Rhythmus, Berichtsform, benötigte Zugänge (Search Console, Analytics).
 3. **Profilpflege, Zahlen:** Anzahl Beiträge im Profil je Monat; Frist für die Freigabe von Bewertungsantworten und was bei ausbleibender Freigabe gilt.
 4. **Blog-Details:** Länge der Beiträge, Frist für Entwurf und Freigabe, Bildquelle, Veröffentlichung durch wen, Nutzungsrechte (einfach oder ausschließlich), Umgang mit KI-gestützter Texterstellung (Offenlegung, Prüfung auf Fremdtexte).
