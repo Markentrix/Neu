@@ -40,6 +40,8 @@ Zu klären (bitte nur, was Sie wirklich leisten wollen):
 4. **Eskalation:** welche Fragen gibt Markentrix an Sie weiter (Preise, Beschwerden, Rechtliches, Gesundheit)? Wer entscheidet, wie schnell? ______
 5. **Freigabe:** Standardantworten freigegeben, Einzelfälle durch Sie? ______
 
+**Entschieden (Christian, 28.12.2026):** Zeiten: werktags, keine zugesagte Reaktionszeit. Umfang: Kommentare, Nachrichten und Bewertungen. Nicht-Standardfragen (Preise, Beschwerden, Rechtliches, Gesundheit): Markentrix entwirft, der Kunde gibt vor dem Senden frei. Freigabe: Standardantworten einmal vorab, Einzelfälle der Kunde. Umgesetzt auf Preisseite, Leistungsseite, FAQ und llms.txt. Nicht festgelegt und nicht auf der Seite: genaue Uhrzeiten, Feiertagsregel, Verhalten bei ausbleibender Freigabe des Kunden, Bewertungen auf welchen Plattformen (Google-Profil nur, wenn im Angebot Teil der Leistung).
+
 ## Entscheidung 4: Weitere offene Punkte zu Social (aus der Nachprüfung)
 | Punkt | Frage | Entscheidung |
 |---|---|---|

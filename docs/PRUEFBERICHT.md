@@ -1370,3 +1370,8 @@ Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begrü
 - **Geändert:** `social-stufen.html` und `social-stufen-kurz.html` (Preis- und Leistungsseite: Kartenuntertitel „bis zu fünf Plattformen“, Stichpunkt, Hinweistext), FAQ auf `faq.html` und `social-media-lokal.html` (sichtbar und strukturierte Daten), `llms.txt`. Preise und Leistungsumfang sonst unverändert.
 - **OFFEN:** Entscheidungen 3 und 4 (Community-Management, Korrekturschleifen, Videozahl, Freigabefrist, Zugänge, Bildrechte).
 - **Zurückrollen:** `git revert` des Commits.
+
+## Nachtrag 28.12.2026: Social Plus, Community-Management (Entscheidung Christian)
+- **Geändert:** Preis- und Leistungsseite (`social-stufen*.html`: zwei Stichpunkte), FAQ auf `faq.html` und `social-media-lokal.html` (sichtbar und strukturierte Daten), `llms.txt`: Antworten auf Kommentare, Nachrichten und Bewertungen werktags ohne feste Reaktionszeit; Standardantworten einmal vorab freigegeben, Sonderfälle (Preise, Beschwerden, Rechtliches, Gesundheit) nach Freigabe des Kunden. Preise unverändert.
+- **OFFEN:** Uhrzeiten, Feiertage, Verhalten bei ausbleibender Freigabe, Bewertungsplattformen; Entscheidung 4 (Korrekturschleifen, Videozahl, Freigabefrist, Zugänge, Bildrechte). Aussagen zu Gesundheit/Recht vor Veröffentlichung juristisch prüfen.
+- **Zurückrollen:** `git revert` des Commits.
