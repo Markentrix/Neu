@@ -30,12 +30,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/mx.css?v=202612261710">
+<link rel="stylesheet" href="/assets/mx.css?v=202612281214">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://markentrix.de/roi-rechner#webpage","url":"https://markentrix.de/roi-rechner","name":"Rechner: Was kosten verpasste Anrufe? | Markentrix","isPartOf":{"@id":"https://markentrix.de/#website"},"inLanguage":"de-DE","dateModified":"2026-12-26","breadcrumb":{"@id":"https://markentrix.de/roi-rechner#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://markentrix.de/roi-rechner#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://markentrix.de/"},{"@type":"ListItem","position":2,"name":"Rechner","item":"https://markentrix.de/roi-rechner"}]},{"@type":"Organization","@id":"https://markentrix.de/#organization","name":"Markentrix","url":"https://markentrix.de"}]}</script>
-<script src="/assets/consent.js?v=202612261710" defer></script>
-<script src="/assets/site.js?v=202612261710" defer></script>
-<script src="/assets/motion.js?v=202612261710" defer></script>
+<script src="/assets/consent.js?v=202612281214" defer></script>
+<script src="/assets/site.js?v=202612281214" defer></script>
+<script src="/assets/motion.js?v=202612281214" defer></script>
 </head>
 <body class="">
 <!-- Markentrix Icon-Set · Linienlogik der Wortmarke: 24er-Raster, Strich 2, runde Enden, genau ein gefüllter Datenpunkt je Icon.
@@ -142,7 +142,7 @@
     <ol class="breadcrumb"><li><a href="/">Startseite</a></li><li>Rechner</li></ol>
     <div class="sec-head">
       <h1 id="page-title" class="h1--md">Verpasste Anrufe: <span class="accent">Was kostet das Ihr Unternehmen?</span></h1>
-      <p class="lead">Nicht jeder verpasste Anruf ist ein verlorener Auftrag. Mit Ihren eigenen Werten können Sie abschätzen, welcher Rohertrag bei nicht erreichten Interessenten theoretisch auf dem Spiel steht. Der Rechner dient als Gesprächsgrundlage, nicht als Umsatzprognose.</p>
+      <p class="lead">Nicht jeder verpasste Anruf ist ein verlorener Auftrag. Mit Ihren eigenen Werten rechnen Sie nach, wie viele zusätzliche Aufträge ein Agent am Telefon bringen müsste, damit sich seine Kosten tragen. Der Rechner zeigt drei Szenarien und die Gewinnschwelle. Er dient als Gesprächsgrundlage, nicht als Umsatzprognose.</p>
       <p class="small muted">Bei mehreren Standorten oder Abteilungen rechnen Sie am besten je Standort oder Abteilung, oder Sie tragen die Summe aller verpassten Anrufe ein.</p>
     </div>
     <div class="note"><svg><use href="#i-info"/></svg><div><b>Unverbindliche Modellrechnung</b> auf Basis Ihrer Eingaben, keine Zusicherung tatsächlicher Ergebnisse. Angebot nur für Unternehmen.</div></div>
@@ -156,6 +156,7 @@
       <div>
       <div class="card card--lg">
         <div class="stack">
+          <p class="small muted mb-0"><b>Ihre Zahlen.</b> Die Schieberegler für Anteil, Rettungs- und Abschlussquote sind Beispielwerte, keine Messwerte. Tragen Sie Ihre eigenen Schätzungen ein.</p>
           <div>
             <div class="range-head"><label for="roi-calls">Verpasste Anrufe pro Woche</label><output for="roi-calls">6</output></div>
             <input type="range" id="roi-calls" name="calls" min="0" max="50" value="6">
@@ -165,6 +166,15 @@
             <input type="range" id="roi-share" name="share" min="5" max="100" step="5" value="50">
           </div>
           <div>
+            <div class="range-head"><label for="roi-rescue">Davon vom Agenten zusätzlich erreicht</label><output for="roi-rescue">50 %</output></div>
+            <input type="range" id="roi-rescue" name="rescue" min="5" max="100" step="5" value="50" aria-describedby="roi-rescue-hint">
+            <p class="tiny muted mb-0" id="roi-rescue-hint">Nur Anrufe, die sonst wirklich verloren wären. Wer zurückruft oder erneut anruft, zählt nicht.</p>
+          </div>
+          <div>
+            <div class="range-head"><label for="roi-close">Abschlussquote: Anfrage wird Auftrag</label><output for="roi-close">30 %</output></div>
+            <input type="range" id="roi-close" name="close" min="5" max="100" step="5" value="30">
+          </div>
+          <div>
             <div class="range-head"><label for="roi-value">Durchschnittlicher Auftragswert</label><output for="roi-value">400 €</output></div>
             <input type="range" id="roi-value" name="value" min="50" max="20000" step="50" value="400">
           </div>
@@ -172,31 +182,58 @@
             <div class="range-head"><label for="roi-margin">Rohertrag in Prozent</label><output for="roi-margin">30 %</output></div>
             <input type="range" id="roi-margin" name="margin" min="5" max="90" step="5" value="30">
           </div>
+          <div class="field"><label for="roi-basis">Womit vergleichen?</label>
+            <select id="roi-basis" name="basis" data-roi-basis>
+              <option value="agent" data-once="2490" data-month="699" data-base-once="0" data-base-month="0">Ich habe eine Website: Telefon-Agent einzeln (BUSINESS)</option>
+              <option value="stufe" data-once="6480" data-month="750" data-base-once="4490" data-base-month="89">Ich brauche auch eine Website: Mehrkosten der Stufe „Immer erreichbar“ gegenüber „Auftritt“</option>
+            </select>
+          </div>
+          <div class="field"><label for="roi-period">Einrichtungskosten verteilen auf</label>
+            <select id="roi-period" name="period">
+              <option value="12">12 Monate (Mindestlaufzeit)</option>
+              <option value="24">24 Monate</option>
+              <option value="36">36 Monate</option>
+            </select>
+          </div>
         </div>
       </div>
       </div>
 
       <div class="stack" aria-live="polite">
         <div class="card">
-          <span class="eyebrow mb-1">Entgangener Rohertrag je Monat</span>
-          <div class="price" data-out="lost">0 €</div>
-          <p class="small muted mb-0">Verpasste Anrufe × 4,33 Wochen × Anteil echter Anfragen × Auftragswert × Rohertrag. Obergrenze: Sie unterstellt, dass aus jeder echten Anfrage ein Auftrag geworden wäre.</p>
+          <span class="eyebrow mb-1">Ergebnis je Monat bei Ihren Annahmen</span>
+          <div class="price" data-out="net">–</div>
+          <p class="small muted mb-0" data-out="netnote"></p>
+          <dl class="dl dl--lined small mt-2">
+            <dt>Zusätzliche Aufträge</dt><dd data-out="jobs">0</dd>
+            <dt>Zusätzlicher Rohertrag</dt><dd data-out="gain">–</dd>
+            <dt>Kosten (Rate plus anteilige Einrichtung)</dt><dd data-out="cost">–</dd>
+            <dt>Gewinnschwelle</dt><dd data-out="be">–</dd>
+          </dl>
+        </div>
+        <div class="card">
+          <span class="eyebrow mb-1">Drei Szenarien</span>
+          <table class="table small" data-out="scen"><caption class="sr-only">Ergebnis je Monat in drei Szenarien</caption>
+            <thead><tr><th scope="col">Szenario</th><th scope="col">Rohertrag</th><th scope="col">Ergebnis</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="tiny muted mb-0">Vorsichtig: halbe Rettungs- und Abschlussquote. Optimistisch: anderthalbfach, höchstens 100 %.</p>
         </div>
         <div class="card card--accent">
-          <span class="eyebrow mb-1">Passende Stufe</span>
-          <div class="price" data-out="tier">Immer erreichbar</div>
+          <span class="eyebrow mb-1">Einordnung</span>
+          <p class="h3 mb-1" data-out="tier">Bitte rechnen</p>
           <p class="mb-0" data-out="note"></p>
         </div>
         <details class="details">
           <summary>Rechengrundlage und Annahmen</summary>
           <div class="details-body">
             <ul class="checks small">
-              <li>Entgangener Rohertrag: verpasste Anrufe je Woche × 4,33 Wochen × Anteil echter Auftragsanfragen × durchschnittlicher Auftragswert × Rohertrag.</li>
-              <li>Die Rechnung nimmt an, dass jede echte Anfrage zum Auftrag geworden wäre. Das ist eine Obergrenze, kein Erwartungswert. Was tatsächlich zurückkommt, hängt von Angebot, Wettbewerb und Erreichbarkeit ab.</li>
-              <li>Was die Stufen kosten, steht auf der Seite <a href="/preise">Preise</a> (netto, nur für Unternehmer). Trägt sich der Agent am Telefon bei Ihren Eingaben nicht, empfiehlt der Rechner die Stufe „Auftritt“.</li>
-              <li>Der Rechner vergleicht nur diese beiden Stufen und zählt nur verpasste Anrufe. Die Stufe „Anfragen-System“ (Agent für WhatsApp oder E-Mail, ohne Telefon) und Anfragen per Nachricht berücksichtigt er nicht.</li>
-              <li>Zu jeder Stufe gehört der Login für das Kundenportal. Er ist in den genannten Preisen enthalten.</li>
-              <li>Das ist ein Rechenwert, kein Gewinnversprechen. Umfang und Preis halten wir nach dem kostenlosen Erstgespräch schriftlich im Angebot fest.</li>
+              <li>Zusätzliche Aufträge je Monat: verpasste Anrufe je Woche × 4,33 Wochen × Anteil echter Auftragsanfragen × vom Agenten zusätzlich erreichter Anteil × Abschlussquote.</li>
+              <li>Zusätzlicher Rohertrag: zusätzliche Aufträge × durchschnittlicher Auftragswert × Rohertrag in Prozent. Rohertrag ist hier Auftragswert minus Ihre direkten Kosten für den Auftrag.</li>
+              <li>Kosten je Monat: die Monatsrate plus die Einrichtung, verteilt auf den gewählten Zeitraum. Bei „Mehrkosten“ rechnen wir den Unterschied zwischen den Stufen „Immer erreichbar“ und „Auftritt“, weil Sie die Website ohnehin brauchen. Die Beträge stehen auf der Seite <a href="/preise">Preise</a> (netto, nur für Unternehmer).</li>
+              <li>Nicht eingerechnet: Mehrverbrauch über die enthaltenen Minuten und Nachrichten, Ihre eigene Zeit, Kundenbindung durch schnelle Antworten, Anfragen per WhatsApp oder E-Mail und die Zeitersparnis im Team. Die Rechnung zählt nur verpasste Anrufe.</li>
+              <li>Die Rettungs- und die Abschlussquote kennen wir nicht für Ihr Unternehmen. Die Voreinstellungen sind Rechenbeispiele. Zählen Sie vier Wochen verpasste Anrufe und prüfen Sie, wie viele davon echte Anfragen waren.</li>
+              <li>Das ist ein Rechenwert, kein Gewinnversprechen und keine Garantie für eine Amortisation. Umfang und Preis halten wir nach dem kostenlosen Erstgespräch schriftlich im Angebot fest.</li>
             </ul>
           </div>
         </details>

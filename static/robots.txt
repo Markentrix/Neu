@@ -14,33 +14,54 @@ Disallow: /downloads/
 # und stehen in der Sitemap. Die KI-Checkliste ist per meta robots auf noindex.
 
 # KI-/Answer-Engines ausdruecklich erlaubt (GEO)
+# Jede benannte Gruppe wiederholt die Sperren der allgemeinen Gruppe: Ein Crawler liest nur die
+# fuer ihn spezifischste Gruppe und erbt nichts aus "User-agent: *" (RFC 9309).
+# robots.txt ist kein Zugriffsschutz; /api/ und /downloads/ sind nur von der Suche ausgenommen.
 
 User-agent: GPTBot
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /api/
+Disallow: /downloads/
 
 # Sitemap & KI-Kurzprofil
 Sitemap: https://markentrix.de/sitemap.xml

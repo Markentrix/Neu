@@ -119,8 +119,24 @@ for f in glob.glob(DIST + '/**/*', recursive=True):
     t = open(f, encoding='utf-8', errors='ignore').read()
     if rel == 'roi-rechner.html': t = re.sub(r'<output[^>]*>[^<]*</output>|<div class="price"[^>]*>[^<]*</div>', '', t)
     if rel == 'assets/site.js': t = re.sub(r'fmtEUR[^;\n]*', '', t)
+    if rel == 'index.html':
+        # Startseite: Preisorientierung ist erlaubt, aber jeder Betrag muss wortgleich auf /preise stehen (eine Quelle der Wahrheit)
+        _p = re.sub(r'<[^>]+>', ' ', open(DIST + '/preise.html', encoding='utf-8').read()); _p = re.sub(r'\s+', ' ', _p)
+        _body = re.sub(r'<script[^>]*type="application/ld\+json"[^>]*>.*?</script>', '', t, flags=re.S)
+        _body = re.sub(r'<head>.*?</head>', '', _body, flags=re.S)
+        for _m in re.finditer(r'\d[\d.]*\s?€', re.sub(r'<[^>]+>', ' ', _body)):
+            _amt = re.sub(r'\s+', ' ', _m.group(0)).replace('\xa0', ' ')
+            if _amt not in _p and _amt.replace(' ', '') not in _p.replace(' ', ''): err(f'index.html: Betrag „{_amt}“ steht nicht auf /preise (Startseite darf Preise nur wortgleich zeigen)')
+        continue
     m = PREIS_RE.search(t)
     if m: err(f'{rel}: Preis außerhalb von /preise („{t[max(0, m.start() - 30):m.end() + 20].strip()}“); Preise nur zentral auf /preise')
+
+# 4d ROI-Rechner: hinterlegte Kosten (data-once/-month/-base-*) müssen den Beträgen auf /preise entsprechen
+_roi = open(DIST + '/roi-rechner.html', encoding='utf-8').read(); _pt = re.sub(r'<[^>]+>', ' ', open(DIST + '/preise.html', encoding='utf-8').read())
+def _de(n): return f'{int(n):,}'.replace(',', '.') + ' €'
+for _a in ('data-once', 'data-month', 'data-base-once', 'data-base-month'):
+    for _v in re.findall(_a + r'="(\d+)"', _roi):
+        if _v != '0' and _de(_v) not in _pt: err(f'roi-rechner.html: {_a}="{_v}" ({_de(_v)}) steht nicht auf /preise')
 
 # 5 Ausgabe -----------------------------------------------------------------------------------------------------------
 for n in sorted(set(notes)): print('HINWEIS', n)

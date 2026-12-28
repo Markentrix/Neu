@@ -386,7 +386,20 @@
       var times = d.createElement('div'); times.className = 'times'; times.hidden = true;
       var sel = d.createElement('div'); sel.className = 'cal-selected'; sel.hidden = true; sel.setAttribute('aria-live', 'polite');
       root.className = 'cal'; root.appendChild(head); root.appendChild(grid); root.appendChild(times); root.appendChild(sel);
-      function isBiz(dt) { var dow = dt.getDay(); return dow >= 1 && dow <= 5; }
+      /* Gesetzliche Feiertage in Niedersachsen (Ostern per Gauß-Formel). Unklar bleibt, ob 24.12. und 31.12. Geschäftstage sind: nicht gesperrt (OFFEN in docs). */
+      var holidayCache = {};
+      function holidays(y) {
+        if (holidayCache[y]) return holidayCache[y];
+        var a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+            h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+            month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1, easter = new Date(y, month - 1, day), map = {};
+        function add(dt) { map[dt.getFullYear() + '-' + dt.getMonth() + '-' + dt.getDate()] = true; }
+        function rel(n) { return new Date(y, month - 1, day + n); }
+        [new Date(y, 0, 1), rel(-2), rel(1), new Date(y, 4, 1), rel(39), rel(50), new Date(y, 9, 3), new Date(y, 9, 31), new Date(y, 11, 25), new Date(y, 11, 26)].forEach(add);
+        return (holidayCache[y] = map);
+      }
+      function isHoliday(dt) { return !!holidays(dt.getFullYear())[dt.getFullYear() + '-' + dt.getMonth() + '-' + dt.getDate()]; }
+      function isBiz(dt) { var dow = dt.getDay(); return dow >= 1 && dow <= 5 && !isHoliday(dt); }
       function render() {
         lbl.textContent = MON[view.getMonth()] + ' ' + view.getFullYear();
         grid.innerHTML = DOW.map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('');
@@ -395,7 +408,7 @@
         for (var day = 1; day <= days; day++) {
           var dt = new Date(view.getFullYear(), view.getMonth(), day);
           var b = d.createElement('button'); b.type = 'button'; b.className = 'cal-day'; b.textContent = day;
-          b.setAttribute('aria-label', day + '. ' + MON[dt.getMonth()] + ' ' + dt.getFullYear());
+          b.setAttribute('aria-label', day + '. ' + MON[dt.getMonth()] + ' ' + dt.getFullYear() + (isHoliday(dt) ? ' (Feiertag, nicht wählbar)' : ''));
           if (dt <= today || !isBiz(dt)) b.disabled = true;
           if (dt.getTime() === today.getTime()) b.classList.add('is-today');
           if (state.date && dt.getTime() === state.date.getTime()) { b.classList.add('is-selected'); b.setAttribute('aria-pressed', 'true'); }
@@ -620,29 +633,42 @@
     on(missed, 'input', calc); on(order, 'input', calc); calc();
   }
 
-  /* ── ROI-Rechner (Unterseite) ───────────────────────────────────────── */
+  /* ── ROI-Rechner (Unterseite): zusätzliche Aufträge = Anrufe × 4,33 × echte Anfragen × zusätzlich erreicht × Abschluss; Kosten = Rate + Einrichtung/Zeitraum ── */
   function initRoi() {
     var root = $('[data-roi]'); if (!root) return;
     var f = {};
-    ['calls', 'share', 'value', 'margin'].forEach(function (k) { f[k] = $('[name=' + k + ']', root); });
+    ['calls', 'share', 'rescue', 'close', 'value', 'margin', 'basis', 'period'].forEach(function (k) { f[k] = $('[name=' + k + ']', root); });
     var o = {};
-    ['lost', 'tier', 'note'].forEach(function (k) { o[k] = $('[data-out=' + k + ']', root); });
+    ['net', 'netnote', 'jobs', 'gain', 'cost', 'be', 'tier', 'note'].forEach(function (k) { o[k] = $('[data-out=' + k + ']', root); });
+    var scen = $('[data-out=scen] tbody', root);
     var cta = $('[data-roi-cta]');
     function paint(inp, fmt) { if (!inp || inp.type !== 'range') return; var pct = (inp.value - inp.min) / (inp.max - inp.min) * 100; inp.style.setProperty('--pct', pct + '%'); var out = $('output[for=' + inp.id + ']', root); if (out) out.textContent = fmt(+inp.value); }
+    function pct(v) { return v + ' %'; }
+    function signed(n) { return (n < 0 ? '−' : '') + fmtEUR(Math.abs(n)); }
+    function dec(n) { return n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
     function calc() {
-      paint(f.calls, function (v) { return v; }); paint(f.share, function (v) { return v + ' %'; });
-      paint(f.value, fmtEUR); paint(f.margin, function (v) { return v + ' %'; });
-      var calls = +f.calls.value, share = +f.share.value / 100, value = +f.value.value, margin = +f.margin.value / 100;
-      var lost = calls * 4.33 * share * value * margin;      // entgangener Rohertrag je Monat (Obergrenze)
-      tween(o.lost, lost, fmtEUR);
-      if (lost >= 750) {
-        o.tier.textContent = 'Immer erreichbar';
-        o.note.textContent = 'Bei Ihren Eingaben liegt das theoretische Rohertragspotenzial bei bis zu ' + fmtEUR(lost) + ' im Monat. Ob ein Telefon-Agent die Kosten deckt, hängt unter anderem von erreichbaren Kunden, Abschlussquote und tatsächlichem Aufwand ab.';
-      } else {
-        o.tier.textContent = 'Auftritt prüfen';
-        o.note.textContent = 'Das rechnerische Potenzial liegt bei bis zu ' + fmtEUR(lost) + ' Rohertrag im Monat. Vergleichen Sie die tatsächlichen Kosten und prüfen Sie zuerst den Bedarf; daraus folgt keine automatische Paketempfehlung.';
-      }
-      if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (lost >= 750 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
+      paint(f.calls, function (v) { return v; }); paint(f.share, pct); paint(f.rescue, pct); paint(f.close, pct); paint(f.value, fmtEUR); paint(f.margin, pct);
+      var calls = +f.calls.value, share = +f.share.value / 100, rescue = +f.rescue.value / 100, close = +f.close.value / 100, value = +f.value.value, margin = +f.margin.value / 100;
+      var opt = f.basis.options[f.basis.selectedIndex], period = +f.period.value || 12;
+      var once = (+opt.getAttribute('data-once')) - (+opt.getAttribute('data-base-once')), month = (+opt.getAttribute('data-month')) - (+opt.getAttribute('data-base-month'));
+      var cost = month + once / period;
+      function run(rf, cf) { var jobs = calls * 4.33 * share * Math.min(1, rf) * Math.min(1, cf); var gain = jobs * value * margin; return { jobs: jobs, gain: gain, net: gain - cost }; }
+      var base = run(rescue, close), low = run(rescue * 0.5, close * 0.5), high = run(rescue * 1.5, close * 1.5);
+      tween(o.net, base.net, signed);
+      o.netnote.textContent = base.net >= 0 ? 'Bei diesen Annahmen übersteigt der zusätzliche Rohertrag die Kosten. Das ist eine Rechnung mit Ihren Schätzwerten, kein erwartetes Ergebnis.' : 'Bei diesen Annahmen decken die zusätzlichen Aufträge die Kosten nicht.';
+      o.jobs.textContent = dec(base.jobs) + ' je Monat'; o.gain.textContent = fmtEUR(base.gain); o.cost.textContent = fmtEUR(cost);
+      var perCall = 4.33 * share * Math.min(1, rescue) * Math.min(1, close) * value * margin;
+      o.be.textContent = perCall > 0 ? (cost / perCall <= 200 ? 'ab ' + dec(cost / perCall) + ' verpassten Anrufen pro Woche' : 'nicht erreichbar bei diesen Werten') : '–';
+      scen.innerHTML = '';
+      [['Vorsichtig', low], ['Ihre Eingabe', base], ['Optimistisch', high]].forEach(function (r) {
+        var tr = d.createElement('tr'), th = d.createElement('th'); th.scope = 'row'; th.textContent = r[0]; tr.appendChild(th);
+        [fmtEUR(r[1].gain), signed(r[1].net)].forEach(function (t) { var td = d.createElement('td'); td.textContent = t; tr.appendChild(td); });
+        scen.appendChild(tr);
+      });
+      if (low.net >= 0) { o.tier.textContent = 'Rechnet sich auch vorsichtig'; o.note.textContent = 'Selbst mit halber Rettungs- und Abschlussquote bleibt rechnerisch ein Überschuss. Prüfen Sie im Erstgespräch, ob Ihre verpassten Anrufe wirklich echte Anfragen sind.'; }
+      else if (base.net >= 0) { o.tier.textContent = 'Nur bei Ihren Annahmen'; o.note.textContent = 'Die Rechnung geht nur auf, wenn Rettungs- und Abschlussquote so hoch sind, wie Sie eingetragen haben. Zählen Sie zuerst vier Wochen verpasste Anrufe und prüfen Sie die Quoten.'; }
+      else { o.tier.textContent = 'Telefon-Agent rechnet sich hier nicht'; o.note.textContent = 'Bei diesen Werten tragen sich die Kosten des Telefon-Agenten nicht. Das kann sich mit mehr verpassten Anrufen oder höherem Auftragswert ändern. Der Rechner sagt nichts über Website, WhatsApp oder E-Mail: Dafür gibt es die Stufen „Auftritt“ und „Anfragen-System“.'; }
+      if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (base.net >= 0 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
     }
     Object.keys(f).forEach(function (k) { if (f[k]) { on(f[k], 'input', calc); on(f[k], 'change', calc); } });
     calc();
