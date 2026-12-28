@@ -1345,3 +1345,10 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **NICHT geprüft:** echte Google-Antwort, Kontingent, Dauer; juristische Prüfung der Datenschutz-Ergänzung.
 - **OFFEN:** Schlüssel anlegen und setzen (Christian); Datenschutztext prüfen lassen, bevor der Schlüssel gesetzt wird.
 - **Zurückrollen:** `git revert` des Commits; zum bloßen Abschalten `MX_PSI_KEY` entfernen.
+
+## Nachtrag 28.12.2026: Datenschutzerklärung zur Ladezeit-Messung ausgebaut, Prüfauftrag
+- **Geändert:** `datenschutz.html`: Abschnitt 5a hat jetzt den gegliederten Unterabschnitt „Optionale Ladezeit-Messung (Google PageSpeed Insights)“ (`#ladezeit-messung`: Zweck, Dienst, übermittelte Daten, Rechtsgrundlage, Drittland, Speicherdauer); Ergänzung in Abschnitt 17 (Speicherdauer) und 18 (Empfänger); Stand 28. Dezember 2026. Neu: `docs/PRUEFAUFTRAG-DATENSCHUTZ-LADEZEIT-MESSUNG-2026-12-28.md` (Datenfluss, neun Fragen an die rechtliche Prüfung).
+- **Geprüft:** Aussagen des Textes gegen den Code von `messung.php` (nur Adresse und Schlüssel gehen an Google, keine Besucher-IP, Speicher ≤ 2 Stunden, nicht in Mail und interner Benachrichtigung); Build, Gate, Tests.
+- **NICHT geprüft:** rechtliche Richtigkeit (Rechtsgrundlage Einwilligung durch Klick, Drittland-Angabe, Rolle von Google); Verhalten und Vertragsbedingungen bei Google.
+- **OFFEN:** rechtliche Prüfung vor dem Setzen von `MX_PSI_KEY`; Firmenangabe zu Google bewusst weggelassen, weil nicht belegt.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
