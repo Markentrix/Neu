@@ -206,7 +206,7 @@
       });
       var cta = el('div', 'card card--lg card--soft chk-cta');
       cta.appendChild(el('h3', null, 'Welche Punkte zuerst, und was bringen sie?'));
-      cta.appendChild(el('p', 'muted', 'Die einzelnen Befunde, ihre Reihenfolge und die Umsetzung besprechen wir im kostenlosen Erstgespräch. Rund 30 Minuten, unverbindlich, Rückmeldung werktags innerhalb von 24 Stunden.'));
+      cta.appendChild(el('p', 'muted', 'Die weiteren Befunde, ihre Reihenfolge und die Umsetzung besprechen wir im kostenlosen Erstgespräch. Rund 30 Minuten, unverbindlich, Rückmeldung werktags innerhalb von 24 Stunden.'));
       var row = el('div', 'row mt-2'); var a = el('a', 'btn btn--primary btn--lg', 'Ergebnis in 30 Minuten besprechen'); a.href = '/kontakt'; a.setAttribute('data-open-modal', ''); a.setAttribute('data-aktion', 'website-check'); row.appendChild(a);
       cta.appendChild(row); found.appendChild(cta);
       var smp = (r.sample && r.sample.length) ? ' Stichprobe interner Seiten: ' + r.sample.map(function (x) { return x.path; }).join(', ') + '.' : '';
@@ -265,6 +265,22 @@
         row.appendChild(el('b', null, c.score + ' / 100')); bars.appendChild(row);
       });
       out.appendChild(bars);
+      /* Die drei wichtigsten offenen Punkte, mit Beschreibung und Empfehlung (Text immer per textContent) */
+      if (r.top && r.top.length) {
+        var tp = el('section', 'chk-top'); tp.setAttribute('aria-labelledby', 'chk-top-title');
+        var th = el('h3', null, 'Die wichtigsten Punkte zuerst'); th.id = 'chk-top-title'; tp.appendChild(th);
+        tp.appendChild(el('p', 'muted', 'Die drei offenen Punkte mit dem größten Gewicht, jeweils mit dem, was dagegen hilft. Alle weiteren Befunde und ihre Reihenfolge besprechen wir im Erstgespräch.'));
+        var tl = el('ul', 'chk-list');
+        r.top.forEach(function (it) {
+          var li = el('li', 'chk-item is-' + (it.status === 'bad' ? 'bad' : 'warn'));
+          li.appendChild(el('span', 'chk-badge', LABEL[it.status] || LABEL.warn));
+          var bd = el('div'); bd.appendChild(el('b', null, it.title)); bd.appendChild(el('p', 'tiny muted', it.bereich + (it.impact === 'high' ? ' · hohes Gewicht' : '')));
+          bd.appendChild(el('p', null, it.detail));
+          if (it.fix) { var fx = el('p', null); fx.appendChild(el('b', null, 'Das hilft: ')); fx.appendChild(d.createTextNode(it.fix)); bd.appendChild(fx); }
+          li.appendChild(bd); tl.appendChild(li);
+        });
+        tp.appendChild(tl); out.appendChild(tp);
+      }
       if (r.ki && mode === 'bericht') out.appendChild(renderKi(r.ki));
       found.textContent = ''; found.hidden = true;
       if (gate) gate.hidden = true;

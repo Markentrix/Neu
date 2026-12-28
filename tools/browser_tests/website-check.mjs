@@ -6,6 +6,7 @@ import { createRequire } from 'module';
 const require = createRequire((process.env.PW_DIR||'/opt/node-tools')+'/'); const { chromium } = require('playwright');
 const b = await chromium.launch();
 const CHECK = {ok:true,host:'beispiel.de',score:62,grade:'mittel',checks:55,counts:{ok:30,warn:15,bad:10},cap:'',token:'a'.repeat(32),seconds:8,sample:[],
+  top:[{bereich:'SEO',status:'bad',impact:'high',title:'Seitentitel fehlt',detail:'Ohne Titel fehlt der wichtigste Platz in der Trefferliste.',fix:'Leistung und Ort im Titel nennen.'},{bereich:'GEO',status:'warn',impact:'mid',title:'Keine llms.txt',detail:'KI-Assistenten finden keine Kurzbeschreibung.',fix:''},{bereich:'SEO',status:'warn',impact:'low',title:'<b>Test</b> Escape',detail:'Text mit <i>Markup</i> bleibt Text.',fix:'Als Text anzeigen.'}],
   categories:[{title:'SEO und lokale Sichtbarkeit',score:70,open:3,open_high:1,good:['Titel vorhanden']},{title:'GEO',score:40,open:5,open_high:2,good:[]}],
   ki:{branche:'Handwerk',branche_sicher:true,belege:['Leistungen'],reife:45,reife_text:'Mittel.',chancen:[],hinweis:'Hinweis.'}};
 let fails = 0; const ok = (c, m) => { console.log((c ? 'OK     ' : 'FEHLER ') + m); if (!c) fails++; };
@@ -38,6 +39,10 @@ async function run(p){ await p.fill('form[data-check] [name=url]','www.beispiel.
   ok(!(await p.locator('dialog').evaluate(e=>e.open)), 'Fenster nach Wahl geschlossen');
   ok(await p.locator('[data-check-result] .chk-ring').isVisible(), 'Gesamtwert sichtbar');
   ok(await p.locator('[data-check-result] .chk-bar').count()===2, 'Bereichswerte sichtbar (2 Balken)');
+  ok(await p.locator('[data-check-result] .chk-top .chk-item').count()===3, 'die drei wichtigsten Punkte sichtbar (auch ohne Kontaktdaten)');
+  ok((await p.locator('[data-check-result] .chk-top').textContent()).includes('Leistung und Ort im Titel nennen'), 'Empfehlung zum ersten Punkt sichtbar');
+  ok(await p.locator('[data-check-result] .chk-top b', {hasText:'Test'}).count()===0 || (await p.locator('[data-check-result] .chk-top').innerHTML()).includes('&lt;b&gt;Test&lt;/b&gt;'), 'Markup im Befund wird als Text ausgegeben');
+  ok((await p.locator('[data-check-result] .chk-top .chk-item').nth(1).textContent()).includes('Keine llms.txt') && !(await p.locator('[data-check-result] .chk-top .chk-item').nth(1).textContent()).includes('Das hilft'), 'Punkt ohne Empfehlung zeigt kein leeres "Das hilft"');
   ok(await p.locator('[data-check-result] .ki-box').count()===0, 'kein KI-Potenzial in der Übersicht');
   ok(await p.locator('[data-check-findings]').isHidden(), 'keine Befunde in der Übersicht');
   ok(await p.locator('[data-check-upgrade]').isVisible(), 'Hinweis „ausführlicher Bericht“ sichtbar');

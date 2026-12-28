@@ -4,8 +4,8 @@
  *
  * Eingang:  POST /api/check.php  mit JSON {"url":"https://beispiel.de"}
  * Ausgang:  JSON mit Gesamtwertung, KI-Potenzial (Branche, Reife, Chancen, siehe ki-potenzial.php), Bereichswerten und Kurzbefund je Bereich (Anzahl offener Punkte, davon mit hohem Gewicht,
- *           sowie die Titel dessen, was bereits in Ordnung ist). Die einzelnen Befunde zu offenen Punkten (Titel, Beschreibung)
- *           verlassen den Server nicht: Sie liegen nur im internen Bericht (temporärer Speicher) und gehen an Markentrix.
+ *           sowie die Titel dessen, was bereits in Ordnung ist) und die drei wichtigsten offenen Punkte mit Beschreibung und Empfehlung ('top').
+ *           Alle weiteren Befunde zu offenen Punkten verlassen den Server nicht: Sie liegen nur im internen Bericht (temporärer Speicher) und gehen an Markentrix.
  *
  * Was passiert: Die angegebene öffentliche Adresse wird abgerufen (Startseite, robots.txt, Sitemap, llms.txt,
  * eine nicht existierende Adresse zur Prüfung der Fehlerseite, bis zu drei interne Seiten als Stichprobe)
@@ -749,8 +749,8 @@ foreach ($CATS as $key => $meta) {
     $poss += $w; $earn += ['ok' => 1.0, 'warn' => 0.4, 'bad' => 0.0][$it['status']] * $w;
   }
   $sc = $poss > 0 ? (int) round($earn / $poss * 100) : 0;
-  // Empfehlungen (fix) werden bewusst nicht ausgegeben: Der Check stellt fest, die Beratung folgt im Gespräch.
-  $pub = array_map(fn($i) => ['status' => $i['status'], 'impact' => $i['impact'], 'title' => $i['title'], 'detail' => $i['detail']], $list);
+  // Empfehlungen (fix) bleiben im Bericht; öffentlich ausgegeben werden nur die drei wichtigsten offenen Punkte ($top, siehe unten).
+  $pub = array_map(fn($i) => ['status' => $i['status'], 'impact' => $i['impact'], 'title' => $i['title'], 'detail' => $i['detail'], 'fix' => $i['fix'] ?? ''], $list);
   $cats[] = ['key' => $key, 'title' => $meta['title'], 'score' => $sc, 'counts' => [
     'ok' => count(array_filter($list, fn($i) => $i['status'] === 'ok')), 'warn' => count(array_filter($list, fn($i) => $i['status'] === 'warn')), 'bad' => count(array_filter($list, fn($i) => $i['status'] === 'bad'))], 'items' => $pub];
   if ($poss > 0) { $totalW += $meta['weight']; $sum += $sc * $meta['weight']; }
@@ -762,13 +762,28 @@ foreach ($caps as [$limit, $why]) { if ($score > $limit) { $score = $limit; $cap
 $counts = ['ok' => count(array_filter($all, fn($i) => $i['status'] === 'ok')), 'warn' => count(array_filter($all, fn($i) => $i['status'] === 'warn')), 'bad' => count(array_filter($all, fn($i) => $i['status'] === 'bad')), 'info' => count(array_filter($all, fn($i) => $i['status'] === 'info'))];
 $grade = $score >= 85 ? 'stark' : ($score >= 70 ? 'gut' : ($score >= 50 ? 'mittel' : 'schwach'));
 $samplePublic = array_map(fn($s) => ['path' => (string) (parse_url($s['url'], PHP_URL_PATH) ?: '/'), 'ok' => empty($s['bad'])], $sample);
+// Die drei wichtigsten offenen Punkte: hohes Gewicht zuerst, dann schlechterer Status, höchstens zwei je Bereich.
+// Jeweils mit Beschreibung und Empfehlung, damit der Check schon vor dem Gespräch etwas Konkretes zeigt.
+$cand = []; $seq = 0;
+foreach ($cats as $c) foreach ($c['items'] as $i) {
+  if (!in_array($i['status'], ['bad', 'warn'], true)) continue;
+  $cand[] = ['rank' => [['high' => 0, 'mid' => 1, 'low' => 2][$i['impact']] ?? 3, $i['status'] === 'bad' ? 0 : 1, $seq++], 'bereich' => (string) $c['title'],
+             'status' => $i['status'], 'impact' => $i['impact'], 'title' => mb_substr((string) $i['title'], 0, 160), 'detail' => mb_substr((string) $i['detail'], 0, 400), 'fix' => mb_substr((string) ($i['fix'] ?? ''), 0, 400)];
+}
+usort($cand, fn($a, $b) => $a['rank'] <=> $b['rank']);
+$top = []; $perCat = [];
+foreach ($cand as $c) {
+  if (count($top) >= 3) break;
+  if (($perCat[$c['bereich']] ?? 0) >= 2) continue;
+  $perCat[$c['bereich']] = ($perCat[$c['bereich']] ?? 0) + 1; unset($c['rank']); $top[] = $c;
+}
 // Bericht für die Zusendung per E-Mail: Ergebnis kurzzeitig im temporären Speicher (Zufalls-Token, ohne Personenbezug), höchstens zwei Stunden
 $token = bin2hex(random_bytes(16));
 $report = ['host' => $host, 'url' => $finalUrl, 'score' => $score, 'grade' => $grade, 'cap' => $capReason, 'counts' => $counts, 'checks' => count($all) - $counts['info'],
-           'categories' => $cats, 'sample' => $samplePublic, 'ki' => $ki, 'date' => date('d.m.Y'), 'created' => time()];
+           'categories' => $cats, 'top' => $top, 'sample' => $samplePublic, 'ki' => $ki, 'date' => date('d.m.Y'), 'created' => time()];
 foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); }
 @file_put_contents(sys_get_temp_dir() . '/mx-report-' . $token . '.json', json_encode($report, JSON_UNESCAPED_UNICODE));
-// Öffentliche Kurzfassung: keine Titel oder Beschreibungen zu offenen Punkten, nur Zähler und was bereits in Ordnung ist
+// Öffentliche Kurzfassung: Zähler je Bereich, was bereits in Ordnung ist und die drei wichtigsten offenen Punkte ('top'); alle weiteren Befunde bleiben im internen Bericht
 $pubCats = array_map(function ($c) {
   $open = array_values(array_filter($c['items'], fn($i) => in_array($i['status'], ['warn', 'bad'], true)));
   $good = array_values(array_filter($c['items'], fn($i) => $i['status'] === 'ok'));
@@ -780,7 +795,7 @@ $pubCats = array_map(function ($c) {
 }, $cats);
 $response = [
   'ok' => true, 'token' => $token, 'url' => $finalUrl, 'host' => $host, 'status' => $status, 'score' => $score, 'grade' => $grade, 'cap' => $capReason,
-  'counts' => $counts, 'categories' => $pubCats, 'sample' => $samplePublic, 'ki' => $ki, 'checks' => count($all) - $counts['info'],
+  'counts' => $counts, 'categories' => $pubCats, 'top' => $top, 'sample' => $samplePublic, 'ki' => $ki, 'checks' => count($all) - $counts['info'],
   'seconds' => round(microtime(true) - $T0, 1),
 ];
 http_response_code(200);

@@ -311,8 +311,8 @@ function checklist_mail(array $c, string $name): array {
 
 /**
  * Baut die Kurzbericht-Mail (Text und HTML) aus dem Ergebnis des Website-Checks.
- * Bewusst ohne einzelne Befunde zu offenen Punkten: Gesamtwert, Bereichswerte, Zahl der offenen Punkte
- * (davon mit hohem Gewicht) und was bereits in Ordnung ist. Die Einzelbefunde besprechen wir im Erstgespräch;
+ * Inhalt: Gesamtwert, Bereichswerte, Zahl der offenen Punkte (davon mit hohem Gewicht), was bereits in Ordnung ist
+ * und die drei wichtigsten offenen Punkte mit Empfehlung ('top'). Alle weiteren Einzelbefunde besprechen wir im Erstgespräch;
  * sie stehen vollständig nur in der internen Mail an Markentrix.
  */
 function report_mail(array $r, string $name): array {
@@ -355,8 +355,22 @@ function report_mail(array $r, string $name): array {
   $anyGood = false;
   foreach ($cats as $c) if ($c['good']) { $anyGood = true; $t .= '  ' . $c['title'] . ': ' . implode('; ', $c['good']) . "\n"; }
   if (!$anyGood) $t .= "  Hier gibt es noch wenig, auf dem sich gut aufbauen lässt. Das ist ein klarer Ansatzpunkt.\n";
-  $t .= $kiT;
-  $t .= "\nWie es weitergeht: Welche Punkte zuerst angegangen werden sollten, was sie für Ihren Betrieb bringen und wie sie umgesetzt werden, besprechen wir im kostenlosen Erstgespräch (rund 30 Minuten, unverbindlich). Die einzelnen Befunde gehen wir dort gemeinsam mit Ihnen durch.\n"
+  $topT = ''; $topH = '';
+  $stTxt = ['bad' => 'mangelhaft', 'warn' => 'auffällig'];
+  if (!empty($r['top'])) {
+    $topT = "\nDie wichtigsten Punkte zuerst\n"; $topH = '<tr><td style="padding:10px 28px 0"><p style="margin:0 0 8px;font-size:14px;font-weight:bold;color:#0C2128;border-top:1px solid #E1F0F6;padding-top:14px">Die wichtigsten Punkte zuerst</p>';
+    foreach ($r['top'] as $n => $tp) {
+      $fx = (string) ($tp['fix'] ?? '');
+      $topT .= '  ' . ($n + 1) . '. ' . $tp['title'] . ' (' . ($stTxt[$tp['status']] ?? '') . ', ' . $tp['bereich'] . ")\n     " . $tp['detail'] . ($fx !== '' ? "\n     Das hilft: " . $fx : '') . "\n";
+      $topH .= '<div style="border:1px solid #E1F0F6;border-radius:10px;padding:12px 14px;margin-bottom:8px"><p style="margin:0 0 4px;font-size:14px;font-weight:bold;color:#0C2128">' . ($n + 1) . '. ' . $h((string) $tp['title']) . '</p>'
+            . '<p style="margin:0 0 4px;font-size:12px;color:#4E5C5F">' . $h(($stTxt[$tp['status']] ?? '') . ' · ' . $tp['bereich']) . '</p>'
+            . '<p style="margin:0 0 6px;font-size:13px;line-height:1.5">' . $h((string) $tp['detail']) . '</p>'
+            . ($fx !== '' ? '<p style="margin:0;font-size:13px;line-height:1.5"><b>Das hilft:</b> ' . $h($fx) . '</p>' : '') . '</div>';
+    }
+    $topH .= '</td></tr>';
+  }
+  $t .= $topT . $kiT;
+  $t .= "\nWie es weitergeht: Welche Punkte zuerst angegangen werden sollten, was sie für Ihren Betrieb bringen und wie sie umgesetzt werden, besprechen wir im kostenlosen Erstgespräch (rund 30 Minuten, unverbindlich). Die weiteren Befunde gehen wir dort gemeinsam mit Ihnen durch.\n"
       . "Gespräch vereinbaren: " . $link . "\nOder antworten Sie auf diese E-Mail, oder rufen Sie an: 0176 20370429, Mo bis Do 09:00 bis 17:00 Uhr, Fr 09:00 bis 15:00 Uhr.\n\n"
       . "So lesen Sie die Kurzfassung: Die Punktzahl ist ein Orientierungswert, keine Messung von Rankings. Nicht geprüft werden Rankings, die tatsächliche Ladezeit auf dem Smartphone, Texte, Backlinks, Google-Bewertungen und die rechtliche Vollständigkeit von Impressum und Datenschutzerklärung.\n\n"
       . "Sie erhalten diese Nachricht einmalig, weil Sie die Kurzfassung auf markentrix.de angefordert haben. Weitere Werbe-E-Mails senden wir nur mit Ihrer ausdrücklichen Einwilligung. Hinweise zum Datenschutz: https://markentrix.de/datenschutz\n\n"
@@ -379,9 +393,9 @@ function report_mail(array $r, string $name): array {
   $m .= '</td></tr><tr><td style="padding:10px 28px 0"><p style="margin:0 0 8px;font-size:14px;font-weight:bold;color:#0C2128;border-top:1px solid #E1F0F6;padding-top:14px">Was bei Ihnen schon gut läuft</p>';
   foreach ($cats as $c) if ($c['good']) $m .= '<p style="margin:0 0 6px;font-size:13px;line-height:1.5"><b>' . $h($c['title']) . ':</b> ' . $h(implode('; ', $c['good'])) . '</p>';
   if (!$anyGood) $m .= '<p style="margin:0;font-size:13px;line-height:1.5">Hier gibt es noch wenig, auf dem sich gut aufbauen lässt. Das ist ein klarer Ansatzpunkt.</p>';
-  $m .= '</td></tr>' . $kiH
+  $m .= '</td></tr>' . $topH . $kiH
       . '<tr><td style="padding:16px 28px 28px"><div style="background:#E0E6E9;border:1px solid #E0E6E9;border-radius:12px;padding:20px"><p style="margin:0 0 8px;font-size:17px;font-weight:bold;color:#0C2128">Welche Punkte zuerst, und was bringen sie?</p>'
-      . '<p style="margin:0 0 14px;font-size:14px;line-height:1.5">Die einzelnen Befunde, ihre Reihenfolge und die Umsetzung besprechen wir im kostenlosen Erstgespräch, rund 30 Minuten, unverbindlich.</p>'
+      . '<p style="margin:0 0 14px;font-size:14px;line-height:1.5">Die weiteren Befunde, ihre Reihenfolge und die Umsetzung besprechen wir im kostenlosen Erstgespräch, rund 30 Minuten, unverbindlich.</p>'
       . '<a href="' . $h($link) . '" style="display:inline-block;background:#C67432;color:#0C2128;font-weight:bold;font-size:15px;text-decoration:none;padding:12px 22px;border-radius:10px">Gespräch vereinbaren</a>'
       . '<p style="margin:14px 0 0;font-size:13px">Oder rufen Sie an: <b>0176 20370429</b> (Mo bis Do 09:00 bis 17:00 Uhr, Fr 09:00 bis 15:00 Uhr) oder antworten Sie auf diese E-Mail.</p></div></td></tr>'
       . '<tr><td style="padding:0 28px 16px"><p style="margin:0;font-size:12px;line-height:1.5;color:#4E5C5F">So lesen Sie die Kurzfassung: Die Punktzahl ist ein Orientierungswert, keine Messung von Rankings. Nicht geprüft werden Rankings, die tatsächliche Ladezeit auf dem Smartphone, Texte, Backlinks, Google-Bewertungen und die rechtliche Vollständigkeit von Impressum und Datenschutzerklärung.</p></td></tr>'

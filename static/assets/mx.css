@@ -3050,3 +3050,10 @@ html.reduced .guarantee-steps.reveal li,html.no-js .guarantee-steps.reveal li{op
 .mx-home-points{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
 .mx-home-points li{position:relative;padding-left:22px;color:inherit;font-size:1rem;line-height:1.45}
 .mx-home-points li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:2px;background:currentColor;opacity:.7}
+
+/* Website-Check: die drei wichtigsten offenen Punkte */
+.chk-top{margin-top:28px}
+.chk-top h3{font-size:1.15rem;margin-bottom:6px}
+.chk-top>p{margin-bottom:12px}
+.chk-top .chk-item p.tiny{margin:2px 0 6px}
+.chk-top .chk-item p b{display:inline}
