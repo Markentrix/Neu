@@ -658,7 +658,7 @@
       o.netnote.textContent = base.net >= 0 ? 'Bei diesen Annahmen übersteigt der zusätzliche Rohertrag die Kosten. Das ist eine Rechnung mit Ihren Schätzwerten, kein erwartetes Ergebnis.' : 'Bei diesen Annahmen decken die zusätzlichen Aufträge die Kosten nicht.';
       o.jobs.textContent = dec(base.jobs) + ' je Monat'; o.gain.textContent = fmtEUR(base.gain); o.cost.textContent = fmtEUR(cost);
       var perCall = 4.33 * share * Math.min(1, rescue) * Math.min(1, close) * value * margin;
-      o.be.textContent = perCall > 0 ? (cost / perCall <= 200 ? 'ab ' + dec(cost / perCall) + ' verpassten Anrufen pro Woche' : 'nicht erreichbar bei diesen Werten') : '–';
+      o.be.textContent = perCall > 0 ? 'ab ' + dec(cost / perCall) + ' verpassten Anrufen pro Woche' + (cost / perCall > +f.calls.max ? ' (außerhalb des Eingabebereichs von bis zu ' + f.calls.max + ')' : '') : '–';
       scen.innerHTML = '';
       [['Vorsichtig', low], ['Ihre Eingabe', base], ['Optimistisch', high]].forEach(function (r) {
         var tr = d.createElement('tr'), th = d.createElement('th'); th.scope = 'row'; th.textContent = r[0]; tr.appendChild(th);
@@ -668,7 +668,13 @@
       if (low.net >= 0) { o.tier.textContent = 'Rechnet sich auch vorsichtig'; o.note.textContent = 'Selbst mit halber Rettungs- und Abschlussquote bleibt rechnerisch ein Überschuss. Prüfen Sie im Erstgespräch, ob Ihre verpassten Anrufe wirklich echte Anfragen sind.'; }
       else if (base.net >= 0) { o.tier.textContent = 'Nur bei Ihren Annahmen'; o.note.textContent = 'Die Rechnung geht nur auf, wenn Rettungs- und Abschlussquote so hoch sind, wie Sie eingetragen haben. Zählen Sie zuerst vier Wochen verpasste Anrufe und prüfen Sie die Quoten.'; }
       else { o.tier.textContent = 'Telefon-Agent rechnet sich hier nicht'; o.note.textContent = 'Bei diesen Werten tragen sich die Kosten des Telefon-Agenten nicht. Das kann sich mit mehr verpassten Anrufen oder höherem Auftragswert ändern. Der Rechner sagt nichts über Website, WhatsApp oder E-Mail: Dafür gibt es die Stufen „Auftritt“ und „Anfragen-System“.'; }
-      if (cta) cta.setAttribute('href', '/kontakt?stufe=' + (base.net >= 0 ? 3 : 1) + '&anrufe=' + calls + '#anfrage');
+      if (cta) {
+        /* Angebot nur uebergeben, wenn es zur gewaehlten Vergleichsart passt: Agent bleibt Agent, Stufe bleibt Stufe, ein negatives Ergebnis fuehrt zu einem neutralen Gespraech. */
+        var agentOnly = opt.getAttribute('data-base-once') === '0' && opt.getAttribute('data-base-month') === '0';
+        var anliegen = base.net < 0 ? 'ergebnis-besprechen' : (agentOnly ? 'agent-einzeln' : 'stufe-immer-erreichbar');
+        cta.setAttribute('href', '/kontakt?anliegen=' + anliegen + '&vergleich=' + (agentOnly ? 'agent' : 'stufe') + '&ergebnis=' + (base.net < 0 ? 'negativ' : 'positiv') + '&anrufe=' + calls + '#anfrage');
+        cta.textContent = base.net < 0 ? 'Ergebnis im Erstgespräch besprechen' : 'Erstgespräch buchen';
+      }
     }
     Object.keys(f).forEach(function (k) { if (f[k]) { on(f[k], 'input', calc); on(f[k], 'change', calc); } });
     calc();
@@ -866,8 +872,19 @@
 
   /* Stufe aus der Adresse (?stufe=1 bis 3) in das Kontaktformular übernehmen; Klick auf einen Stufenknopf als Ereignis (nur mit Einwilligung) */
   function initStufe() {
-    var s = ''; try { s = new URLSearchParams(w.location.search).get('stufe') || ''; } catch (e) { }
+    var s = '', q = null; try { q = new URLSearchParams(w.location.search); s = q.get('stufe') || ''; } catch (e) { }
+    var anl = q ? q.get('anliegen') || '' : '';
+    var THEMA = { 'agent-einzeln': 'Agent einzeln (ONE, BUSINESS, KOMPLETT)', 'ergebnis-besprechen': 'Noch unklar, bitte beraten', 'stufe-immer-erreichbar': 'Stufe Immer erreichbar', 'website-check': 'Website-Check besprechen' };
+    if (anl === 'stufe-immer-erreichbar') s = '3';
     if (/^[123]$/.test(s)) { $$('form input[name=stufe]').forEach(function (i) { if (!i.value) i.value = s; }); var sel = $('#k-thema'); if (sel) sel.selectedIndex = Number(s); }
+    else if (THEMA[anl]) { var sel2 = $('#k-thema'); if (sel2) sel2.value = THEMA[anl]; }
+    if (q && /^(agent|stufe)$/.test(q.get('vergleich') || '')) {
+      /* Zusammenfassung aus dem ROI-Rechner als Klartext, nur aus festen Bausteinen und einer Zahl; der Besucher kann sie aendern */
+      var msg = $('#k-msg'), n0 = q.get('anrufe') || '';
+      if (msg && !msg.value) {
+        msg.value = 'Aus dem ROI-Rechner (unverbindliche Modellrechnung): ' + (/^\d{1,3}$/.test(n0) ? n0 + ' verpasste Anrufe pro Woche. ' : '') + (q.get('vergleich') === 'agent' ? 'Verglichen mit dem Telefon-Agenten einzeln, ich habe schon eine Website. ' : 'Verglichen mit den Mehrkosten der Stufe „Immer erreichbar“ gegenüber „Auftritt“. ') + (q.get('ergebnis') === 'negativ' ? 'Das Ergebnis rechnet sich bei meinen Annahmen nicht, ich möchte es besprechen.' : 'Das Ergebnis rechnet sich bei meinen Annahmen, ich möchte es besprechen.');
+      }
+    }
     var select = $('#k-thema'); if (select && !/^[123]$/.test(s)) { try { if (new URLSearchParams(w.location.search).get('anliegen') === 'website-check') select.value = 'Website-Check besprechen'; } catch (e) {} }
     if (select) on(select, 'change', function () { var input = $('input[name=stufe]', select.form); if (input) input.value = select.selectedIndex >= 1 && select.selectedIndex <= 3 ? String(select.selectedIndex) : ''; });
     var n = ''; try { n = new URLSearchParams(w.location.search).get('anrufe') || ''; } catch (e) { }

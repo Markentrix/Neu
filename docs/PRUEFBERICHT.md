@@ -1277,3 +1277,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Rechtswirksamkeit der Formulierung; ob alle Entwürfe tatsächlich frei von Fremd- und KI-Anteilen sind (Voraussetzung der Zusage).
 - **OFFEN:** juristische Prüfung; bei Änderung der Linie die Formulierung auf der Seite anpassen.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Nachprüfung (94 Seiten) umgesetzt
+- **Anlass:** Nachprüfung des Nutzers (MD + CSV) und Hinweis Christians: „Wir betreuen Kunden auch langfristig mit SEO etc.“
+- **Geändert:** (1) ROI-Rechner: Button übergibt Anliegen passend zur Vergleichsart (`site.js` `initRoi`, `initStufe`); negatives Ergebnis führt zu neutralem Gespräch; Formular-Nachricht aus festen Bausteinen vorbelegt; Gewinnschwelle über dem Eingabebereich mit Hinweis statt „nicht erreichbar“. (2) Laufende SEO-/GEO-Betreuung: Formulierung „auf Anfrage als eigenes Angebot, nicht im Festpreis der drei Stufen; Umfang und Preis im schriftlichen Angebot“ auf faq, seo-celle, seo-braunschweig, leistungen/seo-geo (+ lokale-seo, geo-marketing), leistungen/webdesign, blog seo-und-geo-optimierung, leistungsumfang, `llms.txt`. (3) Startseite: kürzerer Einleitungssatz plus drei Nutzenpunkte. Übersicht: `docs/NACHPRUEFUNG-UMSETZUNG-2026-12-28.md`.
+- **Geprüft:** Build; Gate 0 Fehler; Suchbegriff-Prüfung 0 Fehler; masterclass-static/-release/-v41/-logic; axe 91 Seiten (390/1440 px) 0 auffällig; Formulare; Website-Check-Seite; ROI-Browsertest: Agent-Vergleich positiv und negativ, Stufe-Vergleich positiv und negativ, Weitergabe ins Formular (Thema, Stufe, Nachricht), Gewinnschwelle außerhalb des Bereichs; Screenshots Startseite 1440/390 px.
+- **Nicht geprüft:** Portal-Buchungskalender (Feiertage, Freitag), Formularversand/Mailzustellung, Lighthouse/Core Web Vitals, reale Geräte, Ranking-Wirkung.
+- **OFFEN:** Portal-Slotregeln; Umfang Social und Google Ads (Fragen in `docs/NACHPRUEFUNG-UMSETZUNG-2026-12-28.md`); ob Profilpflege/Blog zur laufenden Betreuung gehören; Website-Check mit Einzelbefunden (Entscheidung); echte Portal-Demo; juristische Prüfung der Logo-/CI-Rechte; Preis und Umfang laufender SEO-Betreuung stehen nur im schriftlichen Angebot.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
