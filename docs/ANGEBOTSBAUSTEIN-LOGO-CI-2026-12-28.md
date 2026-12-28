@@ -30,7 +30,7 @@ Folgen und Grenzen:
 - Die AGB bleiben unverändert: § 11 (2) greift, sobald das Angebot die Exklusivität ausdrücklich nennt. Ohne diesen Satz im Angebot gilt nur das einfache Nutzungsrecht.
 - Zusage der Exklusivität nur, wenn sie eingehalten werden kann: Bei KI-generierten oder aus Vorlagen/Fremdmaterial abgeleiteten Bestandteilen ist sie eingeschränkt oder rechtlich unsicher. Entwurfsarbeit deshalb ohne fremde Vorlagen und mit dokumentierter Herkunft; im Zweifel Einschränkung vorher offenlegen.
 - Exklusiv heißt nicht „markenrechtlich geschützt“: Ohne Markenrecherche und Anmeldung bleibt offen, ob Dritte ältere Rechte haben. Das dem Kunden im Angebot sagen.
-- Auf der Website steht dazu bewusst nichts (öffentliche Vertragszusage). **Entscheidung offen:** ob „exklusive Nutzungsrechte“ auf der Logo-Seite als Hinweis erscheinen soll, wenn die Formulierung juristisch geprüft ist.
+- Auf der Website (Logo-Seite, Einleitung und FAQ „Wem gehört das Logo?“, seit 28.12.2026 auf Anweisung Christians, **vor** juristischer Prüfung) steht: im Angebot als exklusiv vereinbart, ausschließliche Nutzungsrechte nach vollständiger Zahlung, Fremd- und KI-Anteile werden vorab genannt, kein Markenschutz ohne vereinbarte Prüfung. **OFFEN:** juristische Prüfung dieser Formulierung.
 
 ## OFFEN
 - Preis oder Preisrahmen: bewusst nicht veröffentlicht („auf Anfrage“).

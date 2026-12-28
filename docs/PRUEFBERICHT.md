@@ -1269,3 +1269,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **Nicht geprüft:** Rechtswirksamkeit; ob Exklusivität bei KI- oder Fremdanteilen einhaltbar ist; Markenverfügbarkeit.
 - **OFFEN:** Hinweis „exklusive Nutzungsrechte“ auf der Logo-Seite ja oder nein (nach juristischer Prüfung); übrige Punkte des Angebotsbausteins.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+**Nachtrag (28.12.2026, Hinweis „exklusive Nutzungsrechte“ auf der Logo-Seite):**
+- **Anlass:** Christian: „Ja“ auf die Frage, ob der Hinweis jetzt auf die Logo-Seite soll (ohne vorherige Rechtsprüfung).
+- **Geändert (`logo-erstellen-lassen.html`):** ein Satz in der Einleitung und die FAQ „Wem gehört das Logo, das Markentrix entwickelt?“ samt Schema: im Angebot als exklusiv vereinbart; ausschließliche Nutzungsrechte nach vollständiger Zahlung; fremde oder KI-generierte Bestandteile werden vor Vertragsschluss genannt; exklusiv heißt nicht markenrechtlich geschützt, Markenprüfung nur, wenn vereinbart. Kein „rechtssicher“, keine Garantie.
+- **Geprüft:** Build; Gate 0 Fehler; Suchbegriff-Prüfung 0 Fehler; masterclass-static/-release/-v41; axe 91 Seiten.
+- **Nicht geprüft:** Rechtswirksamkeit der Formulierung; ob alle Entwürfe tatsächlich frei von Fremd- und KI-Anteilen sind (Voraussetzung der Zusage).
+- **OFFEN:** juristische Prüfung; bei Änderung der Linie die Formulierung auf der Seite anpassen.
+- **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
