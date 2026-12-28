@@ -1399,3 +1399,6 @@ Tabelle je Befund (BEHOBEN / BEREITS ERLEDIGT / OFFEN, Test): `docs/PRUEFUNG-V5-
 - **NICHT geprüft:** rechtliche Wirksamkeit, Live-Betrieb, Server-Cron.
 - **OFFEN:** siehe Umsetzungsdokument (Geschäftsentscheidungen, Bestandskunden, juristische Prüfung).
 - **Zurückrollen:** `git revert` der Commits.
+
+## Nachtrag 28.12.2026: Zahlungsmodell bestätigt
+Christian hat das Zahlungsmodell bestätigt: 50 % bei Auftragserteilung (als ausdrücklich vereinbarte Anzahlung, AGB § 8 Abs. 2) und 50 % bei Abnahme. Keine Änderung an Seiten oder Code, nur Dokumentation (`PRUEFUNG-V5-UMSETZUNG-2026-12-28.md`). Weiter OFFEN: juristische Prüfung von § 8 Abs. 2 und § 9a.
