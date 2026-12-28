@@ -26,8 +26,23 @@ Grundlage: „Markentrix_Pruefung_V5_AGB_9a_2026-12-28.md“. Nichts veröffentl
 ## Bereits erledigt, beibehalten (aus der Prüfung)
 Zählweise 30 Inhalte, YouTube nur mit Videos, zwei Korrekturschleifen, Freistellung nach § 6 Abs. 3 (Grenzen unverändert), Community-Management-Rahmen, Messfehler getrennt, URL-Auflösung, Formulare je Formular, Ablaufzeit ab Erstellung. **BEREITS ERLEDIGT**, in dieser Runde nur gegengeprüft (Backend-Test grün).
 
-## OFFEN (Geschäftsentscheidungen, nicht erfunden)
-Liefertermin und Prüfdauer des Monatsplans; Ablauf der Korrekturen und Teilfreigaben im Alltag; erster Leistungsmonat; Blogfreigabefrist; konkrete Videos und Plattformen; Umgang mit dauerhafter Nichtmitwirkung und Betreuungspause samt Vergütungsfolge; welche Leistungsteile bei fehlender Freigabe tatsächlich erbracht werden; Feiertagsregel; Eskalationskontakt; juristische Prüfung von § 8 Abs. 2 (Anzahlung) und § 9a. Zahlungsmodell 50 % bei Auftrag als Anzahlung, 50 % bei Abnahme: von Christian am 28.12.2026 bestätigt; Einbeziehung bei Bestandskunden.
+## Geschäftsentscheidungen vom 28.12.2026 (Christian, einzeln beantwortet) und Umsetzung
+| Nr. | Entscheidung | Umsetzung |
+|---|---|---|
+| 1 | Plan 14 Tage vor Monatsbeginn, Freigabe bis 7 Tage vorher (7 Tage Prüfzeit) | AGB § 9a Abs. 2; Social-Karten (Preis- und Leistungsseite). Verspätete Übermittlung verlängert die Frist, sodass mindestens sieben Tage Prüfzeit bleiben |
+| 2 | Erster Plan: verkürzte Frist am Start | AGB § 9a Abs. 2: Angebot kann kürzere Vorlauf- und Freigabefrist festlegen und nennt Zeitraum und Frist |
+| 3 | Blogfreigabe wie Social (7 Tage vor Monatsbeginn) | AGB § 9a Abs. 3: Blogbeiträge „mit derselben Freigabefrist“ |
+| 4 | Dauerhafte Nichtmitwirkung: Leistung läuft ohne Pause weiter | AGB § 9a Abs. 8 neu; Rechte nach § 6 und § 9 unberührt |
+| 5 | Ohne Freigabe entfallen nur die Beiträge; Community-Management, Kurzbericht, Plan für den Folgemonat laufen weiter | AGB § 9a Abs. 3 |
+| 6 | Feiertage am Sitz von Markentrix | AGB § 9a Abs. 6 (Montag bis Freitag ohne gesetzliche Feiertage am Sitz, Celle, Niedersachsen); Karten: „ohne gesetzliche Feiertage in Niedersachsen“ |
+| 7 | Bewertungsprofile nur die im Angebot genannten | AGB § 9a Abs. 6; Karten, FAQ, Leistungsseite, `llms.txt` |
+| 8 | Eskalation bei Beschwerden, Rechtsfragen, Krisen: Christian Wien persönlich | AGB § 9a Abs. 6 („entscheidet der Inhaber von Markentrix“); nicht auf den Angebotsseiten |
+| 9 | Bestandskunden erhalten die neuen AGB im Portal | **Portal-Code nicht verfügbar**, keine Seitenänderung. OFFEN: Zustimmungsmechanismus (z. B. Bestätigung im Portal mit Zeitstempel) und ob Bereitstellung allein eine Vertragsänderung bewirkt (§ 311 Abs. 1 BGB, juristisch klären) |
+
+Tests dazu: Gate `qa.py` 0 Fehler, `keyword_check`, axe, Masterclass, Sichtprüfung 390 px (siehe PRUEFBERICHT-Nachtrag).
+
+## OFFEN
+Juristische Prüfung von § 8 Abs. 2 (Anzahlung) und § 9a (insbesondere Abs. 3 Vergütungsfolge, Abs. 8); Portal: Bereitstellung der AGB und Zustimmung der Bestandskunden (Portal-Auftrag nötig); konkrete Videos und Plattformen im Angebot; Betreuungspause ist laut Entscheidung 4 nicht vorgesehen. Zahlungsmodell 50 % bei Auftrag als Anzahlung, 50 % bei Abnahme: bestätigt.
 
 ## Nicht geprüft
 Rechtliche Wirksamkeit; Live-Betrieb; echte Formular- oder Buchungsabläufe; Server-Cron für Löschung ohne Zugriffe; Ranking.

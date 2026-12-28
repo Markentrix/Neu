@@ -1402,3 +1402,9 @@ Tabelle je Befund (BEHOBEN / BEREITS ERLEDIGT / OFFEN, Test): `docs/PRUEFUNG-V5-
 
 ## Nachtrag 28.12.2026: Zahlungsmodell bestätigt
 Christian hat das Zahlungsmodell bestätigt: 50 % bei Auftragserteilung (als ausdrücklich vereinbarte Anzahlung, AGB § 8 Abs. 2) und 50 % bei Abnahme. Keine Änderung an Seiten oder Code, nur Dokumentation (`PRUEFUNG-V5-UMSETZUNG-2026-12-28.md`). Weiter OFFEN: juristische Prüfung von § 8 Abs. 2 und § 9a.
+
+## Nachtrag 28.12.2026: Geschäftsentscheidungen zu § 9a eingearbeitet
+- **Geändert:** `agb.html` § 9a Abs. 2, 3, 6 und neuer Abs. 8; Social-Karten (Preis- und Leistungsseite: Lieferung 14 Tage, Freigabe 7 Tage, Arbeitstage ohne Feiertage in Niedersachsen, Profile nach Angebot), FAQ, Leistungsseite Social, `llms.txt`. Preise unverändert.
+- **Geprüft:** Gate, Suchbegriff-Prüfung, axe, Masterclass-Tests, Sichtprüfung. **NICHT geprüft:** rechtliche Wirksamkeit, Portal.
+- **OFFEN:** juristische Prüfung (§ 8 Abs. 2, § 9a); Bereitstellung und Zustimmung zu den AGB im Portal (Portal-Code nicht verfügbar).
+- **Zurückrollen:** `git revert` des Commits.
