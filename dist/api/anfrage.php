@@ -153,8 +153,9 @@ foreach ($clean as $k => $v) {
 $report = null; $reportFile = '';
 if ($quelle === 'Website-Check' && preg_match('/^[a-f0-9]{32}$/', (string) ($clean['bericht_token'] ?? ''))) {
   $reportFile = sys_get_temp_dir() . '/mx-report-' . $clean['bericht_token'] . '.json';
-  if (is_file($reportFile) && @filemtime($reportFile) > time() - 7200) $report = json_decode((string) file_get_contents($reportFile), true);
-  if (!is_array($report) || empty($report['categories'])) $report = null;
+  foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); } // abgelaufene Ergebnisse löschen
+  if (is_file($reportFile)) $report = json_decode((string) file_get_contents($reportFile), true);
+  if (!is_array($report) || empty($report['categories']) || (int) ($report['created'] ?? 0) < time() - 7200) $report = null; // absolute Ablaufzeit seit dem Check
 }
 if ($report) {
   $lines[] = '';

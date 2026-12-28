@@ -180,6 +180,34 @@ function cut(string $s, int $n): string { return function_exists('mb_substr') ? 
 function norm(string $s): string { return trim((string) preg_replace('/\s+/u', ' ', $s)); }
 function lc(string $s): string { return function_exists('mb_strtolower') ? mb_strtolower($s) : strtolower($s); }
 
+/** Löst eine (relative) Adresse gegen die Adresse des Dokuments auf (RFC 3986, ohne Fragment). Leer bei mailto:, tel:, Fragmenten usw. */
+function resolve_url(string $href, string $base): string {
+  $href = trim($href);
+  if ($href === '' || $href[0] === '#' || preg_match('#^(mailto:|tel:|javascript:|data:|whatsapp:|sms:|blob:)#i', $href)) return '';
+  $href = (string) preg_replace('/#.*$/', '', $href);
+  if ($href === '') return '';
+  if (preg_match('#^https?://#i', $href)) return $href;
+  $b = parse_url($base);
+  if (!$b || empty($b['host']) || empty($b['scheme'])) return '';
+  $auth = $b['scheme'] . '://' . $b['host'] . (isset($b['port']) ? ':' . $b['port'] : '');
+  if (strncmp($href, '//', 2) === 0) return $b['scheme'] . ':' . $href;
+  $bp = ($b['path'] ?? '') === '' ? '/' : $b['path'];
+  if ($href[0] === '?') return $auth . $bp . $href;
+  $qpos = strpos($href, '?');
+  $hp = $qpos === false ? $href : substr($href, 0, $qpos);
+  $hq = $qpos === false ? '' : substr($href, $qpos);
+  $path = $hp[0] === '/' ? $hp : substr($bp, 0, (int) strrpos($bp, '/') + 1) . $hp;
+  $out = [];
+  foreach (explode('/', $path) as $i => $seg) {
+    if ($seg === '..') { if (count($out) > 1) array_pop($out); continue; }
+    if ($seg === '.') continue;
+    $out[] = $seg;
+  }
+  $res = implode('/', $out);
+  if (preg_match('#(^|/)\.\.?$#', $path)) $res .= '/';
+  return $auth . ($res === '' || $res[0] !== '/' ? '/' . $res : $res) . $hq;
+}
+
 /** Liest ein HTML-Dokument in eine auswertbare Struktur. */
 function parse_page(string $html): array {
   libxml_use_internal_errors(true);
@@ -322,6 +350,10 @@ if (!$isHtml) {
 }
 $P = parse_page($html);
 $q = $P['q'];
+// Grundadresse für relative Links: Adresse des Dokuments, oder ein gültiges <base href>
+$docBase = $finalUrl;
+$baseEl = $q('//base[@href]');
+if ($baseEl) { $bt = resolve_url($baseEl[0]->getAttribute('href'), $finalUrl); if ($bt !== '') $docBase = $bt; }
 [$ldNodes, $ldInvalid] = ld_nodes($P);
 $ldTypes = [];
 foreach ($ldNodes as $n) foreach (node_types($n) as $t) $ldTypes[] = $t;
@@ -477,7 +509,7 @@ $cands = [];
 foreach ($q('//a[@href]') as $a) {
   $h = trim($a->getAttribute('href'));
   if ($h === '' || $h[0] === '#' || preg_match('#^(mailto:|tel:|javascript:|whatsapp:|sms:)#i', $h)) continue;
-  $abs = preg_match('#^https?://#i', $h) ? $h : (preg_match('#^//#', $h) ? $scheme . ':' . $h : (($h[0] === '/') ? $origin . $h : $origin . '/' . ltrim($h, './')));
+  $abs = resolve_url($h, $docBase); if ($abs === '') continue;
   $pp = parse_url($abs); if (empty($pp['host']) || preg_replace('/^www\./i', '', strtolower($pp['host'])) !== strtolower($bareHost)) continue;
   $path = rtrim((string) ($pp['path'] ?? '/'), '/'); if ($path === '' || preg_match('/(impressum|datenschutz|agb|privacy|cookie|login|wp-admin|kontakt|contact)(\.html?|\.php)?$|\.(pdf|jpg|jpeg|png|webp|zip|docx?)$/i', $path)) continue;
   $lt = lc(norm($a->textContent)) . ' ' . lc(rawurldecode($path));
@@ -634,8 +666,26 @@ $ctaRe = '/(anfrag|angebot|termin|kontakt|anruf|jetzt|beratung|buchen|reservier|
 $ctaTop = 0; $k = 0;
 foreach ($q('//a[@href]|//button') as $n) { if ($k++ >= 30) break; if (preg_match($ctaRe, norm($n->textContent))) $ctaTop++; }
 add('trust', $ctaTop >= 2 ? 'ok' : ($ctaTop === 1 ? 'warn' : 'bad'), 'high', 'Handlungsaufforderung im oberen Bereich: ' . $ctaTop, $ctaTop >= 2 ? 'Besucher werden früh zur Anfrage geführt.' : 'Die Seite sagt nicht deutlich, was der Besucher als Nächstes tun soll.', $ctaTop >= 2 ? '' : 'Im ersten Bildschirm eine klare Schaltfläche („Termin anfragen“, „Jetzt anrufen“) platzieren.');
-$fieldCount = count($q('//form//input[not(@type="hidden") and not(@type="submit") and not(@type="checkbox") and not(@type="radio") and not(@tabindex="-1")]|//form//textarea|//form//select'));
-if ($hasForm && $fieldCount > 0) add('trust', $fieldCount <= 6 ? 'ok' : ($fieldCount <= 9 ? 'warn' : 'bad'), 'mid', 'Formular mit ' . $fieldCount . ' Feldern', $fieldCount <= 6 ? 'Kurze Formulare werden häufiger ausgefüllt.' : 'Je mehr Pflichtfelder, desto weniger Anfragen. Jedes zusätzliche Feld senkt die Abschlussquote.', $fieldCount <= 6 ? '' : 'Auf Name, Kontakt und Anliegen kürzen, den Rest im Gespräch klären.');
+// Formulare einzeln bewerten (nicht die Summe aller Formulare der Seite). Nicht sichtbare Formulare (Dialog, hidden) und Suchfelder zählen nicht.
+$formStats = [];
+foreach ($q('//form[not(ancestor-or-self::*[@hidden or @aria-hidden="true" or self::dialog or contains(translate(@style," ",""),"display:none")]) and not(@role="search")]') as $fm) {
+  $fields = 0; $req = 0;
+  foreach ((new DOMXPath($fm->ownerDocument))->query('.//input[not(@type="hidden" or @type="submit" or @type="button" or @type="checkbox" or @type="radio" or @type="search") and not(@tabindex="-1")]|.//textarea|.//select', $fm) as $fe) {
+    if ($fe->parentNode && preg_match('/(^|\s)(hp|honeypot)(\s|$)/', (string) $fe->parentNode->getAttribute('class'))) continue; // Honigtopf-Feld gegen Spam
+    $fields++; if ($fe->hasAttribute('required') || strtolower($fe->getAttribute('aria-required')) === 'true') $req++;
+  }
+  if ($fields > 0) $formStats[] = ['fields' => $fields, 'req' => $req];
+}
+if ($formStats) {
+  usort($formStats, fn($x, $y) => $y['fields'] <=> $x['fields']);
+  $big = $formStats[0]; $nForms = count($formStats); $anyReq = $big['req'] > 0;
+  $ft = 'Längstes Formular: ' . $big['fields'] . ' Felder' . ($anyReq ? ', davon ' . $big['req'] . ' Pflichtfelder' : '') . ($nForms > 1 ? ' (' . $nForms . ' Formulare auf der Seite)' : '');
+  $isOk = $anyReq ? $big['req'] <= 5 : $big['fields'] <= 6;
+  $isBad = $anyReq && $big['req'] > 8;
+  add('trust', $isOk ? 'ok' : ($isBad ? 'bad' : 'warn'), 'mid', $ft,
+    $isOk ? 'Kurze Formulare werden häufiger ausgefüllt.' : ($anyReq ? 'Viele Pflichtfelder senken erfahrungsgemäß die Zahl der abgeschickten Anfragen.' : 'Je mehr Felder, desto eher brechen Besucher ab. Welche Felder Pflicht sind, ist im Quelltext nicht erkennbar.'),
+    $isOk ? '' : 'Pflichtfelder auf Name, Kontakt und Anliegen beschränken, alles Weitere freiwillig lassen oder im Gespräch klären.');
+}
 add('trust', $social ? 'ok' : 'info', 'low', $social ? 'Social-Profile verlinkt (' . implode(', ', array_keys($social)) . ')' : 'Keine Social-Profile verlinkt', $social ? 'Besucher finden weitere Eindrücke, und die Profile lassen sich als sameAs zuordnen.' : 'Verlinkte Profile stärken Vertrauen und die Zuordnung der Marke.', '');
 add('trust', $hasWa ? 'ok' : 'info', 'low', $hasWa ? 'WhatsApp als Kontaktweg' : 'Kein WhatsApp-Kontakt', $hasWa ? 'Viele Kunden schreiben lieber, als anzurufen.' : 'Für viele lokale Betriebe ist WhatsApp ein bequemer Einstieg. Optional.', '');
 
@@ -741,13 +791,7 @@ function notify_owner(array $r): void {
 // Weitere Abrufe und Messungen. Jede Prüfung läuft nur, wenn noch Zeit bleibt (time_left); fehlt die Zeit oder die Antwort,
 // entsteht kein Befund, es wird nichts geraten. Alle Abrufe laufen über safe_fetch (nur öffentliche Adressen, begrenzte Größe).
 $xBase = $scheme . '://' . $host . (isset($fp['port']) ? ':' . $fp['port'] : '');
-$xAbs = function (string $h) use ($scheme, $origin, $xBase): string {
-  $h = trim($h);
-  if (preg_match('#^https?://#i', $h)) return $h;
-  if (preg_match('#^//#', $h)) return $scheme . ':' . $h;
-  if ($h === '' || $h[0] === '#' || preg_match('#^(mailto:|tel:|javascript:|data:|whatsapp:|sms:)#i', $h)) return '';
-  return $h[0] === '/' ? $origin . $h : $origin . '/' . ltrim($h, './');
-};
+$xAbs = function (string $h) use ($docBase): string { return resolve_url($h, $docBase); };
 $xSame = function (string $u) use ($bareHost): bool {
   $hh = strtolower((string) parse_url($u, PHP_URL_HOST));
   return $hh !== '' && ($hh === strtolower($bareHost) || substr($hh, -strlen($bareHost) - 1) === '.' . strtolower($bareHost));
@@ -835,25 +879,46 @@ foreach ($q('//script[@src]') as $n) { $u = $xAbs($n->getAttribute('src')); if (
 foreach ($q('//img[@src]') as $n) { $u = $xAbs($n->getAttribute('src')); if ($u !== '' && $xSame($u) && !preg_match('/\.svg(\?|$)/i', $u) && count($res['img']) < 3) $res['img'][$u] = true; }
 $meas = [];
 foreach ($res as $kind => $urls) foreach (array_keys($urls) as $u) {
-  $xr = $xFetch($u, 1500, 4);
+  $xr = $xFetch($u, 4000, 4);
   if (!$xr || empty($xr['ok']) || $xr['status'] >= 400) continue;
   $hh = $xr['headers']; $cc = strtolower($hh['cache-control'] ?? '');
-  $age = preg_match('/max-age=(\d+)/', $cc, $am) ? (int) $am[1] : (isset($hh['expires']) && strtotime($hh['expires']) ? max(0, strtotime($hh['expires']) - time()) : 0);
-  $meas[] = ['kind' => $kind, 'url' => $u, 'size' => isset($hh['content-length']) ? (int) $hh['content-length'] : -1, 'enc' => strtolower($hh['content-encoding'] ?? ''),
-             'cached' => $age >= 604800 || strpos($cc, 'immutable') !== false, 'nostore' => strpos($cc, 'no-store') !== false || strpos($cc, 'no-cache') !== false];
+  $age = preg_match('/max-age=(\d+)/', $cc, $am) ? (int) $am[1] : (isset($hh['expires']) && strtotime($hh['expires']) ? max(0, strtotime($hh['expires']) - time()) : -1);
+  $encF = strtolower($hh['content-encoding'] ?? '');
+  // Übertragungsgröße: bei komprimierter Auslieferung nicht bekannt, sonst Content-Length oder gelesene Bytes (bei Abbruch mindestens so viel)
+  $sizeKnown = $encF === '' ? (isset($hh['content-length']) ? (int) $hh['content-length'] : (int) $xr['bytes']) : -1;
+  $sizeMin = $encF === '' ? ($xr['truncated'] ? max($sizeKnown, 4000) : $sizeKnown) : -1;
+  $meas[] = ['kind' => $kind, 'url' => $u, 'size' => $kind === 'img' ? (isset($hh['content-length']) ? (int) $hh['content-length'] : -1) : $sizeMin, 'enc' => $encF,
+             'age' => $age, 'immutable' => strpos($cc, 'immutable') !== false, 'nostore' => strpos($cc, 'no-store') !== false,
+             'reval' => strpos($cc, 'no-cache') !== false || $age === 0, 'valid' => isset($hh['etag']) || isset($hh['last-modified'])];
 }
-$mText = array_values(array_filter($meas, fn($x) => $x['kind'] !== 'img' && $x['size'] > 3000 && $x['enc'] === ''));
-$mTextAll = array_filter($meas, fn($x) => $x['kind'] !== 'img');
-if ($mTextAll) add('tech', $mText ? 'warn' : 'ok', 'mid', $mText ? 'CSS oder JavaScript werden unkomprimiert übertragen' : 'CSS und JavaScript werden komprimiert übertragen',
-  $mText ? 'Stichprobe: ' . count($mText) . ' von ' . count($mTextAll) . ' Dateien ohne Komprimierung. Das verlängert die Ladezeit, vor allem auf dem Smartphone.' : 'Stichprobe: Dateien kommen komprimiert an.',
-  $mText ? 'Gzip oder Brotli am Server für CSS und JavaScript einschalten.' : '');
+// Komprimierung: nur aus tatsächlichen Content-Encoding-Kopfzeilen; kleine Dateien und unbekannte Größen werden nicht gewertet
+$mTextAll = array_values(array_filter($meas, fn($x) => $x['kind'] !== 'img'));
+$mPlain = array_values(array_filter($mTextAll, fn($x) => $x['enc'] === '' && $x['size'] >= 3000));
+$mComp = array_values(array_filter($mTextAll, fn($x) => $x['enc'] !== ''));
+if ($mPlain) {
+  add('tech', 'warn', 'mid', 'CSS oder JavaScript werden unkomprimiert übertragen', 'Stichprobe: ' . count($mPlain) . ' von ' . count($mTextAll) . ' Dateien kommen ohne Komprimierung an (Content-Encoding fehlt, Größe ab 3 KB). Das verlängert die Ladezeit, vor allem auf dem Smartphone.', 'Gzip oder Brotli am Server für CSS und JavaScript einschalten.');
+} elseif ($mComp) {
+  add('tech', 'ok', 'mid', 'CSS und JavaScript werden komprimiert übertragen', 'Stichprobe: ' . count($mComp) . ' von ' . count($mTextAll) . ' Dateien mit Content-Encoding (' . $mComp[0]['enc'] . '); sehr kleine Dateien bleiben unbewertet.');
+}
+// Browser-Zwischenspeicher: gemessene Cache-Regeln unterscheiden (keine Angabe, Prüfung bei jedem Aufruf, kurz, lang)
 if ($meas) {
-  $nCached = count(array_filter($meas, fn($x) => $x['cached']));
+  $nM = count($meas);
+  $nLong = count(array_filter($meas, fn($x) => $x['immutable'] || $x['age'] >= 604800));
+  $nMid = count(array_filter($meas, fn($x) => !$x['immutable'] && $x['age'] >= 3600 && $x['age'] < 604800));
   $nStore = count(array_filter($meas, fn($x) => $x['nostore']));
-  $okC = $nCached >= ceil(count($meas) / 2);
-  add('tech', $okC ? 'ok' : 'warn', 'mid', $okC ? 'Dateien werden im Browser zwischengespeichert' : 'Dateien werden bei jedem Besuch neu geladen',
-    $okC ? 'Stichprobe: ' . $nCached . ' von ' . count($meas) . ' Dateien mit langer Speicherzeit. Wiederkehrende Besucher laden weniger.' : 'Stichprobe: nur ' . $nCached . ' von ' . count($meas) . ' Dateien haben eine Speicherzeit von mindestens einer Woche' . ($nStore ? ' (' . $nStore . ' mit „no-cache“ oder „no-store“)' : '') . '. Wiederkehrende Besucher laden alles erneut.',
-    $okC ? '' : 'Für Bilder, Stile und Skripte eine lange Cache-Dauer (Cache-Control: max-age) setzen und Dateinamen bei Änderungen versionieren.');
+  $nReval = count(array_filter($meas, fn($x) => !$x['nostore'] && !$x['immutable'] && $x['reval']));
+  $nShort = count(array_filter($meas, fn($x) => !$x['nostore'] && !$x['immutable'] && !$x['reval'] && $x['age'] > 0 && $x['age'] < 3600));
+  $nNone = count(array_filter($meas, fn($x) => !$x['nostore'] && !$x['immutable'] && !$x['reval'] && $x['age'] < 0));
+  if ($nLong + $nMid >= ceil($nM / 2)) {
+    add('tech', 'ok', 'mid', $nLong >= ceil($nM / 2) ? 'Dateien werden lange im Browser zwischengespeichert' : 'Dateien werden im Browser zwischengespeichert (mittlere Dauer)',
+      'Stichprobe von ' . $nM . ' Dateien: ' . $nLong . ' mit mindestens einer Woche, ' . $nMid . ' mit einer Stunde bis unter einer Woche Speicherzeit. Wiederkehrende Besucher laden weniger.', $nLong >= ceil($nM / 2) ? '' : '');
+  } else {
+    $parts = array_filter([$nNone ? $nNone . ' ohne Cache-Angabe' : '', $nReval ? $nReval . ' mit Prüfung bei jedem Aufruf („no-cache“ oder 0 Sekunden)' : '', $nShort ? $nShort . ' mit sehr kurzer Speicherzeit (unter einer Stunde)' : '', $nStore ? $nStore . ' mit „no-store“' : '']);
+    $anyValid = count(array_filter($meas, fn($x) => $x['valid'])) > 0;
+    add('tech', 'warn', 'low', 'Dateien haben keine oder nur eine sehr kurze Browser-Speicherzeit',
+      'Stichprobe von ' . $nM . ' Dateien: ' . implode(', ', $parts) . '. ' . ($anyValid ? 'Wo ETag oder Änderungsdatum vorhanden sind, kann der Browser beim Server nachfragen; das spart Datenmenge, aber nicht die Anfrage.' : 'Wiederkehrende Besucher laden diese Dateien wahrscheinlich erneut.'),
+      'Für Bilder, Stile und Skripte eine längere Speicherzeit (Cache-Control: max-age, zum Beispiel mehrere Tage) setzen und Dateinamen bei Änderungen versionieren.');
+  }
 }
 $bigImg = array_values(array_filter($meas, fn($x) => $x['kind'] === 'img' && $x['size'] > 300000));
 $imgM = array_filter($meas, fn($x) => $x['kind'] === 'img' && $x['size'] >= 0);
@@ -1024,7 +1089,9 @@ foreach ($cand as $c) {
 $token = bin2hex(random_bytes(16));
 $report = ['host' => $host, 'url' => $finalUrl, 'score' => $score, 'grade' => $grade, 'cap' => $capReason, 'counts' => $counts, 'checks' => count($all) - $counts['info'],
            'categories' => $cats, 'top' => $top, 'sample' => $samplePublic, 'ki' => $ki, 'date' => date('d.m.Y'), 'created' => time()];
+// Aufräumen: Ergebnisse nach zwei Stunden, Zähldateien der Ratenbegrenzung (gehashte IP) nach Ablauf ihres Zeitfensters löschen
 foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); }
+foreach ((array) glob(sys_get_temp_dir() . '/mx-{check,psi}-*.json', GLOB_BRACE) as $old) { if (@filemtime($old) < time() - RATE_WINDOW - 60) @unlink($old); }
 @file_put_contents(sys_get_temp_dir() . '/mx-report-' . $token . '.json', json_encode($report, JSON_UNESCAPED_UNICODE));
 // Öffentliche Kurzfassung: Zähler je Bereich, was bereits in Ordnung ist und die drei wichtigsten offenen Punkte ('top'); alle weiteren Befunde bleiben im internen Bericht
 $pubCats = array_map(function ($c) {

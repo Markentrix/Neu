@@ -147,6 +147,10 @@ for _u in sorted(set(re.findall(r'https://markentrix\.de(/[^\s)]*)', _llms))):
 if re.search(r'mittelst(ae|ä)ndisch', _llms, re.I): err('llms.txt: Zielgruppe nennt noch „mittelständische“ Unternehmen')
 if re.search(r'erstellt keine Logos', _llms): err('llms.txt: widerspricht dem Angebot, Markentrix entwickelt Logos und Corporate Identity auf Anfrage')
 
+# 4f Social-Stufen: Karten auf der Leistungsseite (ohne Preis) müssen den Inhalten der Preisseite entsprechen
+_sf = open(os.path.join(ROOT, 'src/partials/social-stufen.html'), encoding='utf-8').read(); _sk = open(os.path.join(ROOT, 'src/partials/social-stufen-kurz.html'), encoding='utf-8').read()
+if re.sub(r'<p class="tier-price">.*?</p>', '', _sf, flags=re.S).strip() != _sk.strip(): err('Social-Stufen: social-stufen-kurz.html weicht von social-stufen.html ab (Leistungen unterschiedlich dargestellt)')
+
 # 5 Ausgabe -----------------------------------------------------------------------------------------------------------
 for n in sorted(set(notes)): print('HINWEIS', n)
 for e in errors: print('FEHLER ', e)

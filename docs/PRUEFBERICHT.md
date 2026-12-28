@@ -1352,3 +1352,11 @@ Neue Reihenfolge: Kopfbereich (Belegzeile mit Porträt), Nikolaus-Special (bis 6
 - **NICHT geprüft:** rechtliche Richtigkeit (Rechtsgrundlage Einwilligung durch Klick, Drittland-Angabe, Rolle von Google); Verhalten und Vertragsbedingungen bei Google.
 - **OFFEN:** rechtliche Prüfung vor dem Setzen von `MX_PSI_KEY`; Firmenangabe zu Google bewusst weggelassen, weil nicht belegt.
 - **Zurückrollen:** `git revert` des Commits dieses Nachtrags.
+
+## Nachtrag 28.12.2026: Prüfung V4 umgesetzt
+Vollständige Tabelle (Befund, Status BEHOBEN / BEREITS ERLEDIGT / OFFEN, Begründung, Test): `docs/PRUEFUNG-V4-UMSETZUNG-2026-12-28.md`.
+- **Geändert:** `api/check.php` (Formulare einzeln gewertet, Cache- und Komprimierungsbefunde nur mit Beleg, relative Adressen und `<base>` korrekt aufgelöst, Aufräumen abgelaufener Dateien), `api/messung.php` (Fehlerursachen intern getrennt, absolute Ablaufzeit), `api/anfrage.php` (absolute Ablaufzeit), `assets/site.js` (neutrale Fehlertexte der Messung, Zeitangabe), Startseite (Einleitung gekürzt), `social-stufen-kurz.html` (gleicher Inhalt wie Preisseite, ohne Preis), `content-und-blog.html` (Preiszeile), Zeitangabe „in der Regel unter 30 Sekunden“ auf sechs Seiten, Datenschutz (Löschung genauer beschrieben), `tools/qa.py` (Prüfung 4f), neuer Test `tools/tests/website-check-backend.py` (echtes PHP, 17 Prüfungen), Browsertest `website-check.mjs` (Fehlertexte der Messung).
+- **Geprüft:** siehe Tabelle; zusätzlich Gate, Suchbegriff-Prüfung, axe 91 Seiten, Formulare, Masterclass-Tests, Tracking.
+- **NICHT geprüft:** Portal-Kalender (Quellcode nicht verfügbar), echte Fremdseiten mit HTTPS, Mailversand, echte Google-Antwort, Cron-Löschjob auf dem Server.
+- **OFFEN:** Portal-Regeln, Social-Präzisierungen (Zählweise, YouTube, Community-Management), Cron-Job, echte Portal-Demo und Belege, PageSpeed-Schlüssel nach rechtlicher Prüfung.
+- **Zurückrollen:** `git revert` der Commits dieses Nachtrags.

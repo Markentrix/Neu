@@ -49,8 +49,10 @@ $data = json_decode((string) file_get_contents('php://input'), true);
 $token = is_array($data) ? (string) ($data['token'] ?? '') : '';
 if (!preg_match('/^[a-f0-9]{32}$/', $token)) out(422, ['ok' => false, 'error' => 'token']);
 $file = sys_get_temp_dir() . '/mx-report-' . $token . '.json';
-$report = is_file($file) && @filemtime($file) > time() - 7200 ? json_decode((string) file_get_contents($file), true) : null;
-if (!is_array($report) || empty($report['url'])) out(410, ['ok' => false, 'error' => 'expired']);
+foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); } // abgelaufene Ergebnisse löschen
+foreach ((array) glob(sys_get_temp_dir() . '/mx-psi-*.json') as $old) { if ($old !== sys_get_temp_dir() . '/mx-psi-global.json' && @filemtime($old) < time() - PSI_RATE_WINDOW - 60) @unlink($old); }
+$report = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+if (!is_array($report) || empty($report['url']) || (int) ($report['created'] ?? 0) < time() - 7200) { if (is_file($file)) @unlink($file); out(410, ['ok' => false, 'error' => 'expired']); }
 if (!empty($report['messung'])) out(200, ['ok' => true] + $report['messung']); // schon gemessen: kein zweiter Abruf
 
 // Ratenbegrenzung je IP und insgesamt je Stunde
@@ -84,7 +86,15 @@ $errno = curl_errno($ch);
 curl_close($ch);
 if ($errno === 28) out(200, ['ok' => false, 'error' => 'timeout']);
 $j = is_string($raw) ? json_decode($raw, true) : null;
-if ($code !== 200 || !is_array($j) || empty($j['lighthouseResult'])) out(200, ['ok' => false, 'error' => 'failed']);
+// Ursache nur intern unterscheiden (Protokoll ohne Schlüssel und ohne Adresse); nach außen nur: Seite nicht messbar oder Dienst ohne Ergebnis
+$perr = (string) ($j['error']['message'] ?? '');
+$prun = (string) ($j['lighthouseResult']['runtimeError']['code'] ?? '');
+$isTarget = (bool) preg_match('/FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|DNS_FAILURE|NO_FCP|PAGE_HUNG|NOT_HTML|Lighthouse returned error/i', $perr . ' ' . $prun);
+$reason = $isTarget ? 'target' : ($code === 429 ? 'quota' : (in_array($code, [401, 403], true) ? 'config' : ($code >= 500 ? 'provider' : ($errno !== 0 ? 'network' : 'unknown'))));
+if ($code !== 200 || !is_array($j) || empty($j['lighthouseResult']) || ($prun !== '' && empty($j['lighthouseResult']['categories']))) {
+  error_log('messung.php: Messdienst ohne Ergebnis, Ursache=' . $reason . ', HTTP=' . $code . ($prun !== '' ? ', Lighthouse=' . $prun : ''));
+  out(200, ['ok' => false, 'error' => $reason === 'target' ? 'target' : 'provider']);
+}
 
 $lh = $j['lighthouseResult'];
 $cats = [];
@@ -119,4 +129,5 @@ if (!$cats && !$metrics) out(200, ['ok' => false, 'error' => 'failed']);
 $result = ['cats' => $cats, 'metrics' => $metrics, 'field' => $field, 'strategy' => 'mobile', 'at' => date('d.m.Y H:i')];
 $report['messung'] = $result;
 @file_put_contents($file, json_encode($report, JSON_UNESCAPED_UNICODE));
+@touch($file, (int) $report['created']); // Ablaufzeit bleibt die des Checks, die Messung verlängert sie nicht
 out(200, ['ok' => true] + $result);

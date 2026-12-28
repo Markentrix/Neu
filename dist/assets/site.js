@@ -248,7 +248,7 @@
       return box;
     }
     /* Optionale Ladezeit-Messung (Lighthouse über Google PageSpeed Insights): nur nach Klick, nur wenn der Server freigeschaltet ist */
-    var PSI_ERR = { rate: 'Sie haben die Messung in kurzer Zeit mehrfach gestartet. Bitte versuchen Sie es in ein paar Minuten erneut.', busy: 'Die Messung ist gerade ausgelastet. Bitte versuchen Sie es später erneut.', expired: 'Das Ergebnis ist abgelaufen. Bitte starten Sie den Check erneut.', timeout: 'Die Messung hat zu lange gedauert. Bitte versuchen Sie es später erneut.', off: 'Die Messung ist derzeit nicht verfügbar.' };
+    var PSI_ERR = { rate: 'Sie haben die Messung in kurzer Zeit mehrfach gestartet. Bitte versuchen Sie es in ein paar Minuten erneut.', busy: 'Die Messung ist gerade ausgelastet. Bitte versuchen Sie es später erneut.', expired: 'Das Ergebnis ist abgelaufen. Bitte starten Sie den Check erneut.', timeout: 'Die Messung hat zu lange gedauert. Bitte versuchen Sie es später erneut.', off: 'Die Messung ist derzeit nicht verfügbar.', provider: 'Der Messdienst konnte derzeit kein Ergebnis liefern. Bitte versuchen Sie es später erneut.', target: 'Der Messdienst konnte die Seite nicht laden oder messen. Das kann an der Seite oder an einem Schutz gegen Testbrowser liegen.' };
     var FIELD = { FAST: 'gut', AVERAGE: 'verbesserungsbedürftig', SLOW: 'schlecht' };
     function renderPsiResult(box, m) {
       box.textContent = '';
@@ -290,7 +290,7 @@
           .then(function (j) {
             clearTimeout(to);
             if (j && j.ok) { status.textContent = ''; b.hidden = true; renderPsiResult(box, j); track('website_check_psi_done', {}); return; }
-            status.className = 'chk-msg is-error'; status.textContent = PSI_ERR[j && j.error] || 'Die Messung war nicht möglich. Die Seite blockiert Testbrowser oder ist nicht schnell genug erreichbar. Bitte versuchen Sie es später erneut.';
+            status.className = 'chk-msg is-error'; status.textContent = PSI_ERR[j && j.error] || PSI_ERR.provider;
             busy = false; b.disabled = false; track('website_check_psi_error', { reason: (j && j.error) || 'unknown' });
           })
           .catch(function () { clearTimeout(to); status.className = 'chk-msg is-error'; status.textContent = PSI_ERR.timeout; busy = false; b.disabled = false; track('website_check_psi_error', { reason: 'network' }); });
@@ -413,7 +413,7 @@
       out.hidden = true; upg.hidden = true; if (gate) gate.hidden = true; found.hidden = true; last = null;
       var STEPS = ['Website wird gelesen …', 'Branche wird erkannt …', 'Möglichkeiten werden eingeordnet …', 'Ergebnis wird zusammengestellt …'], si = 0, stepsEl = $('.chk-steps', form), stepTimer = null;
       if (!stepsEl) { stepsEl = el('ol', 'chk-steps'); stepsEl.setAttribute('aria-hidden', 'true'); STEPS.forEach(function (s) { stepsEl.appendChild(el('li', null, s)); }); msg.parentNode.insertBefore(stepsEl, msg.nextSibling); }
-      function showStep() { [].forEach.call(stepsEl.children, function (li, i) { li.className = i < si ? 'is-done' : (i === si ? 'is-now' : ''); }); msg.textContent = STEPS[si] + ' Das dauert bis zu 20 Sekunden.'; }
+      function showStep() { [].forEach.call(stepsEl.children, function (li, i) { li.className = i < si ? 'is-done' : (i === si ? 'is-now' : ''); }); msg.textContent = STEPS[si] + ' Das dauert in der Regel unter 30 Sekunden.'; }
       stepsEl.hidden = false; showStep(); stepTimer = setInterval(function () { if (si < STEPS.length - 1) { si++; showStep(); } }, 3500);
       var ctrl = ('AbortController' in w) ? new AbortController() : null, timer = ctrl && setTimeout(function () { ctrl.abort(); }, 45000);
       fetch('/api/check.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: v }), signal: ctrl ? ctrl.signal : undefined })

@@ -114,7 +114,8 @@ async function run(p){ await p.fill('form[data-check] [name=url]','www.beispiel.
     await p.addInitScript(()=>{ try{localStorage.setItem('mx-consent',JSON.stringify({v:2,analytics:false,ts:Date.now()}))}catch(e){} });
     await p.route('**/api/check.php', r => r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...CHECK, messung: enabled})}));
     await p.route('**/api/messung.php', async r => { calls.push(JSON.parse(r.request().postData()||'{}'));
-      if (mode==='fail') return r.fulfill({status:200,contentType:'application/json',body:'{"ok":false,"error":"failed"}'});
+      if (mode==='fail') return r.fulfill({status:200,contentType:'application/json',body:'{"ok":false,"error":"provider"}'});
+      if (mode==='target') return r.fulfill({status:200,contentType:'application/json',body:'{"ok":false,"error":"target"}'});
       return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,at:'28.12.2026 10:00',cats:[{key:'performance',title:'Geschwindigkeit',score:62}],metrics:[{id:'lcp',title:'Größter sichtbarer Inhalt (LCP)',value:'<b>4,6 s</b>',status:'bad',hint:'Hinweis.'}],field:[{title:'LCP',category:'SLOW'}]})}); });
     await p.goto(BASE+'/website-check.html',{waitUntil:'networkidle'}); await run(p); await p.click('dialog [data-chk-choose=uebersicht]');
     const btn = p.locator('[data-check-result] .chk-psi button');
@@ -123,8 +124,11 @@ async function run(p){ await p.fill('form[data-check] [name=url]','www.beispiel.
     ok((await p.locator('[data-check-result] .chk-psi').textContent()).includes('Google PageSpeed Insights') && calls.length===0, 'Messung: Hinweis auf Google sichtbar, vor dem Klick kein Abruf');
     mode='fail'; await btn.click(); await p.waitForTimeout(500);
     ok(calls.length===1 && calls[0].token==='a'.repeat(32) && await btn.isEnabled() && (await p.locator('.chk-psi .chk-msg').textContent()).length>10, 'Messung: Fehler zeigt Meldung, Schaltfläche wieder bedienbar, nur Token gesendet');
+    { const t = await p.locator('.chk-psi .chk-msg').textContent(); ok(!/blockiert|nicht schnell genug/.test(t) && /Messdienst/.test(t), 'Messung: Anbieterfehler wird neutral beschrieben (kein Vorwurf an die Seite)'); }
+    mode='target'; await btn.click(); await p.waitForTimeout(500);
+    { const t = await p.locator('.chk-psi .chk-msg').textContent(); ok(/laden oder messen/.test(t) && /kann an der Seite oder/.test(t), 'Messung: nicht ladbare Seite wird vorsichtig beschrieben'); }
     mode='ok'; await btn.click(); await p.waitForTimeout(500);
-    ok(calls.length===2 && await p.locator('.chk-psi .chk-bar').count()===1 && await p.locator('.chk-psi .chk-list .chk-item').count()===1, 'Messung: Ergebnis mit Wert und Messgröße');
+    ok(calls.length===3 && await p.locator('.chk-psi .chk-bar').count()===1 && await p.locator('.chk-psi .chk-list .chk-item').count()===1, 'Messung: Ergebnis mit Wert und Messgröße');
     ok((await p.locator('.chk-psi').innerHTML()).includes('&lt;b&gt;4,6 s&lt;/b&gt;') && (await p.locator('.chk-psi').textContent()).includes('LCP schlecht'), 'Messung: Markup als Text, Nutzerdaten genannt');
     ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth), 'Messung: Handy 390 px ohne seitliches Scrollen');
     await ctx.close(); } }
