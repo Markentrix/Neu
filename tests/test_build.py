@@ -207,7 +207,7 @@ class TestBuild(unittest.TestCase):
             t = read(p)
             self.assertNotIn("{ab:", t, p)
             self.assertNotIn("{preis:", t, p)
-        self.assertIn("ab 299 €", read(os.path.join(SITE, "leistungen/innenaufbereitung-celle.html")))
+        self.assertIn("ab 59 €", read(os.path.join(SITE, "leistungen/innenaufbereitung-celle.html")))  # Refresh Innenraum, Preisliste 2027
 
     def test_formal_address_everywhere(self):
         """Kund:innen werden gesiezt: keine Du-Ansprache in Seiten, Texten und Skripten."""

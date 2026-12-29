@@ -47,16 +47,19 @@ Nur diese Fakten dürfen in Kommunikation verwendet werden:
 | 5,0 von 5 Sternen bei 22 Google-Rezensionen (Stand Oktober 2026) | "5,0 Sterne bei 22 Google-Rezensionen" (Zahl regelmäßig aktualisieren) |
 | Mo bis Sa 8 bis 17 Uhr, Mi ab 9 Uhr, So geschlossen | "Mo bis Sa 8 bis 17 Uhr, Mi ab 9 Uhr" |
 | Bezahlung bar, Karte, PayPal oder Überweisung | "Bezahlen können Sie bar, mit Karte, per PayPal oder per Überweisung." |
-| Preise sind "ab"-Preise (Einstiegspreise), Mehrkosten bei starker Verschmutzung oder intensiver Tierhaarentfernung möglich | "Ab 299 €. Bei starker Verschmutzung oder vielen Tierhaaren kann es mehr werden. Den verbindlichen Preis nennen wir Ihnen vorab." |
-| Vier Pakete: Refresh (Wäsche und Innen-Basis), Essential (innen und außen gründlich), Signature (plus einstufige Glanzpolitur), Excellence (plus mehrstufige Lackkorrektur). Lackversiegelung ist in keinem Paket enthalten | "Die Lackversiegelung buchen Sie separat zu Signature oder Excellence." |
-| Fahrzeugklassen: Kleinwagen, Kompaktwagen, Limousinen/Kombis/kleinere SUVs, große SUVs und Vans. Sport- und Luxusfahrzeuge sowie Wohnmobile und Wohnwagen auf Anfrage | "Für Ihren Polo: Refresh ab 79 €." |
+| Preise sind "ab"-Preise (Einstiegspreise), Preisliste gültig ab 01.01.2027. Mehrarbeit bei starker Verschmutzung nur nach vorheriger Absprache. Kunden können Fahrzeugmodell und Fotos schicken und bekommen den Preis vor der Buchung bestätigt | "Ab 339 €. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache. Schicken Sie uns gern Modell und Fotos, dann bestätigen wir den Preis vor der Buchung." |
+| Fünf Pakete innen und außen: Refresh (Wäsche und Innen-Basis, ab 95 €), Complete (plus Einstiege, Fußmatten, Kofferraum, Cockpit und wasserabweisender Lackschutz, ab 199 €), Essential (innen und außen gründlich, ab 339 €), Signature (plus einstufige Glanzpolitur, ab 499 €), Excellence (plus mehrstufige Lackkorrektur, ab 719 €). Lackversiegelung ist in keinem Paket enthalten | "Die Lackversiegelung buchen Sie separat zu Signature oder Excellence." |
+| Nur Innenraum (ohne Außenwäsche und Lackarbeiten): Refresh Innenraum ab 59 €, Complete Innenraum ab 119 €, Essential Innenraum ab 219 € (Kleinwagen) | "Nur innen? Refresh Innenraum gibt es ab 59 €." |
+| Extras: Lederversiegelung ab 79 €, Textilimprägnierung ab 59 €, Tierhaarentfernung ab 49 €, Dachhimmelreinigung ab 69 €, Geruchsbehandlung ab 69 €, Lederreparatur auf Anfrage | "Tierhaarentfernung buchen Sie als Extra ab 49 € dazu." |
+| Fahrzeugklassen: Kleinwagen, Kompaktwagen, Limousinen/Kombis/kleinere SUVs, große SUVs und Vans. Sport- und Luxusfahrzeuge sowie Wohnmobile und Wohnwagen: individuelles Angebot | "Für Ihren Polo: Refresh ab 95 €." |
 | Lackkorrektur reduziert korrigierbare Kratzer, Waschspuren und Hologramme. Der mögliche Korrekturgrad hängt vom Lackzustand ab | "Wie weit wir korrigieren können, hängt vom Lackzustand ab. Das prüfen wir vorher." |
-| Keramikversiegelung C² CarCeramic: Pkw ab 550 €, Wohnmobile nach Länge ab 1.950 €. Buchbar ab Paket Signature, bei Neuwagen nach Lackprüfung auch ohne Paket. Felgenkeramik C²Coating WheelCeramic 210/250/350 € pro Satz (4 Felgen) nach Felgengröße (ab 22 Zoll auf Anfrage), Scheibenkeramik C²Coating Glass Ceramic ab 79 €. Standzeiten (bis zu 100.000 km bzw. 15.000 km) nur als Herstellerangabe unter optimalen Voraussetzungen nennen | "Keramikversiegelung für Pkw ab 550 €. Den verbindlichen Preis nennen wir nach der Lackprüfung." |
-| Kleinunternehmer nach § 19 UStG | "Alle Preise sind Endpreise. Gemäß § 19 UStG berechnen wir keine Umsatzsteuer." |
+| Keramikversiegelung C² CarCeramic: Pkw ab 659 € (Kategorie 1 bis 6: 659/775/855/895/1.135/1.420 €), Wohnmobile nach Länge ab 2.325 € (über 10 m auf Anfrage). Buchbar ab Paket Signature, bei Neuwagen nach Lackprüfung auch ohne Paket. Felgenkeramik C²Coating WheelCeramic 250/299/419 € pro Satz (4 Felgen) nach Felgengröße (15–17, 18–19, 20–21 Zoll; ab 22 Zoll auf Anfrage), Scheibenkeramik C²Coating Glass Ceramic ab 95 € (Front 95 €, Front und Heck 139 €, alle Außenscheiben 169 €, inklusive Panoramadach 199 €; Winter-Aktion bis 28.02.2027: alle Außenscheiben 109 €, inklusive Panoramadach 129 €, ohne Streichpreis). Winter-Lackschutz mit Wachs bis 28.02.2027 ab 379 €. Standzeiten (bis zu 100.000 km bzw. 15.000 km) nur als Herstellerangabe unter optimalen Voraussetzungen nennen | "Keramikversiegelung für Pkw ab 659 €. Den verbindlichen Preis nennen wir nach der Lackprüfung." |
+| Ab 01.01.2027 umsatzsteuerpflichtig: alle Preise sind Endpreise inklusive 19 % Umsatzsteuer, auf Rechnungen wird die Umsatzsteuer ausgewiesen. Die USt-IdNr. für das Impressum ist noch offen | "Alle Preise sind Endpreise inklusive 19 % Umsatzsteuer." |
+| Anzahlung für gebuchte Termine: 30 % des vereinbarten Gesamtpreises, wird mit dem Endpreis verrechnet | "Die Anzahlung beträgt 30 % des vereinbarten Gesamtpreises." |
 | Standort Lachtehäuser Straße 1, 29223 Celle | vollständig ausschreiben |
 | E-Mail info@elbdetail.de | genau so schreiben |
 
-**Nicht verwenden, solange nicht bestätigt:** Gründungsjahr, Mitarbeiterzahl, Kundengeschichten, Statistiken, Garantien (auch keine Haltbarkeitsgarantie für Keramik in Jahren), Rabatte, feste Preise für ElbDetail Care oder Firmenkunden, Preise für Lederreparatur (auf Anfrage), Standzeiten ohne den Zusatz "laut Hersteller", Versprechen wie "alle Kratzer weg", Abholservice als kostenlose Zusage oder mit Radius, konkrete Ersparnisse bei Leasingrückgabe, Umsatzsteuer-Hinweise wie "inkl." oder "zzgl." Umsatzsteuer.
+**Nicht verwenden, solange nicht bestätigt:** Gründungsjahr, Mitarbeiterzahl, Kundengeschichten, Statistiken, Garantien (auch keine Haltbarkeitsgarantie für Keramik in Jahren), Rabatte, feste Preise für ElbDetail Care oder Firmenkunden, Preise für Lederreparatur (auf Anfrage), Standzeiten ohne den Zusatz "laut Hersteller", Versprechen wie "alle Kratzer weg", Abholservice als kostenlose Zusage oder mit Radius, konkrete Ersparnisse bei Leasingrückgabe, Preise "zzgl. MwSt." oder "zzgl. Umsatzsteuer" (alle Preise sind Endpreise inklusive 19 % Umsatzsteuer), Hinweise auf Kleinunternehmerregelung oder § 19 UStG (gilt ab 01.01.2027 nicht mehr).
 
 `[PLATZHALTER: Spricht der Betrieb als "wir" oder als "ich"? Dieser Leitfaden nutzt "wir". Bei Ein-Personen-Betrieb ggf. auf "ich" umstellen.]`
 
@@ -73,8 +76,8 @@ Die vier Personas sind Arbeitsannahmen für Texte und Anzeigen. Sie beschreiben 
 | **Wer** | Berufstätige Eltern aus Celle oder dem Landkreis, Kombi oder SUV/Van, oft mit Hund |
 | **Anlass** | Nach dem Urlaub, nach dem Winter, vor dem Familienbesuch, wenn der Geruch stört |
 | **Sorge** | "Das wird teuer und ich weiß vorher nicht, was es kostet." "Bekommen die Hundehaare und den Geruch wirklich raus?" "Ich habe keine Zeit für lange Abstimmung." |
-| **Kaufgrund** | Paket Essential mit intensiver Innenraum- und Kofferraumreinigung, Polster-, Teppich- oder Lederpflege. Geruchsneutralisierung und starke Tierhaarbelastung als Zusatzleistung. Verbindlicher Preis vorab. Anfrage einfach per WhatsApp mit Fotos. |
-| **Passendes Paket** | Essential (ab 299 € / 329 € / 379 € / 449 € für Kleinwagen / Kompaktwagen / Limousine, Kombi, kleinerer SUV / großer SUV, Van) |
+| **Kaufgrund** | Paket Essential (innen und außen) oder Essential Innenraum (nur innen) mit intensiver Reinigung von Sitzen und Teppichen, Leder reinigen und pflegen. Geruchsbehandlung (ab 69 €) und Tierhaarentfernung (ab 49 €) als Extra. Verbindlicher Preis vorab. Anfrage einfach per WhatsApp mit Fotos. |
+| **Passendes Paket** | Essential (ab 339 € / 369 € / 419 € / 499 € für Kleinwagen / Kompaktwagen / Limousine, Kombi, kleinerer SUV / großer SUV, Van), nur innen Essential Innenraum (ab 219 € / 249 € / 279 € / 329 €), bei weniger Aufwand Complete (ab 199 €) oder Complete Innenraum (ab 119 €) |
 | **Ziel-Seite** | `/leistungen/innenaufbereitung-celle.html` |
 
 ### Persona B: Leasingrückgabe oder Verkauf
@@ -97,7 +100,7 @@ Die vier Personas sind Arbeitsannahmen für Texte und Anzeigen. Sie beschreiben 
 | **Anlass** | Vor dem Winter, nach dem Kauf, vor der Saison, Swirls und Hologramme im Lack |
 | **Sorge** | "Waschstraßen-Bürsten machen Kratzer." "Wird mit falscher Chemie oder zu viel Abtrag poliert?" "Hält die Keramikversiegelung, oder wird nur schnell etwas aufgetragen?" |
 | **Kaufgrund** | Lackkorrektur mit Keramikversiegelung von einem offiziellen C²Coating Excellence Partner. Gründliche Lackvorbereitung, Lackschichtdickenmessung vor jeder Politur, Zwei-Eimer-Handwäsche. Lederreparatur mit Colourlock für den Innenraum. |
-| **Passendes Paket** | Keramikversiegelung C² CarCeramic (Pkw ab 550 €, ab Paket Signature, bei Neuwagen nach Lackprüfung auch ohne Paket), Excellence (ab 599 € / 649 € / 749 € / 899 €), Signature für mehr Glanz (ab 449 € / 499 € / 549 € / 649 €), Pflege keramikversiegelter Fahrzeuge, ElbDetail Care, Cabrioverdeckreinigung und -imprägnierung |
+| **Passendes Paket** | Keramikversiegelung C² CarCeramic (Pkw ab 659 €, ab Paket Signature, bei Neuwagen nach Lackprüfung auch ohne Paket), Excellence (ab 719 € / 779 € / 895 € / 1.075 €), Signature für mehr Glanz (ab 499 € / 545 € / 599 € / 695 €), Pflege keramikversiegelter Fahrzeuge, ElbDetail Care, Cabrioverdeckreinigung und -imprägnierung |
 | **Ziel-Seite** | `/leistungen/keramikversiegelung-celle.html`, `/leistungen/lackpolitur-celle.html`, `/leistungen/lederaufbereitung-celle.html` |
 
 ### Persona D: Firmenkunden und Händler
@@ -133,7 +136,7 @@ Vergleiche immer sachlich formulieren. Nie einzelne Mitbewerber nennen oder hera
 | Produkte | Anlagenchemie | Automatenchemie | Gemischt | C²Coating, Koch-Chemie, Colourlock |
 | Preis | Fest, aber nur Wäsche | Nach Münzen und Zeit | Unterschiedlich | Verbindlicher Preis vor dem Termin |
 | Ergebnis | Kein Ansprechpartner | Ihre eigene Arbeit | Unterschiedlich | Gemeinsame Abnahme bei Tageslicht |
-| Rechnung | Beleg | Kein Beleg | Unterschiedlich | Rechnung mit Endpreisen. Kleinunternehmer nach § 19 UStG, daher ohne ausgewiesene Umsatzsteuer |
+| Rechnung | Beleg | Kein Beleg | Unterschiedlich | Rechnung mit Endpreisen inklusive 19 % Umsatzsteuer, Umsatzsteuer ausgewiesen |
 
 **Kurzform für Texte:** "Keine Waschstraße. Kein Zeitdruck. Handarbeit mit Messung, festem Preis und Abnahme bei Tageslicht."
 
@@ -208,7 +211,7 @@ Primär: "Termin per WhatsApp anfragen" (+49 172 7613807). Sekundär: "Online-Te
 | Do | Beispiel Do | Don't | Beispiel Don't |
 |---|---|---|---|
 | Konkret werden | "Vor der Politur messen wir die Lackschichtdicke." | Leere Superlative | "Die beste Aufbereitung aller Zeiten!" |
-| Preis offen nennen | "Essential für Ihren Golf: ab 329 €. Den verbindlichen Preis erhalten Sie vorab." | Preis verstecken | "Preise auf Anfrage, rufen Sie einfach mal an." |
+| Preis offen nennen | "Essential für Ihren Golf: ab 369 €. Den verbindlichen Preis erhalten Sie vorab." | Preis verstecken | "Preise auf Anfrage, rufen Sie einfach mal an." |
 | Ergebnis zeigen | "Hier sehen Sie die Fahrertür vorher und nachher, gleiches Licht." | Übertreiben | "Danach ist Ihr Auto besser als neu!" |
 | Sorge aufnehmen | "Hundehaare im Kofferraum? Kennen wir." | Kunden belehren | "Wer seinen Innenraum so verkommen lässt, …" |
 | Kurz und aktiv | "Schicken Sie uns drei Fotos. Wir melden uns mit einem Preis." | Behördendeutsch | "Bitte übermitteln Sie uns zwecks Angebotserstellung Bildmaterial." |
@@ -225,7 +228,7 @@ Primär: "Termin per WhatsApp anfragen" (+49 172 7613807). Sekundär: "Online-Te
 | Fahrzeugaufbereitung, Aufbereitung | Autowäsche, Waschen (als Hauptbegriff) | Wir sind mehr als Wäsche |
 | Handarbeit, von Hand | maschinell, Express | Kernversprechen |
 | verbindlicher Preis, Preis vorab | Festpreisgarantie, Garantie | Keine Garantien zusagen |
-| ab 79 €, ab 299 €, ab 449 €, ab 599 € | "schon ab", "nur", "billig", "günstig" | Wertig, nicht Discount |
+| ab 95 €, ab 199 €, ab 339 €, ab 499 €, ab 719 € | "schon ab", "nur", "billig", "günstig" | Wertig, nicht Discount |
 | Lackpolitur, "reduziert korrigierbare Kratzer, Waschspuren und Hologramme" | "alle Kratzer weg", "kratzerfrei", "Kratzerentfernung" | Nicht jeder Kratzer ist polierbar. Der Korrekturgrad hängt vom Lackzustand ab |
 | Keramikversiegelung (für das Coating), Lackversiegelung (für die klassische Versiegelung) | Nanoversiegelung, beide Begriffe vermischen | Keramik ist Schwerpunkt und eigene Leistung. Sauber trennen |
 | Lackkorrektur, mehrstufige Lackkorrektur | "Lack wie neu", "makellos" | Fachbegriff des Schwerpunkts, kein Übertreiben |
@@ -236,7 +239,7 @@ Primär: "Termin per WhatsApp anfragen" (+49 172 7613807). Sekundär: "Online-Te
 | nach Absprache | immer, jederzeit, 24/7 | Keine ungeprüften Zusagen |
 | C²Coating, Koch-Chemie, Colourlock (je nach Leistung) | "Premium-Chemie" ohne Marke, Exklusiv-Aussagen zu einer einzelnen Marke | Konkreter Beweis. Wir nutzen mehrere Marken |
 | ElbDetail Care, individuelles Pflegekonzept | Abo, Flatrate, Pauschalpreis | Nur auf Anfrage, keine festen Preise |
-| Endpreise, gemäß § 19 UStG ohne Umsatzsteuer | "inkl. Umsatzsteuer", "zzgl. Umsatzsteuer" | Kleinunternehmerregelung |
+| Endpreise inklusive 19 % Umsatzsteuer, "inkl. 19 % MwSt." | "zzgl. MwSt.", "zzgl. Umsatzsteuer", "Kleinunternehmer", "gemäß § 19 UStG ohne Umsatzsteuer" | Ab 01.01.2027 umsatzsteuerpflichtig, alle Preise sind Endpreise |
 | Celle, Landkreis Celle, Ortsnamen | "Region Hannover" | Einzugsgebiet ist Celle und Landkreis |
 | Sie, Ihnen, Ihr Auto (großgeschrieben) | du, dein Auto; steife Floskeln wie "werter Kunde" | Markenansprache: gehoben, aber nahbar |
 
@@ -411,7 +414,7 @@ Details zu Motiven und Technik: `docs/foto-und-video-shotlist.md`.
 
 - [ ] Nur Fakten aus Abschnitt 1 verwendet?
 - [ ] Preise mit "ab" und passend zur Preisliste (Ab-Preis gilt für Kleinwagen)? Keramik nur als Ab-Preis laut Preisliste? Keine Preise für ElbDetail Care und Firmenkunden?
-- [ ] Steuerhinweis korrekt (Endpreise, § 19 UStG, keine Umsatzsteuer)? AGB-Verweis nur auf `/agb.html`?
+- [ ] Steuerhinweis korrekt (Endpreise inklusive 19 % Umsatzsteuer, kein "zzgl. MwSt.", kein Kleinunternehmer-Hinweis)? AGB-Verweis nur auf `/agb.html`?
 - [ ] Produktmarken richtig (C²Coating, Koch-Chemie, Colourlock), keine Exklusiv-Aussage zu einer einzelnen Marke?
 - [ ] Bewertungszahl aktuell?
 - [ ] Sie-Ansprache (warm, nicht steif), kurze Sätze, keine Gedankenstriche?

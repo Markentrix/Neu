@@ -85,7 +85,7 @@ test("Richtpreis-Rechner rechnet je Fahrzeugklasse", async ({ page }) => {
   await page.goto("/");
   await page.locator('#quoteForm label:has(input[value="suv"])').click();
   await page.locator('#quoteForm label:has(input[value="excellence"])').click();
-  await expect(page.locator("#quoteValue")).toContainText("899");
+  await expect(page.locator("#quoteValue")).toContainText("1.075");
   await expect(page.locator("#quoteBook")).toHaveAttribute("href", /paket=excellence&klasse=suv/);
 });
 
@@ -102,7 +102,7 @@ test("Buchung: Zurück und Absenden erst dann sichtbar, wenn sie gebraucht werde
 test("Terminbuchung komplett bis zur Danke-Seite", async ({ page }, info) => {
   await page.goto("/termin.html?paket=essential&klasse=suv");
   await expect(page.locator('input[name="paket"][value="essential"]')).toBeChecked();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 449 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 499 €");
   await page.locator("[data-wz-next]").click();
   await expect(page.locator('input[name="klasse"][value="suv"]')).toBeChecked();
   await page.fill("#t-vehicle", "VW Tiguan 2020");
@@ -210,9 +210,9 @@ test("Buchung: Anzahlung per PayPal nur, wenn das Portal einen PayPal.me-Namen l
   await expect(page.locator('#page-h ~ .lead [data-pay="on"]')).toBeHidden();
   await portalPaypal(page, "elbdetail");
   await page.goto("/termin.html?paket=essential&klasse=kompakt");
-  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("49,35 € per PayPal");
+  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("110,70 € per PayPal");  // 30 % von 369 €
   await expect(page.locator('#page-h ~ .lead [data-pay="on"]')).toBeVisible();
-  await expect(page.locator("#bookingForm")).toHaveAttribute("data-anzahlung", "49.35");
+  await expect(page.locator("#bookingForm")).toHaveAttribute("data-anzahlung", "110.70");
 });
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAALklEQVR4nO3NMQEAMAgAoLkgZjKiUa3g5wMFiKx+F/7JKhaLxWKxWCwWi8XilQGqaAFKUX5nMwAAAABJRU5ErkJggg==", "base64");
@@ -284,8 +284,8 @@ test("Gutschein: Bestellübersicht vor dem Knopf „Zahlungspflichtig bestellen�
   await expect(sum.locator('[data-os="art"]')).toHaveText("Paketgutschein");
   await expect(sum.locator('[data-os="klasse"]')).toHaveText("Kleinwagen");
   await page.selectOption("#g-paket", "refresh");
-  await expect(sum.locator('[data-os="preis"]')).toContainText("79");
-  await expect(page.locator('#g-paket option[value="refresh"]')).toContainText("Kleinwagen, Wert 79");
+  await expect(sum.locator('[data-os="preis"]')).toContainText("95");
+  await expect(page.locator('#g-paket option[value="refresh"]')).toContainText("Kleinwagen, Wert 95");
   await page.locator('label:has(input[name="zustellung"][value="abholung"])').click();
   await expect(sum.locator('[data-os="zustellung"]')).toContainText("Abholen");
 });
@@ -310,38 +310,42 @@ test("Felgen- und Scheibenkeramik: Karten auf der Startseite, Preise und Herstel
   await page.goto("/");
   const cards = page.locator(".cer-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(1)).toContainText("210");
-  await expect(cards.nth(2)).toContainText("79");
+  await expect(cards.nth(1)).toContainText("250");
+  await expect(cards.nth(2)).toContainText("95");
   await expect(page.locator(".cer-note")).toContainText("Herstellerangaben");
   await page.goto("/leistungen/felgenversiegelung-celle.html");
-  await expect(page.locator("#keramik-preise")).toContainText("350");
+  await expect(page.locator("#keramik-preise")).toContainText("419");
   await expect(page.locator("#keramik-preise")).toContainText("laut Hersteller");
   await page.goto("/preise.html");
-  await expect(page.locator("#felgen-scheiben-preise")).toContainText("114 €");  // Winter-Aktion statt 179 €
+  await expect(page.locator("#felgen-scheiben-preise")).toContainText("129 €");  // Winter-Aktion statt 199 €
 });
 
 test("Buchung: Zustandsangaben erhöhen den Richtpreis (Tierhaare 10 %, sonst 5 %, Ledersitze nicht)", async ({ page }) => {
   await page.goto("/termin.html?paket=essential&klasse=kompakt");
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 329 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 369 €");
   await page.locator("[data-wz-next]").click();
   await page.locator('label.check:has(input[value="leder"])').click();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 329 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 369 €");
   await page.locator('label.check:has(input[value="tierhaare"])').click();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 362 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 406 €");
   await expect(page.locator("#t-surcharge")).toContainText("10 %");
   await page.locator('label.check:has(input[value="flecken"])').click();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 378 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 424 €");
+  await page.fill("#t-vehicle", "VW Golf 2019");
+  await page.locator("[data-wz-next]").click();
+  await page.locator('label.check:has(input[value="Tierhaarentfernung"])').click();  // Extra mit Ab-Preis zählt ohne Zuschlag dazu
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 473 €");
+  await expect(page.locator('[data-sum="extras"]')).toContainText("Tierhaarentfernung ab 49 €");
 });
 
-test("Winterangebot: Preise je Fahrzeugklasse und direkt buchbar", async ({ page }) => {
+test("Winterangebot: Einstiegspreis und direkt buchbar", async ({ page }) => {
   await page.goto("/aktion/winterschutz.html");
-  const t = page.locator(".winter-prices");
-  await expect(t).toContainText("ab 329 €");
-  await expect(t).toContainText("ab 549 €");
-  await expect(t).toContainText("nach Besichtigung");
+  const t = page.locator(".winter-one");
+  await expect(t).toContainText("ab 379 €");
+  await expect(t).toContainText("Individuelles Angebot");
   await page.goto("/termin.html?paket=winter&quelle=winter");
   await expect(page.locator('input[name="paket"][value="winter"]')).toBeChecked();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 329 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 379 €");
 });
 
 test("Winterangebot: Inhalt sichtbar, C² CarCeramic statt Wachs wählbar", async ({ page }) => {
@@ -352,10 +356,10 @@ test("Winterangebot: Inhalt sichtbar, C² CarCeramic statt Wachs wählbar", asyn
   await page.locator('a[href*="schutz=keramik"]').first().click();
   await expect(page.locator('input[name="winterschutz"][value="keramik"]')).toBeChecked();
   await expect(page.locator(".wz-winter")).toBeVisible();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 329 € + Aufpreis C² CarCeramic");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 379 € + Aufpreis C² CarCeramic");
   await expect(page.locator('[data-sum="anzahlung"]')).toHaveText("nach Absprache");
   await page.locator('label.choice-pill:has(input[value="wachs"])').click();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 329 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 379 €");
   await page.locator('label.choice-card:has(input[value="essential"])').click();
   await expect(page.locator(".wz-winter")).toBeHidden();
 });
@@ -364,17 +368,17 @@ test("Winter-Aktion Scheibenkeramik: Aktionspreise, Angebot und Buchung je Umfan
   await page.goto("/leistungen/scheibenversiegelung-celle.html");
   const t = page.locator("#keramik-preise .ceramic-table");
   await expect(t.locator("tr.is-promo")).toHaveCount(2);
-  await expect(t).toContainText("99 €");
-  await expect(t).toContainText("114 €");
+  await expect(t).toContainText("109 €");
+  await expect(t).toContainText("129 €");
   await expect(page.locator(".promo-box")).toContainText("bis 28.02.2027");
   await page.goto("/angebote.html");
-  await expect(page.locator("main")).toContainText("alle Außenscheiben 99 €");
+  await expect(page.locator("main")).toContainText("alle Außenscheiben 109 €");
   await page.goto("/termin.html?paket=scheiben");
   await expect(page.locator(".wz-scheiben")).toBeVisible();
   await expect(page.locator('input[name="scheibenumfang"][value="Alle Außenscheiben"]')).toBeChecked();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("99 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("109 €");
   await page.locator('label.choice-pill:has(input[value="Alle Außenscheiben inklusive Panoramadach"])').click();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("114 €");
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("129 €");
   await expect(page.locator('[data-sum="anzahlung"]')).toHaveText("nach Absprache");  // ohne PayPal.me-Namen klärt René die Anzahlung
 });
 
@@ -396,8 +400,8 @@ test("AGB und Widerruf: im Fuß verlinkt, Belehrung, Muster-Formular und Widerru
 test("Preisseite: C² CarCeramic-Preisliste und optionale Versiegelung", async ({ page }) => {
   await page.goto("/preise.html");
   const cer = page.locator("#keramik-preise");
-  await expect(cer).toContainText("550");
-  await expect(cer).toContainText("1.190");
+  await expect(cer).toContainText("659");
+  await expect(cer).toContainText("1.420");
   await expect(cer).toContainText("bis 7 m");
   await expect(page.locator('[data-plan="signature"] li.opt').first()).toContainText("separat");
   await page.locator('#priceClass label:has(input[value="camper"])').click();
@@ -463,7 +467,7 @@ test("Preisrechner: Sport / Luxus und Wohnmobil zeigen individuelles Angebot sta
   await page.locator('label:has(input[name="qclass"][value="camper"])').click();
   await expect(page.locator("#quoteNote")).toContainText("Wohnmobile");
   await page.locator('label:has(input[name="qclass"][value="suv"])').click();
-  await expect(page.locator("#quoteValue")).toContainText("449");
+  await expect(page.locator("#quoteValue")).toContainText("499");
 });
 
 test("Kein eigenes Cookie-Banner und kein Google-Skript: Baustein des Portals im Fuß, Bewertungs-Baustein auf der Startseite", async ({ page }) => {
@@ -536,13 +540,13 @@ test("EN: Richtpreis-Rechner zeigt Euro englisch", async ({ page }) => {
   await page.goto("/en/");
   await page.locator('#quoteForm label:has(input[value="suv"])').click();
   await page.locator('#quoteForm label:has(input[value="excellence"])').click();
-  await expect(page.locator("#quoteValue")).toContainText("€899");
+  await expect(page.locator("#quoteValue")).toContainText("€1,075");
   await expect(page.locator("#quoteBook")).toHaveAttribute("href", /^termin\.html\?paket=excellence&klasse=suv/);
 });
 
 test("EN: Terminbuchung komplett, Anfrage mit sprache=en und deutschen Werten", async ({ page }, info) => {
   await page.goto("/en/termin.html?paket=essential&klasse=suv");
-  await expect(page.locator('[data-sum="preis"]')).toContainText("€449");
+  await expect(page.locator('[data-sum="preis"]')).toContainText("€499");
   await page.locator("[data-wz-next]").click();
   await page.fill("#t-vehicle", "VW Tiguan 2020");
   await page.locator("[data-wz-next]").click();
@@ -850,7 +854,7 @@ test("Rabattcode: Ablehnung beim Absenden (422 rabattcode) zeigt den Text am Fel
 test("Rabattcode in der Terminanfrage: Rabatt auf den Richtpreis, Anzahlung danach, Code geht mit", async ({ page }, info) => {
   await portalPaypal(page, "elbdetail");
   await page.goto("/termin.html?paket=essential&klasse=kompakt");
-  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("49,35 € per PayPal");
+  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("110,70 € per PayPal");
   await page.locator("[data-wz-next]").click();
   await page.fill("#t-vehicle", "VW Golf 2019");
   await page.locator("[data-wz-next]").click();
@@ -858,9 +862,9 @@ test("Rabattcode in der Terminanfrage: Rabatt auf den Richtpreis, Anzahlung dana
   await page.fill("#t-rabatt", "SOMMER10");
   await page.locator("#t-rabatt").press("Enter");  // Enter prüft den Code und blättert nicht weiter
   await expect(page.locator("#bookingForm [data-rabatt-msg]")).toContainText("Rabatt SOMMER10 eingelöst");
-  await expect(page.locator('[data-sum="rabatt"]')).toHaveText("−32,90 €");
-  await expect(page.locator('[data-sum="nachrabatt"]')).toHaveText("ab 296,10 €");
-  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("44,42 € per PayPal");
+  await expect(page.locator('[data-sum="rabatt"]')).toHaveText("−36,90 €");
+  await expect(page.locator('[data-sum="nachrabatt"]')).toHaveText("ab 332,10 €");
+  await expect(page.locator('[data-sum="anzahlung"]')).toContainText("99,63 € per PayPal");
   await page.fill("#t-date1", nextWorkday(11 + dayShift(info)));  // eigener Tag, damit kein anderer Test dieselbe Zeit bucht
   await page.locator("#t-date1").dispatchEvent("change");
   await expect(page.locator("#t-slots-msg")).toContainText("frei");
@@ -873,8 +877,26 @@ test("Rabattcode in der Terminanfrage: Rabatt auf den Richtpreis, Anzahlung dana
   await page.check("#t-agb");
   if (await page.locator("#t-vorzeitig").isEnabled()) await page.check("#t-vorzeitig");
   await page.locator("[data-wz-submit]").click();
-  await expect(page).toHaveURL(/danke\.html\?typ=termin&ref=T[\w-]+&anz=44\.42/);
-  await expect(page.locator(".thanks-rabatt")).toHaveText("Rabatt SOMMER10: 32,90 € abgezogen.");
+  await expect(page).toHaveURL(/danke\.html\?typ=termin&ref=T[\w-]+&anz=99\.63/);
+  await expect(page.locator(".thanks-rabatt")).toHaveText("Rabatt SOMMER10: 36,90 € abgezogen.");
   const sent = await sentFor(page);
-  expect(sent).toMatchObject({ typ: "termin", rabattcode: "SOMMER10", rabatt: 32.9, zwischensumme: 329, summe: 296.1 });
+  expect(sent).toMatchObject({ typ: "termin", rabattcode: "SOMMER10", rabatt: 36.9, zwischensumme: 369, summe: 332.1 });
+});
+
+test("Preisliste 2027: Nur Innenraum, Extras mit Preis, Complete-Paket und Umsatzsteuer", async ({ page }) => {
+  await page.goto("/preise.html");
+  const inn = page.locator("#innenraum");
+  await expect(inn).toContainText("Refresh Innenraum");
+  await expect(inn).toContainText("ab 59 €");
+  await expect(inn).toContainText("ab 329 €");
+  await expect(inn.locator(".extra-prices")).toContainText("Dachhimmelreinigung");
+  await expect(page.locator('[data-plan="complete"] .amount')).toContainText("199");
+  await expect(page.locator(".site-footer")).toContainText("inklusive 19 % Umsatzsteuer");
+  await expect(page.locator("main")).not.toContainText("§ 19");
+  await page.goto("/termin.html?paket=innen_essential&klasse=suv");
+  await expect(page.locator('input[name="paket"][value="innen_essential"]')).toBeChecked();
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 329 €");
+  await page.goto("/impressum.html");
+  await expect(page.locator("main")).not.toContainText("Kleinunternehmer");
+  await expect(page.locator("main")).not.toContainText("[USt-IdNr");
 });

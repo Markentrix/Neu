@@ -693,6 +693,27 @@ section.dark { background: var(--anthracite); color: var(--on-anthracite); }
 .pkg-details dl > div { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg); }
 .pkg-details dt { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
 .pkg-details dd { margin: 0; font-size: 0.93rem; line-height: 1.55; color: var(--muted); }
+/* Nur Innenraum: Tabelle, drei Paketbeschreibungen, Extras mit Preis */
+.interior-prices { margin-top: 48px; display: grid; gap: 14px; }
+.interior-prices > p { max-width: 72ch; }
+.interior-prices .price-scroll { border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg); }
+.interior-prices .price-table { min-width: 560px; }
+.interior-prices tbody th small { display: block; font-weight: 500; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+.interior-prices .num { text-align: right; white-space: nowrap; color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.inner-pkgs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.inner-pkg { display: grid; gap: 6px; align-content: start; padding: 18px 20px; border-radius: var(--radius-m); background: var(--soft); }
+.inner-pkg h3 { font-family: var(--font-display); font-size: 1.12rem; color: var(--ink); margin: 0; }
+.inner-pkg .inner-for { font-weight: 600; color: var(--ink); font-size: 0.93rem; margin: 0; }
+.inner-pkg p { margin: 0; font-size: 0.93rem; line-height: 1.55; color: var(--muted); }
+.inner-pkg .text-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 650; font-size: 0.92rem; }
+.inner-pkg .text-link svg { width: 16px; height: 16px; flex: none; }
+.interior-prices h3 { margin-top: 10px; }
+.extra-prices { list-style: none; padding: 0; margin: 0; display: grid !important; gap: 6px 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.extra-prices li, .extras .extra-prices li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 16px; border: 0; border-radius: var(--radius-s); background: var(--soft); font-size: 0.95rem; font-weight: 500; color: var(--ink); }
+.extra-prices li strong { white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--blue); }
+.prose .extra-prices li { margin: 0; }
+.choice-group { margin: 10px 0 -2px; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.check .ex-price { margin-left: auto; padding-left: 8px; white-space: nowrap; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
 .ceramic-prices { margin-top: 48px; display: grid; gap: 14px; }
 .ceramic-prices > p { max-width: 72ch; }
 .ceramic-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
@@ -1070,7 +1091,7 @@ a.ref-cell:hover .ref-word, a.ref-cell:hover .ref-cell-go, a.ref-cell:focus-visi
 .prose h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); color: var(--ink); margin-top: 20px; }
 .prose h3 { font-size: 1.25rem; color: var(--ink); margin-top: 8px; }
 .prose ul { padding-left: 20px; display: grid; gap: 6px; }
-.prose a { color: var(--blue); }
+.prose a:not(.btn), .prose a.btn-line { color: var(--blue); }
 .prose .lead { font-size: 1.14rem; color: var(--muted); }
 
 .two-up { display: grid; gap: 40px; align-items: start; }
@@ -1873,3 +1894,16 @@ html.lb-open { overflow: hidden; }
 /* Dokumente (Zertifikat) in Leistungsseiten: vollständig zeigen */
 .fig--doc .fig-img { max-width: 440px; }
 .fig--doc .fig-img img { aspect-ratio: auto; object-fit: contain; background: #fff; border: 1px solid var(--line); }
+.winter-one strong { font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); margin-right: 6px; }
+/* Fünf Pakete: am breiten Bildschirm in einer Reihe, darunter 3 + 2 */
+@media (min-width: 1180px) { .plans { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } .plans .plan-badge { white-space: nowrap; font-size: 0.66rem; letter-spacing: 0.05em; padding-left: 10px; padding-right: 10px; } .plans .plan { padding-left: 20px; padding-right: 20px; } .plans .plan-price .amount { font-size: 2.2rem; } .plans .plan h3 { font-size: 1.45rem; } }
+@media (min-width: 760px) and (max-width: 1179.98px) { .plans { grid-template-columns: repeat(6, minmax(0, 1fr)); } .plans > .plan { grid-column: span 2; } .plans > .plan:nth-child(4) { grid-column: 2 / span 2; } }
+/* Innenraum-Preise auf hellem Grund (Preise-Seite) und in der Textspalte (Leistungsseite) */
+.interior-prices .inner-pkg, .extra-prices li, .extras .extra-prices li { background: var(--bg); }
+.prose .interior-prices .inner-pkg, .prose .extra-prices li { background: var(--soft); }
+.prose .inner-pkgs { grid-template-columns: 1fr; }
+.prose .interior-prices tbody th small { display: none; }
+.prose .extra-prices { padding-left: 0; }
+.prose .extra-prices li::before { content: none; }
+.extra-prices { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+@media (max-width: 420px) { .extra-prices { grid-template-columns: 1fr; } }

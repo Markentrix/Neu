@@ -769,6 +769,7 @@
       var surPct = zs.reduce(function (a, z) { return a + ((sc.overrides || {})[z] != null ? sc.overrides[z] : (sc.percent || 0)); }, 0);
       if (sch) surPct = 0;  // Zustand des Innenraums spielt für die Scheiben keine Rolle
       if (v != null && surPct) v = Math.round(v * (1 + surPct / 100));
+      if (v != null && !sch) v += [].concat(d.extras || []).reduce(function (a, n) { return a + ((ELB.extras || {})[n] || 0); }, 0);  // Extras mit Ab-Preis zählen zum Richtpreis
       var surEl = $("#t-surcharge"); if (surEl) surEl.textContent = surPct ? t("Richtpreis inkl. {p} % Zuschlag für den Zustand.", { p: surPct }) : "";
       var set = function (k, x) { var el = wz.parentNode.querySelector('[data-sum="' + k + '"]'); if (el) el.textContent = x; };
       var shown = function (name) {  // angezeigter Text der Auswahl (die Werte bleiben deutsch, damit René sie versteht)

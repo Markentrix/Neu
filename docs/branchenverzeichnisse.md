@@ -43,7 +43,7 @@ info@elbdetail.de
 
   > Fahrzeugaufbereitung in Celle mit Schwerpunkt Lackkorrektur und Keramikversiegelung. Offizieller C²Coating Excellence Partner. 100 % Handarbeit, Innenraum- und Lederaufbereitung mit Colourlock.
 
-- Steuerhinweis, falls ein Preisfeld danach fragt: Endpreise, Kleinunternehmer nach § 19 UStG, keine Umsatzsteuer. AGB bei Bedarf verlinken: `https://www.elbdetail.de/agb.html`.
+- Steuerhinweis, falls ein Preisfeld danach fragt: ab 01.01.2027 Endpreise inklusive 19 % Umsatzsteuer (nie "zzgl. MwSt."). Preise nur aus der Preisliste ab 01.01.2027 übernehmen (`/preise.html`, fünf Pakete innen und außen ab 95 €, Nur Innenraum ab 59 €). Ein Feld für die USt-IdNr. leer lassen, bis René sie hat (noch offen). AGB bei Bedarf verlinken: `https://www.elbdetail.de/agb.html`.
 - Zahlungsarten: Bar, Überweisung
 - Logo und Titelbild: dieselben Dateien wie im Google-Profil
 

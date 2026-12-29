@@ -11,10 +11,10 @@ def business(site):
     a = s["address"]
     bid = site.url + "/#business"
     offers = []
-    for p in site.pricing["packages"]:
+    for p in site.all_packages():
         offers.append({"@type": "Offer", "name": p["name"], "price": str(site.min_price(p["key"])), "priceCurrency": "EUR",
                        "url": site.url + "/termin.html?paket=" + p["key"],
-                       "description": p["for"] + " Richtpreis ab " + str(site.min_price(p["key"])) + " € (Kleinwagen).",
+                       "description": p["for"].rstrip(".") + ". Richtpreis ab " + str(site.min_price(p["key"])) + " € (Kleinwagen).",
                        "itemOffered": {"@type": "Service", "name": p["name"], "serviceType": "Fahrzeugaufbereitung"}})
     return {
         "@context": "https://schema.org",
@@ -153,6 +153,10 @@ def llms(site, full=False):
     s = site.s
     a = s["address"]
     cls = site.pricing["classes"]
+    small = (s.get("legal") or {}).get("smallBusiness")
+    tax_line = ("- Umsatzsteuer: Kleinunternehmer nach § 19 Abs. 1 UStG, es wird keine Umsatzsteuer berechnet" if small
+                else "- Umsatzsteuer: alle Preise sind Endpreise inklusive 19 % Umsatzsteuer")
+    tax_short = "Endpreise, gemäß § 19 Abs. 1 UStG ohne Umsatzsteuer" if small else "Endpreise inklusive 19 % Umsatzsteuer"
     t = f"""# {s["name"]} – {s["tagline"]} {a["city"]}
 
 > {s["name"]} ist ein inhabergeführter Fachbetrieb für professionelle Fahrzeugaufbereitung (Car Detailing) in {a["city"]}, {a["region"]}. Gegründet und geführt von {(s.get("about") or {}).get("name") or "dem Inhaber"}. Schwerpunkt: Lackaufbereitung und Keramikversiegelung, dazu Innen- und Außenaufbereitung, Lederreparatur und regelmäßige Pflege (ElbDetail Care). Offizieller C²Coating Excellence Partner, Koch-Chemie geschult, Lederpflege mit Colourlock. {s["rating"]["value"]} von 5 Sternen bei {s["rating"]["count"]} Google-Rezensionen (Stand {s["rating"]["asOf"]}).
@@ -174,7 +178,7 @@ def llms(site, full=False):
 - Regelmäßige Pflege: ElbDetail Care, individuell auf Anfrage für Privatkunden, Unternehmen und Flotten: {site.url}/elbdetail-care.html
 - Gewerbekunden: Autohäuser und Händler, Fahrschulen, Pflegedienste, Handwerksbetriebe, Unternehmen mit Dienstwagen, Leasing- und Fuhrparkunternehmen; Konditionen auf Anfrage: {site.url}/firmenkunden.html
 - Gewerbliche Referenzen: {', '.join(r['name'] if isinstance(r, dict) else r for r in site.s.get('references', [])) or 'auf Anfrage'}
-- Umsatzsteuer: Kleinunternehmer nach § 19 Abs. 1 UStG, es wird keine Umsatzsteuer berechnet
+{tax_line}
 - Bezahlung: bar, Karte, PayPal oder Überweisung
 - Gutscheine: {site.url}/gutscheine.html
 - Firmenkunden und Flotten: {site.url}/firmenkunden.html
@@ -186,12 +190,17 @@ def llms(site, full=False):
 """
     for sv in site.services:
         t += f"- {sv['short']}: {sv['teaser']} → {site.url}/leistungen/{sv['slug']}.html\n"
-    t += "- Einzeln buchbar (Preis auf Anfrage): " + ", ".join(site.pricing["extras"]) + "\n\n"
-    t += f"## Pakete und Einstiegspreise (Endpreise, gemäß § 19 Abs. 1 UStG ohne Umsatzsteuer, normaler Pflegezustand, Stand {s['stand']})\n\n"
+    t += "- Einzeln buchbar: " + ", ".join(e["name"] + (f" ab {e['price']} €" if e.get("price") else f" ab {site.min_price(e['addon'])} €" if e.get("addon") else " (auf Anfrage)") for e in site.pricing["extras"]) + "\n\n"
+    t += f"## Pakete und Einstiegspreise ({tax_short}, normaler Pflegezustand, Stand {s['stand']})\n\n"
     t += "| Paket | " + " | ".join(c["name"] for c in cls) + " | Dauer |\n|---|" + "---|" * (len(cls) + 1) + "\n"
     for p in site.pricing["packages"]:
         inc = ", ".join(f["text"] for f in p["features"] if f.get("included"))
-        t += f"| {p['name']} ({inc}) | " + " | ".join(f"ab {p['prices'][c['key']]} €" if c["key"] in p["prices"] else "auf Anfrage" for c in cls) + f" | {p['duration']} |\n"
+        t += f"| {p['name']} ({inc}) | " + " | ".join(f"ab {p['prices'][c['key']]} €" if c["key"] in p["prices"] else "auf Anfrage" for c in cls) + f" | {p.get('duration') or 'nach Absprache'} |\n"
+    inn = site.pricing.get("interior")
+    if inn:
+        t += f"\n## {inn['title']} ({tax_short})\n\n{inn['intro']}\n\n| Paket | " + " | ".join(c["name"] for c in cls) + " |\n|---|" + "---|" * len(cls) + "\n"
+        for p in inn["packages"]:
+            t += f"| {p['name']} ({p['description']}) | " + " | ".join(f"ab {p['prices'][c['key']]} €" if c["key"] in p["prices"] else "auf Anfrage" for c in cls) + " |\n"
     t += "\nLackversiegelung und Keramikversiegelung sind zu Signature und Excellence separat buchbar. " + site.pricing.get("polishNote", "") + "\n"
     cer = site.pricing.get("ceramic")
     eur = lambda v: f"{v:,}".replace(",", ".") + " €" if v is not None else "auf Anfrage"

@@ -62,7 +62,7 @@ def build_agb(site, write):
 
     <h2 id="zahlung">§ 5 Anzahlung und Zahlung</h2>
     <ol class="agb-list">
-      <li>Für gebuchte Termine bitten wir um eine Anzahlung von {dep} % des Richtpreises per PayPal. Den Link mit dem Betrag erhält der Kunde nach dem Absenden der Buchung. Ist für eine Leistung kein fester Richtpreis hinterlegt, nennen wir die Höhe der Anzahlung vorab. Die Anzahlung wird mit dem Endpreis verrechnet. Kommt der Vertrag nicht zustande, erstatten wir sie vollständig.</li>
+      <li>Für gebuchte Termine bitten wir um eine Anzahlung von {dep} % des vereinbarten Gesamtpreises per PayPal. Bei einer Online-Buchung berechnet sich die Anzahlung zunächst aus dem angezeigten Richtpreis; den Link mit dem Betrag erhält der Kunde nach dem Absenden der Buchung. Ist für eine Leistung kein fester Richtpreis hinterlegt, nennen wir die Höhe der Anzahlung vorab. Die Anzahlung wird mit dem Endpreis verrechnet. Kommt der Vertrag nicht zustande, erstatten wir sie vollständig.</li>
       <li>Der Restbetrag ist bei Abholung des Fahrzeugs fällig. Möglich sind: {ESC(pay)}. Gutscheine rechnen wir auf den Endpreis an.</li>
       <li>Uns steht wegen unserer Forderungen aus dem Vertrag ein Pfandrecht an dem Fahrzeug zu (§ 647 BGB), solange es sich in unserem Besitz befindet.</li>
     </ol>

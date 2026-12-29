@@ -46,27 +46,27 @@
       "key": "refresh",
       "name": "Refresh",
       "short": "Wäsche + Innen-Basis",
-      "for": "Für den gepflegten Alltag zwischendurch.",
+      "for": "Für regelmäßig gepflegte Autos.",
       "duration": "ca. 1 Std.",
       "featured": false,
       "prices": {
-        "klein": 79,
-        "kompakt": 99,
-        "mittel": 119,
-        "suv": 149
+        "klein": 95,
+        "kompakt": 109,
+        "mittel": 129,
+        "suv": 159
       },
-      "description": "Außenwäsche von Hand, Felgenreinigung, Innenraum aussaugen, zugängliche Oberflächen abwischen und Scheiben innen und außen reinigen.",
+      "description": "Außenwäsche von Hand, Felgen außen reinigen, Innenraum aussaugen, sichtbare Flächen abwischen und Scheiben innen und außen reinigen.",
       "features": [
         {
           "text": "Außenwäsche von Hand",
           "included": true
         },
         {
-          "text": "Felgenreinigung",
+          "text": "Felgen außen reinigen",
           "included": true
         },
         {
-          "text": "Innenraum aussaugen, Oberflächen abwischen",
+          "text": "Innenraum aussaugen, sichtbare Flächen abwischen",
           "included": true
         },
         {
@@ -74,19 +74,65 @@
           "included": true
         },
         {
-          "text": "Intensive Innenraum- & Kofferraumreinigung",
+          "text": "Einstiege, Fußmatten & Kofferraum",
           "included": false
         },
         {
-          "text": "Polster-, Teppich- bzw. Lederreinigung & -pflege",
+          "text": "Sitze & Teppiche intensiv reinigen",
           "included": false
         },
         {
-          "text": "Glanzpolitur oder Lackkorrektur",
+          "text": "Politur oder Lackkorrektur",
           "included": false
         }
       ],
-      "pitch": "Handwäsche, Felgen, Innenraum saugen, Scheiben innen und außen. Polster, Teppiche und Kofferraum bleiben dabei, wie sie sind."
+      "pitch": "Handwäsche, Felgen, Innenraum saugen, Scheiben innen und außen. Für Autos, die regelmäßig gepflegt werden."
+    },
+    {
+      "key": "complete",
+      "name": "Complete",
+      "short": "+ Einstiege, Fußmatten, Lackschutz",
+      "for": "Für Alltagsautos mit schmutzigen Fußmatten und Einstiegen.",
+      "duration": "",
+      "featured": false,
+      "prices": {
+        "klein": 199,
+        "kompakt": 229,
+        "mittel": 259,
+        "suv": 299
+      },
+      "description": "Alles aus Refresh, dazu Reinigung von Einstiegen und Fußmatten, Kofferraum aussaugen, gründliche Cockpitreinigung und ein wasserabweisender Lackschutz.",
+      "features": [
+        {
+          "text": "Alles aus Refresh",
+          "included": true
+        },
+        {
+          "text": "Einstiege & Fußmatten reinigen",
+          "included": true
+        },
+        {
+          "text": "Kofferraum aussaugen",
+          "included": true
+        },
+        {
+          "text": "Cockpit gründlich reinigen",
+          "included": true
+        },
+        {
+          "text": "Wasserabweisender Lackschutz",
+          "included": true
+        },
+        {
+          "text": "Sitze & Teppiche intensiv reinigen",
+          "included": false
+        },
+        {
+          "text": "Politur oder Lackkorrektur",
+          "included": false
+        }
+      ],
+      "pitch": "Alles aus Refresh, dazu Einstiege, Fußmatten, Kofferraum und ein gründlich gereinigtes Cockpit. Außen schützt ein wasserabweisender Lackschutz."
     },
     {
       "key": "essential",
@@ -96,27 +142,23 @@
       "duration": "ca. 4 Std.",
       "featured": true,
       "prices": {
-        "klein": 299,
-        "kompakt": 329,
-        "mittel": 379,
-        "suv": 449
+        "klein": 339,
+        "kompakt": 369,
+        "mittel": 419,
+        "suv": 499
       },
-      "description": "Gründliche Innen- und Außenaufbereitung. Enthält Refresh sowie intensive Innenraum- und Kofferraumreinigung, Reinigung von Einstiegen, Türverkleidungen und Kunststoffen sowie materialgerechte Polster-, Teppich- beziehungsweise Lederreinigung und Pflege.",
+      "description": "Alles aus Complete, dazu intensive Reinigung von Sitzen und Teppichen: Stoffpolster werden gereinigt, Leder gereinigt und gepflegt. Türverkleidungen und Kofferraum reinigen wir gründlich.",
       "features": [
         {
-          "text": "Alles aus Refresh",
+          "text": "Alles aus Complete",
           "included": true
         },
         {
-          "text": "Intensive Innenraum- & Kofferraumreinigung",
+          "text": "Sitze & Teppiche intensiv reinigen",
           "included": true
         },
         {
-          "text": "Einstiege, Türverkleidungen & Kunststoffe",
-          "included": true
-        },
-        {
-          "text": "Polster-, Teppich- bzw. Lederreinigung & -pflege",
+          "text": "Stoffpolster reinigen oder Leder reinigen & pflegen",
           "included": true
         },
         {
@@ -124,11 +166,15 @@
           "included": true
         },
         {
-          "text": "Glanzpolitur oder Lackkorrektur",
+          "text": "Türverkleidungen & Kofferraum gründlich",
+          "included": true
+        },
+        {
+          "text": "Politur oder Lackkorrektur",
           "included": false
         }
       ],
-      "pitch": "Innen und außen gründlich: Polster, Teppiche, Kofferraum, Einstiege, Türverkleidungen. Alles, was sich im Alltag festsetzt. Leder wird mit Colourlock gereinigt und gepflegt."
+      "pitch": "Alles aus Complete, dazu Sitze und Teppiche intensiv gereinigt, Türverkleidungen und Kofferraum gründlich. Leder wird mit Colourlock gereinigt und gepflegt."
     },
     {
       "key": "signature",
@@ -138,12 +184,12 @@
       "duration": "ca. 6 Std.",
       "featured": false,
       "prices": {
-        "klein": 449,
-        "kompakt": 499,
-        "mittel": 549,
-        "suv": 649
+        "klein": 499,
+        "kompakt": 545,
+        "mittel": 599,
+        "suv": 695
       },
-      "description": "Komplettaufbereitung wie Essential, zusätzlich Lackvorbereitung und einstufige Glanzpolitur zur Verbesserung des Lackbilds und Reduzierung leichter Gebrauchsspuren.",
+      "description": "Innenraum wie bei Essential. Außen bereiten wir den Lack vor und polieren ihn in einem Schritt. Das frischt den Glanz auf und kann leichte Waschspuren mindern.",
       "features": [
         {
           "text": "Alles aus Essential",
@@ -154,11 +200,11 @@
           "included": true
         },
         {
-          "text": "Einstufige Glanzpolitur",
+          "text": "Einstufige Politur",
           "included": true
         },
         {
-          "text": "Reduziert leichte Gebrauchsspuren",
+          "text": "Frischt den Glanz auf, mindert leichte Waschspuren",
           "included": true
         },
         {
@@ -170,7 +216,7 @@
           "optional": true
         }
       ],
-      "pitch": "Alles aus Essential, dazu Lackvorbereitung und einstufige Glanzpolitur. Leichte Gebrauchsspuren werden sichtbar weniger."
+      "pitch": "Innenraum wie bei Essential, dazu Lackvorbereitung und einstufige Politur. Der Glanz kommt zurück, leichte Waschspuren werden weniger."
     },
     {
       "key": "excellence",
@@ -180,27 +226,27 @@
       "duration": "ca. 8–12 Std.",
       "featured": false,
       "prices": {
-        "klein": 599,
-        "kompakt": 649,
-        "mittel": 749,
-        "suv": 899
+        "klein": 719,
+        "kompakt": 779,
+        "mittel": 895,
+        "suv": 1075
       },
-      "description": "Komplettaufbereitung wie Essential, zusätzlich mehrstufige Lackkorrektur zur Reduzierung korrigierbarer Kratzer, Waschspuren und Hologramme sowie Vorbereitung für eine anschließende Versiegelung.",
+      "description": "Innenraum wie bei Essential. Wir prüfen den Lack, messen die Schichtdicke und polieren in mehreren Stufen. So reduzieren wir korrigierbare Kratzer und Hologramme.",
       "features": [
         {
           "text": "Alles aus Essential",
           "included": true
         },
         {
-          "text": "Mehrstufige Lackkorrektur",
+          "text": "Lackprüfung mit Schichtdickenmessung",
           "included": true
         },
         {
-          "text": "Reduziert korrigierbare Kratzer, Waschspuren & Hologramme",
+          "text": "Mehrstufige Politur",
           "included": true
         },
         {
-          "text": "Vorbereitung für eine Versiegelung",
+          "text": "Reduziert korrigierbare Kratzer & Hologramme",
           "included": true
         },
         {
@@ -212,39 +258,90 @@
           "optional": true
         }
       ],
-      "pitch": "Alles aus Essential, dazu mehrstufige Lackkorrektur: Waschspuren, Hologramme und korrigierbare Kratzer werden Schritt für Schritt herauspoliert. Danach ist der Lack bereit für eine Versiegelung."
+      "pitch": "Innenraum wie bei Essential, dazu Lackprüfung mit Schichtdickenmessung und mehrstufige Politur: Korrigierbare Kratzer und Hologramme werden Schritt für Schritt reduziert."
     }
   ],
   "extras": [
-    "Lackversiegelung (zu Signature oder Excellence)",
-    "Felgenkeramik (C² WheelCeramic)",
-    "Scheibenkeramik (C² Glass Ceramic)",
-    "Lederreparatur mit Colourlock",
-    "Geruchsneutralisierung",
-    "Dampfreinigung",
-    "Motorraumreinigung",
-    "Cabrioverdeck reinigen & imprägnieren",
-    "Felgen-Intensivreinigung",
-    "Starke Tierhaarbelastung, hartnäckige Flecken"
+    {
+      "name": "Lederversiegelung",
+      "price": 79,
+      "interior": true
+    },
+    {
+      "name": "Textilimprägnierung",
+      "price": 59,
+      "interior": true
+    },
+    {
+      "name": "Tierhaarentfernung",
+      "price": 49,
+      "interior": true
+    },
+    {
+      "name": "Dachhimmelreinigung",
+      "price": 69,
+      "interior": true
+    },
+    {
+      "name": "Geruchsbehandlung",
+      "price": 69,
+      "interior": true
+    },
+    {
+      "name": "Lederreparatur mit Colourlock",
+      "price": null,
+      "interior": true
+    },
+    {
+      "name": "Lackversiegelung (zu Signature oder Excellence)",
+      "price": null
+    },
+    {
+      "name": "Felgenkeramik (C² WheelCeramic)",
+      "addon": "felgen"
+    },
+    {
+      "name": "Scheibenkeramik (C² Glass Ceramic)",
+      "addon": "scheiben"
+    },
+    {
+      "name": "Dampfreinigung",
+      "price": null
+    },
+    {
+      "name": "Motorraumreinigung",
+      "price": null
+    },
+    {
+      "name": "Cabrioverdeck reinigen & imprägnieren",
+      "price": null
+    },
+    {
+      "name": "Felgen-Intensivreinigung",
+      "price": null
+    }
   ],
   "compare": [
     {
       "label": "Außenwäsche von Hand",
       "refresh": true,
+      "complete": true,
       "essential": true,
       "signature": true,
       "excellence": true
     },
     {
-      "label": "Felgenreinigung",
+      "label": "Felgen außen reinigen",
       "refresh": true,
+      "complete": true,
       "essential": true,
       "signature": true,
       "excellence": true
     },
     {
-      "label": "Innenraum aussaugen, Oberflächen abwischen",
+      "label": "Innenraum aussaugen, sichtbare Flächen abwischen",
       "refresh": true,
+      "complete": true,
       "essential": true,
       "signature": true,
       "excellence": true
@@ -252,27 +349,63 @@
     {
       "label": "Scheiben innen & außen",
       "refresh": true,
+      "complete": true,
       "essential": true,
       "signature": true,
       "excellence": true
     },
     {
-      "label": "Intensive Innenraum- & Kofferraumreinigung",
+      "label": "Einstiege & Fußmatten reinigen",
       "refresh": false,
+      "complete": true,
       "essential": true,
       "signature": true,
       "excellence": true
     },
     {
-      "label": "Einstiege, Türverkleidungen & Kunststoffe",
+      "label": "Kofferraum aussaugen",
       "refresh": false,
+      "complete": true,
       "essential": true,
       "signature": true,
       "excellence": true
     },
     {
-      "label": "Polster-, Teppich- bzw. Lederreinigung & -pflege",
+      "label": "Cockpit gründlich reinigen",
       "refresh": false,
+      "complete": true,
+      "essential": true,
+      "signature": true,
+      "excellence": true
+    },
+    {
+      "label": "Wasserabweisender Lackschutz",
+      "refresh": false,
+      "complete": true,
+      "essential": true,
+      "signature": true,
+      "excellence": true
+    },
+    {
+      "label": "Sitze & Teppiche intensiv reinigen",
+      "refresh": false,
+      "complete": false,
+      "essential": true,
+      "signature": true,
+      "excellence": true
+    },
+    {
+      "label": "Stoffpolster reinigen oder Leder reinigen & pflegen",
+      "refresh": false,
+      "complete": false,
+      "essential": true,
+      "signature": true,
+      "excellence": true
+    },
+    {
+      "label": "Türverkleidungen & Kofferraum gründlich",
+      "refresh": false,
+      "complete": false,
       "essential": true,
       "signature": true,
       "excellence": true
@@ -280,20 +413,31 @@
     {
       "label": "Lackvorbereitung",
       "refresh": false,
+      "complete": false,
       "essential": false,
       "signature": true,
       "excellence": true
     },
     {
-      "label": "Einstufige Glanzpolitur",
+      "label": "Einstufige Politur",
       "refresh": false,
+      "complete": false,
       "essential": false,
       "signature": true,
       "excellence": false
     },
     {
-      "label": "Mehrstufige Lackkorrektur",
+      "label": "Lackprüfung mit Schichtdickenmessung",
       "refresh": false,
+      "complete": false,
+      "essential": false,
+      "signature": false,
+      "excellence": true
+    },
+    {
+      "label": "Mehrstufige Politur",
+      "refresh": false,
+      "complete": false,
       "essential": false,
       "signature": false,
       "excellence": true
@@ -301,6 +445,7 @@
     {
       "label": "Lackversiegelung",
       "refresh": false,
+      "complete": false,
       "essential": false,
       "signature": "optional",
       "excellence": "optional"
@@ -308,12 +453,13 @@
     {
       "label": "C²Coating Keramikversiegelung",
       "refresh": false,
+      "complete": false,
       "essential": false,
       "signature": "optional",
       "excellence": "optional"
     }
   ],
-  "note": "Alle Preise sind Ab-Preise. Der endgültige Preis richtet sich nach Fahrzeuggröße, Verschmutzungsgrad, Lackzustand und gewünschtem Leistungsumfang. Starke Tierhaarbelastung, hartnäckige Flecken, besondere Geruchsbelastungen oder aufwendige Lackdefekte können Mehrarbeit erfordern. Sie erhalten vor Arbeitsbeginn ein verbindliches Angebot. Zusatzarbeiten erfolgen ausschließlich nach Rücksprache. Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.",
+  "note": "Alle Preise sind Einstiegspreise und Endpreise inklusive 19 % Umsatzsteuer, gültig ab 01.01.2027. Der endgültige Preis richtet sich nach Fahrzeugmodell, Verschmutzungsgrad, Lackzustand und gewünschtem Leistungsumfang. Schicken Sie uns gern Fahrzeugmodell und Fotos vom aktuellen Zustand, wir bestätigen den Preis vor der Buchung. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache. Für Sport- und Luxusfahrzeuge sowie Wohnmobile und Wohnwagen erstellen wir ein individuelles Angebot.",
   "polishNote": "Der mögliche Korrekturgrad hängt vom Lackzustand ab. Tiefe Kratzer, die bis in die Grundierung reichen, lassen sich durch Polieren nicht entfernen.",
   "standNote": "Die Zeiten sind reine Arbeitszeiten. Bei Versiegelung und Keramik für Lack und Felgen bleibt Ihr Auto 3 Tage bei uns, damit die Beschichtung in Ruhe aushärten kann. Die Scheibenkeramik dauert nur etwa 1 Stunde. Bei allen anderen Leistungen ist es optimal, wenn Ihr Auto einen Tag bei uns bleiben kann. Abgabe und Abholung stimmen wir vorab mit Ihnen ab.",
   "ceramic": {
@@ -323,51 +469,51 @@
       {
         "name": "Kategorie 1",
         "examples": "Polo, Golf, A-Klasse, A3",
-        "price": 550
+        "price": 659
       },
       {
         "name": "Kategorie 2",
         "examples": "Passat, A4, C-Klasse, BMW 3er",
-        "price": 650
+        "price": 775
       },
       {
         "name": "Kategorie 3",
         "examples": "BMW 5er, A6, S-Klasse, Q5, Tiguan",
-        "price": 715
+        "price": 855
       },
       {
         "name": "Kategorie 4",
         "examples": "X5, X6, Q7, Range Rover Sport",
-        "price": 750
+        "price": 895
       },
       {
         "name": "Kategorie 5",
         "examples": "VW T5, Vito, Viano",
-        "price": 950
+        "price": 1135
       },
       {
         "name": "Kategorie 6",
         "examples": "Sportwagen wie Porsche, R8 oder Ferrari",
-        "price": 1190
+        "price": 1420
       }
     ],
     "carNote": "Hier gilt die eigene Fahrzeugeinteilung von C²Coating. Die genaue Zuordnung erfolgt anhand des Modells.",
     "camper": [
       {
         "name": "bis 7 m",
-        "price": 1950
+        "price": 2325
       },
       {
         "name": "über 7 bis 8 m",
-        "price": 2180
+        "price": 2595
       },
       {
         "name": "über 8 bis 9 m",
-        "price": 2330
+        "price": 2775
       },
       {
         "name": "über 9 bis 10 m",
-        "price": 2530
+        "price": 3015
       },
       {
         "name": "über 10 m",
@@ -393,15 +539,15 @@
       "items": [
         {
           "name": "15–17 Zoll",
-          "price": 210
-        },
-        {
-          "name": "18–19 Zoll",
           "price": 250
         },
         {
+          "name": "18–19 Zoll",
+          "price": 299
+        },
+        {
           "name": "20–21 Zoll",
-          "price": 350
+          "price": 419
         },
         {
           "name": "ab 22 Zoll",
@@ -431,30 +577,31 @@
       "items": [
         {
           "name": "Frontscheibe",
-          "price": 79
+          "price": 95
         },
         {
           "name": "Front- und Heckscheibe",
-          "price": 119
+          "price": 139
         },
         {
           "name": "Alle Außenscheiben",
-          "price": 149
+          "price": 169
         },
         {
           "name": "Alle Außenscheiben inklusive Panoramadach",
-          "price": 179
+          "price": 199
         }
       ],
       "durability": "bis zu 15.000 km",
       "duration": "ca. 1 Std.",
       "promo": {
         "title": "Winter-Aktion",
+        "showRegular": false,
         "validFrom": "2026-10-21",
         "validUntil": "2027-02-28",
         "prices": {
-          "Alle Außenscheiben": 99,
-          "Alle Außenscheiben inklusive Panoramadach": 114
+          "Alle Außenscheiben": 109,
+          "Alle Außenscheiben inklusive Panoramadach": 129
         },
         "text": "Inklusive Reinigung und üblicher Vorbereitung. Auch einzeln buchbar, ohne zusätzliche Aufbereitung."
       },
@@ -470,7 +617,7 @@
   "durabilityNote": "Die Standzeiten sind Angaben des Herstellers C²Coating unter optimalen Voraussetzungen. Die tatsächliche Haltbarkeit hängt von der Beanspruchung, der fachgerechten Verarbeitung und der anschließenden Fahrzeugpflege ab.",
   "winter": {
     "key": "winter",
-    "name": "Winterangebot mit Wachs",
+    "name": "Winter-Lackschutz mit Wachs",
     "short": "Winterschutz mit Wachs",
     "text": "Innen- und Außenwäsche, Glanzpolitur und Wachsversiegelung vor dem ersten Streusalz. Schmutz und Salz haften schlechter, Ihr Lack kommt geschützt durch den Winter.",
     "includes": [
@@ -482,14 +629,13 @@
     "ceramicOption": "Statt Wachs zubuchbar: C² CarCeramic Keramikversiegelung. Dann entfällt das Wachs. Den Aufpreis nennt René Ihnen nach Fahrzeugklasse und Lackzustand vor dem Termin. Mit Keramik bleibt Ihr Auto 3 Tage bei uns.",
     "validUntil": "2027-02-28",
     "prices": {
-      "klein": 329,
+      "klein": 379,
       "kompakt": 379,
-      "mittel": 449,
-      "suv": 549
+      "mittel": 379,
+      "suv": 379
     },
-    "sportFrom": 599,
-    "sportNote": "nach Besichtigung",
-    "camperNote": "Individuelles Angebot nach Größe, Aufbau und Zustand"
+    "camperNote": "Individuelles Angebot nach Größe, Aufbau und Zustand",
+    "priceNote": "Einstiegspreis. Den Festpreis für Ihr Fahrzeug nennen wir vorab nach Modell und Zustand."
   },
   "featuredLabel": "Für die meisten Autos richtig",
   "safety": {
@@ -537,5 +683,48 @@
         "Jede Wäsche mit Bürsten kann neue Kratzer hinterlassen. Je früher korrigiert und versiegelt wird, desto weniger muss später herunterpoliert werden."
       ]
     ]
-  }
+  },
+  "interior": {
+    "title": "Nur Innenraum",
+    "intro": "Ohne Außenwäsche und ohne Lackarbeiten: für alle, bei denen nur innen etwas zu tun ist. Alle Preise sind Einstiegspreise je Fahrzeugklasse.",
+    "packages": [
+      {
+        "key": "innen_refresh",
+        "name": "Refresh Innenraum",
+        "for": "Für Staub, Krümel und lose Verschmutzungen",
+        "prices": {
+          "klein": 59,
+          "kompakt": 69,
+          "mittel": 79,
+          "suv": 99
+        },
+        "description": "Wir saugen Sitze, Fußräume und Fußmatten ab, wischen die frei zugänglichen Flächen im Cockpit ab und reinigen die Scheiben von innen."
+      },
+      {
+        "key": "innen_complete",
+        "name": "Complete Innenraum",
+        "for": "Für verschmutzte Fußmatten, Ablagen und Türverkleidungen",
+        "prices": {
+          "klein": 119,
+          "kompakt": 139,
+          "mittel": 159,
+          "suv": 189
+        },
+        "description": "Alles aus Refresh Innenraum, dazu Reinigung von Fußmatten, Einstiegen und Kofferraum. Wir reinigen Cockpit, Mittelkonsole, Türverkleidungen, Ablagen und Lüftungsschlitze und pflegen anschließend die Kunststoffe. Die Sitze werden abgesaugt."
+      },
+      {
+        "key": "innen_essential",
+        "name": "Essential Innenraum",
+        "for": "Für Flecken im Stoff, verschmutzte Teppiche und speckiges Leder",
+        "prices": {
+          "klein": 219,
+          "kompakt": 249,
+          "mittel": 279,
+          "suv": 329
+        },
+        "description": "Alles aus Complete Innenraum, dazu Tiefenreinigung von Sitzen und Teppichen. Wir behandeln Flecken in Stoff und Alcantara und reinigen und pflegen Lederflächen. Auch Nähte und Sitzschienen reinigen wir gründlich."
+      }
+    ]
+  },
+  "extrasNote": "Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache."
 }

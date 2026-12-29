@@ -1,6 +1,6 @@
 # ElbDetail Anzeigen-Kit: Google Ads und Meta Ads
 
-Startphase lokal Celle. Stand: 16.10.2026 (Fakten von René ergänzt).
+Startphase lokal Celle. Stand: 16.10.2026 (Fakten von René ergänzt). Preise am 29.12.2026 auf die Preisliste ab 01.01.2027 umgestellt.
 
 **Platzhalter:** Alles in `[PLATZHALTER: …]` muss der Betrieb entscheiden.
 
@@ -13,9 +13,9 @@ Texte, Tonalität und Fakten: siehe `docs/markenleitfaden.md`. Bilder und Videos
 ## 1. Vor dem Start
 
 - [ ] Alle Ziel-URLs sind live und laden fehlerfrei: `/termin.html`, `/gutscheine.html`, `/aktion/winterschutz.html`, `/firmenkunden.html`, `/preise.html`, `/elbdetail-care.html`, `/ueber-uns.html` und alle 7 Seiten unter `/leistungen/` (neu: `/leistungen/keramikversiegelung-celle.html`, `/leistungen/lederaufbereitung-celle.html`).
-- [ ] Preisangaben in allen Texten als Endpreise ohne Umsatzsteuer-Hinweis (Kleinunternehmer nach § 19 UStG). Alle "ab"-Preise mit der Preisliste auf `/preise.html` abgleichen (vier Pakete Refresh, Essential, Signature, Excellence; niedrigster Ab-Preis gilt für Kleinwagen).
-- [x] Inhalt der Winter-Aktion steht fest: Winterangebot mit Wachs = Innen- und Außenwäsche, Glanzpolitur und Wachsversiegelung; statt Wachs auf Wunsch C² CarCeramic (Aufpreis nach Absprache). Ab 329 € (Kleinwagen), 379 € (Kompakt), 449 € (Limousine/SUV), 549 € (Van/großer SUV), Sportwagen ab 599 € nach Besichtigung, gültig bis 28.02.2027. Anzeigentexte bei Bedarf daran anpassen.
-- [x] Winter-Aktion Scheibenkeramik (21.10.2026 bis 28.02.2027): alle Außenscheiben 99 €, inklusive Panoramadach 114 €, inklusive Reinigung und üblicher Vorbereitung, auch einzeln buchbar, Dauer ca. 1 Stunde. Ziel-Link: `/termin.html?paket=scheiben`.
+- [ ] Preisangaben ab 01.01.2027 als Endpreise inklusive 19 % Umsatzsteuer (René ist ab dann umsatzsteuerpflichtig). Wo ein Hinweis nötig ist: "Endpreise inklusive 19 % Umsatzsteuer", nie "zzgl. MwSt.". Alle "ab"-Preise mit der Preisliste auf `/preise.html` abgleichen (fünf Pakete innen und außen: Refresh, Complete, Essential, Signature, Excellence; dazu drei Pakete Nur Innenraum; niedrigster Ab-Preis gilt für Kleinwagen). Anzeigen mit Preisen am 01.01.2027 auf die Texte unten umstellen.
+- [x] Inhalt der Winter-Aktion steht fest: Winterangebot mit Wachs = Innen- und Außenwäsche, Glanzpolitur und Wachsversiegelung; statt Wachs auf Wunsch C² CarCeramic (den Aufpreis nennt René vorab nach Fahrzeugklasse und Lackzustand). Ab 01.01.2027: ab 379 € (Einstiegspreis; den Festpreis für das Fahrzeug nennt René vorab nach Modell und Zustand), Sport- und Luxusfahrzeuge sowie Wohnmobile individuelles Angebot, gültig bis 28.02.2027. Anzeigentexte bei Bedarf daran anpassen.
+- [x] Winter-Aktion Scheibenkeramik (21.10.2026 bis 28.02.2027): ab 01.01.2027 alle Außenscheiben 109 €, inklusive Panoramadach 129 € (ohne Streichpreis, siehe Livegang-Checkliste), inklusive Reinigung und üblicher Vorbereitung, auch einzeln buchbar, Dauer ca. 1 Stunde. Streichpreise in Anzeigen erst nennen, wenn die Prüfung nach § 11 PAngV abgeschlossen ist (siehe `livegang-checkliste.md`). Ziel-Link: `/termin.html?paket=scheiben`.
 - [ ] Gutschein-Angebot steht fest: `[PLATZHALTER: Werte oder Pakete, Form (PDF, gedruckt), letzter Bestelltag vor Weihnachten]`.
 - [ ] Test-Aufruf jeder Ziel-URL mit UTM-Parametern (Abschnitt 5). In der eigenen Statistik prüfen, dass Quelle und Kampagne ankommen.
 - [ ] Test der Ereignisse: Termin angefragt, Gutschein angefragt, WhatsApp-Klick, Anruf-Klick werden in der Statistik gezählt.
@@ -138,8 +138,8 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 | H4 | Keine Waschstraße | 17 |
 | H5 | 5,0 Sterne bei Google | 21 |
 | H6 | Verbindlicher Preis vorab | 25 |
-| H7 | Refresh ab 79 € | 15 |
-| H8 | Essential ab 299 € | 18 |
+| H7 | Refresh ab 95 € | 15 |
+| H8 | Essential ab 339 € | 18 |
 | H9 | Termin per WhatsApp anfragen | 28 |
 | H10 | Zwei-Eimer-Handwäsche | 21 |
 | H11 | Mit Koch-Chemie-Produkten | 25 |
@@ -154,7 +154,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 |---|---|---|
 | D1 | Fahrzeugaufbereitung in Celle: 100 % Handarbeit, keine Waschstraße. Jetzt Termin anfragen. | 90 |
 | D2 | Verbindlicher Preis vor dem Termin, Abnahme bei Tageslicht. 5,0 Sterne bei Google. | 82 |
-| D3 | Zwei-Eimer-Handwäsche mit Koch-Chemie-Produkten. Refresh ab 79 €. | 65 |
+| D3 | Zwei-Eimer-Handwäsche mit Koch-Chemie-Produkten. Refresh ab 95 €. | 65 |
 | D4 | Termin per WhatsApp oder online anfragen. Mo bis Fr, samstags nach Absprache. | 77 |
 
 #### AG2 Innenreinigung
@@ -191,7 +191,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 | H3 | Polster & Teppich reinigen | 26 |
 | H4 | Geruchsneutralisation | 21 |
 | H5 | Leder- oder Polsterpflege | 25 |
-| H6 | Essential ab 299 € | 18 |
+| H6 | Refresh Innenraum ab 59 € | 25 |
 | H7 | Inkl. Kunststoffpflege | 22 |
 | H8 | Auto voller Hundehaare? | 23 |
 | H9 | Innenraum wieder frisch | 23 |
@@ -207,7 +207,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 | Nr. | Description | Zeichen |
 |---|---|---|
 | D1 | Innenraum-Tiefenreinigung in Celle: Polster, Teppich, Kunststoff, Geruchsneutralisation. | 88 |
-| D2 | Essential ab 299 € inkl. Leder- oder Polsterpflege. Verbindlicher Preis vorab. | 78 |
+| D2 | Essential Innenraum ab 219 € mit Tiefenreinigung der Sitze. Verbindlicher Preis vorab. | 86 |
 | D3 | Hundehaare, Krümel, Gerüche? Innenraum gründlich von Hand gereinigt. Jetzt anfragen. | 84 |
 | D4 | 5,0 Sterne bei 22 Google-Rezensionen. Termin per WhatsApp oder online anfragen. | 79 |
 
@@ -248,8 +248,8 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 | H4 | Mehrstufige Lackpolitur | 23 |
 | H5 | Lackschichtdickenmessung | 24 |
 | H6 | Messung vor jeder Politur | 25 |
-| H7 | Excellence ab 599 € | 19 |
-| H8 | Signature ab 449 € | 18 |
+| H7 | Excellence ab 719 € | 19 |
+| H8 | Signature ab 499 € | 18 |
 | H9 | Tiefer Glanz von Hand | 21 |
 | H10 | 100 % Handarbeit | 16 |
 | H11 | 5,0 Sterne bei Google | 21 |
@@ -264,7 +264,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 |---|---|---|
 | D1 | Mehrstufige Lackkorrektur in Celle: reduziert korrigierbare Kratzer und Hologramme. | 83 |
 | D2 | Lackschichtdickenmessung vor jeder Politur. Lackversiegelung separat buchbar. | 77 |
-| D3 | Excellence ab 599 €. Verbindlicher Preis vor dem Termin, Abnahme bei Tageslicht. | 80 |
+| D3 | Excellence ab 719 €. Verbindlicher Preis vor dem Termin, Abnahme bei Tageslicht. | 80 |
 | D4 | Koch-Chemie geschult, C²Coating Excellence Partner. Jetzt Politur-Termin anfragen. | 82 |
 
 #### AG4 Leasingrückgabe und Verkauf
@@ -306,7 +306,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 | H10 | 5,0 Sterne bei Google | 21 |
 | H11 | Abnahme bei Tageslicht | 22 |
 | H12 | Gepflegt in die Übergabe | 24 |
-| H13 | Essential ab 299 € | 18 |
+| H13 | Essential ab 339 € | 18 |
 | H14 | Termin per WhatsApp anfragen | 28 |
 | H15 | 100 % Handarbeit | 16 |
 
@@ -376,7 +376,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 
 **Ziel-URL:** `/leistungen/keramikversiegelung-celle.html`  
 **Kampagne:** G1 Leistungen Celle, `utm_content=ag-keramik`.  
-**Hinweis:** Keine Preise in Headlines oder Descriptions. Die Richtpreise (C² CarCeramic, Pkw ab 550 € je nach C²Coating-Kategorie) stehen auf der Zielseite. Den verbindlichen Preis nennt René nach Lackprüfung, Besichtigung oder Fotos. 12 Headlines zum Start, bei Bedarf bis 15 ergänzen. `[PRÜFEN: Akzeptiert Google Ads das Zeichen "²" in "C²Coating"? Falls die Anzeige wegen Sonderzeichen abgelehnt wird, die Headline H3 durch "Offizieller Coating-Partner" (27) ersetzen und "C²Coating" nur auf der Zielseite nennen.]`  
+**Hinweis:** Keine Preise in Headlines oder Descriptions. Die Richtpreise (C² CarCeramic, Pkw ab 659 € je nach C²Coating-Kategorie) stehen auf der Zielseite. Den verbindlichen Preis nennt René nach Lackprüfung, Besichtigung oder Fotos. 12 Headlines zum Start, bei Bedarf bis 15 ergänzen. `[PRÜFEN: Akzeptiert Google Ads das Zeichen "²" in "C²Coating"? Falls die Anzeige wegen Sonderzeichen abgelehnt wird, die Headline H3 durch "Offizieller Coating-Partner" (27) ersetzen und "C²Coating" nur auf der Zielseite nennen.]`  
 **Keywords (20):** 16 Phrase Match, 4 Exact Match
 
 | Phrase Match | Exact Match |
@@ -463,7 +463,7 @@ Auf Kontoebene anlegen, damit sie für G1 und G2 gelten. Asset "Winter-Lackschut
 
 | Sitelink-Text (max. 25) | Zeichen | Ziel-URL | Beschreibung 1 (max. 35) | Beschreibung 2 (max. 35) |
 |---|---|---|---|---|
-| Pakete & Preise | 15 | `/preise.html` | Vier Pakete, Richtpreise ab 79 € (32) | Verbindlicher Preis vorab (25) |
+| Pakete & Preise | 15 | `/preise.html` | Fünf Pakete, Richtpreise ab 95 € (32) | Verbindlicher Preis vorab (25) |
 | Termin anfragen | 15 | `/termin.html` | Online oder per WhatsApp (24) | Mo bis Fr, Sa nach Absprache (28) |
 | Innenaufbereitung | 17 | `/leistungen/innenaufbereitung-celle.html` | Tiefenreinigung, Polster, Teppich (33) | Geruchsneutralisation inklusive (31) |
 | Lackpolitur | 11 | `/leistungen/lackpolitur-celle.html` | Mehrstufig, mit Messung vorab (29) | Mindert Kratzer und Hologramme (30) |
@@ -500,14 +500,14 @@ Auf Kontoebene anlegen, damit sie für G1 und G2 gelten. Asset "Winter-Lackschut
 | Header | Werte |
 |---|---|
 | Leistungen (engl. Services) | Keramikversiegelung, Lackkorrektur, Lackversiegelung, Innenraumaufbereitung, Lederreparatur, Handwäsche, Geruchsneutralisierung, Motorraumreinigung, Cabrioverdeckreinigung, Verkaufsaufbereitung |
-| Typen (engl. Types) | Refresh, Essential, Signature, Excellence |
+| Typen (engl. Types) | Refresh, Complete, Essential, Signature, Excellence |
 | Stadtteile (engl. Neighborhoods) | Altstadt, Neuenhäusen, Blumlage, Westercelle, Altencelle, Garßen, Klein Hehlen, Groß Hehlen, Vorwerk, Wietzenbruch |
 
 **Anruf-Asset:** +49 172 7613807, nur zu Erreichbarkeitszeiten `[PLATZHALTER: Zeiten]`.
 
 **Standort-Asset:** über das verknüpfte Google Business Profile (Lachtehäuser Straße 1, 29223 Celle).
 
-**Preis-Asset (optional):** Typ "Leistungen", Einheit "ab". Refresh ab 79 €, Essential ab 299 €, Signature ab 449 €, Excellence ab 599 €, jeweils mit Ziel-URL `/preise.html`. Preise gelten für Kleinwagen bei normalem Pflegezustand. Es sind Endpreise: ElbDetail ist Kleinunternehmer nach § 19 UStG und berechnet keine Umsatzsteuer. Mehrkosten bei starker Verschmutzung oder intensiver Tierhaarentfernung möglich. Keine Keramik-Preise in das Preis-Asset aufnehmen.
+**Preis-Asset (optional):** Typ "Leistungen", Einheit "ab". Ab 01.01.2027: Refresh ab 95 €, Complete ab 199 €, Essential ab 339 €, Signature ab 499 €, Excellence ab 719 €, jeweils mit Ziel-URL `/preise.html`. Preise gelten für Kleinwagen bei normalem Pflegezustand. Es sind Endpreise inklusive 19 % Umsatzsteuer. Mehrarbeit bei starker Verschmutzung nur nach vorheriger Absprache. Keine Keramik-Preise in das Preis-Asset aufnehmen.
 
 **Bild-Assets:** Motive aus der Shotlist (01, 14, 27/28, 33) in 1:1 und 1,91:1. Kennzeichen unkenntlich.
 
@@ -575,11 +575,11 @@ Ansprache Sie. Kurze Sätze. Nur Fakten aus dem Markenleitfaden. Call-to-Action-
 
 **Primärtexte**
 
-1. Hundehaare im Kofferraum, Pfotenabdrücke auf der Rückbank, Geruch im ganzen Auto? Mit dem Paket Essential reinigen wir Innenraum und Kofferraum intensiv von Hand: Polster und Teppich, Einstiege, Türverkleidungen und Kunststoffe. Ab 299 € für Kleinwagen. Bei vielen Tierhaaren oder Gerüchen nennen wir Ihnen den Mehraufwand vorab.
+1. Hundehaare im Kofferraum, Pfotenabdrücke auf der Rückbank, Geruch im ganzen Auto? Mit dem Paket Essential Innenraum reinigen wir Sitze und Teppiche intensiv von Hand, dazu Fußmatten, Einstiege, Kofferraum, Türverkleidungen und Kunststoffe. Ab 219 € für Kleinwagen. Tierhaarentfernung gibt es als Extra ab 49 €. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache.
 2. Ihr Hund liebt Autofahren. Ihrem Innenraum sieht man das an. Schicken Sie uns 3 Fotos per WhatsApp an +49 172 7613807 und Sie erhalten einen verbindlichen Preis, bevor wir anfangen.
-3. Innenraum-Tiefenreinigung in Celle, 100 % Handarbeit mit Koch-Chemie-Produkten. Essential ab 299 € (Kleinwagen), ab 329 € (Kompaktwagen), ab 379 € (Limousine, Kombi, kleinerer SUV), ab 449 € (großer SUV, Van). 5,0 Sterne bei 22 Google-Rezensionen.
+3. Innenraum-Tiefenreinigung in Celle, 100 % Handarbeit mit Koch-Chemie-Produkten. Essential Innenraum ab 219 € (Kleinwagen), ab 249 € (Kompaktwagen), ab 279 € (Limousine, Kombi, kleinerer SUV), ab 329 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer. 5,0 Sterne bei 22 Google-Rezensionen.
 
-**Headlines:** "Hundehaare? Kennen wir." | "Innenraum wieder frisch" | "Essential ab 299 €"
+**Headlines:** "Hundehaare? Kennen wir." | "Innenraum wieder frisch" | "Essential Innenraum ab 219 €"
 
 **Beschreibung (Link-Beschreibung):** "Verbindlicher Preis vor dem Termin."
 
@@ -590,7 +590,7 @@ Ansprache Sie. Kurze Sätze. Nur Fakten aus dem Markenleitfaden. Call-to-Action-
 | Formate | Reel 9:16, 15 bis 20 Sekunden. Karussell 4:5 mit Vorher/Nachher (Kofferraum, Rückbank, Fußraum) |
 | Hook (0 bis 2 s) | Nahaufnahme Hundehaare im Kofferraum-Teppich |
 | Ablauf | Saugen, Bürsten, saubere Bahn im Teppich, Kofferraum-Totale nachher, Endkarte |
-| Text-Overlay | "Hund an Bord?" dann "Kofferraum wieder frei." dann "Essential ab 299 €" |
+| Text-Overlay | "Hund an Bord?" dann "Kofferraum wieder frei." dann "Essential Innenraum ab 219 €" |
 | Motive (Shotlist) | 18, 60, 23, 25, 17 |
 | Hund im Bild | Nur mit Einwilligung des Halters. Kein Hund im Fahrzeug während der Reinigung zeigen |
 | Endkarte | Logo, "3 Fotos per WhatsApp, verbindlicher Preis", "+49 172 7613807" |

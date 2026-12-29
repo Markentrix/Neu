@@ -50,10 +50,22 @@ def build_termin(site, write):
             <input type="radio" name="paket" value="{p["key"]}" required{" checked" if p.get("featured") else ""}>
             <span class="choice-body">
               <span class="choice-head"><strong>{ESC(p["name"])}</strong><span class="choice-price" data-price-for="{p["key"]}">ab {p["prices"][cls0]} €</span></span>
-              <span class="choice-sub">{ESC(p["for"])} · {ESC(p["duration"])}</span>
+              <span class="choice-sub">{ESC(p["for"])}{" · " + ESC(p["duration"]) if p.get("duration") else ""}</span>
               <ul class="choice-feats">{inc}</ul>
             </span>
           </label>'''
+    inn = pr.get("interior")
+    if inn:
+        pk += f'<p class="choice-group" style="grid-column: 1 / -1">{ESC(inn["title"])}, ohne Außenwäsche und Lackarbeiten</p>'
+        for p in inn["packages"]:
+            pk += f'''<label class="choice-card">
+            <input type="radio" name="paket" value="{p["key"]}">
+            <span class="choice-body">
+              <span class="choice-head"><strong>{ESC(p["name"])}</strong><span class="choice-price" data-price-for="{p["key"]}">ab {p["prices"][cls0]} €</span></span>
+              <span class="choice-sub">{ESC(p["for"])}.</span>
+            </span>
+          </label>'''
+        pk += '<p class="choice-group" style="grid-column: 1 / -1">Aktionen und Keramik</p>'
     if site.winter():
         w = site.winter()
         pk += f'''<label class="choice-card is-featured">
@@ -71,9 +83,9 @@ def build_termin(site, write):
         sp = site.addon_promo("scheiben")
         default = next(iter(sp["prices"])) if sp else sa["items"][0]["name"]  # in der Aktion: alle Außenscheiben vorauswählen
         pills = "".join(
-            f'''<label class="choice-pill"><input type="radio" name="scheibenumfang" value="{ESC(n)}"{" checked" if n == default else ""} disabled><span><strong>{ESC(n)}</strong><small>{f"{p} € statt {reg} €" if reg is not None else f"ab {p} €"}</small></span></label>'''
+            f'''<label class="choice-pill"><input type="radio" name="scheibenumfang" value="{ESC(n)}"{" checked" if n == default else ""} disabled><span><strong>{ESC(n)}</strong><small>{(f"{p} € statt {reg} €" if (sp or {}).get("showRegular", True) else f"{p} € {ESC(sp['title'])}") if reg is not None else f"ab {p} €"}</small></span></label>'''
             for n, p, reg in site.addon_items("scheiben"))
-        promo_line = f'{ESC(sp["title"])} bis {".".join(reversed(sp["validUntil"].split("-")))}: ' + ", ".join(f"{ESC(n)} {p} €" for n, p in sp["prices"].items()) + ". " if sp else ""
+        promo_line = f'{ESC(sp["title"])} bis {".".join(reversed(sp["validUntil"].split("-")))}: ' + ", ".join(f"{ESC(n)} {p}&nbsp;€" for n, p in sp["prices"].items()) + ". " if sp else ""
         scheiben_card = f'''<label class="choice-card">
             <input type="radio" name="paket" value="scheiben">
             <span class="choice-body">
@@ -111,7 +123,11 @@ def build_termin(site, write):
     zustand = "".join(f'<label class="check"><input type="checkbox" name="zustand" value="{v}"><span>{t}</span></label>' for v, t in [
         ("tierhaare", "Viele Tierhaare"), ("stark", "Stark verschmutzt"), ("geruch", "Geruch (Rauch, Hund, Feuchtigkeit)"),
         ("leder", "Ledersitze"), ("flecken", "Flecken auf Polstern"), ("kratzer", "Sichtbare Kratzer im Lack")])
-    extras = "".join(f'<label class="check"><input type="checkbox" name="extras" value="{ESC(e)}"><span>{ESC(e)}</span></label>' for e in pr["extras"])
+    def ex_price(e):
+        if e.get("price"):
+            return f"ab {e['price']} €"
+        return f"ab {site.min_price(e['addon'])} €" if e.get("addon") and site.addon(e["addon"]) else "auf Anfrage"
+    extras = "".join(f'<label class="check"><input type="checkbox" name="extras" value="{ESC(e["name"])}"><span>{ESC(e["name"])} <small class="ex-price">{ex_price(e)}</small></span></label>' for e in pr["extras"])
 
     winter_opt = f'''<div class="form-row wz-winter" hidden style="grid-column: 1 / -1"><span class="label">Schutz im Winterangebot</span>
             <div class="choice-pills">
@@ -240,7 +256,7 @@ def build_termin(site, write):
             <div><dt data-sum="rabatt-label">Rabatt</dt><dd data-sum="rabatt">–</dd></div>
             <div class="order-total"><dt>Richtpreis nach Rabatt</dt><dd data-sum="nachrabatt">–</dd></div>
           </dl>
-          <p class="hint">Einstiegspreis für normalen Pflegezustand. Gemäß § 19 Abs. 1 UStG ohne Umsatzsteuer. Den verbindlichen Preis bestätigen wir vor dem Termin.</p>
+          <p class="hint">Einstiegspreis für normalen Pflegezustand. {"Gemäß § 19 Abs. 1 UStG ohne Umsatzsteuer." if s["legal"].get("smallBusiness") else "Endpreis inklusive 19 % Umsatzsteuer."} Den verbindlichen Preis bestätigen wir vor dem Termin.</p>
         </div>
         {_trust_list(site)}
         <p class="summary-alt">Lieber direkt sprechen? <a href="tel:{s["phone"]}">{ESC(s["phoneDisplay"])}</a> oder <a href="{site.wa()}" target="_blank" rel="noopener">WhatsApp</a></p>
@@ -262,7 +278,7 @@ def build_gutscheine(site, write):
     desc = "Gutschein für Fahrzeugaufbereitung in Celle verschenken: Wunschbetrag oder Paket, persönliche Nachricht, als PDF per E-Mail. Ideal zu Weihnachten."
     year = int(s["standIso"][:4])
     faq = [
-        {"q": "Wie lange ist ein Gutschein gültig?", "a": f"Gutscheine sind drei Jahre gültig, gerechnet ab dem Ende des Kaufjahres. Ein 2026 gekaufter Gutschein gilt also bis 31.12.{year + 3}."},
+        {"q": "Wie lange ist ein Gutschein gültig?", "a": f"Gutscheine sind drei Jahre gültig, gerechnet ab dem Ende des Kaufjahres. Ein {year} gekaufter Gutschein gilt also bis 31.12.{year + 3}."},
         {"q": "Wie löse ich einen Gutschein ein?", "a": "Bei der Online-Terminanfrage den Gutscheincode eingeben oder ihn bei der WhatsApp-Anfrage nennen. Wir verrechnen den Wert mit dem Auftrag."},
         {"q": "Was passiert bei einem größeren Fahrzeug?", "a": "Paketgutscheine gelten für einen Kleinwagen. Bei größeren Fahrzeugen wird nur die Differenz zum Richtpreis der jeweiligen Fahrzeugklasse fällig."},
         {"q": "Wie bezahle ich den Gutschein?", "a": "Nach Ihrer Bestellung erhalten Sie die Zahlungsdaten per E-Mail. Sie zahlen per Überweisung, per PayPal oder bei Abholung bar oder mit Karte. Nach Zahlungseingang erhalten Sie den Gutschein als PDF per E-Mail oder holen ihn gedruckt ab."},
@@ -335,7 +351,7 @@ def build_gutscheine(site, write):
             <div data-os-row="rabatt" hidden><dt data-os="rabatt-label">Rabatt</dt><dd data-os="rabatt">–</dd></div>
             <div class="order-total"><dt>Gesamtpreis</dt><dd data-os="preis">{default_amount}&nbsp;€</dd></div>
           </dl>
-          <p class="hint">{"Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. " if s["legal"].get("smallBusiness") else ""}Gültig bis 31.12.{year + 3}. Die Zahlungsdaten erhalten Sie per E-Mail (Überweisung, PayPal oder bei Abholung bar bzw. mit Karte). Nach Zahlungseingang erhalten Sie den Gutschein.</p>
+          <p class="hint">{"Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. " if s["legal"].get("smallBusiness") else "Endpreis inklusive 19 % Umsatzsteuer. "}Gültig bis 31.12.{year + 3}. Die Zahlungsdaten erhalten Sie per E-Mail (Überweisung, PayPal oder bei Abholung bar bzw. mit Karte). Nach Zahlungseingang erhalten Sie den Gutschein.</p>
         </div>
         <button class="btn btn-primary btn-lg btn-block" type="submit">{I["gift"]}Zahlungspflichtig bestellen</button>
         {core.form_status("g-status")}
@@ -475,6 +491,10 @@ def build_winter(site, write):
             else:
                 val = ESC(ws.get("camperNote", "auf Anfrage"))
             ws_rows += f'<tr><th scope="row">{ESC(c["name"])}<small>{ESC(c["examples"])}</small></th><td class="num">{val}</td></tr>'
+    one = len(set(ws.get("prices", {}).values())) == 1  # nur ein Einstiegspreis für alle Klassen: keine Tabelle
+    ws_price_block = (f'<p class="winter-one"><strong>ab {ws_min} €</strong> {ESC(ws.get("priceNote", ""))} Sport- und Luxusfahrzeuge sowie Wohnmobile: {ESC(ws.get("camperNote", "auf Anfrage"))}.</p>'
+                      if ws_on and one else
+                      f'<div class="table-scroll" tabindex="0" role="region" aria-label="Preise Winterangebot, seitlich scrollbar"><table class="md-table winter-prices"><thead><tr><th scope="col">Fahrzeugklasse</th><th scope="col" class="num">{ESC(ws.get("name", ""))}</th></tr></thead><tbody>{ws_rows}</tbody></table></div>')
     ws_inc = "".join(f'<li>{I["check"]}{ESC(x)}</li>' for x in ws.get("includes", []))
     book_key = "winter" if ws_on else "signature"
     prem = site.pkg("signature")
@@ -516,9 +536,9 @@ def build_winter(site, write):
         <h3>Upgrade: C² CarCeramic statt Wachs</h3>
         <p>{ESC(ws.get("ceramicOption", ""))} Mehr zur <a class="text-link" href="{prefix}leistungen/keramikversiegelung-celle.html">Keramikversiegelung</a>.</p>
         <p class="hint">Ebenfalls zubuchbar: Felgenkeramik ab {site.min_price("felgen")} € und Scheibenkeramik ab {site.min_price("scheiben")} €.</p>
-        <h3>Preise nach Fahrzeugklasse</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Preise Winterangebot, seitlich scrollbar"><table class="md-table winter-prices"><thead><tr><th scope="col">Fahrzeugklasse</th><th scope="col" class="num">{ESC(ws["name"])}</th></tr></thead><tbody>{ws_rows}</tbody></table></div>
-        <p class="hint">Ab-Preise bei normalem Pflegezustand. Gemäß § 19 Abs. 1 UStG ohne Umsatzsteuer. Den verbindlichen Preis bestätigen wir vor dem Termin.</p>
+        <h3>Preis</h3>
+        {ws_price_block}
+        <p class="hint">Ab-Preise bei normalem Pflegezustand. {"Gemäß § 19 Abs. 1 UStG ohne Umsatzsteuer." if s["legal"].get("smallBusiness") else "Endpreis inklusive 19 % Umsatzsteuer."} Den verbindlichen Preis bestätigen wir vor dem Termin.</p>
         <p class="hero-actions"><a class="btn btn-primary" href="{prefix}termin.html?paket=winter&amp;quelle=winter">{I["cal"]}Mit Wachs buchen</a><a class="btn btn-line" href="{prefix}termin.html?paket=winter&amp;schutz=keramik&amp;quelle=winter">Mit C² CarCeramic buchen</a></p>''' if ws_on else f'''<h2>Unser Winter-Lackschutz</h2>
         <ul class="includes">
           <li>{I["check"]}Gründliche Handwäsche und chemische Dekontamination</li>
@@ -650,7 +670,7 @@ def build_angebote(site, write):
       <h2 id="offers-h" class="visually-hidden">Alle aktuellen Angebote</h2>
       <div class="offer-grid stagger">{cards}
       </div>
-      <p class="price-note">Aktionen gelten, solange freie Termine verfügbar sind. Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.</p>
+      <p class="price-note">Aktionen gelten, solange freie Termine verfügbar sind. {"Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet." if s["legal"].get("smallBusiness") else "Alle Preise sind Endpreise inklusive 19 % Umsatzsteuer."}</p>
     </div>
   </section>
 </main>

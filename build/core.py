@@ -103,8 +103,12 @@ class Site:
         self.media = {}   # Galerie-Bilder: name -> {"srcset":..., "src":..., "w":..., "h":...}
 
     # Hilfen
+    def all_packages(self):
+        """Hauptpakete plus Innenraum-Pakete (eigene Preisliste "Nur Innenraum")."""
+        return self.pricing["packages"] + (self.pricing.get("interior") or {}).get("packages", [])
+
     def pkg(self, key):
-        return next(p for p in self.pricing["packages"] if p["key"] == key)
+        return next(p for p in self.all_packages() if p["key"] == key)
 
     def service(self, slug):
         return next((s for s in self.services if s["slug"] == slug), None)
@@ -146,14 +150,15 @@ class Site:
         return min(self.pkg(key)["prices"].values())
 
     def fill(self, obj):
-        keys = ({p["key"] for p in self.pricing["packages"]} | ({"keramik"} if self.pricing.get("ceramic") else set())
+        keys = ({p["key"] for p in self.all_packages()} | ({"keramik"} if self.pricing.get("ceramic") else set())
                 | {a["key"] for a in self.pricing.get("addons", [])} | ({"winter"} if self.pricing.get("winter") else set()))
-        rep = lambda m: str(self.min_price(m.group(1))) if m.group(1) in keys else m.group(0)
+        de_num = lambda v: f"{v:,}".replace(",", ".")  # 1075 → 1.075
+        rep = lambda m: de_num(self.min_price(m.group(1))) if m.group(1) in keys else m.group(0)
         def rep_cls(m):  # {preis:essential:suv} → Richtpreis dieses Pakets für diese Fahrzeugklasse
-            if m.group(1) not in keys or not any(p["key"] == m.group(1) for p in self.pricing["packages"]):
+            if m.group(1) not in keys or not any(p["key"] == m.group(1) for p in self.all_packages()):
                 return m.group(0)
             v = self.pkg(m.group(1))["prices"].get(m.group(2))
-            return str(v) if v is not None else m.group(0)
+            return de_num(v) if v is not None else m.group(0)
         if isinstance(obj, str):
             out = re.sub(r"\{preis:(\w+):(\w+)\}", rep_cls, re.sub(r"\{ab:(\w+)\}", rep, obj))
             return re.sub(r"(\d) €", "\\1\u00a0€", out) if out != obj else out  # Preis und € nicht trennen
@@ -349,7 +354,7 @@ def footer(site, prefix="", home=False):
     </div>
   </div>
   <div class="container footer-legal">
-    <p>{"Alle Preise sind Endpreise. Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. " if (s.get("legal") or {}).get("smallBusiness") else "Alle Preise inklusive gesetzlicher Umsatzsteuer. "}Bewertungen stammen aus unserem Google-Unternehmensprofil. Wir prüfen nicht, ob alle Bewertenden unsere Leistung genutzt haben.</p>
+    <p>{"Alle Preise sind Endpreise. Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet. " if (s.get("legal") or {}).get("smallBusiness") else "Alle Preise sind Endpreise inklusive 19 % Umsatzsteuer. "}Bewertungen stammen aus unserem Google-Unternehmensprofil. Wir prüfen nicht, ob alle Bewertenden unsere Leistung genutzt haben.</p>
   </div>
   <div class="container footer-bottom">
     <p>&copy; <span id="year">{s["standIso"][:4]}</span> {ESC(s["name"])} · Fahrzeugaufbereitung {ESC(s["address"]["city"])}</p>
@@ -429,7 +434,7 @@ def form_status(fid):
 
 def package_options(site, include_extra=True, selected=None):
     opts = ['<option value="" disabled selected>Bitte wählen</option>'] if not selected else []
-    for p in site.pricing["packages"]:
+    for p in site.all_packages():
         sel = " selected" if selected == p["key"] else ""
         opts.append(f'<option value="{ESC(p["name"])}"{sel}>{ESC(p["name"])} – ab {site.min_price(p["key"])} €</option>')
     if include_extra:

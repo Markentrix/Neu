@@ -69,10 +69,11 @@ def config_js(site):
         "email": site.s["email"],
         "api": "/api",
         "classes": [{"key": c["key"], "name": c["name"], "short": c["short"], "onRequest": bool(c.get("onRequest")), "note": c.get("note", "")} for c in pr["classes"]],
-        "packages": [{"key": p["key"], "name": p["name"], "prices": p["prices"]} for p in pr["packages"]]
+        "packages": [{"key": p["key"], "name": p["name"], "prices": p["prices"]} for p in site.all_packages()]
                     + ([{"key": "winter", "name": site.winter()["name"], "prices": site.winter()["prices"]}] if site.winter() else [])
                     + ([{"key": "scheiben", "name": "Scheibenkeramik (C² Glass Ceramic)", "scope": {n: p for n, p, _ in site.addon_items("scheiben")}}]
                        if site.addon("scheiben") else []),
+        "extras": {e["name"]: e["price"] for e in pr.get("extras", []) if e.get("price")},  # Ab-Preise der Extras, fließen in den Richtpreis ein
         "vouchers": site.s["vouchers"],
         "voucherValidYear": int(site.s["standIso"][:4]) + 3,
         "booking": {"owner": (site.s.get("about") or {}).get("name") or "",
@@ -171,11 +172,13 @@ def build(content_dir, out_dir, static_dir, quiet=False):
 
     warnings = []
     L = site.s.get("legal", {})
-    for k, label in (("owner", "Inhaber im Impressum (vollständiger Name)"), ("vatId", "USt-IdNr."), ("mailProvider", "E-Mail-Anbieter in der Datenschutzerklärung")):
+    for k, label in (("owner", "Inhaber im Impressum (vollständiger Name)"), ("mailProvider", "E-Mail-Anbieter in der Datenschutzerklärung")):
         if k == "vatId" and L.get("smallBusiness"):
             continue
         if not L.get(k):
             warnings.append(f"Platzhalter offen: {label}")
+    if not L.get("smallBusiness") and not L.get("vatId"):
+        warnings.append("Offen (Impressum): USt-IdNr. eintragen, sobald vergeben (legal.vatId); bis dahin entfällt der Abschnitt Umsatzsteuer")
     for k, label in (("avContract", "Auftragsverarbeitungsvertrag mit Markentrix abgeschlossen? Dann legal.avContract = true (Datenschutz nennt ihn erst dann)"),
                      ("analyticsDpa", "Datenverarbeitungsbedingungen in Google Analytics akzeptiert? Dann legal.analyticsDpa = true"),
                      ("analyticsRetentionMonths", "Aufbewahrungsdauer der Analysedaten in Google Analytics eintragen (legal.analyticsRetentionMonths: 2 oder 14)")):

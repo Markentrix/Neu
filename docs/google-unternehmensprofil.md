@@ -63,30 +63,64 @@ Im Profil unter "Leistungen" anlegen. Google erlaubt pro Leistung einen Preis. D
 
 **Preisregeln**
 
+- Preisliste gültig ab 01.01.2027. Die Preise im Profil am 01.01.2027 auf die Werte unten umstellen.
 - Alle Preise sind "ab"-Preise (Einstiegspreise) für Fahrzeuge in normalem Pflegezustand.
-- Steuerhinweis: Endpreise. ElbDetail ist Kleinunternehmer nach § 19 UStG, daher wird keine Umsatzsteuer berechnet. Nirgends "zzgl." oder "inkl. Umsatzsteuer" schreiben.
-- Mehrkosten sind bei starker Verschmutzung oder intensiver Tierhaarentfernung möglich. Das in den Paketbeschreibungen kurz erwähnen.
-- Preise stehen für Kleinwagen, Kompaktwagen, Limousinen/Kombis/kleinere SUVs und große SUVs/Vans fest. Sport- und Luxusfahrzeuge sowie Wohnmobile und Wohnwagen: Preis auf Anfrage.
-- Keramikversiegelung C² CarCeramic mit dem Ab-Preis 550 € anlegen (Pkw). Felgenkeramik ab 210 € und Scheibenkeramik ab 79 € mit Preis anlegen. Lederreparatur, ElbDetail Care und Firmenkonditionen ohne Preis anlegen ("Preis auf Anfrage").
+- Steuerhinweis: Ab 01.01.2027 ist René umsatzsteuerpflichtig. Alle Preise sind Endpreise inklusive 19 % Umsatzsteuer. Wo ein Hinweis möglich ist, "Endpreise inklusive 19 % Umsatzsteuer" schreiben, nie "zzgl. MwSt.". Auf Rechnungen wird die Umsatzsteuer ausgewiesen.
+- Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache. Das in den Paketbeschreibungen kurz erwähnen. Kunden können Fahrzeugmodell und Fotos schicken, dann bestätigen wir den Preis vor der Buchung.
+- Preise stehen für Kleinwagen, Kompaktwagen, Limousinen/Kombis/kleinere SUVs und große SUVs/Vans fest. Sport- und Luxusfahrzeuge sowie Wohnmobile und Wohnwagen: individuelles Angebot ("Preis auf Anfrage").
+- Keramikversiegelung C² CarCeramic mit dem Ab-Preis 659 € anlegen (Pkw). Felgenkeramik ab 250 € und Scheibenkeramik ab 95 € mit Preis anlegen. Extras mit Ab-Preis anlegen (siehe "Extras"). Lederreparatur, ElbDetail Care und Firmenkonditionen ohne Preis anlegen ("Preis auf Anfrage").
 - Maßgeblich ist die Preisliste auf der Website (`/preise.html`). Bei jeder Preisänderung hier und in den Anzeigen abgleichen.
 
-### Pakete
+### Pakete innen und außen
+
+Fünf Pakete, jeweils innen und außen.
 
 **Refresh**
-Außenwäsche von Hand, Felgenreinigung, Innenraum aussaugen, Oberflächen abwischen, Scheiben innen und außen. Für den gepflegten Alltag zwischendurch. Arbeitszeit ca. 1 Stunde.
-Ab 79 € (Kleinwagen), ab 99 € (Kompaktwagen), ab 119 € (Limousine, Kombi, kleinerer SUV), ab 149 € (großer SUV, Van). Endpreise gemäß § 19 UStG ohne Umsatzsteuer.
+Außenwäsche von Hand, Felgen außen reinigen, Innenraum aussaugen, sichtbare Flächen abwischen, Scheiben innen und außen. Für regelmäßig gepflegte Autos. Arbeitszeit ca. 1 Stunde.
+Ab 95 € (Kleinwagen), ab 109 € (Kompaktwagen), ab 129 € (Limousine, Kombi, kleinerer SUV), ab 159 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
+
+**Complete** (neu ab 01.01.2027)
+Alles aus Refresh, dazu Reinigung von Einstiegen und Fußmatten, Kofferraum aussaugen, gründliche Cockpitreinigung und ein wasserabweisender Lackschutz. Für Alltagsautos mit schmutzigen Fußmatten und Einstiegen.
+Ab 199 € (Kleinwagen), ab 229 € (Kompaktwagen), ab 259 € (Limousine, Kombi, kleinerer SUV), ab 299 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
 
 **Essential**
-Alles aus Refresh plus intensive Innenraum- und Kofferraumreinigung, Einstiege, Türverkleidungen und Kunststoffe sowie Polster-, Teppich- oder Lederreinigung und Pflege. Arbeitszeit ca. 4 Stunden, optimal ist ein Tag Standzeit bei uns. Bei starker Verschmutzung oder vielen Tierhaaren sind Mehrkosten möglich.
-Ab 299 € (Kleinwagen), ab 329 € (Kompaktwagen), ab 379 € (Limousine, Kombi, kleinerer SUV), ab 449 € (großer SUV, Van). Endpreise gemäß § 19 UStG ohne Umsatzsteuer.
+Alles aus Complete, dazu intensive Reinigung von Sitzen und Teppichen: Stoffpolster werden gereinigt, Leder mit Colourlock gereinigt und gepflegt. Türverkleidungen und Kofferraum reinigen wir gründlich. Arbeitszeit ca. 4 Stunden, optimal ist ein Tag Standzeit bei uns. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache.
+Ab 339 € (Kleinwagen), ab 369 € (Kompaktwagen), ab 419 € (Limousine, Kombi, kleinerer SUV), ab 499 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
 
 **Signature**
 Alles aus Essential plus Lackvorbereitung und einstufige Glanzpolitur. Für mehr Glanz und ein frischeres Lackbild, leichte Gebrauchsspuren werden reduziert. Arbeitszeit ca. 6 Stunden. Lackversiegelung und Keramikversiegelung separat buchbar.
-Ab 449 € (Kleinwagen), ab 499 € (Kompaktwagen), ab 549 € (Limousine, Kombi, kleinerer SUV), ab 649 € (großer SUV, Van). Endpreise gemäß § 19 UStG ohne Umsatzsteuer.
+Ab 499 € (Kleinwagen), ab 545 € (Kompaktwagen), ab 599 € (Limousine, Kombi, kleinerer SUV), ab 695 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
 
 **Excellence**
 Alles aus Essential plus mehrstufige Lackkorrektur. Reduziert korrigierbare Kratzer, Waschspuren und Hologramme. Vorher messen wir die Lackschichtdicke. Der mögliche Korrekturgrad hängt vom Lackzustand ab. Arbeitszeit ca. 8 bis 12 Stunden. Lackversiegelung und Keramikversiegelung separat buchbar.
-Ab 599 € (Kleinwagen), ab 649 € (Kompaktwagen), ab 749 € (Limousine, Kombi, kleinerer SUV), ab 899 € (großer SUV, Van). Endpreise gemäß § 19 UStG ohne Umsatzsteuer.
+Ab 719 € (Kleinwagen), ab 779 € (Kompaktwagen), ab 895 € (Limousine, Kombi, kleinerer SUV), ab 1.075 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
+
+### Nur Innenraum (neu ab 01.01.2027)
+
+Ohne Außenwäsche und ohne Lackarbeiten. Infos unter /leistungen/innenaufbereitung-celle.html.
+
+**Refresh Innenraum**
+Sitze, Fußräume und Fußmatten absaugen, frei zugängliche Flächen im Cockpit abwischen, Scheiben innen reinigen. Für Staub, Krümel und lose Verschmutzungen.
+Ab 59 € (Kleinwagen), ab 69 € (Kompaktwagen), ab 79 € (Limousine, Kombi, kleinerer SUV), ab 99 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
+
+**Complete Innenraum**
+Alles aus Refresh Innenraum, dazu Reinigung von Fußmatten, Einstiegen und Kofferraum. Cockpit, Mittelkonsole, Türverkleidungen, Ablagen und Lüftungsschlitze reinigen, danach Kunststoffe pflegen. Die Sitze werden abgesaugt.
+Ab 119 € (Kleinwagen), ab 139 € (Kompaktwagen), ab 159 € (Limousine, Kombi, kleinerer SUV), ab 189 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
+
+**Essential Innenraum**
+Alles aus Complete Innenraum, dazu Tiefenreinigung von Sitzen und Teppichen. Flecken in Stoff und Alcantara behandeln, Lederflächen reinigen und pflegen, Nähte und Sitzschienen gründlich reinigen.
+Ab 219 € (Kleinwagen), ab 249 € (Kompaktwagen), ab 279 € (Limousine, Kombi, kleinerer SUV), ab 329 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer.
+
+### Extras (zu jedem Paket buchbar)
+
+Ab-Preise, Endpreise inklusive 19 % Umsatzsteuer. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache.
+
+- **Lederversiegelung:** ab 79 €
+- **Textilimprägnierung:** ab 59 €
+- **Tierhaarentfernung:** ab 49 €
+- **Dachhimmelreinigung:** ab 69 €
+- **Geruchsbehandlung:** ab 69 €
+- **Lederreparatur mit Colourlock:** auf Anfrage
 
 ### Keramikversiegelung (Schwerpunkt)
 
@@ -94,13 +128,13 @@ Infos unter /leistungen/keramikversiegelung-celle.html.
 
 **Keramikversiegelung für Lack (C² CarCeramic)**
 Hochwertige Keramikversiegelung mit Produkten von C²Coating. René ist offizieller C²Coating Excellence Partner. Buchbar ab dem Paket Signature, bei Neuwagen nach Lackprüfung auch ohne Paket. Eine nötige Politur stimmen wir vorher mit Ihnen ab.
-Pkw ab 550 € je nach C²Coating-Kategorie (550 €, 650 €, 715 €, 750 €, 950 €, 1.190 €). Wohnmobile nach Länge ab 1.950 €. Endpreise gemäß § 19 UStG ohne Umsatzsteuer.
+Pkw ab 659 € je nach C²Coating-Kategorie (Kategorie 1 bis 6: 659 €, 775 €, 855 €, 895 €, 1.135 €, 1.420 €). Wohnmobile nach Länge ab 2.325 € (bis 7 m 2.325 €, über 7 bis 8 m 2.595 €, über 8 bis 9 m 2.775 €, über 9 bis 10 m 3.015 €, über 10 m auf Anfrage). Endpreise inklusive 19 % Umsatzsteuer.
 
 **Scheibenkeramik C²Coating Glass Ceramic**
-Keramische Versiegelung für Scheiben. Wasser perlt besser ab, die Sicht bei Regen wird klarer. Frontscheibe ab 79 €, Front und Heck ab 119 €, alle Außenscheiben ab 149 €, inklusive Panoramadach ab 179 €. Standzeit laut Hersteller bis zu 15.000 km unter optimalen Voraussetzungen.
+Keramische Versiegelung für Scheiben. Wasser perlt besser ab, die Sicht bei Regen wird klarer. Frontscheibe ab 95 €, Front und Heck ab 139 €, alle Außenscheiben ab 169 €, inklusive Panoramadach ab 199 €. Winter-Aktion bis 28.02.2027: alle Außenscheiben 109 €, inklusive Panoramadach 129 € (ohne Streichpreis, siehe Livegang-Checkliste) (Hinweis zum Streichpreis in `livegang-checkliste.md` beachten). Dauer ca. 1 Stunde. Standzeit laut Hersteller bis zu 15.000 km unter optimalen Voraussetzungen.
 
 **Felgenkeramik C²Coating WheelCeramic**
-Keramische Versiegelung für Felgen. Bremsstaub und Schmutz haften schlechter, die Reinigung geht leichter. Pro Satz (4 Felgen): 15–17 Zoll 210 €, 18–19 Zoll 250 €, 20–21 Zoll 350 €, ab 22 Zoll auf Anfrage. Standzeit laut Hersteller bis zu 100.000 km unter optimalen Voraussetzungen.
+Keramische Versiegelung für Felgen. Bremsstaub und Schmutz haften schlechter, die Reinigung geht leichter. Pro Satz (4 Felgen): 15–17 Zoll 250 €, 18–19 Zoll 299 €, 20–21 Zoll 419 €, ab 22 Zoll auf Anfrage. Standzeit laut Hersteller bis zu 100.000 km unter optimalen Voraussetzungen.
 
 **Lackvorbereitung vor der Keramikversiegelung**
 Handwäsche, Dekontamination, Lackkorrektur und Entfettung. Eine Keramikversiegelung ist nur so gut wie der Lack darunter.
@@ -134,7 +168,7 @@ Klassische Versiegelung des Lacks nach gründlicher Reinigung. Ideal vor dem Win
 **Kunststoff- und Reifenpflege**
 Pflege für Kunststoffteile außen und für die Reifenflanken.
 
-### Innenraum (Preis auf Anfrage, sofern nicht im Paket)
+### Innenraum (Preis auf Anfrage, sofern nicht im Paket oder unter "Extras" mit Preis)
 
 **Innenraumreinigung**
 Saugen, Abwischen und Reinigung aller Flächen im Innenraum.
@@ -155,13 +189,13 @@ Reparatur von Abrieb, Rissen und Farbverlust im Leder mit Colourlock. Infos unte
 Reinigung von Cockpit, Armaturen, Lüftungsdüsen und Kunststoffteilen.
 
 **Tierhaarentfernung**
-Entfernung von Tierhaaren aus Polstern, Teppich und Kofferraum. Bei intensiver Tierhaarentfernung sind Mehrkosten möglich.
+Entfernung von Tierhaaren aus Polstern, Teppich und Kofferraum. Als Extra ab 49 €. Mehrarbeit bei starker Verschmutzung nur nach vorheriger Absprache.
 
 **Fleckenentfernung**
 Gezielte Behandlung von Flecken in Polstern und Teppichen.
 
 **Geruchsneutralisierung**
-Wir neutralisieren unangenehme Gerüche im Innenraum gezielt. Den Aufwand besprechen wir vorab.
+Wir neutralisieren unangenehme Gerüche im Innenraum gezielt. Als Extra "Geruchsbehandlung" ab 69 €. Den Aufwand besprechen wir vorab.
 
 **Dampfreinigung**
 Reinigung mit Dampf, zum Beispiel für Fugen, Lüftungsdüsen und Polster.
@@ -241,6 +275,7 @@ Eingetragen im Profil und genauso auf der Website (Grunddaten → openingHours):
 - Button-Typen bei Google: Buchen, Online bestellen, Kaufen, Weitere Infos, Registrieren, Anrufen.
 - Links immer mit vollständiger Adresse eintragen: https://www.elbdetail.de plus Pfad.
 - Vor dem Posten prüfen: Ist die verlinkte Seite online?
+- Preise in den Texten unten stehen auf der Preisliste ab 01.01.2027 (Endpreise inklusive 19 % Umsatzsteuer). Bereits 2026 veröffentlichte Beiträge mit alten Preisen (Beitrag 2, 4, 7 und Zusatz A) am 01.01.2027 im Profil aktualisieren oder löschen.
 
 ### Beitrag 1: 19.10.2026
 
@@ -259,7 +294,7 @@ Eingetragen im Profil und genauso auf der Website (Grunddaten → openingHours):
 - **Titel:** Herbst im Innenraum: Zeit für eine Tiefenreinigung
 - **Text (559 Zeichen, ohne Titelzeile):**
 
-> Nasses Laub, feuchte Schuhe, Schmutz in den Fußmatten: Im Herbst leidet der Innenraum. Mit unserem Paket Essential reinigen wir Innenraum und Kofferraum intensiv. Polster, Teppiche oder Leder reinigen und pflegen wir materialgerecht, dazu Einstiege, Türverkleidungen und Kunststoffe. Alles in Handarbeit mit Profi-Produkten von Koch-Chemie und Colourlock. Richtpreis ab 299 € für Kleinwagen, ab 329 € für Kompaktwagen, ab 379 € für Limousine, Kombi oder kleineren SUV, ab 449 € für große SUVs und Vans. Den verbindlichen Preis nennen wir Ihnen vor dem Termin.
+> Nasses Laub, feuchte Schuhe, Schmutz in den Fußmatten: Im Herbst leidet der Innenraum. Mit unserem Paket Essential reinigen wir Innenraum und Kofferraum intensiv. Polster, Teppiche oder Leder reinigen und pflegen wir materialgerecht, dazu Einstiege, Türverkleidungen und Kunststoffe. Alles in Handarbeit mit Profi-Produkten von Koch-Chemie und Colourlock. Richtpreis ab 339 € für Kleinwagen, ab 369 € für Kompaktwagen, ab 419 € für Limousine, Kombi oder kleineren SUV, ab 499 € für große SUVs und Vans. Den verbindlichen Preis nennen wir Ihnen vor dem Termin.
 
 - **Button:** Buchen → https://www.elbdetail.de/termin.html
 - **Bildidee:** Vorher-Nachher-Paar eines Fußraums: links mit Laub und Sand, rechts sauber.
@@ -279,9 +314,9 @@ Eingetragen im Profil und genauso auf der Website (Grunddaten → openingHours):
 
 - **Typ:** Neuigkeiten
 - **Titel:** Erst messen, dann polieren
-- **Text (613 Zeichen, ohne Titelzeile):**
+- **Text (615 Zeichen, ohne Titelzeile):**
 
-> Bevor wir polieren, messen wir die Lackschichtdicke. Jedes Fahrzeug hat andere Werte, zum Beispiel nach einer Nachlackierung. So wissen wir, wie viel Politur der Lack verträgt. Mit Excellence polieren wir danach mehrstufig und reduzieren korrigierbare Kratzer, Waschspuren und Hologramme. Wie weit das geht, hängt vom Lackzustand ab. Excellence ab 599 € für Kleinwagen, ab 649 € für Kompaktwagen, ab 749 € für Limousine, Kombi oder kleineren SUV, ab 899 € für große SUVs und Vans. Arbeitszeit ca. 8 bis 12 Stunden. Eine Lackversiegelung buchen Sie auf Wunsch dazu. Die Abnahme machen wir gemeinsam bei Tageslicht.
+> Bevor wir polieren, messen wir die Lackschichtdicke. Jedes Fahrzeug hat andere Werte, zum Beispiel nach einer Nachlackierung. So wissen wir, wie viel Politur der Lack verträgt. Mit Excellence polieren wir danach mehrstufig und reduzieren korrigierbare Kratzer, Waschspuren und Hologramme. Wie weit das geht, hängt vom Lackzustand ab. Excellence ab 719 € für Kleinwagen, ab 779 € für Kompaktwagen, ab 895 € für Limousine, Kombi oder kleineren SUV, ab 1.075 € für große SUVs und Vans. Arbeitszeit ca. 8 bis 12 Stunden. Eine Lackversiegelung buchen Sie auf Wunsch dazu. Die Abnahme machen wir gemeinsam bei Tageslicht.
 
 - **Button:** Weitere Infos → https://www.elbdetail.de/leistungen/lackpolitur-celle.html
 - **Bildidee:** Schichtdickenmessgerät auf dem Lack, Display gut lesbar.
@@ -312,9 +347,9 @@ Eingetragen im Profil und genauso auf der Website (Grunddaten → openingHours):
 
 - **Typ:** Neuigkeiten
 - **Titel:** Streusalz runter, Glanz zurück
-- **Text (420 Zeichen, ohne Titelzeile):**
+- **Text (421 Zeichen, ohne Titelzeile):**
 
-> Im Winter klebt Salz am Lack, an den Felgen und an den Scheiben. Unser Paket Refresh ist die Pflege zwischendurch: Außenwäsche von Hand, Felgenreinigung, Innenraum aussaugen und abwischen, Scheiben innen und außen. Arbeitszeit ca. 1 Stunde. Richtpreis ab 79 € für Kleinwagen, ab 99 € für Kompaktwagen, ab 119 € für Limousine, Kombi oder kleineren SUV, ab 149 € für große SUVs und Vans. Keine Waschstraße, nur Handarbeit.
+> Im Winter klebt Salz am Lack, an den Felgen und an den Scheiben. Unser Paket Refresh ist die Pflege zwischendurch: Außenwäsche von Hand, Felgenreinigung, Innenraum aussaugen und abwischen, Scheiben innen und außen. Arbeitszeit ca. 1 Stunde. Richtpreis ab 95 € für Kleinwagen, ab 109 € für Kompaktwagen, ab 129 € für Limousine, Kombi oder kleineren SUV, ab 159 € für große SUVs und Vans. Keine Waschstraße, nur Handarbeit.
 
 - **Button:** Buchen → https://www.elbdetail.de/termin.html
 - **Bildidee:** Handwäsche mit Schaum und zwei Eimern im Bild.
@@ -369,7 +404,7 @@ Eingetragen im Profil und genauso auf der Website (Grunddaten → openingHours):
 - **Titel:** Frühjahr schon jetzt planen
 - **Text (484 Zeichen inkl. Platzhalter, ohne Titelzeile; nach dem Ersetzen neu zählen):**
 
-> Der Winter ist noch nicht vorbei, aber das Frühjahr kommt bestimmt. Nach Monaten mit Salz und Schmutz braucht der Lack oft eine Auffrischung. Für mehr Glanz gibt es Signature mit einstufiger Glanzpolitur, ab 449 € für Kleinwagen. Bei Waschspuren und Hologrammen passt Excellence mit mehrstufiger Lackkorrektur, ab 599 €. Eine Lack- oder Keramikversiegelung buchen Sie auf Wunsch separat dazu. Termine für [MONATE, z. B. März und April] vergeben wir schon jetzt. Fragen Sie einfach an.
+> Der Winter ist noch nicht vorbei, aber das Frühjahr kommt bestimmt. Nach Monaten mit Salz und Schmutz braucht der Lack oft eine Auffrischung. Für mehr Glanz gibt es Signature mit einstufiger Glanzpolitur, ab 499 € für Kleinwagen. Bei Waschspuren und Hologrammen passt Excellence mit mehrstufiger Lackkorrektur, ab 719 €. Eine Lack- oder Keramikversiegelung buchen Sie auf Wunsch separat dazu. Termine für [MONATE, z. B. März und April] vergeben wir schon jetzt. Fragen Sie einfach an.
 
 - **Button:** Buchen → https://www.elbdetail.de/termin.html
 - **Bildidee:** Spiegelung im polierten Lack, zum Beispiel Bäume oder Himmel auf der Motorhaube.
@@ -384,7 +419,7 @@ Diese Beiträge in Wochen mit Lücke oder als zweiten Beitrag der Woche einplane
 - **Titel:** Keramikversiegelung in Celle
 - **Text (475 Zeichen, ohne Titelzeile):**
 
-> Eine Keramikversiegelung schützt Ihren Lack und sorgt für tiefen Glanz. Wasser perlt ab, Schmutz haftet schlechter und die Wäsche geht leichter. Wir versiegeln Lack, Glas und Felgen mit Produkten von C²Coating. Vorher bereiten wir den Lack gründlich vor: Handwäsche, Dekontamination und bei Bedarf eine mehrstufige Lackkorrektur. Für Pkw beginnt die Keramikversiegelung bei 550 €. Den verbindlichen Preis nennen wir Ihnen nach einer Besichtigung oder nach Fotos per WhatsApp.
+> Eine Keramikversiegelung schützt Ihren Lack und sorgt für tiefen Glanz. Wasser perlt ab, Schmutz haftet schlechter und die Wäsche geht leichter. Wir versiegeln Lack, Glas und Felgen mit Produkten von C²Coating. Vorher bereiten wir den Lack gründlich vor: Handwäsche, Dekontamination und bei Bedarf eine mehrstufige Lackkorrektur. Für Pkw beginnt die Keramikversiegelung bei 659 €. Den verbindlichen Preis nennen wir Ihnen nach einer Besichtigung oder nach Fotos per WhatsApp.
 
 - **Button:** Weitere Infos → https://www.elbdetail.de/leistungen/keramikversiegelung-celle.html
 - **Bildidee:** Wasser perlt in Zeitlupe von einer frisch keramikversiegelten Motorhaube (Shotlist 66).
@@ -442,10 +477,10 @@ Ihr dürft als Inhaber selbst Fragen stellen und beantworten. Erst die Frage ste
 `[PRÜFEN: Google hat die Funktion "Fragen & Antworten" seit Ende 2025 in vielen Profilen eingeschränkt oder durch automatische Antworten ersetzt. Ist sie in eurem Profil nicht mehr sichtbar, die Texte als FAQ auf der Website nutzen. Google bezieht Antworten dann aus Website, Beschreibung und Rezensionen.]`
 
 **1. Was kostet eine Fahrzeugaufbereitung bei ElbDetail?**
-Unsere Einstiegspreise für Kleinwagen: Refresh ab 79 €, Essential ab 299 €, Signature ab 449 €, Excellence ab 599 €. Für Kompaktwagen, Limousinen, Kombis, SUVs und Vans liegen die Preise höher. Für Sport- und Luxusfahrzeuge sowie Wohnmobile erhalten Sie ein Angebot auf Anfrage. Alle Preise sind Endpreise. Als Kleinunternehmer nach § 19 UStG berechnen wir keine Umsatzsteuer. Den verbindlichen Preis nennen wir Ihnen vor dem Termin.
+Unsere Einstiegspreise für Kleinwagen, innen und außen: Refresh ab 95 €, Complete ab 199 €, Essential ab 339 €, Signature ab 499 €, Excellence ab 719 €. Nur den Innenraum reinigen wir ab 59 €. Für Kompaktwagen, Limousinen, Kombis, SUVs und Vans liegen die Preise höher. Für Sport- und Luxusfahrzeuge sowie Wohnmobile erstellen wir ein individuelles Angebot. Alle Preise sind Endpreise inklusive 19 % Umsatzsteuer. Schicken Sie uns gern Fahrzeugmodell und Fotos, dann bestätigen wir den Preis vor der Buchung.
 
 **2. Wie lange dauert eine Aufbereitung?**
-Die reine Arbeitszeit beträgt bei Refresh ca. 1 Stunde, bei Essential ca. 4 Stunden, bei Signature ca. 6 Stunden und bei Excellence ca. 8 bis 12 Stunden. Bei Versiegelung und Keramik für Lack, Felgen oder Scheiben bleibt Ihr Auto 3 Tage bei uns, damit die Beschichtung in Ruhe aushärtet. Bei allen anderen Leistungen ist ein Tag Standzeit optimal. Je nach Zustand des Fahrzeugs kann es abweichen. Das sagen wir Ihnen vorab.
+Die reine Arbeitszeit beträgt bei Refresh ca. 1 Stunde, bei Essential ca. 4 Stunden, bei Signature ca. 6 Stunden und bei Excellence ca. 8 bis 12 Stunden. Bei Versiegelung und Keramik für Lack und Felgen bleibt Ihr Auto 3 Tage bei uns, damit die Beschichtung in Ruhe aushärtet. Die Scheibenkeramik dauert nur etwa 1 Stunde. Bei allen anderen Leistungen ist ein Tag Standzeit optimal. Je nach Zustand des Fahrzeugs kann es abweichen. Das sagen wir Ihnen vorab.
 
 **3. Waschen Sie in einer Waschstraße?**
 Nein. Wir arbeiten zu 100 % in Handarbeit. Außen waschen wir mit der Zwei-Eimer-Methode. Das schont den Lack.
@@ -463,7 +498,7 @@ Termine gibt es nach Vereinbarung von Montag bis Freitag. Samstags ist ein Termi
 Sie bezahlen bar, mit Karte, per PayPal oder per Überweisung.
 
 **8. Ist der Preis auf der Website verbindlich?**
-Die Preise auf der Website sind Einstiegspreise ("ab") für Fahrzeuge in normalem Pflegezustand. Bei starker Verschmutzung oder intensiver Tierhaarentfernung kann es teurer werden. Deshalb nennen wir Ihnen vor dem Termin einen verbindlichen Preis für Ihr Fahrzeug. So gibt es keine Überraschungen.
+Die Preise auf der Website sind Einstiegspreise ("ab") für Fahrzeuge in normalem Pflegezustand. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache. Deshalb bestätigen wir Ihnen vor dem Termin einen verbindlichen Preis für Ihr Fahrzeug. Schicken Sie uns dafür gern Fahrzeugmodell und Fotos. So gibt es keine Überraschungen.
 
 **9. Bereiten Sie Fahrzeuge für die Leasingrückgabe oder den Verkauf auf?**
 Ja. Wir bereiten Ihr Fahrzeug innen und außen auf, auf Wunsch mit Lackpolitur nach Messung der Lackschichtdicke. Was sinnvoll ist, besprechen wir vorab mit Ihnen.
@@ -472,7 +507,7 @@ Ja. Wir bereiten Ihr Fahrzeug innen und außen auf, auf Wunsch mit Lackpolitur n
 Ja, einen Abhol- und Bringservice gibt es nach Vereinbarung. Sprechen Sie uns bei der Terminanfrage darauf an. Wir sind für Kunden aus Celle und dem ganzen Landkreis da.
 
 **11. Bieten Sie eine Keramikversiegelung an?**
-Ja. Die Keramikversiegelung ist unser Schwerpunkt. Wir versiegeln Lack, Glas und Felgen mit Produkten von C²Coating. René ist offizieller C²Coating Excellence Partner. Vorher bereiten wir den Lack gründlich vor und korrigieren ihn bei Bedarf. Für Pkw beginnt die Keramikversiegelung C² CarCeramic bei 550 €, je nach Fahrzeugkategorie. Wohnmobile ab 1.950 €. Den verbindlichen Preis nennen wir Ihnen nach einer kurzen Besichtigung oder nach Fotos. Mehr unter www.elbdetail.de/leistungen/keramikversiegelung-celle.html.
+Ja. Die Keramikversiegelung ist unser Schwerpunkt. Wir versiegeln Lack, Glas und Felgen mit Produkten von C²Coating. René ist offizieller C²Coating Excellence Partner. Vorher bereiten wir den Lack gründlich vor und korrigieren ihn bei Bedarf. Für Pkw beginnt die Keramikversiegelung C² CarCeramic bei 659 €, je nach Fahrzeugkategorie. Wohnmobile ab 2.325 €. Den verbindlichen Preis nennen wir Ihnen nach einer kurzen Besichtigung oder nach Fotos. Mehr unter www.elbdetail.de/leistungen/keramikversiegelung-celle.html.
 
 **12. Pflegen Sie auch Autos, die schon eine Keramikversiegelung haben?**
 Ja. Wir waschen keramikversiegelte Fahrzeuge schonend von Hand und prüfen die Versiegelung. Das gilt auch, wenn Ihr Auto woanders versiegelt wurde.

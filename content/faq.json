@@ -2,7 +2,7 @@
   "items": [
     {
       "q": "Was kostet eine Fahrzeugaufbereitung in Celle bei ElbDetail?",
-      "a": "Die Ab-Preise für einen Kleinwagen liegen bei {ab:refresh} € (Refresh), {ab:essential} € (Essential), {ab:signature} € (Signature mit Glanzpolitur) und {ab:excellence} € (Excellence mit mehrstufiger Lackkorrektur). Größere Fahrzeuge, starke Verschmutzung oder intensive Tierhaarentfernung kosten entsprechend mehr. Sport- und Luxusfahrzeuge sowie Wohnmobile bieten wir individuell an. Die C² CarCeramic Keramikversiegelung gibt es für Pkw ab {ab:keramik} €. Als Kleinunternehmer nach § 19 Abs. 1 UStG berechnen wir keine Umsatzsteuer. Ein verbindliches Angebot erhalten Sie kostenlos vorab."
+      "a": "Die Ab-Preise für einen Kleinwagen liegen bei {ab:refresh} € (Refresh), {ab:complete} € (Complete), {ab:essential} € (Essential), {ab:signature} € (Signature mit Politur) und {ab:excellence} € (Excellence mit mehrstufiger Politur). Nur den Innenraum reinigen wir ab {ab:innen_refresh} €. Größere Fahrzeuge, starke Verschmutzung oder intensive Tierhaarentfernung kosten entsprechend mehr. Sport- und Luxusfahrzeuge sowie Wohnmobile bieten wir individuell an. Die C² CarCeramic Keramikversiegelung gibt es für Pkw ab {ab:keramik} €. Alle Preise sind Endpreise inklusive 19 % Umsatzsteuer. Ein verbindliches Angebot erhalten Sie kostenlos vorab."
     },
     {
       "q": "Wie lange dauert eine Aufbereitung?",
@@ -38,7 +38,7 @@
     },
     {
       "q": "Wie kann ich bezahlen?",
-      "a": "Für gebuchte Termine bitten wir um eine Anzahlung von 15 % des Richtpreises per PayPal, den Link erhalten Sie nach dem Absenden der Buchung. Die Anzahlung wird mit dem Endpreis verrechnet. Den Rest zahlen Sie nach der gemeinsamen Abnahme des Fahrzeugs, ganz wie Sie möchten: bar, mit Karte, per PayPal oder per Überweisung."
+      "a": "Für gebuchte Termine bitten wir um eine Anzahlung von 30 % des vereinbarten Gesamtpreises per PayPal. Bei der Online-Buchung gilt zunächst der angezeigte Richtpreis, den Link erhalten Sie nach dem Absenden der Buchung. Die Anzahlung wird mit dem Endpreis verrechnet. Den Rest zahlen Sie nach der gemeinsamen Abnahme des Fahrzeugs, ganz wie Sie möchten: bar, mit Karte, per PayPal oder per Überweisung."
     },
     {
       "q": "Bieten Sie eine Keramikversiegelung an?",

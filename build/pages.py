@@ -264,7 +264,7 @@ def plan_card(site, p, prefix=""):
           <h3>{ESC(p["name"])}</h3>
           <p class="plan-for">{ESC(p["for"])}</p>{f'<p class="plan-pitch">{ESC(p["pitch"])}</p>' if p.get("pitch") else ""}
           <div class="plan-price"><span class="from">ab</span><span class="amount">{p["prices"][cls0]} €</span></div>
-          <div class="plan-meta"><span title="reine Arbeitszeit">{I["clock"]}{ESC(p["duration"])}</span><span>{I["hand"]}Handarbeit</span></div>
+          <div class="plan-meta">{f'<span title="reine Arbeitszeit">{I["clock"]}{ESC(p["duration"])}</span>' if p.get("duration") else ""}<span>{I["hand"]}Handarbeit</span></div>
           <ul>{lis}</ul>
           <a class="btn {"btn-primary" if featured else "btn-line-light"}" href="{prefix}termin.html?paket={p["key"]}" data-book="{p["key"]}">{I["cal"]}{ESC(p["name"])} anfragen</a>
           <a class="text-link plan-wa" href="{site.wa()}" data-wa-plan="{p["key"]}" target="_blank" rel="noopener">{I["wa"]}oder per WhatsApp</a>
@@ -293,7 +293,7 @@ def plan_row(site, p, prefix=""):
     return f'''
         <div class="plan-row{" is-featured" if featured else ""} reveal">
           <span class="plan-row-name"><strong><a class="stretched" href="{prefix}termin.html?paket={p["key"]}">{ESC(p["name"])}</a></strong>{f'<span class="plan-row-badge">{ESC(site.pricing.get("featuredLabel") or "Empfehlung")}</span>' if featured else ""}<small>{ESC(p["for"])}</small></span>
-          <span class="plan-row-price"><small>ab</small>{site.min_price(p["key"])}&nbsp;€<small>{ESC(p["duration"])}<span class="hide-xs"> Handarbeit</span></small></span>
+          <span class="plan-row-price"><small>ab</small>{site.min_price(p["key"])}&nbsp;€<small>{ESC(p["duration"]) + '<span class="hide-xs"> Handarbeit</span>' if p.get("duration") else "Handarbeit"}</small></span>
           <span class="service-arrow">{I["arrow"]}</span>
         </div>'''
 
@@ -313,7 +313,9 @@ def _eur(v):
 def addon_table(site, a):
     """Preistabelle einer Zusatz-Keramik (Felgen oder Scheiben)."""
     promo = site.addon_promo(a["key"])
-    cell = lambda p, reg: (f'<s class="price-was" aria-label="statt {_eur(reg)}">{_eur(reg)}</s> <strong class="price-promo">{_eur(p)}</strong>' if reg is not None
+    # Streichpreis nur, wenn promo.showRegular nicht false ist (§ 11 PAngV: Bezug ist der niedrigste Preis der letzten 30 Tage)
+    strike = (promo or {}).get("showRegular", True)
+    cell = lambda p, reg: ((f'<s class="price-was" aria-label="statt {_eur(reg)}">{_eur(reg)}</s> ' if strike else "") + f'<strong class="price-promo">{_eur(p)}</strong>' if reg is not None
                            else ("ab " if a.get("from") and p is not None else "") + _eur(p))
     tag = f'<small>{ESC(promo["title"])} bis {_de(promo["validUntil"])}</small>' if promo else ""
     rows = "".join(f'<tr{" class=is-promo" if reg is not None else ""}><th scope="row">{ESC(n)}{tag if reg is not None else ""}</th><td class="num">{cell(p, reg)}</td></tr>'
@@ -437,6 +439,56 @@ def ceramic_section(site, prefix="", head="h2"):
       </div>'''
 
 
+def extra_price(site, e):
+    """Preisangabe eines Extras: fester Ab-Preis, Ab-Preis der Zusatz-Keramik oder auf Anfrage."""
+    if e.get("price"):
+        return f"ab {e['price']}&nbsp;€"
+    if e.get("addon") and site.addon(e["addon"]):
+        return f"ab {site.min_price(e['addon'])}&nbsp;€"
+    return "auf Anfrage"
+
+
+def interior_section(site, prefix="", head="h2"):
+    """Preisliste „Nur Innenraum“: drei Pakete je Fahrzeugklasse plus die Innenraum-Extras."""
+    inn = site.pricing.get("interior")
+    if not inn:
+        return ""
+    cls = [c for c in site.pricing["classes"] if not c.get("onRequest")]
+    ths = "".join(f'<th scope="col" class="num">{ESC(c["short"])}</th>' for c in cls)
+
+    def td(p, c):
+        v = p["prices"].get(c["key"])
+        return f'<td class="num">{f"ab {v}&nbsp;€" if v is not None else "auf Anfrage"}</td>'
+    trs = "".join(f'<tr><th scope="row">{ESC(p["name"])}<small>{ESC(p["for"])}</small></th>' + "".join(td(p, c) for c in cls) + "</tr>"
+                  for p in inn["packages"])
+    cards = "".join(f'''
+          <div class="inner-pkg">
+            <h3>{ESC(p["name"])}</h3>
+            <p class="inner-for">{ESC(p["for"])}</p>
+            <p>{ESC(p["description"])}</p>
+            <a class="text-link" href="{prefix}termin.html?paket={p["key"]}">{I["cal"]}{ESC(p["name"])} ab {site.min_price(p["key"])}&nbsp;€ anfragen</a>
+          </div>''' for p in inn["packages"])
+    ex = [e for e in site.pricing.get("extras", []) if e.get("interior")]
+    ex_li = "".join(f"<li><span>{ESC(e['name'])}</span><strong>{extra_price(site, e)}</strong></li>" for e in ex)
+    ex_html = f'<h3>Separat buchbare Extras</h3><ul class="extra-prices">{ex_li}</ul>' if ex else ""
+    return f'''
+      <div class="interior-prices reveal" id="innenraum">
+        <{head}>{ESC(inn["title"])}: ohne Außenwäsche</{head}>
+        <p>{ESC(inn["intro"])}</p>
+        <div class="price-scroll" tabindex="0" role="region" aria-label="Preise nur Innenraum, seitlich scrollbar">
+          <table class="price-table">
+            <caption class="visually-hidden">Ab-Preise der Innenraum-Pakete je Fahrzeugklasse</caption>
+            <thead><tr><th scope="col">Paket</th>{ths}</tr></thead>
+            <tbody>{trs}</tbody>
+          </table>
+        </div>
+        <div class="inner-pkgs">{cards}
+        </div>
+        {ex_html}
+        <p class="price-note">{ESC(site.pricing.get("extrasNote", ""))} Sport- und Luxusfahrzeuge sowie Wohnmobile auf Anfrage.</p>
+      </div>'''
+
+
 def price_matrix(site):
     """Alle Ab-Preise auf einen Blick: Fahrzeugklassen × Pakete."""
     pr = site.pricing
@@ -465,11 +517,7 @@ def price_section(site, prefix=""):
     feat = next((p for p in pr["packages"] if p.get("featured")), pr["packages"][0])
     price_cls = "".join(f'<label><input type="radio" name="pclass" value="{c["key"]}"{" checked" if i == 0 else ""}><span title="{ESC(c["name"])}">{ESC(c["short"])}</span></label>' for i, c in enumerate(pr["classes"]))
     plans = "".join(plan_card(site, p, prefix) for p in pr["packages"])
-    addon_by_extra = {a["extra"]: a["key"] for a in pr.get("addons", [])}
-
-    def extra_price(e):
-        return f"ab {site.min_price(addon_by_extra[e])}&nbsp;€" if e in addon_by_extra else "auf Anfrage"
-    extras = "".join(f"<li>{ESC(e)} <small>· {extra_price(e)}</small></li>" for e in pr["extras"])
+    extras = "".join(f"<li><span>{ESC(e['name'])}</span><strong>{extra_price(site, e)}</strong></li>" for e in pr["extras"] if not e.get("interior"))
 
     def cell(v, f=False):
         if v == "optional":
@@ -500,11 +548,12 @@ def price_section(site, prefix=""):
         <h2>Was in den Paketen steckt</h2>
         <dl>{"".join(f'<div><dt>{ESC(p["name"])}</dt><dd>{ESC(p["description"])}</dd></div>' for p in pr["packages"] if p.get("description"))}</dl>
       </div>
+      {interior_section(site, prefix)}
       {ceramic_section(site, prefix)}
       {addons_prices(site, prefix)}
       <div class="extras reveal">
-        <h2>Einzeln buchbar oder als Ergänzung</h2>
-        <ul>{extras}</ul>
+        <h2>Weitere Leistungen, einzeln oder als Ergänzung</h2>
+        <ul class="extra-prices">{extras}</ul>
       </div>
       <details class="compare reveal" open>
         <summary>Alle Leistungen der Pakete im Vergleich</summary>
@@ -870,8 +919,10 @@ def build_preise(site, write):
     pr = site.pricing
     path = "/preise.html"
     title = f"Preise Fahrzeugaufbereitung Celle ab {site.min_price('refresh')} € | ElbDetail"
-    desc = ("Fahrzeugaufbereitung Celle: "
-            + ", ".join(f"{p['name']} ab {site.min_price(p['key'])} €" for p in pr["packages"]) + ". Preise je Fahrzeugklasse, Festpreis vorab.")
+    inn = (pr.get("interior") or {}).get("packages") or []
+    desc = (f"Preise Fahrzeugaufbereitung Celle: {len(pr['packages'])} Pakete innen und außen ab {site.min_price('refresh')} €"
+            + (f", nur Innenraum ab {min(site.min_price(p['key']) for p in inn)} €" if inn else "")
+            + (f", Keramik ab {site.min_price('keramik')} €" if pr.get("ceramic") else "") + ". Festpreis vorab.")
     faq = pick(site.faq, PRICE_FAQ)
     ld = [seo.webpage(site, path, title), seo.crumbs(site, [("Startseite", "/"), ("Preise", path)]), seo.faq(faq)]
     facts = "".join(f'<div class="keyfact"><strong>ab {site.min_price(p["key"])} €</strong><span>{ESC(p["name"])}</span></div>' for p in pr["packages"])
@@ -881,7 +932,7 @@ def build_preise(site, write):
     <div class="container">
       {core.breadcrumb("", [("Startseite", "index.html"), ("Pakete & Preise", None)])}
       <h1 id="page-h">Preise für Fahrzeugaufbereitung in Celle</h1>
-      <p class="lead">Vier Pakete, transparente Ab-Preise je Fahrzeugklasse. Den verbindlichen Preis bestätigen wir kostenlos vor dem Termin, Zusatzarbeiten nur nach Rücksprache.</p>
+      <p class="lead">{"Fünf" if len(pr["packages"]) == 5 else len(pr["packages"])} Pakete für innen und außen{", drei nur für den Innenraum" if inn else ""}, transparente Ab-Preise je Fahrzeugklasse. Den verbindlichen Preis bestätigen wir kostenlos vor dem Termin, Zusatzarbeiten nur nach Rücksprache.</p>
       <div class="keyfacts">{facts}</div>
     </div>
   </section>
@@ -1091,7 +1142,11 @@ def build_service(site, sv, write):
     path = "/leistungen/" + sv["slug"] + ".html"
     p = site.pkg(sv["package"]) if sv.get("package") else None
     book = p["key"] if p else sv.get("bookAs", "beratung")  # Leistungen ohne Paketpreis: Anfrage nach Begutachtung
-    if p:
+    if sv.get("interior") and site.pricing.get("interior") and p:
+        ip = " · ".join(f"{ESC(x['name'])} ab {site.min_price(x['key'])} €" for x in site.pricing["interior"]["packages"])
+        price_card = (f'<h3>Nur Innenraum</h3><p>{ip}. Mit Außenwäsche: {ESC(p["name"])} ab {site.min_price(p["key"])} €. Preise für einen Kleinwagen.</p>'
+                      f'<a class="btn btn-line-light" href="#innenraum">Zur Preisliste</a>')
+    elif p:
         price_card = (f'<h3>Passendes Paket</h3><p><strong>{ESC(p["name"])}</strong> enthält diese Leistung, Richtpreis ab {site.min_price(p["key"])} € '
                       f'für einen Kleinwagen.</p><a class="btn btn-line-light" href="{prefix}preise.html">Pakete vergleichen</a>')
     elif sv.get("priceCard"):
@@ -1148,6 +1203,7 @@ def build_service(site, sv, write):
         <h2 id="enthalten">Das ist enthalten</h2>
         <ul class="includes">{includes}</ul>
         {addon_details(site, site.addon(sv["addon"]), prefix) if sv.get("addon") and site.addon(sv["addon"]) else (ceramic_section(site, prefix) if book == "keramik" else "")}
+        {interior_section(site, prefix) if sv.get("interior") else ""}
         <h2 id="ablauf">So läuft es ab</h2>
         <div class="steps">{steps}</div>
         <h2 id="fragen">Häufige Fragen zu {ESC(sv["short"])}</h2>
@@ -1203,15 +1259,14 @@ def build_legal(site, write):
                                                                 ("wIdNr", "Wirtschafts-Identifikationsnummer gemäß § 139c AO")) if L.get(k))
     vat = (f"<p>Kleinunternehmer gemäß § 19 Abs. 1 UStG. Es wird keine Umsatzsteuer berechnet und ausgewiesen.{ids}</p>" if L.get("smallBusiness")
            else f"<p>{ids[4:]}</p>" if ids
-           else '<p><span class="legal-placeholder">[USt-IdNr. gemäß § 27a UStG oder W-IdNr. gemäß § 139c AO, falls vorhanden]</span></p>')
+           else "")  # USt-IdNr. ist nur anzugeben, wenn vorhanden: ohne Nummer entfällt der Abschnitt
     imp = f'''
     <h2>Diensteanbieter</h2>
     <p>{_ph(L.get("owner"), "Vollständiger Name der Inhaberin / des Inhabers oder Firmenname lt. Gewerbeanmeldung")}{f" ({ESC(L['legalForm'])})" if L.get("legalForm") else ""}<br>
       {ESC(s["name"])} – {ESC(s["tagline"])}<br>{ESC(s["address"]["street"])}<br>{ESC(s["address"]["zip"])} {ESC(s["address"]["city"])}<br>Deutschland</p>
     <h2>Kontakt</h2>
     <p>Telefon / WhatsApp: {ESC(s["phoneIntl"])}<br>E-Mail: <a href="mailto:{s["email"]}">{ESC(s["email"])}</a></p>
-    <h2>Umsatzsteuer</h2>
-    {vat}
+    {"<h2>Umsatzsteuer</h2>" + vat if vat else ""}
     <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
     <p>{_ph(L.get("responsible"), "Name, Anschrift wie oben")}</p>
     <h2>Verbraucherstreitbeilegung</h2>
