@@ -189,7 +189,7 @@
         "mittel": 599,
         "suv": 695
       },
-      "description": "Innenraum wie bei Essential. Außen bereiten wir den Lack vor und polieren ihn in einem Schritt. Das frischt den Glanz auf und kann leichte Waschspuren mindern.",
+      "description": "Alles aus Essential, auch der wasserabweisende Lackschutz. Außen bereiten wir den Lack zusätzlich vor und polieren ihn in einem Schritt. Das frischt den Glanz auf und kann leichte Waschspuren mindern.",
       "features": [
         {
           "text": "Alles aus Essential",
@@ -216,7 +216,7 @@
           "optional": true
         }
       ],
-      "pitch": "Innenraum wie bei Essential, dazu Lackvorbereitung und einstufige Politur. Der Glanz kommt zurück, leichte Waschspuren werden weniger."
+      "pitch": "Alles aus Essential inklusive Lackschutz, dazu Lackvorbereitung und einstufige Politur. Der Glanz kommt zurück, leichte Waschspuren werden weniger."
     },
     {
       "key": "excellence",
@@ -231,7 +231,7 @@
         "mittel": 895,
         "suv": 1075
       },
-      "description": "Innenraum wie bei Essential. Wir prüfen den Lack, messen die Schichtdicke und polieren in mehreren Stufen. So reduzieren wir korrigierbare Kratzer und Hologramme.",
+      "description": "Alles aus Essential, auch der wasserabweisende Lackschutz. Zusätzlich prüfen wir den Lack, messen die Schichtdicke und polieren in mehreren Stufen. So reduzieren wir korrigierbare Kratzer und Hologramme.",
       "features": [
         {
           "text": "Alles aus Essential",
@@ -258,7 +258,7 @@
           "optional": true
         }
       ],
-      "pitch": "Innenraum wie bei Essential, dazu Lackprüfung mit Schichtdickenmessung und mehrstufige Politur: Korrigierbare Kratzer und Hologramme werden Schritt für Schritt reduziert."
+      "pitch": "Alles aus Essential inklusive Lackschutz, dazu Lackprüfung mit Schichtdickenmessung und mehrstufige Politur: Korrigierbare Kratzer und Hologramme werden Schritt für Schritt reduziert."
     }
   ],
   "extras": [
