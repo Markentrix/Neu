@@ -151,6 +151,29 @@ if re.search(r'erstellt keine Logos', _llms): err('llms.txt: widerspricht dem An
 _sf = open(os.path.join(ROOT, 'src/partials/social-stufen.html'), encoding='utf-8').read(); _sk = open(os.path.join(ROOT, 'src/partials/social-stufen-kurz.html'), encoding='utf-8').read()
 if re.sub(r'<p class="tier-price">.*?</p>', '', _sf, flags=re.S).strip() != _sk.strip(): err('Social-Stufen: social-stufen-kurz.html weicht von social-stufen.html ab (Leistungen unterschiedlich dargestellt)')
 
+# 4g Gestaltungsschicht und Gerüst: jede Layout-Seite lädt mx-premium.css mit derselben Kennung wie mx.css und trägt eine gültige
+#    Gestaltungsgruppe; Blockelemente (div, section, ul, details ...) sind ausgewogen (ein vergessenes </div> verschiebt Footer und Spalten)
+from html.parser import HTMLParser
+_GRUPPEN = {'home', 'contact', 'legal', 'pricing', 'portfolio', 'people', 'industry', 'tool', 'hub', 'detail', 'resource', 'article', 'landing'}
+_BLOCK = {'div', 'section', 'main', 'form', 'details', 'ul', 'ol', 'article', 'figure', 'dl', 'nav', 'footer', 'header', 'aside', 'table'}
+class _Balance(HTMLParser):
+    def __init__(self): super().__init__(); self.st = []; self.fehler = []
+    def handle_starttag(self, tag, attrs):
+        if tag in _BLOCK: self.st.append((tag, self.getpos()[0]))
+    def handle_endtag(self, tag):
+        if tag not in _BLOCK: return
+        if self.st and self.st[-1][0] == tag: self.st.pop()
+        else: self.fehler.append(f'</{tag}> in Zeile {self.getpos()[0]} ohne passendes Öffnen')
+for rel, t in pages.items():
+    if rel in ('karte/index',) or rel.startswith('beispiel/'): continue
+    b = _Balance(); b.feed(t)
+    if b.fehler or b.st: err(f'{rel}: Blockelemente nicht ausgewogen ({(b.fehler or ["offen: " + b.st[-1][0] + " ab Zeile " + str(b.st[-1][1])])[0]})')
+    v_mx = re.findall(r'/assets/mx\.css\?v=(\d+)"', t); v_pr = re.findall(r'/assets/mx-premium\.css\?v=(\d+)"', t)
+    if len(v_mx) != 1 or v_pr != v_mx: err(f'{rel}: mx-premium.css fehlt oder hat nicht dieselbe Kennung wie mx.css')
+    g = re.search(r'<body[^>]*\sdata-mx-design="([^"]*)"', t)
+    if not g or g.group(1) not in _GRUPPEN: err(f'{rel}: data-mx-design fehlt oder ungültig')
+if not os.path.exists(os.path.join(DIST, 'assets/mx-premium.css')): err('assets/mx-premium.css fehlt im Build')
+
 # 5 Ausgabe -----------------------------------------------------------------------------------------------------------
 for n in sorted(set(notes)): print('HINWEIS', n)
 for e in errors: print('FEHLER ', e)

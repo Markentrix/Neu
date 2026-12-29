@@ -11,7 +11,7 @@ Quellen:
   static/                wird 1:1 nach dist/ kopiert (assets, fonts, img, robots.txt, _headers …)
 
 Front-Matter-Schlüssel: title, description, path (URL-Pfad, z. B. /preise), robots,
-og_type, body_class, lastmod (YYYY-MM-DD), sitemap (true/false), ld (JSON-LD-Block),
+og_type, body_class, design (Gestaltungsgruppe für assets/mx-premium.css, sonst automatisch aus dem Pfad, siehe design_for), lastmod (YYYY-MM-DD), sitemap (true/false), ld (JSON-LD-Block),
 layout (lp = schlankes Layout ohne Menü für Anzeigen-Seiten), head_extra (zusätzliche Head-Zeilen), footer_cta (false blendet den Kontaktblock vor der Fußzeile aus; er entfällt ohnehin, wenn die Seite mit dem Abschlussband id="cta-title" endet).
 """
 import json, os, re, shutil, sys, time, html, datetime, math
@@ -253,6 +253,37 @@ def seitenuebersicht(pages):
         out.append(f'<section aria-labelledby="so-{g[:3].lower()}"><h2 id="so-{g[:3].lower()}">{g}</h2><ul class="sitemap-list">{"".join(lis)}</ul></section>')
     return '\n'.join(out)
 
+# Gestaltungsgruppe je Seite (steuert die Schicht assets/mx-premium.css über body[data-mx-design]).
+# Reihenfolge: Front-Matter-Feld "design", dann Einzelseiten, dann Pfadregeln.
+DESIGN_SEITEN = {
+    '/': 'home', '/kontakt': 'contact',
+    '/agb': 'legal', '/datenschutz': 'legal', '/impressum': 'legal',
+    '/preise': 'pricing', '/leistungsumfang': 'pricing',
+    '/referenzen': 'portfolio', '/ueber-uns': 'people', '/partner-werden': 'people',
+    '/branchen': 'industry', '/website-autowerkstatt': 'industry', '/website-b2b-dienstleister': 'industry', '/website-handwerker': 'industry',
+    '/ki-checkliste': 'tool', '/roi-rechner': 'tool', '/seo-checkliste': 'tool', '/website-check': 'tool', '/website-checkliste': 'tool',
+    '/mittelstand': 'hub', '/portal': 'hub', '/prozess': 'hub',
+    '/sicherheit': 'detail', '/seo-celle': 'detail', '/seo-braunschweig': 'detail',
+    '/blog': 'resource', '/faq': 'resource', '/danke': 'resource', '/seitenuebersicht': 'resource', '/404': 'resource',
+}
+DESIGN_GRUPPEN = {'home', 'contact', 'legal', 'pricing', 'portfolio', 'people', 'industry', 'tool', 'hub', 'detail', 'resource', 'article', 'landing'}
+
+def design_for(path):
+    path = '/' + path.strip('/') if path.strip('/') else '/'
+    if path in DESIGN_SEITEN: return DESIGN_SEITEN[path]
+    if path.startswith('/blog/'): return 'article'
+    if path.startswith('/lp/'): return 'landing'
+    if path.startswith('/referenzen/'): return 'portfolio'
+    if path.startswith('/ki-marketing-'): return 'detail'
+    if path.startswith('/leistungen/'):
+        return 'hub' if path.count('/') == 2 else 'detail'
+    return 'resource'
+
+def design_attr(meta):
+    d = meta.get('design') or design_for(meta.get('path', '/'))
+    if d not in DESIGN_GRUPPEN: raise SystemExit(f"Unbekannte Gestaltungsgruppe '{d}' in {meta.get('path')}")
+    return f' data-mx-design="{d}"'
+
 def render(layout, meta, body, partials, overview=''):
     def sub_partials(s):
         # bis zu drei Ebenen: ein Baustein darf andere Bausteine einbinden (z. B. Illustration im Vorher-nachher-Regler)
@@ -277,6 +308,7 @@ def render(layout, meta, body, partials, overview=''):
         'og_type': meta.get('og_type', 'website'),
         'og_image': SITE + og_image_path(path),
         'body_class': meta.get('body_class', ''),
+        'design_attr': design_attr(meta),
         'head_extra': meta.get('head_extra', ''),
         'ld_json': ld,
         'content': body,

@@ -31,13 +31,14 @@
 <link rel="preload" href="/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/mx.css?v={{build}}">
+<link rel="stylesheet" href="/assets/mx-premium.css?v={{build}}">
 {{head_extra}}
 {{ld_json}}
 <script src="/assets/consent.js?v={{build}}" defer></script>
 <script src="/assets/site.js?v={{build}}" defer></script>
 <script src="/assets/motion.js?v={{build}}" defer></script>
 </head>
-<body class="{{body_class}}">
+<body class="{{body_class}}"{{design_attr}}>
 {{> icons}}
 <a class="skip-link" href="#main">Zum Hauptinhalt springen</a>
 
@@ -103,7 +104,7 @@
 <footer class="site-footer">
   <div class="wrap">
 {{footer_cta}}
-    <div class="footer-grid">
+    <div class="footer-grid mx-footer-grid">
       <div class="footer-brand">
         <a href="/" class="brand" aria-label="Markentrix – zur Startseite"><img class="brand-logo" src="/img/logo/markentrix-logo-farbe-hell.svg" width="190" height="31" alt="Markentrix"></a>
         <p>Websites mit Kundenportal-Login und Agenten für Telefon, WhatsApp und E-Mail für inhabergeführte Unternehmen. Sitz in Celle, Projekte bundesweit.</p>
@@ -124,7 +125,9 @@
           <li><a href="/website-check">Website-Check</a></li>
           <li><a href="/roi-rechner">Rechner: verpasste Anrufe</a></li>
         </ul>
-        <h2 class="mt-3">Ratgeber</h2>
+      </div>
+      <div class="footer-col">
+        <h2>Ratgeber</h2>
         <ul>
           <li><a href="/leistungen/webdesign/webdesign-celle">Webdesign Celle</a></li>
           <li><a href="/leistungen/webdesign/website-erstellen-lassen">Website erstellen lassen</a></li>
@@ -163,7 +166,9 @@
           <li><a href="/seo-braunschweig">SEO Braunschweig</a></li>
           <li><a href="/ki-marketing-gifhorn">Gifhorn</a></li>
         </ul>
-        <h2 class="mt-2">Branchen</h2>
+      </div>
+      <div class="footer-col">
+        <h2>Branchen</h2>
         <ul>
           <li><a href="/website-b2b-dienstleister">B2B-Dienstleister und Gewerbe</a></li>
           <li><a href="/website-autowerkstatt">Autowerkstatt und Fahrzeugpflege</a></li>

@@ -1408,3 +1408,12 @@ Christian hat das Zahlungsmodell bestätigt: 50 % bei Auftragserteilung (als aus
 - **Geprüft:** Gate, Suchbegriff-Prüfung, axe, Masterclass-Tests, Sichtprüfung. **NICHT geprüft:** rechtliche Wirksamkeit, Portal.
 - **OFFEN:** juristische Prüfung (§ 8 Abs. 2, § 9a); Bereitstellung und Zustimmung zu den AGB im Portal (Portal-Code nicht verfügbar).
 - **Zurückrollen:** `git revert` des Commits.
+
+## Nachtrag 29.12.2026: Gestaltungsschicht (Masterclass V5) in den Quellcode übernommen
+Einzelheiten: `docs/DESIGN-SCHICHT-2026-12-29.md`.
+- **Geändert:** neue `static/assets/mx-premium.css`, Einbindung in beiden Layouts, Gestaltungsgruppe je Seite (`build.py`), Footer-Spalten, Startseite (H1 mit Suchbegriff, Hero, Reihenfolge der Abschnitte), Preisseite (Auswahlhilfe unter den Stufen), Kontaktseite (Raster mit drei Bereichen), Kopfzeile bei 320 px, neue Gate-Prüfung 4g. Preise, Verträge und Leistungsumfang unverändert.
+- **Geprüft:** Gate 0 Fehler, axe (auch mit Hochkontrast und Schriftvergrößerung), Überlauf 320 bis 1920 px, Formular-, Einwilligungs-, Tracking- und Website-Check-Tests, Masterclass-Tests, PHP-Backend-Test, Pixelvergleich mit dem ZIP.
+- **NICHT geprüft:** Safari, Firefox, echte Geräte, Core Web Vitals, Ranking.
+- **OFFEN:** ob ein Teil der alten Hero-Regeln in `mx.css` entfernt werden soll (toter Code, keine sichtbare Wirkung). Referenzkarten der Startseite verlinken jetzt nur die Überschrift.
+- **Zurückrollen:** `git revert` der Commits.
+
