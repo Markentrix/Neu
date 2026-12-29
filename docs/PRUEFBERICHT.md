@@ -1414,6 +1414,12 @@ Einzelheiten: `docs/DESIGN-SCHICHT-2026-12-29.md`.
 - **Geändert:** neue `static/assets/mx-premium.css`, Einbindung in beiden Layouts, Gestaltungsgruppe je Seite (`build.py`), Footer-Spalten, Startseite (H1 mit Suchbegriff, Hero, Reihenfolge der Abschnitte), Preisseite (Auswahlhilfe unter den Stufen), Kontaktseite (Raster mit drei Bereichen), Kopfzeile bei 320 px, neue Gate-Prüfung 4g. Preise, Verträge und Leistungsumfang unverändert.
 - **Geprüft:** Gate 0 Fehler, axe (auch mit Hochkontrast und Schriftvergrößerung), Überlauf 320 bis 1920 px, Formular-, Einwilligungs-, Tracking- und Website-Check-Tests, Masterclass-Tests, PHP-Backend-Test, Pixelvergleich mit dem ZIP.
 - **NICHT geprüft:** Safari, Firefox, echte Geräte, Core Web Vitals, Ranking.
-- **OFFEN:** ob ein Teil der alten Hero-Regeln in `mx.css` entfernt werden soll (toter Code, keine sichtbare Wirkung). Referenzkarten der Startseite verlinken jetzt nur die Überschrift.
+- **OFFEN:** keine Punkte aus dieser Übernahme. Referenzkarten der Startseite verlinken jetzt nur die Überschrift.
 - **Zurückrollen:** `git revert` der Commits.
+
+## Nachtrag 29.12.2026: Toter Code aus mx.css entfernt
+- **Geändert:** `static/assets/mx.css`: 739 Regeln beziehungsweise Selektoren entfernt, die nur Klassen ansprechen, die in keiner Seite, keinem Baustein, keinem Skript (auch nicht im Portal-Skript für den Terminkalender) und in keinem zusammengesetzten Klassennamen (`'pick--' + …`, `'is-' + …`, `'chk-' + …`) vorkommen. Größe 234 KB auf 182 KB (unkomprimiert). Keine Regel mit noch genutzten Klassen angefasst; Hero-Regeln der alten Startseite mit noch vorhandenen Klassen bleiben.
+- **Geprüft:** Screenshots aller 93 Seiten bei 1440 und 390 px vor und nach dem Entfernen (183 von 186 identisch, die drei Abweichungen sind die laufende Kartenanimation und ein kaum sichtbarer Schattenverlauf mit gleichen berechneten Stilen); berechnete Stile aller Elemente auf zwölf Seiten bei beiden Breiten (0 Unterschiede); Zustände Einwilligung, Einstellungen, Menü, Dialog, Formularfehler, FAQ, Hochkontrast, Stufenwahl (identisch); Gate und Browsertests.
+- **NICHT geprüft:** der vom Portal geladene Terminkalender (lokal wegen CORS nicht ladbar; seine Klassen wurden aus dem öffentlichen Skript gelesen und als „genutzt“ behandelt); Zustände, die nur im Live-Betrieb auftreten.
+- **Zurückrollen:** `git revert` des Commits.
 

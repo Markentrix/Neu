@@ -28,4 +28,4 @@ Gruppen: home, contact, legal, pricing, portfolio, people, industry, tool, hub, 
 Gate `tools/qa.py` 0 Fehler (94 Seiten), `keyword_check`, axe auf 91 Seiten bei 390 und 1440 px (0 auffällig), axe mit aktivem Hochkontrast und zweimal „A+“ auf sechs Seiten (0), Überlauf auf allen Seiten bei 320, 360 und 414 px (0), Formular-, Einwilligungs-, Tracking-, Website-Check-Tests, Masterclass-Tests, PHP-Backend-Test. Seitenvergleich Pixel für Pixel mit dem ZIP auf Preise, Kontakt, AGB, Leistungsseite, Blogbeitrag und Landingpage bei 1440 und 390 px: identisch (Referenzen nur wegen der laufenden Kartenanimation).
 
 ## NICHT geprüft
-Safari, Firefox, echte Geräte, Core Web Vitals (zusätzliche CSS-Datei: 33 KB, rund 7 KB komprimiert, blockierend), Wirkung der neuen H1 auf das Ranking.
+Safari, Firefox, echte Geräte, der vom Portal geladene Terminkalender im Live-Betrieb, Core Web Vitals (zusätzliche CSS-Datei: 33 KB, rund 7 KB komprimiert, blockierend), Wirkung der neuen H1 auf das Ranking.
