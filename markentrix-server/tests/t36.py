@@ -87,7 +87,7 @@ async def main():
         chk("Kunde: Heute zeigt „Ihr nächster Schritt“",await pg.locator(".hero:has-text('Ihr nächster Schritt')").count()==1)
         chk("Kunde: einfaches Menü zeigt nur die Gruppe „Wichtig“",await pg.locator(".navgruppe").count()==1 and await pg.locator("a.menueschalter").count()==1,await pg.locator(".navgruppe").count())
         if await pg.locator("a.menueschalter").count(): await pg.click("a.menueschalter"); await pg.wait_for_timeout(600)
-        chk("Kunde: Alle Bereiche anzeigen: Menü in 4 Gruppen",await pg.locator(".navgruppe").count()==4,await pg.locator(".navgruppe").count())
+        chk("Kunde: Alle Bereiche anzeigen: Menü in 5 Gruppen",await pg.locator(".navgruppe").count()==5,await pg.locator(".navgruppe").count())
         chk("Kunde: selten Genutztes ist zugeklappt, Gruppe der Seite offen",await pg.locator(".navkopf:has-text('Mein Betrieb')").get_attribute("aria-expanded")=="false" and await pg.locator(".navkopf:has-text('Täglich')").get_attribute("aria-expanded")=="true")
         await pg.locator(".navkopf:has-text('Mein Betrieb')").click(); await pg.wait_for_timeout(200)
         chk("Kunde: Gruppe lässt sich öffnen",await pg.locator("a.nav[href='#unterlagen']").is_visible())
