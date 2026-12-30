@@ -145,6 +145,8 @@ async function ersteWocheKarte() {
     liste,
     mehr,
     h('p', { class: 'small' }, h('a', { href: '#', onclick: async (ev) => { ev.preventDefault(); try { await api('/api/me/ansicht', { method: 'PUT', body: { erste_woche_zu: true } }); karte.remove(); } catch { /* bleibt sichtbar */ } } }, 'Nicht mehr anzeigen')));
+  const n = geordnet[0];
+  /** @type {any} */ (karte).offen = { titel: n.titel, knopf: n.knopf, link: n.link };
   return karte;
 }
 
@@ -195,13 +197,20 @@ V.heute = async () => {
     : d.freigaben ? { titel: d.freigaben === 1 ? 'Eine Freigabe wartet auf Sie' : d.freigaben + ' Freigaben warten auf Sie', text: 'Schauen Sie kurz drüber, dann geht es für Sie weiter.', knopf: 'Freigaben prüfen', link: '#freigaben' }
     : d.nachrichten ? { titel: 'Das Markentrix-Team hat Ihnen geschrieben', text: d.nachrichten + (d.nachrichten === 1 ? ' Nachricht wartet.' : ' Nachrichten warten.'), knopf: 'Nachrichten lesen', link: '#nachrichten' }
     : d.bewertung_vorschlaege ? { titel: 'Bitte um eine Bewertung', text: d.bewertung_vorschlaege + ' Kunden waren kürzlich bei Ihnen. Eine freundliche Bitte bringt oft eine Bewertung.', knopf: 'Bitten vorbereiten', link: '#bewertungen' } : null;
+  const einrichten = await einrichtenKarte(), ersteWoche = await ersteWocheKarte(), abnahme = await abnahmeKarte();
+  const abnahmeOffen = abnahme && abnahme.querySelector && abnahme.querySelector('h2') && /Bitte Abnahme bestätigen/.test(abnahme.textContent || '');
+  // Pflicht vor Empfehlung: erst die Tagesaufgaben, dann offene Freigabe/Abnahme-Hindernisse, dann die Einrichtung. „Alles erledigt“ nur, wenn wirklich nichts mehr offen ist.
+  const offen = schritt ? null : abnahmeOffen ? { titel: 'Eine Abnahme wartet auf Ihre Bestätigung', text: 'Bitte prüfen Sie das Ergebnis und bestätigen Sie es, oder melden Sie, was noch nicht passt.', knopf: 'Zur Abnahme', tun: () => abnahme.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+    : einrichten && einrichten.offen ? einrichten.offen : null;
+  const keinTag = !schritt && !offen;
   const hero = h('div', { class: 'card hero' }, h('span', { class: 'pill' }, 'Ihr nächster Schritt'),
-    schritt ? [h('h2', {}, schritt.titel), h('p', { class: 'muted' }, schritt.text), schritt.link ? h('a', { class: 'btn', href: schritt.link }, schritt.knopf) : h('button', { class: 'btn', onclick: schritt.tun }, schritt.knopf)]
-      : [h('h2', {}, 'Alles erledigt'), h('p', { class: 'muted' }, 'Es wartet nichts auf Sie. Neue Anfragen und Termine erscheinen hier, sobald etwas passiert.'), h('a', { class: 'btn sec', href: '#auswertung' }, 'Meinen Verlauf ansehen')]);
-  const abnahme = await abnahmeKarte();
+    schritt || offen ? [h('h2', {}, (schritt || offen).titel), h('p', { class: 'muted' }, (schritt || offen).text), (schritt || offen).link ? h('a', { class: 'btn', href: (schritt || offen).link }, (schritt || offen).knopf) : h('button', { class: 'btn', onclick: (schritt || offen).tun }, (schritt || offen).knopf)]
+      : keinTag ? [h('h2', {}, ersteWoche && ersteWoche.offen ? 'Heute nichts zu tun' : 'Alles erledigt'),
+        h('p', { class: 'muted' }, ersteWoche && ersteWoche.offen ? 'Die Einrichtung ist noch nicht ganz abgeschlossen: ' + ersteWoche.offen.titel + '. Neue Anfragen und Termine erscheinen hier, sobald etwas passiert.' : 'Die Einrichtung ist abgeschlossen, und es wartet nichts auf Sie. Neue Anfragen und Termine erscheinen hier, sobald etwas passiert.'),
+        ersteWoche && ersteWoche.offen ? h('a', { class: 'btn sec', href: ersteWoche.offen.link }, ersteWoche.offen.knopf) : h('a', { class: 'btn sec', href: '#auswertung' }, 'Meinen Verlauf ansehen')] : '');
   const weitere = [await umfrageKarte(), await stimmeKarte(), bew, await wertKarte()].filter(Boolean);
   const mehr = weitere.length ? h('details', { class: 'heutemehr' }, h('summary', {}, 'Weitere Infos und Rückmeldung'), h('div', { class: 'stack' }, weitere)) : '';
-  return h('div', { class: 'stack' }, hero, await einrichtenKarte(), await ersteWocheKarte(), meld, abnahme, entscheidungen, karteAnfragen, karteTermine, kopf, mehr);
+  return h('div', { class: 'stack' }, hero, einrichten, ersteWoche, meld, abnahme, entscheidungen, karteAnfragen, karteTermine, kopf, mehr);
 };
 
 /** Hinweis auf den Einrichtungs-Assistenten, solange die Website noch nicht startklar ist. */
@@ -209,7 +218,9 @@ async function einrichtenKarte() {
   if (!inhaber() || !hat('website')) return '';
   let s; try { s = (await api('/api/kunde/website-dienste')).start; } catch { return ''; }
   if (!s || s.fertig) return '';
-  return h('div', { class: 'card' }, h('h2', {}, 'Ihre Website einrichten (' + s.erledigt + ' von ' + s.gesamt + ')'),
+  const karte = h('div', { class: 'card' }, h('h2', {}, 'Ihre Website einrichten (' + s.erledigt + ' von ' + s.gesamt + ')'),
     h('p', { class: 'small muted' }, 'Wir führen Sie Schritt für Schritt durch: Anfragen-Adresse, Logo, Signatur und Testmail. Das dauert wenige Minuten.'),
     h('a', { class: 'btn', href: '#einrichten' }, s.erledigt ? 'Weiter einrichten' : 'Jetzt einrichten'));
+  /** @type {any} */ (karte).offen = { titel: s.erledigt ? 'Richten Sie Ihre Website zu Ende ein' : 'Richten Sie Ihre Website ein', text: s.erledigt + ' von ' + s.gesamt + ' Schritten sind erledigt. Jeder weitere dauert nur wenige Minuten.', knopf: s.erledigt ? 'Weiter einrichten' : 'Jetzt einrichten', link: '#einrichten' };
+  return karte;
 }
