@@ -151,6 +151,12 @@ if re.search(r'erstellt keine Logos', _llms): err('llms.txt: widerspricht dem An
 _sf = open(os.path.join(ROOT, 'src/partials/social-stufen.html'), encoding='utf-8').read(); _sk = open(os.path.join(ROOT, 'src/partials/social-stufen-kurz.html'), encoding='utf-8').read()
 if re.sub(r'<p class="tier-price">.*?</p>', '', _sf, flags=re.S).strip() != _sk.strip(): err('Social-Stufen: social-stufen-kurz.html weicht von social-stufen.html ab (Leistungen unterschiedlich dargestellt)')
 
+# 4h PHP-Endpunkte: keine Konstanten, die es nicht auf jedem Server gibt (GLOB_BRACE fehlt z. B. bei musl-libc/Alpine und ließ den Website-Check
+# nach jeder Prüfung mit „nicht erreichbar“ scheitern)
+for _php in sorted(glob.glob(os.path.join(ROOT, 'static', 'api', '*.php'))):
+    if re.search(r'[,|]\s*GLOB_BRACE\b', open(_php, encoding='utf-8').read()):
+        err(f'{os.path.basename(_php)}: GLOB_BRACE ist nicht auf jedem Server verfügbar (musl/Alpine), je Dateityp einzeln glob() aufrufen')
+
 # 4g Gestaltungsschicht und Gerüst: jede Layout-Seite lädt mx-premium.css mit derselben Kennung wie mx.css und trägt eine gültige
 #    Gestaltungsgruppe; Blockelemente (div, section, ul, details ...) sind ausgewogen (ein vergessenes </div> verschiebt Footer und Spalten)
 from html.parser import HTMLParser

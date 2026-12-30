@@ -1423,3 +1423,11 @@ Einzelheiten: `docs/DESIGN-SCHICHT-2026-12-29.md`.
 - **NICHT geprüft:** der vom Portal geladene Terminkalender (lokal wegen CORS nicht ladbar; seine Klassen wurden aus dem öffentlichen Skript gelesen und als „genutzt“ behandelt); Zustände, die nur im Live-Betrieb auftreten.
 - **Zurückrollen:** `git revert` des Commits.
 
+## Nachtrag 30.12.2026: Website-Check meldete „Der Check ist gerade nicht erreichbar“
+- **Ursache:** `static/api/check.php` räumte am Ende jeder Prüfung mit `glob(…, GLOB_BRACE)` alte Zähldateien auf (seit dem V4-Paket). Die Konstante `GLOB_BRACE` gibt es nicht auf jedem Server (fehlt bei musl-libc, etwa Alpine-PHP). Dort wirft PHP 8 einen Fehler, der Endpunkt antwortet `{"ok":false,"error":"server"}` mit HTTP 500, und die Seite zeigt den Text aus dem Screenshot. Die Prüfung selbst lief durch, scheiterte aber erst beim Aufräumen, also nach der ganzen Arbeit. Den Server-Typ habe ich nicht eingesehen: Dass der Fehler dort so auftritt, ist die wahrscheinlichste Erklärung (Antwort `server` und HTTP 500 passen, die Antwort 405 auf GET zeigt, dass der Endpunkt erreichbar ist), aber nicht bewiesen.
+- **Geändert:** `check.php`: je Dateityp ein eigener `glob()`-Aufruf ohne Klammer-Muster, alles in `try/catch`, damit Aufräumen den Check nie mehr scheitern lässt. `tools/qa.py` (neue Prüfung 4h): meldet `GLOB_BRACE` in `static/api/*.php` als Fehler.
+- **Geprüft:** Fehler nachgestellt (alter Code mit nicht vorhandener Konstante: genau `{"ok":false,"error":"server"}`, HTTP 500); Test `website-check-backend.py` komplett grün (inklusive Aufräumen der alten Zähldateien); `php -l`; Gate 0 Fehler; Negativprobe der neuen Gate-Prüfung.
+- **NICHT geprüft:** der Check gegen den echten Server (ich habe bewusst keine echte Prüfung dort ausgelöst, sie würde eine interne Benachrichtigung an Markentrix senden); ob der Server tatsächlich musl nutzt. Falls der Check nach dem Hochladen weiterhin scheitert: Fehlerprotokoll von PHP prüfen (`error.log` des PHP-FPM) und die Zeile melden.
+- **OFFEN:** Hochladen von `api/check.php` (oder des ganzen Pakets) durch Christian; danach einmal selbst prüfen.
+- **Zurückrollen:** `git revert` des Commits.
+

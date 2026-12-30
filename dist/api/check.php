@@ -1096,11 +1096,15 @@ $token = bin2hex(random_bytes(16));
 $report = ['host' => $host, 'url' => $finalUrl, 'score' => $score, 'grade' => $grade, 'cap' => $capReason, 'counts' => $counts, 'checks' => count($all) - $counts['info'],
            'categories' => $cats, 'top' => $top, 'sample' => $samplePublic, 'ki' => $ki, 'date' => date('d.m.Y'), 'created' => time()];
 // Aufräumen: Ergebnisse nach zwei Stunden, Zähldateien der Ratenbegrenzung (gehashte IP) nach Ablauf ihres Zeitfensters löschen
-foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); }
-foreach ((array) glob(sys_get_temp_dir() . '/mx-{check,psi}-*.json', GLOB_BRACE) as $old) { // je Dateityp eigene Aufbewahrung: die globale Stundendatei der Messung gilt eine Stunde, die IP-Zähler zehn Minuten
-  $keep = basename($old) === 'mx-psi-global.json' ? 3600 + 60 : RATE_WINDOW + 60;
-  if (@filemtime($old) < time() - $keep) @unlink($old);
-}
+// Das Aufräumen darf den Check nie scheitern lassen (auf manchen Servern, z. B. mit musl-libc, gibt es GLOB_BRACE nicht: deshalb keine Klammer-Muster, je Dateityp ein eigener Aufruf)
+try {
+  foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); }
+  foreach ((array) glob(sys_get_temp_dir() . '/mx-check-*.json') as $old) { if (@filemtime($old) < time() - (RATE_WINDOW + 60)) @unlink($old); } // IP-Zähler: zehn Minuten
+  foreach ((array) glob(sys_get_temp_dir() . '/mx-psi-*.json', GLOB_BRACE) as $old) { // Messung: die globale Stundendatei gilt eine Stunde, die IP-Zähler zehn Minuten
+    $keep = basename($old) === 'mx-psi-global.json' ? 3600 + 60 : RATE_WINDOW + 60;
+    if (@filemtime($old) < time() - $keep) @unlink($old);
+  }
+} catch (Throwable $e) { /* Aufräumen ist nachrangig */ }
 @file_put_contents(sys_get_temp_dir() . '/mx-report-' . $token . '.json', json_encode($report, JSON_UNESCAPED_UNICODE));
 // Öffentliche Kurzfassung: Zähler je Bereich, was bereits in Ordnung ist und die drei wichtigsten offenen Punkte ('top'); alle weiteren Befunde bleiben im internen Bericht
 $pubCats = array_map(function ($c) {
