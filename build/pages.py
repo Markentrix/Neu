@@ -1256,7 +1256,8 @@ def build_legal(site, write):
     L = s["legal"]
     # § 5 DDG: USt-IdNr. oder Wirtschafts-Identifikationsnummer angeben, sofern vorhanden; Kleinunternehmer nach § 19 Abs. 1 UStG (seit 2025)
     ids = "".join(f"<br>{label}: {ESC(L[k])}" for k, label in (("vatId", "Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG"),
-                                                                ("wIdNr", "Wirtschafts-Identifikationsnummer gemäß § 139c AO")) if L.get(k))
+                                                                ("wIdNr", "Wirtschafts-Identifikationsnummer gemäß § 139c AO"),
+                                                                ("taxNumber", "Steuernummer")) if L.get(k))
     vat = (f"<p>Kleinunternehmer gemäß § 19 Abs. 1 UStG. Es wird keine Umsatzsteuer berechnet und ausgewiesen.{ids}</p>" if L.get("smallBusiness")
            else f"<p>{ids[4:]}</p>" if ids
            else "")  # USt-IdNr. ist nur anzugeben, wenn vorhanden: ohne Nummer entfällt der Abschnitt
@@ -1266,7 +1267,7 @@ def build_legal(site, write):
       {ESC(s["name"])} – {ESC(s["tagline"])}<br>{ESC(s["address"]["street"])}<br>{ESC(s["address"]["zip"])} {ESC(s["address"]["city"])}<br>Deutschland</p>
     <h2>Kontakt</h2>
     <p>Telefon / WhatsApp: {ESC(s["phoneIntl"])}<br>E-Mail: <a href="mailto:{s["email"]}">{ESC(s["email"])}</a></p>
-    {"<h2>Umsatzsteuer</h2>" + vat if vat else ""}
+    {("<h2>Umsatzsteuer</h2>" if (L.get("vatId") or L.get("smallBusiness")) else "<h2>Steuerangaben</h2>") + vat if vat else ""}
     <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
     <p>{_ph(L.get("responsible"), "Name, Anschrift wie oben")}</p>
     <h2>Verbraucherstreitbeilegung</h2>
