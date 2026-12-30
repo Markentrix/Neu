@@ -1446,3 +1446,10 @@ Einzelheiten: `docs/DESIGN-SCHICHT-2026-12-29.md`.
 - **NICHT geprüft (von mir):** Ich habe das Ergebnis nicht selbst gesehen; es beruht auf der Rückmeldung. Ob dabei die interne Benachrichtigung und die Kurzfassung per Mail ankamen, ist nicht ausdrücklich bestätigt. `tools/live-check.py` wurde nach dem Hochladen nicht erneut ausgeführt.
 - **OFFEN:** `/api/messung.php` in die Caddy-Datei auf dem Server aufnehmen, bevor `MX_PSI_KEY` gesetzt wird (Vorlage: `docs/server/markentrix-site.caddy`).
 
+## Nachtrag 30.12.2026: Website-Check im Menü und weiter oben auf der Startseite
+- **Anlass:** Der Website-Check stand nur in der Fußzeile und als Streifen nach dem FAQ, im Menü fehlte er (so aus der Masterclass-Gestaltung übernommen). Christian: Menüpunkt und Streifen höher (Varianten 1 und 2; ein Adressfeld im Hero wurde nicht gewählt).
+- **Geändert:** `src/layout.html`: Eintrag „Website-Check“ in der Hauptnavigation (nach „Preise“) und im Handy-Menü. `src/pages/index.html`: Abschnitt „Wo steht Ihre Website heute?“ von nach dem FAQ auf Platz vier verschoben, direkt nach den Leistungen und vor „Eine Anfrage. Ein klarer Weg zu Ihrem Team.“. Keine Texte und Preise geändert.
+- **Geprüft:** Kopfzeile bei 1241 bis 1440 px (alle Einträge passen mit 16 px Abstand zu den Schaltflächen, kein seitliches Überlaufen), unter 1241 px unverändert Handy-Menü; Handy-Menü mit neuem Eintrag, Screenshot Streifen; Gate 0 Fehler, `keyword_check`, axe 91 Seiten 0 auffällig, Tracking-Test; Ende-zu-Ende-Test im Paketlauf.
+- **NICHT geprüft:** Wirkung auf die Zahl der Check-Starts (erst mit Messdaten nach dem Hochladen erkennbar), Safari, Firefox, echte Geräte. Die Landingpage `/lp/website-check` hat ein eigenes Layout und wurde nicht verändert.
+- **Zurückrollen:** `git revert` des Commits.
+
