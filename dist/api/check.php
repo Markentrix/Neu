@@ -1100,7 +1100,7 @@ $report = ['host' => $host, 'url' => $finalUrl, 'score' => $score, 'grade' => $g
 try {
   foreach ((array) glob(sys_get_temp_dir() . '/mx-report-*.json') as $old) { if (@filemtime($old) < time() - 7200) @unlink($old); }
   foreach ((array) glob(sys_get_temp_dir() . '/mx-check-*.json') as $old) { if (@filemtime($old) < time() - (RATE_WINDOW + 60)) @unlink($old); } // IP-Zähler: zehn Minuten
-  foreach ((array) glob(sys_get_temp_dir() . '/mx-psi-*.json', GLOB_BRACE) as $old) { // Messung: die globale Stundendatei gilt eine Stunde, die IP-Zähler zehn Minuten
+  foreach ((array) glob(sys_get_temp_dir() . '/mx-psi-*.json') as $old) { // Messung: die globale Stundendatei gilt eine Stunde, die IP-Zähler zehn Minuten
     $keep = basename($old) === 'mx-psi-global.json' ? 3600 + 60 : RATE_WINDOW + 60;
     if (@filemtime($old) < time() - $keep) @unlink($old);
   }
