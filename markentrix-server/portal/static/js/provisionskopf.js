@@ -8,6 +8,6 @@ export function provisionsKopf(posten) {
   const kachel = (titel, cent, hinweis) => h('div', { class: 'card stat' }, h('span', { class: 'muted small' }, titel), h('b', {}, euro(cent)), h('span', { class: 'small muted' }, hinweis));
   return h('div', { class: 'grid3' },
     kachel('Dieser Monat', summe(z => String(z.monat).slice(0, 7) === monat), 'berechnet für ' + monat.slice(5) + '/' + jahr),
-    kachel('Noch nicht ausgezahlt', summe(z => z.status === 'berechnet' || z.status === 'freigegeben'), 'berechnet oder freigegeben'),
+    kachel('Noch nicht ausgezahlt', summe(z => z.status === 'berechnet' || z.status === 'freigegeben'), 'davon berechnet: ' + euro(summe(z => z.status === 'berechnet')) + ', freigegeben: ' + euro(summe(z => z.status === 'freigegeben'))),
     kachel('Ausgezahlt dieses Jahr', summe(z => z.status === 'ausgezahlt' && String(z.monat).slice(0, 4) === jahr), 'bereits überwiesen'));
 }

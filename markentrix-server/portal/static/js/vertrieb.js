@@ -25,13 +25,15 @@ const root = document.getElementById('app');
 let start = null;
 /** Solange die Startschritte offen sind, zeigt das Menü nur das Wichtigste (Heute, Leads, Pipeline, Zahlen, So geht’s); der Rest steht unter „Mehr“. */
 let einsteiger = false;
-const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebotsanfragen'], ['leitfaden', 'Leitfaden'], ['spielregeln', 'Spielregeln'], ['verpflichtung', 'Verschwiegenheit'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['rechnungen', 'Rechnungen & Steuerdaten'], ['konto', 'Konto']];
+const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebote'], ['leitfaden', 'Leitfaden'], ['spielregeln', 'Spielregeln'], ['verpflichtung', 'Verschwiegenheit'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['rechnungen', 'Rechnungen & Steuerdaten'], ['konto', 'Konto']];
 
-/** @type {[string, string[]][]} */
-const NAV_GRUPPEN = [['Mein Tag', ['heute', 'leads', 'pipeline', 'angebote']], ['Zahlen & Lernen', ['uebersicht', 'leitfaden', 'spielregeln', 'verpflichtung', 'uebung']], ['Kunden & Geld', ['kunden', 'provisionen', 'vertrag', 'rechnungen', 'konto', 'willkommen']]];
+/** Menügruppen je Rolle: Setter und Closer sehen dauerhaft eine andere Reihenfolge (Setter: Anrufe und Leads zuerst, Closer: Gespräche und Angebote zuerst). */
+const gruppenFuer = (rolle) => rolle === 'closer'
+  ? [['Mein Tag', ['heute', 'pipeline', 'uebersicht']], ['Angebote', ['angebote']], ['Leads', ['leads']], ['Provisionen', ['provisionen', 'kunden']], ['Wissen & Konto', ['leitfaden', 'spielregeln', 'verpflichtung', 'uebung', 'vertrag', 'rechnungen', 'konto', 'willkommen']]]
+  : [['Mein Tag', ['heute', 'pipeline', 'uebersicht']], ['Leads', ['leads']], ['Angebote', ['angebote']], ['Provisionen', ['provisionen', 'kunden']], ['Wissen & Konto', ['leitfaden', 'spielregeln', 'verpflichtung', 'uebung', 'vertrag', 'rechnungen', 'konto', 'willkommen']]];
 
 function gerüst(aktiv, inhalt) {
-  const gruppen = NAV_GRUPPEN.map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
+  const gruppen = gruppenFuer(start.partner.unterrolle).map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
   const einfach = einsteiger ? [['Los geht’s', ['heute', 'leads', 'pipeline', start.partner.unterrolle === 'closer' ? 'angebote' : 'uebersicht', 'willkommen'].map(i => NAV.find(n => n[0] === i)).filter(Boolean), true], ['Mehr', NAV.filter(n => !['heute', 'leads', 'pipeline', start.partner.unterrolle === 'closer' ? 'angebote' : 'uebersicht', 'willkommen'].includes(n[0])), false]] : null;
   return h('div', { class: 'shell mobilleiste kompakt' },
     h('aside', { class: 'side' }, h('div', { class: 'brand' }, h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), 'Partnerportal'),
@@ -281,7 +283,7 @@ V.vertrag = async () => {
 V.angebote = async () => {
   const d = await api('/api/vertrieb/angebotsanfragen');
   const TXT = { angefragt: 'Angefragt', in_pruefung: 'In Prüfung', angebot_raus: 'Angebot ist raus', angenommen: 'Angenommen', abgelehnt: 'Abgelehnt' };
-  return h('div', { class: 'card' }, h('h2', {}, 'Meine Angebotsanfragen'), h('p', { class: 'small muted' }, 'Eine Anfrage stellst du im jeweiligen Lead mit „Angebot anfragen“. Hier siehst du, wie weit Markentrix ist.'),
+  return h('div', { class: 'card' }, h('h2', {}, 'Angebote'), h('p', { class: 'small muted' }, 'Ein Angebot startest du im jeweiligen Lead: Du fragst es bei Markentrix an („Angebot anfragen“) oder erstellst es selbst, sofern das für dich freigeschaltet ist. Hier siehst du, wie weit es ist.'),
     tabelle([['Firma', z => h('a', { href: '#lead/' + z.lead_id }, z.firma)], ['Paket', z => z.paket || 'offen'], ['Status', z => h('span', { class: 'pill ' + (['angenommen', 'angebot_raus'].includes(z.status) ? 'ok' : z.status === 'abgelehnt' ? 'bad' : 'warn') }, TXT[z.status])], ['Hinweis von Markentrix', z => z.admin_notiz || ''], ['Stand', z => datum(z.geaendert_am)]], d, 'Noch keine Anfragen.'));
 };
 

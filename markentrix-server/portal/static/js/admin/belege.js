@@ -1,4 +1,4 @@
-import { h, api, csvLaden, datum, dialog, euro, melde } from '../common.js';
+import { h, api, bestaetige, csvLaden, datum, dialog, euro, melde } from '../common.js';
 import { lastschriftKarte } from './einstellungen.js';
 import { neukundenAngebot } from './leadangebot.js';
 import { terminFelder } from './terminfelder.js';
@@ -39,7 +39,7 @@ export async function erinnerungsDialog(nurIds, fokus) {
     const senden = async () => {
       const eintraege = zeilen.filter(z => z.cb.checked).map(z => ({ id: z.v.id, stufe: z.v.stufe, text: z.text.value }));
       if (!eintraege.length) { melde(m, 'Bitte mindestens eine Rechnung auswählen.'); return; }
-      if (!confirm(eintraege.length + ' Mail(s) mit PDF-Anhang jetzt an die Kunden senden?')) return;
+      if (!(await bestaetige(eintraege.length + ' Mail(s) mit PDF-Anhang jetzt an die Kunden senden?'))) return;
       try {
         const r = await api('/api/admin/mahnungen/senden', { method: 'POST', body: { eintraege } });
         const fehlerListe = r.ergebnis.filter(x => !x.gesendet);
@@ -75,7 +75,7 @@ export async function angebotErinnerungDialog(bid, nachher) {
       h('p', { class: 'small muted' }, 'Es wird nichts automatisch verschickt. Prüfe den Text, ändere ihn bei Bedarf und sende dann. Das Angebot hängt als PDF an. Das ist Erinnerung ' + v.stufe + ' von 3.' + (v.hinweis ? ' ' + v.hinweis : '')),
       h('p', { class: 'small' }, h('b', {}, 'An: '), v.an), h('label', {}, 'Betreff'), betreff, h('label', {}, 'Text'), text, m,
       h('p', {}, knopf('Erinnerung jetzt senden', async () => {
-        if (!confirm('Erinnerung mit PDF jetzt an ' + v.an + ' senden?')) return;
+        if (!(await bestaetige('Erinnerung mit PDF jetzt an ' + v.an + ' senden?'))) return;
         try {
           const r = await api('/api/admin/angebote-erinnerung/' + bid, { method: 'POST', body: { text: text.value, betreff: betreff.value } });
           melde(m, r.gesendet ? 'Erinnerung gesendet.' : 'Nicht gesendet: ' + r.grund, r.gesendet ? 'ok' : 'err');
@@ -251,7 +251,7 @@ export async function belegEditor(id, kid, art) {
   zeichne();
   const daten = () => ({ seiten: seitenKarte ? seitenKarte.werte() : undefined, betreff: betreff.value, einleitung: einl.value, schluss: schluss.value, leistungszeitraum: zeitraum.value, kaeufer_referenz: referenz.value, zahlungsziel_tage: frist.value === '' ? null : Number(frist.value), leistungen: istAngebot ? leist.value.split('\n').map(x => x.trim()).filter(Boolean) : [], positionen: zeilen.map(z => ({ text: z.text, menge: z.menge, einheit: z.einheit || '', preis_cent: z.preis_cent, beschreibung: z.beschreibung || '', monatlich: !!z.monatlich })) });
   const aktion = (text, pfad, body, ok, art = 'sec', bestaetigen) => knopf(text, async () => {
-    if (bestaetigen && !confirm(bestaetigen)) return;
+    if (bestaetigen && !(await bestaetige(bestaetigen))) return;
     try { const r = await api(pfad, { method: 'POST', body }); if (ok) ok(r); } catch (x) { fehler(m, x); } }, art);
   const speichern = knopf('Entwurf speichern', async () => { try {
     if (id) { await api('/api/admin/belege/' + id, { method: 'PUT', body: daten() }); if (termine && !termine.gebucht) await termine.speichern(id); melde(m, 'Gespeichert.', 'ok'); }
@@ -271,18 +271,18 @@ export async function belegEditor(id, kid, art) {
       : h('a', { class: 'btn sec small', href: pdfUrl, target: '_blank', rel: 'noopener' }, 'PDF ansehen'));
     if (b.art === 'angebot') knoepfe.push(aktion('Angebot kopieren', '/api/admin/belege/' + id + '/kopie', {}, (r) => { location.hash = '#beleg/' + r.id; }, 'sec', 'Neuen Entwurf mit denselben Positionen und Texten anlegen?'));
     const ausstellen = knopf('Ausstellen', async () => {
-      if (!confirm('Beleg jetzt ausstellen? Danach bekommt er eine feste Nummer und kann nicht mehr geändert werden.')) return;
+      if (!(await bestaetige('Beleg jetzt ausstellen? Danach bekommt er eine feste Nummer und kann nicht mehr geändert werden.'))) return;
       const fertig = (r) => { melde(m, 'Ausgestellt als ' + r.nummer + '.' + (r.hinweis ? ' Achtung: ' + r.hinweis : ''), r.hinweis ? 'warn' : 'ok'); setTimeout(neu, r.hinweis ? 6000 : 700); };
       const pfad = '/api/admin/belege/' + id + '/ausstellen';
       try { fertig(await api(pfad, { method: 'POST', body: {} })); } catch (x) {
         // Gründer ohne Steuernummer: nur dieser eine Mangel, und nur nach ausdrücklicher Bestätigung
         if (/Steuernummer oder USt-IdNr/.test(x.message || '') && !/Firmenname|Name des Kunden|Anschrift|Umsatzsteuersatz|Bezeichnung|Menge/.test((x.message || '').replace(/Steuernummer oder USt-IdNr\. \(Einstellungen → Firmendaten\)/, ''))) {
-          if (!confirm('Es ist noch keine Steuernummer oder USt-IdNr. hinterlegt.\n\nEine Rechnung ohne diese Angabe ist nach § 14 UStG formal unvollständig. Sie kann ausgestellt werden, muss aber nach Erhalt der Steuernummer berichtigt werden (neue Rechnung mit Hinweis auf die ursprüngliche). Mit dem Steuerberater abstimmen.\n\nTrotzdem ausstellen?')) return;
+          if (!(await bestaetige('Es ist noch keine Steuernummer oder USt-IdNr. hinterlegt.\n\nEine Rechnung ohne diese Angabe ist nach § 14 UStG formal unvollständig. Sie kann ausgestellt werden, muss aber nach Erhalt der Steuernummer berichtigt werden (neue Rechnung mit Hinweis auf die ursprüngliche). Mit dem Steuerberater abstimmen.\n\nTrotzdem ausstellen?'))) return;
           try { fertig(await api(pfad, { method: 'POST', body: { ohne_steuernummer: true } })); } catch (y) { fehler(m, y); }
         } else fehler(m, x);
       } }, 'btn');
     if (b.status === 'entwurf') knoepfe.push(speichern, ausstellen,
-      knopf('Entwurf löschen', async () => { if (confirm('Entwurf löschen?')) { try { await api('/api/admin/belege/' + id, { method: 'DELETE' }); location.hash = '#belege'; } catch (x) { fehler(m, x); } } }, 'bad'));
+      knopf('Entwurf löschen', async () => { if ((await bestaetige('Entwurf löschen?'))) { try { await api('/api/admin/belege/' + id, { method: 'DELETE' }); location.hash = '#belege'; } catch (x) { fehler(m, x); } } }, 'bad'));
     if (['gestellt', 'versendet'].includes(b.status)) knoepfe.push(aktion(b.versendet_am ? 'Erneut per Mail senden' : 'Per Mail an Kunden senden', '/api/admin/belege/' + id + '/senden', {}, (r) => { melde(m, r.gesendet ? 'Per E-Mail gesendet.' : 'Nicht gesendet: ' + r.grund, r.gesendet ? 'ok' : 'err'); if (r.gesendet) setTimeout(neu, 800); }, 'btn'));
     if (b.art === 'rechnung' && ['gestellt', 'versendet'].includes(b.status)) {
       knoepfe.push(aktion('Als bezahlt markieren', '/api/admin/belege/' + id + '/bezahlt', {}, neu, 'sec', 'Zahlungseingang in voller Höhe bestätigen?'));

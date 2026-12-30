@@ -521,10 +521,10 @@ if (typeof window !== 'undefined') {
   if (history.state && history.state.mkDlg) history.replaceState(null, '');
   window.addEventListener('popstate', () => { if (history.state && history.state.mkDlg && !offeneDialoge.has(history.state.mkDlg)) history.back(); });
 }
-export function dialog(titel, inhalt, breit = false) {
+export function dialog(titel, inhalt, breit = false, beiZu = null) {
   // Ein Verlaufseintrag je Fenster: Die Zurück-Taste (oder der Zurück-Wisch am Handy) schließt dann das Fenster statt die Seite zu verlassen
   const id = Math.random().toString(36).slice(2); let offen = true;
-  const aufraeumen = () => { if (!offen) return; offen = false; offeneDialoge.delete(id); ov.remove(); document.removeEventListener('keydown', esc); window.removeEventListener('hashchange', aufraeumen); window.removeEventListener('popstate', pop); };
+  const aufraeumen = () => { if (!offen) return; offen = false; offeneDialoge.delete(id); ov.remove(); if (beiZu) beiZu(); document.removeEventListener('keydown', esc); window.removeEventListener('hashchange', aufraeumen); window.removeEventListener('popstate', pop); };
   const pop = () => { if (!history.state || history.state.mkDlg !== id) aufraeumen(); };
   const zu = () => { if (!offen) return; const unser = history.state && history.state.mkDlg === id; aufraeumen(); if (unser) history.back(); };
   const esc = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') zu(); };
@@ -542,6 +542,17 @@ export function dialog(titel, inhalt, breit = false) {
     kopf.addEventListener('touchend', (e) => { if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; if (d > 90) zu(); else blatt.style.transform = ''; });
   }
   return { zu };
+}
+
+/** Zugängliche Rückfrage statt window.confirm: gibt true zurück, wenn bestätigt wird; Esc, ✕ oder Klick daneben bedeuten Nein. */
+export function bestaetige(text, ja = 'Ja, fortfahren', titel = 'Bitte bestätigen') {
+  return new Promise((aufloesen) => {
+    let antwort = false;
+    const absatz = String(text).split('\n').filter(Boolean).map(t => h('p', {}, t));
+    const jaKnopf = h('button', { type: 'button', class: 'btn', 'data-bestaetigen': 'ja', onclick: () => { antwort = true; d.zu(); } }, ja);
+    const d = dialog(titel, h('div', {}, absatz, h('p', { class: 'row' }, jaKnopf, h('button', { type: 'button', class: 'btn sec', 'data-bestaetigen': 'nein', onclick: () => d.zu() }, 'Abbrechen'))), false, () => aufloesen(antwort));
+    setTimeout(() => jaKnopf.focus(), 0);
+  });
 }
 
 /** CSV-Datei im Browser erzeugen und herunterladen (Excel-tauglich: Semikolon, UTF-8 mit BOM). */
