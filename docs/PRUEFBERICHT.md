@@ -1441,3 +1441,8 @@ Einzelheiten: `docs/DESIGN-SCHICHT-2026-12-29.md`.
 - **OFFEN:** nach dem Hochladen `python3 tools/live-check.py` und einmal von Hand den Website-Check mit einer echten Adresse (löst eine interne Mail aus); Caddy-Datei auf dem Server um `/api/messung.php` ergänzen, wenn die Messung eingeschaltet wird.
 - **Zurückrollen:** `git revert` des Commits (nur Tests, Doku, Skripte und die Caddy-Vorlage).
 
+## Nachtrag 30.12.2026: Probelauf auf dem Server
+- **Erledigt:** Christian hat das Paket vom 30.12.2026 hochgeladen und den Website-Check auf markentrix.de von Hand ausgeführt. Rückmeldung: „hat geklappt“. Damit ist der Fehler „Der Check ist gerade nicht erreichbar“ auf dem echten Server behoben.
+- **NICHT geprüft (von mir):** Ich habe das Ergebnis nicht selbst gesehen; es beruht auf der Rückmeldung. Ob dabei die interne Benachrichtigung und die Kurzfassung per Mail ankamen, ist nicht ausdrücklich bestätigt. `tools/live-check.py` wurde nach dem Hochladen nicht erneut ausgeführt.
+- **OFFEN:** `/api/messung.php` in die Caddy-Datei auf dem Server aufnehmen, bevor `MX_PSI_KEY` gesetzt wird (Vorlage: `docs/server/markentrix-site.caddy`).
+
