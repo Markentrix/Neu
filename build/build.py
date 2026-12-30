@@ -112,7 +112,7 @@ def build(content_dir, out_dir, static_dir, quiet=False):
         css = f.read()
     with open(css_path, "w", encoding="utf-8") as f:
         f.write(minify_css(css))
-    for name in ("styles.css", "script.js", "config.js"):
+    for name in ("styles.css", "script.js", "config.js", "favicon.svg", "favicon.ico", "apple-touch-icon.png"):
         with open(os.path.join(out_dir, name), "rb") as f:
             site.asset_v[name] = hashlib.sha1(f.read()).hexdigest()[:10]
 

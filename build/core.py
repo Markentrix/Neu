@@ -213,8 +213,9 @@ def head(site, title, desc, path, prefix="", ld=None, noindex=False, og_type="we
 <meta name="theme-color" content="#1e2229">
 <meta name="geo.region" content="DE-NI">
 <meta name="geo.placename" content="{ESC(site.s["address"]["city"])}">
-{verify}<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png">
+{verify}<link rel="icon" href="{site.asset(prefix, "favicon.ico")}" sizes="48x48">
+<link rel="icon" href="{site.asset(prefix, "favicon.svg")}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{site.asset(prefix, "apple-touch-icon.png")}">
 <link rel="manifest" href="{prefix}site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="ElbDetail Ratgeber" href="{prefix}ratgeber/feed.xml">
 <meta property="og:type" content="{og_type}">

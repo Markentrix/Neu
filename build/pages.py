@@ -596,7 +596,7 @@ def owner_html(site, prefix=""):
     ab = site.s.get("about") or {}
     if not (ab.get("name") and ab.get("text")):
         return ""
-    photo = picture(site, ab.get("photo", ""), f'{ab["name"]}, {ab.get("role") or "Inhaber"} von {site.s["name"]}', "owner-photo", prefix, sizes="96px")
+    photo = picture(site, ab.get("avatar") or ab.get("photo", ""), f'{ab["name"]}, {ab.get("role") or "Inhaber"} von {site.s["name"]}', "owner-photo", prefix, sizes="96px")
     since = f' · seit {ESC(ab["since"])}' if ab.get("since") else ""
     return f'''
         <figure class="owner-card reveal">

@@ -37,6 +37,20 @@ Jedes Foto lässt sich antippen und im Vollbild ansehen (Wischen, Pfeiltasten, E
 - Entfernt: Scheinwerfer Ford Ka (Vorher/Nachher).
 - Alle vier ohne EXIF/GPS (die Originale enthielten Standortdaten).
 
+## Ergänzt am 30.12.2026 (neue Fotos vom Inhaber)
+
+- **Altes Porträt entfernt** (René im karierten Hemd, `rene-triechelt.jpg`): nicht mehr auf der Website und nicht mehr im Projekt.
+- **Neues Inhaberfoto** („Über uns Foto.HEIC“: René trägt C²Coating-Keramik auf den Applikator auf): großes Bild auf Über uns (`site.json → about.photo`, `rene-triechelt-c2coating.jpg`). Für den runden Kasten mit Zitat auf der Startseite gibt es einen Ausschnitt nur mit dem Gesicht (`about.avatar`, `rene-triechelt-portrait.jpg`).
+- **Felge Mercedes** („Felgen seite.HEIC“): René reinigt eine Felge. Auf Felgenversiegelung (`photos`) und auf Über uns, dort statt der Hand mit C²-Flasche vor dem BMW (das neue Hauptfoto zeigt schon die Keramik).
+- **Innenraum Mercedes** (IMG_0387): René saugt den Fußraum. Erstes Foto auf Innenaufbereitung.
+- **Toyota Aygo** („Keramik auch für kleiner autos.HEIC“): auf Keramikversiegelung, Bildunterschrift „Keramik lohnt sich auch für kleine Autos“.
+- Nicht verwendet: IMG_0443 (fast gleich wie das neue Hauptfoto), IMG_0609 (Motorraum BMW X3; Motorraumreinigung steht nicht mehr in der Preisliste 2027).
+- Alle ohne EXIF/GPS (IMG_0609 und der Toyota enthielten Standortdaten), gleiche dezente Korrektur wie die übrigen Fotos.
+
+## Favicon (30.12.2026)
+
+- Das alte Favicon war ein selbst gezeichnetes Platzhalter-Auto, nicht das Logo. Neu: „ED“ und der Auto-Schwung aus dem ElbDetail-Logo, weiß auf #1e2229 (`static/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`). Die Links tragen eine Versionsnummer (`?v=…`), damit Browser das neue Symbol laden.
+
 ## Nicht verwendet
 
 - Mazda (Vorher/Nachher): Fußraum auf dem Nachher-Foto nicht überzeugend sauber.
