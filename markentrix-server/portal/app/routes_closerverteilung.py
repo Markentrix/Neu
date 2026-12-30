@@ -77,7 +77,7 @@ def weitergeben(cur, l: dict, art: str, grund: str | None, user: dict | None, su
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Kein anderer Closer zugeteilt ({alt_name}: {GRUENDE.get(grund, grund or art)}). Markentrix wurde informiert.", user["email"] if user else "automatisch"))
         return {"neu": None, "meldungen": meld, "mail": None}
     neu = kand[0]
-    cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (neu["id"], lid))
+    cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false, uebergabe_status=NULL, uebergabe_rueckfrage=NULL WHERE id=%s", (neu["id"], lid))
     if l.get("kunden_id"):
         cur.execute("UPDATE kunden SET closer_id=%s WHERE id=%s", (neu["id"], l["kunden_id"]))
     termine = closerablauf.termin_zuordnen(cur, lid)
@@ -329,7 +329,7 @@ def closer_zurueck(lid: str, user: dict = Depends(require_admin)):
             raise HTTPException(400, f"{w['name']} ist nicht mehr als Closer aktiv. Bitte einen Closer von Hand zuteilen.")
         if str(l["vertriebspartner_id"] or "") == str(w["von_closer"]):
             raise HTTPException(400, "Setter und Closer wären dieselbe Person.")
-        cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (w["von_closer"], lid))
+        cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false, uebergabe_status=NULL, uebergabe_rueckfrage=NULL WHERE id=%s", (w["von_closer"], lid))
         cur.execute("DELETE FROM closer_wechsel WHERE id=%s", (w["id"],))
         if l["kunden_id"]:
             cur.execute("UPDATE kunden SET closer_id=%s WHERE id=%s", (w["von_closer"], l["kunden_id"]))

@@ -16,12 +16,18 @@ FRAGEN = [
     {"id": "ziel", "titel": "Ziel", "frage": "Was soll in sechs Monaten bei Ihnen anders sein, damit sich dieses Gespräch gelohnt hat?", "nachfrage": "Woran würden Sie das merken?", "zahlen": []},
     {"id": "entscheidung", "titel": "Entscheidung", "frage": "Wer entscheidet außer Ihnen mit, und was müsste passieren, damit Sie in den nächsten zwei Wochen entscheiden können?",
      "nachfrage": "Was hat Sie bisher davon abgehalten?", "zahlen": []},
+    {"id": "rahmen", "titel": "Rahmen", "frage": "Warum beschäftigt Sie das gerade jetzt, bis wann soll sich etwas tun, und gibt es einen Rahmen, in dem Sie dafür investieren würden? (Nur, wenn es im Gespräch passt.)", "nachfrage": None, "zahlen": []},
 ]
+# Herkunft einer Angabe: vom Interessenten bestätigt (Standard, sobald etwas eingetragen ist), Einschätzung des Setters oder noch zu klären
+QUELLEN = ("bestaetigt", "einschaetzung", "offen")
+QUELLEN_TEXT = {"bestaetigt": "Vom Interessenten bestätigt", "einschaetzung": "Einschätzung des Setters", "offen": "Noch zu klären"}
 UEBERGABE = [
     {"id": "u_gesehen", "label": "Das habe ich gesehen", "hinweis": "Der eine konkrete Satz aus dem Zwei-Minuten-Check"},
     {"id": "u_zitate", "label": "Das hat er gesagt", "hinweis": "Zwei bis drei Zitate in seinen Worten, z. B. „Abends geht keiner ran“"},
     {"id": "u_einwaende", "label": "Einwände", "hinweis": "Welche kamen, wie wurden sie beantwortet"},
     {"id": "u_hinweise", "label": "Hinweise", "hinweis": "Wer entscheidet, Vorlieben, Stolpersteine"},
+    {"id": "u_ansprechpartner", "label": "Funktion und Rolle bei der Entscheidung", "hinweis": "Wer ist der Ansprechpartner, entscheidet er allein?"},
+    {"id": "u_leistung", "label": "Vermuteter Leistungsbereich", "hinweis": "Nur eine vorläufige Einordnung, der Closer prüft sie"},
 ]
 MAX_TEXT = 2000
 PFLICHT = ["verlust", "wert", "entscheidung"]   # ohne diese drei kann der Closer nicht sinnvoll einsteigen; die übrigen drei sind freiwillig
@@ -38,6 +44,11 @@ def pruefen(roh: dict) -> dict:
     sauber: dict = {}
     for f in FRAGEN:
         i = f["id"]
+        q = roh.get(i + "_quelle")
+        if q not in (None, ""):
+            if q not in QUELLEN:
+                raise HTTPException(422, "Unbekannte Herkunft der Angabe.")
+            sauber[i + "_quelle"] = q
         for schluessel in (i, i + "_nach"):
             v = roh.get(schluessel)
             if v is None or v == "":
@@ -78,7 +89,7 @@ def pruefen(roh: dict) -> dict:
         if kanal not in _KANAL:
             raise HTTPException(422, "Unbekannter Kanal.")
         sauber["kanal"] = kanal
-    unbekannt = [k for k in roh if k not in sauber and k not in {f["id"] for f in FRAGEN} | {f["id"] + "_nach" for f in FRAGEN} | set(_ZAHLEN) | {"kanal"} | {u["id"] for u in UEBERGABE}]
+    unbekannt = [k for k in roh if k not in sauber and k not in {f["id"] for f in FRAGEN} | {f["id"] + "_nach" for f in FRAGEN} | {f["id"] + "_quelle" for f in FRAGEN} | set(_ZAHLEN) | {"kanal"} | {u["id"] for u in UEBERGABE}]
     if unbekannt:
         raise HTTPException(422, "Unbekanntes Feld: " + unbekannt[0])
     return sauber
@@ -106,7 +117,7 @@ def lesen(cur, lid: str) -> dict:
     cur.execute("SELECT antworten, geaendert_am, geaendert_von FROM lead_gespraechsbogen WHERE lead_id=%s", (lid,))
     r = cur.fetchone()
     a = (r["antworten"] if r else {}) or {}
-    return {"fragen": FRAGEN, "uebergabe": UEBERGABE, "antworten": a, "beantwortet": beantwortet(a), "pflicht": PFLICHT, "fehlt": fehlende(a), "geaendert_am": r["geaendert_am"].isoformat() if r else None, "geaendert_von": r["geaendert_von"] if r else None}
+    return {"fragen": FRAGEN, "uebergabe": UEBERGABE, "antworten": a, "beantwortet": beantwortet(a), "pflicht": PFLICHT, "fehlt": fehlende(a), "quellen": QUELLEN_TEXT, "geaendert_am": r["geaendert_am"].isoformat() if r else None, "geaendert_von": r["geaendert_von"] if r else None}
 
 
 def speichern(cur, lid: str, roh: dict, von: str) -> dict:

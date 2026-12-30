@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, closeruebergabe, closerzeiten, config, gespraechsbogen, mailer, push
+from . import closerablauf, closeruebergabe, closerzeiten, config, gespraechsbogen, mailer, push, uebergabe
 from .db import tx
 from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe
 from .routes_vertrieb import eigener_lead
@@ -147,7 +147,10 @@ def uebergeben(lid: str, d: UebergabeIn, bg: BackgroundTasks, user: dict = Depen
         c = cur.fetchone()
         if not c:
             raise HTTPException(400, "Dieser Closer ist nicht verfügbar.")
-        cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (d.closer_id, lid))
+        pruef = uebergabe.pruefung(cur, lid, d.closer_id)
+        if pruef["fehlt"]:
+            raise HTTPException(422, "Für die Übergabe fehlt noch: " + "; ".join(pruef["fehlt"]) + ".")
+        cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false, uebergabe_status='uebergeben', uebergabe_rueckfrage=NULL, uebergabe_status_am=now() WHERE id=%s", (d.closer_id, lid))
         termine = closerablauf.termin_zuordnen(cur, lid)
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Übergabe an {c['name']}: {d.zusammenfassung.strip()}", user["email"]))
         ids = push.partner(cur, d.closer_id)

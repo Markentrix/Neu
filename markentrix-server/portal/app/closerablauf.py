@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from psycopg import errors
 
 import re
@@ -66,7 +67,8 @@ def vorschlag(cur, lid) -> dict:
     cur.execute("SELECT email, abgemeldet FROM leads WHERE id = %s", (str(lid),))
     l = cur.fetchone() or {}
     mail_ok = bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", (l.get("email") or "").strip())) and not l.get("abgemeldet")
-    return {"text": text, "hinweise": hinweise, "termin": u["termin"], "kunde_mail_moeglich": bool(u["termin"]) and mail_ok}
+    pr = ueb.pruefung(cur, lid)
+    return {"mindest": pr["mindest"], "fehlt": pr["fehlt"], "angaben_hinweise": pr["hinweise"], "zusammenfassung": ueb.zusammenfassung(u), "text": text, "hinweise": hinweise, "termin": u["termin"], "kunde_mail_moeglich": bool(u["termin"]) and mail_ok}
 
 
 @router.get("/leads/{lid}/uebergabe-vorschlag")
@@ -153,3 +155,66 @@ def gespraech_gleich():
             meldungen.append((push.partner(cur, g["closer_id"]), "Gespräch in 10 Minuten", f"{g['firma']}: Gleich geht es los. Tippe, um Übergabe und Videolink zu öffnen.", f"/vertrieb#lead/{g['id']}", f"gleich-{g['gid']}"))
     for ids, titel, text, link, tag in meldungen:
         push.senden(ids, titel, text, link, tag)
+
+
+class RueckfrageIn(BaseModel):
+    frage: str = Field(min_length=5, max_length=1000)
+
+
+def _closer_lead(cur, lid, pid):
+    try:
+        cur.execute("SELECT id, firma, vertriebspartner_id, closer_id, uebergabe_status, status FROM leads WHERE id=%s AND closer_id=%s", (lid, pid))
+    except errors.InvalidTextRepresentation:
+        raise HTTPException(404, "Lead nicht gefunden.")
+    l = cur.fetchone()
+    if not l:
+        raise HTTPException(404, "Dieser Lead ist dir nicht als Closer zugeteilt.")
+    if l["status"] in ABGESCHLOSSEN:
+        raise HTTPException(400, "Dieser Lead ist abgeschlossen.")
+    return l
+
+
+@router.post("/leads/{lid}/uebergabe-uebernehmen")
+def uebergabe_uebernehmen(lid: str, user: dict = Depends(require_vertrieb)):
+    """Der Closer übernimmt die Übergabe: ab jetzt liegt die nächste Aktion bei ihm. Ändert weder Zuständigkeit noch Provisionen."""
+    pid = user["vertriebspartner_id"]
+    with tx("system") as cur:
+        l = _closer_lead(cur, lid, pid)
+        if l["uebergabe_status"] == "rueckfrage":
+            raise HTTPException(400, "Diese Übergabe wartet auf die Ergänzung des Setters.")
+        cur.execute("UPDATE leads SET uebergabe_status='uebernommen', uebergabe_rueckfrage=NULL, uebergabe_status_am=now(), closer_gesehen_am=COALESCE(closer_gesehen_am, now()) WHERE id=%s", (lid,))
+        cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, "Übergabe übernommen. Die nächste Aktion liegt beim Closer.", user["email"]))
+    return {"ok": True}
+
+
+@router.post("/leads/{lid}/uebergabe-rueckfrage")
+def uebergabe_rueckfrage(lid: str, d: RueckfrageIn, user: dict = Depends(require_vertrieb)):
+    """Der Closer gibt mit einer konkreten Rückfrage an den Setter zurück. Der Lead bleibt ihm zugeteilt, die nächste Aktion liegt beim Setter."""
+    pid = user["vertriebspartner_id"]
+    with tx("system") as cur:
+        l = _closer_lead(cur, lid, pid)
+        if not l["vertriebspartner_id"]:
+            raise HTTPException(400, "Es gibt keinen Setter, an den die Rückfrage gehen könnte.")
+        cur.execute("UPDATE leads SET uebergabe_status='rueckfrage', uebergabe_rueckfrage=%s, uebergabe_status_am=now() WHERE id=%s", (d.frage.strip(), lid))
+        cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, f"Rückfrage des Closers zur Übergabe: {d.frage.strip()}", user["email"]))
+        ids = push.partner(cur, l["vertriebspartner_id"])
+    push.senden(ids, "Rückfrage zur Übergabe", f"{l['firma']}: Der Closer braucht eine Ergänzung. Die Frage steht im Lead.", f"/vertrieb#lead/{lid}", f"rueckfrage-{lid}")
+    return {"ok": True}
+
+
+@router.post("/leads/{lid}/uebergabe-ergaenzt")
+def uebergabe_ergaenzt(lid: str, user: dict = Depends(require_vertrieb)):
+    """Der Setter hat die Übergabe ergänzt: sie liegt wieder beim Closer."""
+    pid = user["vertriebspartner_id"]
+    with tx("system") as cur:
+        cur.execute("SELECT id, firma, closer_id, uebergabe_status FROM leads WHERE id=%s AND vertriebspartner_id=%s", (lid, pid))
+        l = cur.fetchone()
+        if not l:
+            raise HTTPException(404, "Lead nicht gefunden.")
+        if l["uebergabe_status"] != "rueckfrage":
+            raise HTTPException(400, "Zu dieser Übergabe gibt es keine offene Rückfrage.")
+        cur.execute("UPDATE leads SET uebergabe_status='uebergeben', uebergabe_status_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (lid,))
+        cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,%s)", (lid, "Übergabe ergänzt, wieder beim Closer.", user["email"]))
+        ids = push.partner(cur, l["closer_id"])
+    push.senden(ids, "Übergabe ergänzt", f"{l['firma']}: Der Setter hat deine Rückfrage beantwortet.", f"/vertrieb#lead/{lid}", f"ergaenzt-{lid}")
+    return {"ok": True}

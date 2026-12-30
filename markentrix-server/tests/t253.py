@@ -35,7 +35,7 @@ S,cS,sa=partner("csetter","setter"); C,cC,ca=partner("ccloser","closer")
 def neuer_lead(n):
     lid=a.post("/api/admin/leads",json={"firma":f"Closer Lead {n} {sfx}","telefon":f"0513{n}{sfx}","ansprache_grundlage":"anfrage","vertriebspartner_id":S}).json()["id"]
     sql(f"insert into lead_gespraechsbogen(lead_id,antworten,geaendert_von) values ('{lid}',jsonb_build_object('verlust','x','W',1,'entscheidung','y'),'test') on conflict do nothing")
-    sql(f"update leads set email='cl{n}{sfx}@kunde.de', ansprechpartner='Frau Muster' where id='{lid}'"); return lid
+    sql(f"update leads set email='cl{n}{sfx}@kunde.de', ansprechpartner='Frau Muster', status='antwort' where id='{lid}'"); return lid
 def slot(i):
     d=httpx.get(B+"/api/public/buchung/slots",headers=H).json(); alle=[s["start"] for t in d["tage"] for s in t["slots"]]; return alle[i]
 

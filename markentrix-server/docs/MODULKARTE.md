@@ -106,20 +106,20 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `erinnerungsautomat`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung` und 1 weitere |
-| `closerablauf` | 2 | 155 | `jobs`, `main`, `routes_buchung`, `routes_closerverteilung` und 3 weitere |
+| `closerablauf` | 2 | 220 | `jobs`, `main`, `routes_buchung`, `routes_closerverteilung` und 3 weitere |
 | `closeruebergabe` | 2 | 48 | `main`, `routes_leadtermin` |
 | `closerzeiten` | 2 | 42 | `routes_buchung`, `routes_closerverteilung`, `routes_leadtermin`, `t257.py` |
 | `demo` | 2 | 92 | `cli`, `main` |
 | `eignung_fragen` | 2 | 153 | `routes_eignung`, `routes_vertriebsteam` |
 | `erinnerungsautomat` | 2 | 112 | `jobs`, `main`, `t212.py` |
-| `gespraechsbogen` | 2 | 117 | `routes_gespraechsbogen`, `routes_leadtermin` |
+| `gespraechsbogen` | 2 | 128 | `routes_gespraechsbogen`, `routes_leadtermin` |
 | `gespraechsnachlauf` | 2 | 37 | `jobs`, `t200.py` |
 | `heissleads` | 2 | 46 | `routes_vertriebsplus` |
 | `kalender_regeln` | 2 | 96 | `routes_kalender_plus`, `t165.py` |
 | `kalenderabo` | 2 | 95 | `main` |
 | `ki_wissen` | 2 | 69 | `main`, `routes_leitfaeden`, `routes_vertriebsplus` |
 | `leadeingang` | 2 | 24 | `routes_buchung`, `routes_funnel`, `routes_websitecheck` |
-| `leadkontakt` | 2 | 85 | `jobs`, `jobs_vertrieb`, `routes_vertrieb`, `routes_vertriebsplus` und 4 weitere |
+| `leadkontakt` | 2 | 87 | `jobs`, `jobs_vertrieb`, `routes_vertrieb`, `routes_vertriebsplus` und 4 weitere |
 | `leadpruefung` | 2 | 51 | `routes_vertrieb`, `routes_verwaltung` |
 | `leadsbulk_plus` | 2 | 44 | `main` |
 | `leadschritt` | 2 | 60 | `routes_leadmerge`, `routes_vertrieb` |
@@ -135,7 +135,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `startfreigabe` | 2 | 42 | `routes_vertragportal`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_vertriebsplus` und 1 weitere |
 | `tagesbericht` | 2 | 110 | `jobs`, `main`, `startcheck` |
 | `textbausteine` | 2 | 72 | `main` |
-| `uebergabe` | 2 | 62 | `closerablauf`, `routes_leitfaeden`, `routes_rollen`, `routes_verwaltung` und 1 weitere |
+| `uebergabe` | 2 | 150 | `closerablauf`, `routes_leadtermin`, `routes_leitfaeden`, `routes_rollen` und 2 weitere |
 | `vertriebsfeedback` | 2 | 76 | `main` |
 | `videolink` | 2 | 75 | `jobs`, `kalenderabo`, `main`, `routes_buchung` und 5 weitere |
 | `visitenkarte` | 2 | 186 | `main` |
@@ -156,7 +156,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_leadimport` | 3 | 291 | `main` |
 | `routes_leadmerge` | 3 | 111 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
-| `routes_leadtermin` | 3 | 194 | `main` |
+| `routes_leadtermin` | 3 | 197 | `main` |
 | `routes_leitfaeden` | 3 | 99 | `main` |
 | `routes_mailqualitaet` | 3 | 22 | `main` |
 | `routes_mailverlauf` | 3 | 112 | `main` |

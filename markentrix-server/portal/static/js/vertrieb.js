@@ -15,7 +15,7 @@ import { seitenWechsel, appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
 import { leitfadenKarte } from './leitfaeden.js';
-import { bogenKarte, zusammenfassungKarte, uebergabeKarte, closerLesen } from './gespraechsbogen.js'; import { closerKarte, abwesenheitKarte } from './closerliste.js'; import { ergebnisKnoepfe, abgebenKnopf, neuTerminKnopf } from './closerergebnis.js';
+import { bogenKarte, zusammenfassungKarte, uebergabeKarte, closerLesen, rueckfrageKarte } from './gespraechsbogen.js'; import { closerKarte, abwesenheitKarte } from './closerliste.js'; import { ergebnisKnoepfe, abgebenKnopf, neuTerminKnopf } from './closerergebnis.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { pruefungSeite } from './pruefung.js'; import { spielregelnSeite } from './spielregeln.js'; import { verpflichtungSeite } from './verpflichtung.js';
@@ -561,7 +561,7 @@ async function leadDetail(lid) {
       ['ablauf', 'Ablauf', ablauf(lid, (ctrl) => {
         const basis = '/api/vertrieb/leads/' + lid, tel = l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : '';
         const weiterNach = (r, w) => { const z = schrittNachAnruf(w && w.code); if (z) { ctrl.fertig('anrufen'); ctrl.gehe(z); } else location.reload(); };
-        const gespraechsHilfen = async () => h('div', { class: 'stack' }, await bogenKarte(basis),
+        const gespraechsHilfen = async () => h('div', { class: 'stack' }, await rueckfrageKarte(basis).catch(() => ''), await bogenKarte(basis),
           h('details', {}, h('summary', { class: 'small muted' }, 'Gesprächshilfen: Leitfaden und Branchenhinweise'), h('div', { class: 'stack' }, await leitfadenKarte(basis), skriptKarte(l.skript, l.skript_am, basis + '/skript'), branchenKarte(lid))));
         if (d.rolle === 'closer') {   // Closer: Übergabe lesen → Gespräch → Ergebnis → Abschluss
           const notiz = (d.aktivitaeten || []).find(a => /^Übergabe an /.test(a.inhalt || ''));

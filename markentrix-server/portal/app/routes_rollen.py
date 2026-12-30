@@ -65,7 +65,7 @@ def closer_zuteilen(lid: str, data: CloserIn, user: dict = Depends(require_admin
             if str(l["vertriebspartner_id"] or "") == cid:
                 raise HTTPException(400, "Setter und Closer sind dieselbe Person. Dann ist keine Zuteilung nötig.")
             name = c["name"]
-            cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false WHERE id=%s", (cid, lid))
+            cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false, uebergabe_status=NULL, uebergabe_rueckfrage=NULL WHERE id=%s", (cid, lid))
             cur.execute("SELECT firma FROM leads WHERE id=%s", (lid,))
             firma = cur.fetchone()["firma"]
             meldung = (push.partner(cur, cid), push.partner(cur, l["vertriebspartner_id"]) if l["vertriebspartner_id"] else [], firma, c["email"], name)

@@ -7,7 +7,7 @@ PW=open("/var/tmp/pt/adminpw").read().strip(); sfx=str(int(time.time())+1780)
 a=httpx.Client(base_url=B,headers=H,timeout=60); a.post("/api/login",json={"email":"chef@test.de","password":PW})
 lid=a.post("/api/admin/leads",json={"firma":f"Bogen {sfx}","telefon":f"0511 78{sfx[-5:]}","ort":"Celle","plz":"29221"}).json()["id"]
 d=a.get(f"/api/admin/leads/{lid}/gespraechsbogen").json()
-chk("Sechs Fragen, leer",len(d["fragen"])==6 and d["antworten"]=={} and d["beantwortet"]==0,d)
+chk("Sieben Fragen, leer",len(d["fragen"])==7 and d["antworten"]=={} and d["beantwortet"]==0,d)
 chk("Fragen im Wortlaut",d["fragen"][0]["frage"].startswith("Wenn bei Ihnen eine Anfrage nicht sofort") and d["fragen"][4]["nachfrage"]=="Woran würden Sie das merken?")
 r=a.put(f"/api/admin/leads/{lid}/gespraechsbogen",json={"verlust":"Rückruf am nächsten Tag","A":6,"kanal":"Telefon","W":2500,"q":3,"r":30,"wert_nach":"Rund ein Drittel","ziel":"Mehr Anfragen"})
 chk("Speichern",r.status_code==200,r.text)
