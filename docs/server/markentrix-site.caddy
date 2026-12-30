@@ -97,15 +97,16 @@
         }
         header @pages Cache-Control "no-cache"
 
-        # PHP-Endpunkte: nur diese drei Dateien (Formular, Website-Check, Google-Bewertungen), alles andere mit .php -> 404
+        # PHP-Endpunkte: nur diese vier Dateien (Formular, Website-Check, Google-Bewertungen, Ladezeit-Messung), alles andere mit .php -> 404.
+        # /api/messung.php antwortet ohne MX_PSI_KEY mit {"ok":false,"error":"off"} und ist dann wirkungslos; die Freigabe hier ist Voraussetzung für die Messung.
         @otherphp {
                 path *.php
-                not path /api/anfrage.php /api/check.php /api/bewertungen.php
+                not path /api/anfrage.php /api/check.php /api/bewertungen.php /api/messung.php
         }
         handle @otherphp {
                 error 404
         }
-        @phpapi path /api/anfrage.php /api/check.php /api/bewertungen.php
+        @phpapi path /api/anfrage.php /api/check.php /api/bewertungen.php /api/messung.php
         php_fastcgi @phpapi php:9000
 
         # /preise -> preise.html, /leistungen/webdesign -> leistungen/webdesign.html

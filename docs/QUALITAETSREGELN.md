@@ -6,7 +6,9 @@ Diese Regeln sind aus echten Fehlern und Prüfberichten entstanden (Stand 21.11.
 
 1. Ändern, dann `python3 tools/build.py`.
 2. `python3 tools/qa.py` (Build, Linkcheck, SEO-Audit, Crawl-Audit, Regeln unten). Muss mit „0 Fehler“ enden. Hinweise ansehen.
-3. Browser-Tests, wenn Skripte, Formulare, Einwilligung oder Layout betroffen sind: `tools/browser_tests/` (axe auf allen Seiten, Einwilligung in neun Zuständen, Tracking, Formulare). Aufruf siehe Kopfzeile der Skripte (`PW_DIR`, `AXE_PATH`, `BASE`).
+3. Browser-Tests, wenn Skripte, Formulare, Einwilligung oder Layout betroffen sind: `tools/browser_tests/` (axe auf allen Seiten, Einwilligung in neun Zuständen, Tracking, Formulare). Aufruf siehe Kopfzeile der Skripte (`PW_DIR`, `AXE_PATH`, `BASE`). `alle-seiten-fehlerfrei.mjs` öffnet jede gebaute Seite bei 390 und 1280 px und meldet Skript-, Konsolen- und Ladefehler.
+3a. Ende-zu-Ende ohne Attrappen: `python3 tools/tests/ende-zu-ende.py` (echtes PHP, alle Formulare und der Website-Check im Browser, Mails an einen lokalen Mailserver-Ersatz, Portal- und Google-Ersatz, Wochenbericht, PHP-Fehlerprotokoll muss leer sein). Pflicht vor jedem Paket (`tools/paket.sh` ruft ihn auf), weil die übrigen Browser-Tests das Backend nachstellen und Fehler dort nicht sehen. Server-Unterschiede (musl/Alpine statt glibc): keine Konstanten und Funktionen verwenden, die es nicht überall gibt (Gate 4h).
+3b. Nach jedem Hochladen: `python3 tools/live-check.py` (nur lesend, löst keine Mail aus), danach einmal von Hand den Website-Check mit einer echten Adresse (löst eine interne Benachrichtigung aus).
 4. Nachtrag in `docs/PRUEFBERICHT.md` (was geändert, was geprüft, was nicht).
 5. Commit, dann `tools/paket.sh <Zielordner>`.
 6. Ungetestetes ausdrücklich nennen. Nie „rechtssicher“ oder „perfekt“ zusagen.

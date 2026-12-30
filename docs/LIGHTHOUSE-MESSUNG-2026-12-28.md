@@ -12,7 +12,7 @@ Nach dem Check erscheint (nur wenn freigeschaltet) der Abschnitt „Ladezeit auf
 
 ## Freischalten (Christian, nicht von mir erledigt)
 1. Google-Cloud-Projekt: Dienst „PageSpeed Insights API“ aktivieren, API-Schlüssel erstellen, auf diese API beschränken. Das Kontingent hängt vom Google-Konto ab (vor dem Start in der Cloud Console nachsehen).
-2. Auf dem Server die Umgebungsvariable `MX_PSI_KEY` mit dem Schlüssel setzen, so wie schon `MX_SMTP_*`. Schlüssel nie ins Repository.
+2. Auf dem Server die Umgebungsvariable `MX_PSI_KEY` mit dem Schlüssel setzen, so wie schon `MX_SMTP_*`. Schlüssel nie ins Repository. **Außerdem** in der Caddy-Datei der Seite `/api/messung.php` in beide Pfadlisten aufnehmen (Vorlage: `docs/server/markentrix-site.caddy`, Stand 30.12.2026). Bis dahin antwortet der Server auf `/api/messung.php` mit 404, die Schaltfläche würde ins Leere laufen.
 3. Datenschutzerklärung (Abschnitt 5a, „Optionale Ladezeit-Messung“) und Nutzungsbedingungen von Google **vor** dem Einschalten juristisch prüfen lassen. Die Rechtsgrundlage (Einwilligung durch Klick) und die Angabe „Verarbeitung auch außerhalb der EU möglich“ sind meine Formulierung, nicht geprüft.
 4. Testen: Check starten, Schaltfläche erscheint, Messung läuft durch. Ohne Schlüssel erscheint keine Schaltfläche; `messung.php` antwortet dann `off`.
 
