@@ -2,7 +2,7 @@
 
 Stand: 16.10.2026 (aktualisiert mit den neuen Fakten von René). Alle Inhalte beruhen auf den verbindlichen Betriebsfakten. Eckige Klammern `[...]` markieren Stellen, die der Betrieb selbst entscheiden oder ergänzen muss. Vor dem Veröffentlichen alle Platzhalter ersetzen oder den Satz streichen.
 
-**Aktueller Stand:** 5,0 von 5 Sternen bei 22 Google-Rezensionen (Oktober 2026).
+**Aktueller Stand:** 5,0 von 5 Sternen bei 27 Google-Rezensionen (Dezember 2026). Die Zahl wächst laufend: In Beiträgen keine feste Anzahl nennen.
 
 ---
 
@@ -305,7 +305,7 @@ Eingetragen im Profil und genauso auf der Website (Grunddaten → openingHours):
 - **Titel:** Felgen fit für den Winter
 - **Text (434 Zeichen, ohne Titelzeile):**
 
-> Bremsstaub, Streusalz und Schmutz setzen sich im Winter an den Felgen fest. Unsere Felgen-Intensivreinigung entfernt das gründlich von Hand, auch in den Zwischenräumen der Speichen. Eine Felgenreinigung ist in allen Paketen enthalten, die Intensivreinigung buchen Sie einzeln dazu. Den Preis für die Einzelleistung nennen wir Ihnen nach einer kurzen Anfrage per WhatsApp oder über unser Terminformular. Termine von Montag bis Freitag.
+> Bremsstaub, Streusalz und Schmutz setzen sich im Winter an den Felgen fest. Unsere Felgen-Intensivreinigung entfernt das gründlich von Hand, auch in den Zwischenräumen der Speichen. Eine Felgenreinigung ist in allen Paketen enthalten, die Intensivreinigung buchen Sie einzeln dazu. Den Preis für die Einzelleistung nennen wir Ihnen nach einer kurzen Anfrage per WhatsApp oder über unser Terminformular. Termine von Montag bis Samstag.
 
 - **Button:** Weitere Infos → https://www.elbdetail.de/leistungen/aussenaufbereitung-celle.html
 - **Bildidee:** Halbe Felge gereinigt, halbe Felge noch mit Bremsstaub. Gut sichtbarer Kontrast.
@@ -492,7 +492,7 @@ Wir arbeiten mit Profi-Produkten von C²Coating, Koch-Chemie und Colourlock. Ren
 Am schnellsten per WhatsApp an +49 172 7613807 oder über das Terminformular auf www.elbdetail.de/termin.html. Schicken Sie uns gern Fahrzeug und Wunschleistung. Wir melden uns mit einem Terminvorschlag.
 
 **6. Arbeiten Sie auch samstags?**
-Termine gibt es nach Vereinbarung von Montag bis Freitag. Samstags ist ein Termin nach Absprache möglich. Fragen Sie einfach an.
+Termine gibt es nach Vereinbarung von Montag bis Samstag, 8 bis 17 Uhr, mittwochs ab 9 Uhr. Sonntags ist geschlossen. Fragen Sie einfach an.
 
 **7. Wie kann ich bezahlen?**
 Sie bezahlen bar, mit Karte, per PayPal oder per Überweisung.

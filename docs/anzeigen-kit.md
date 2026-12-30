@@ -20,7 +20,7 @@ Texte, Tonalität und Fakten: siehe `docs/markenleitfaden.md`. Bilder und Videos
 - [ ] Test-Aufruf jeder Ziel-URL mit UTM-Parametern (Abschnitt 5). In der eigenen Statistik prüfen, dass Quelle und Kampagne ankommen.
 - [ ] Test der Ereignisse: Termin angefragt, Gutschein angefragt, WhatsApp-Klick, Anruf-Klick werden in der Statistik gezählt.
 - [ ] Google Business Profile mit identischer Adresse und Telefonnummer, verknüpft mit Google Ads (für Standort-Asset).
-- [ ] Bewertungszahl in allen Texten aktuell (Stand Oktober 2026: 5,0 Sterne bei 22 Google-Rezensionen).
+- [ ] Bewertungen: In Anzeigen, Beiträgen und Videos keine feste Anzahl nennen, nur „5,0 Sterne bei Google“, weil die Zahl laufend wächst (Stand Dezember 2026: 5,0 Sterne bei 27 Rezensionen). Vor jedem Start prüfen, ob der Schnitt noch 5,0 ist; sonst den aktuellen Wert einsetzen.
 - [ ] Meta Business-Konto mit Facebook-Seite und Instagram-Konto verbunden.
 - [ ] Zahlungsmittel in beiden Werbekonten hinterlegt, Rechnungsadresse korrekt.
 
@@ -155,7 +155,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 | D1 | Fahrzeugaufbereitung in Celle: 100 % Handarbeit, keine Waschstraße. Jetzt Termin anfragen. | 90 |
 | D2 | Verbindlicher Preis vor dem Termin, Abnahme bei Tageslicht. 5,0 Sterne bei Google. | 82 |
 | D3 | Zwei-Eimer-Handwäsche mit Koch-Chemie-Produkten. Refresh ab 95 €. | 65 |
-| D4 | Termin per WhatsApp oder online anfragen. Mo bis Fr, samstags nach Absprache. | 77 |
+| D4 | Termin per WhatsApp oder online anfragen. Mo bis Sa geöffnet, Mi ab 9 Uhr. | 74 |
 
 #### AG2 Innenreinigung
 
@@ -209,7 +209,7 @@ Pro Anzeigengruppe eine responsive Suchanzeige (RSA) mit 15 Headlines und 4 Desc
 | D1 | Innenraum-Tiefenreinigung in Celle: Polster, Teppich, Kunststoff, Geruchsneutralisation. | 88 |
 | D2 | Essential Innenraum ab 219 € mit Tiefenreinigung der Sitze. Verbindlicher Preis vorab. | 86 |
 | D3 | Hundehaare, Krümel, Gerüche? Innenraum gründlich von Hand gereinigt. Jetzt anfragen. | 84 |
-| D4 | 5,0 Sterne bei 22 Google-Rezensionen. Termin per WhatsApp oder online anfragen. | 79 |
+| D4 | 5,0 Sterne bei Google. Termin per WhatsApp oder online anfragen. | 64 |
 
 #### AG3 Lackpolitur und Versiegelung
 
@@ -464,7 +464,7 @@ Auf Kontoebene anlegen, damit sie für G1 und G2 gelten. Asset "Winter-Lackschut
 | Sitelink-Text (max. 25) | Zeichen | Ziel-URL | Beschreibung 1 (max. 35) | Beschreibung 2 (max. 35) |
 |---|---|---|---|---|
 | Pakete & Preise | 15 | `/preise.html` | Fünf Pakete, Richtpreise ab 95 € (32) | Verbindlicher Preis vorab (25) |
-| Termin anfragen | 15 | `/termin.html` | Online oder per WhatsApp (24) | Mo bis Fr, Sa nach Absprache (28) |
+| Termin anfragen | 15 | `/termin.html` | Online oder per WhatsApp (24) | Mo bis Sa 8 bis 17 Uhr (22) |
 | Innenaufbereitung | 17 | `/leistungen/innenaufbereitung-celle.html` | Tiefenreinigung, Polster, Teppich (33) | Geruchsneutralisation inklusive (31) |
 | Lackpolitur | 11 | `/leistungen/lackpolitur-celle.html` | Mehrstufig, mit Messung vorab (29) | Mindert Kratzer und Hologramme (30) |
 | Keramikversiegelung | 19 | `/leistungen/keramikversiegelung-celle.html` | Für Lack, Glas und Felgen (25) | C²Coating Excellence Partner (28) |
@@ -525,7 +525,7 @@ Ansprache Sie. Kurze Sätze. Nur Fakten aus dem Markenleitfaden. Call-to-Action-
 
 1. Streusalz, Matsch und Frost setzen Ihrem Lack zu. Mit dem Winter-Lackschutz von ElbDetail in Celle machen Sie Ihr Auto winterfest. `[PLATZHALTER: Aktionsinhalt in einem Satz]`. Den verbindlichen Preis kennen Sie vor dem Termin. Jetzt anfragen.
 2. Von Hand statt Waschstraße. Wir waschen nach der Zwei-Eimer-Methode und arbeiten mit Profi-Produkten von Koch-Chemie. So kommt Ihr Lack versiegelt durch den Winter. Termin per WhatsApp: +49 172 7613807.
-3. 5,0 Sterne bei 22 Google-Rezensionen. Jetzt auch für Ihren Lack vor dem Winter: Winter-Lackschutz in Celle. Termine Mo bis Fr, samstags nach Absprache. Zum Schluss nehmen wir Ihr Auto gemeinsam bei Tageslicht ab.
+3. 5,0 Sterne bei Google. Jetzt auch für Ihren Lack vor dem Winter: Winter-Lackschutz in Celle. Termine Mo bis Sa, 8 bis 17 Uhr, mittwochs ab 9 Uhr. Zum Schluss nehmen wir Ihr Auto gemeinsam bei Tageslicht ab.
 
 **Headlines:** "Winter-Lackschutz in Celle" | "Lack winterfest machen" | "Versiegelt durch den Winter"
 
@@ -550,8 +550,8 @@ Ansprache Sie. Kurze Sätze. Nur Fakten aus dem Markenleitfaden. Call-to-Action-
 **Primärtexte**
 
 1. Noch kein Geschenk für jemanden, der sein Auto liebt? Verschenken Sie eine Fahrzeugaufbereitung in 100 % Handarbeit von ElbDetail aus Celle. `[PLATZHALTER: Gutscheinwerte oder Pakete]`. Gutschein jetzt anfragen.
-2. Refresh, Essential, Signature oder Excellence: Ein Gutschein für ein gepflegtes Auto, innen wie außen. Paketgutscheine gelten für einen Kleinwagen. Eingelöst wird nach Terminvereinbarung, Mo bis Fr, samstags nach Absprache. `[PLATZHALTER: bestätigen, ob Gutscheine je Paket möglich sind]`
-3. Last-Minute-Geschenk für Celle und Umgebung: ein Gutschein von ElbDetail. `[PLATZHALTER: Form des Gutscheins und letzter Bestelltag vor Weihnachten]`. 5,0 Sterne bei 22 Google-Rezensionen.
+2. Refresh, Essential, Signature oder Excellence: Ein Gutschein für ein gepflegtes Auto, innen wie außen. Paketgutscheine gelten für einen Kleinwagen. Eingelöst wird nach Terminvereinbarung, Mo bis Sa. `[PLATZHALTER: bestätigen, ob Gutscheine je Paket möglich sind]`
+3. Last-Minute-Geschenk für Celle und Umgebung: ein Gutschein von ElbDetail. `[PLATZHALTER: Form des Gutscheins und letzter Bestelltag vor Weihnachten]`. 5,0 Sterne bei Google.
 
 **Headlines:** "Gutschein für Fahrzeugpflege" | "Schenken Sie ein sauberes Auto" | "Weihnachtsgeschenk aus Celle"
 
@@ -577,7 +577,7 @@ Ansprache Sie. Kurze Sätze. Nur Fakten aus dem Markenleitfaden. Call-to-Action-
 
 1. Hundehaare im Kofferraum, Pfotenabdrücke auf der Rückbank, Geruch im ganzen Auto? Mit dem Paket Essential Innenraum reinigen wir Sitze und Teppiche intensiv von Hand, dazu Fußmatten, Einstiege, Kofferraum, Türverkleidungen und Kunststoffe. Ab 219 € für Kleinwagen. Tierhaarentfernung gibt es als Extra ab 49 €. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache.
 2. Ihr Hund liebt Autofahren. Ihrem Innenraum sieht man das an. Schicken Sie uns 3 Fotos per WhatsApp an +49 172 7613807 und Sie erhalten einen verbindlichen Preis, bevor wir anfangen.
-3. Innenraum-Tiefenreinigung in Celle, 100 % Handarbeit mit Koch-Chemie-Produkten. Essential Innenraum ab 219 € (Kleinwagen), ab 249 € (Kompaktwagen), ab 279 € (Limousine, Kombi, kleinerer SUV), ab 329 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer. 5,0 Sterne bei 22 Google-Rezensionen.
+3. Innenraum-Tiefenreinigung in Celle, 100 % Handarbeit mit Koch-Chemie-Produkten. Essential Innenraum ab 219 € (Kleinwagen), ab 249 € (Kompaktwagen), ab 279 € (Limousine, Kombi, kleinerer SUV), ab 329 € (großer SUV, Van). Endpreise inklusive 19 % Umsatzsteuer. 5,0 Sterne bei Google.
 
 **Headlines:** "Hundehaare? Kennen wir." | "Innenraum wieder frisch" | "Essential Innenraum ab 219 €"
 

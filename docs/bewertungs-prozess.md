@@ -61,7 +61,7 @@ Eine Bitte um Bewertung per E-Mail gilt nach der Rechtsprechung als Werbung (BGH
 
 **Bewertungen auf der eigenen Website**
 
-Die Website zeigt "5,0 von 5 Sternen bei 22 Google-Rezensionen". Wer Bewertungen zugänglich macht, muss angeben, ob und wie er sicherstellt, dass sie von echten Kunden stammen (§ 5b Abs. 3 UWG).
+Die Website zeigt Sterne und Anzahl der Google-Rezensionen (aktuell 5,0 bei 27, live aus dem Portal). Wer Bewertungen zugänglich macht, muss angeben, ob und wie er sicherstellt, dass sie von echten Kunden stammen (§ 5b Abs. 3 UWG).
 `[PRÜFEN: Hinweis auf der Website ergänzen, z. B. "Die angezeigten Bewertungen stammen aus unserem Google-Unternehmensprofil. Wir prüfen nicht selbst, ob jede Bewertung von einem Kunden stammt." Formulierung anwaltlich bestätigen lassen.]`
 
 ---

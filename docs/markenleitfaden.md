@@ -44,7 +44,7 @@ Nur diese Fakten dürfen in Kommunikation verwendet werden:
 | Lackschichtdickenmessung vor Politur | "Vor jeder Politur messen wir die Lackschichtdicke." |
 | Verbindlicher Preis vor dem Termin | "Sie kennen den Preis, bevor wir anfangen." |
 | Gemeinsame Abnahme bei Tageslicht | "Wir nehmen das Ergebnis gemeinsam bei Tageslicht ab." |
-| 5,0 von 5 Sternen bei 22 Google-Rezensionen (Stand Oktober 2026) | "5,0 Sterne bei 22 Google-Rezensionen" (Zahl regelmäßig aktualisieren) |
+| 5,0 von 5 Sternen bei 27 Google-Rezensionen (Stand Dezember 2026, Zahl wächst laufend) | "5,0 Sterne bei Google" (in Anzeigen und Beiträgen ohne feste Anzahl; die Website zeigt die aktuelle Zahl automatisch) |
 | Mo bis Sa 8 bis 17 Uhr, Mi ab 9 Uhr, So geschlossen | "Mo bis Sa 8 bis 17 Uhr, Mi ab 9 Uhr" |
 | Bezahlung bar, Karte, PayPal oder Überweisung | "Bezahlen können Sie bar, mit Karte, per PayPal oder per Überweisung." |
 | Preise sind "ab"-Preise (Einstiegspreise), Preisliste gültig ab 01.01.2027. Mehrarbeit bei starker Verschmutzung nur nach vorheriger Absprache. Kunden können Fahrzeugmodell und Fotos schicken und bekommen den Preis vor der Buchung bestätigt | "Ab 339 €. Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache. Schicken Sie uns gern Modell und Fotos, dann bestätigen wir den Preis vor der Buchung." |
@@ -187,7 +187,7 @@ Empfehlung: Den aktuellen Claim als Hauptclaim behalten. Er ist kurz, bereits ei
 | 3 | **Messen vor Polieren** | Lackschichtdickenmessung | Vor jeder Politur messen wir die Lackschichtdicke. So wissen wir, wie viel Ihr Lack verträgt. |
 | 4 | **Planbar und transparent** | Verbindlicher Preis vorab | Sie erhalten vor dem Termin einen verbindlichen Preis. Am Ende nehmen wir das Ergebnis gemeinsam bei Tageslicht ab. |
 
-**Vertrauensanker:** 5,0 von 5 Sternen bei 22 Google-Rezensionen (Stand Oktober 2026). Immer mit Stand-Angabe oder aktueller Zahl verwenden.
+**Vertrauensanker:** 5,0 von 5 Sternen bei Google (Stand Dezember 2026: 27 Rezensionen). In Werbung ohne feste Anzahl verwenden; wenn eine Zahl nötig ist, nur mit Stand-Angabe.
 
 ### Handlungsaufforderung
 
@@ -217,7 +217,7 @@ Primär: "Termin per WhatsApp anfragen" (+49 172 7613807). Sekundär: "Online-Te
 | Kurz und aktiv | "Schicken Sie uns drei Fotos. Wir melden uns mit einem Preis." | Behördendeutsch | "Bitte übermitteln Sie uns zwecks Angebotserstellung Bildmaterial." |
 | Fachbegriff erklären | "Hologramme sind feine Schlieren im Lack, die bei Sonne sichtbar werden." | Fachchinesisch ohne Erklärung | "Wir entfernen RDS-Defekte per DA-Finish." |
 | Sachlich abgrenzen | "Keine Waschstraße. Jede Fläche von Hand." | Mitbewerber schlechtmachen | "Die Waschstraße um die Ecke ruiniert Ihren Lack." |
-| Nur belegbare Aussagen | "5,0 Sterne bei 22 Google-Rezensionen" | Erfundene Zahlen | "Über 1.000 zufriedene Kunden" |
+| Nur belegbare Aussagen | "5,0 Sterne bei Google" | Erfundene Zahlen | "Über 1.000 zufriedene Kunden" |
 | Verfügbarkeit ehrlich | "Abholung nach Absprache möglich." | Ungeprüfte Zusagen | "Wir holen Ihr Auto immer kostenlos ab." |
 | Sie, aber nahbar | "Gern schauen wir uns Ihr Auto vorher an." | Steifes Sie | "Hiermit teilen wir Ihnen mit, dass Ihr Fahrzeug abholbereit ist." |
 
