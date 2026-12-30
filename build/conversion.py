@@ -115,7 +115,7 @@ def build_termin(site, write):
             <input type="radio" name="paket" value="beratung">
             <span class="choice-body">
               <span class="choice-head"><strong>Unsicher oder Einzelleistung</strong><span class="choice-price">Beratung</span></span>
-              <span class="choice-sub">Lederreparatur, Cabrioverdeck, nur Politur oder etwas anderes: Wir beraten Sie und machen ein Angebot.</span>
+              <span class="choice-sub">Lederreparatur, nur Politur oder etwas anderes: Wir beraten Sie und machen ein Angebot.</span>
             </span>
           </label>'''
     cls = "".join(f'''<label class="choice-pill"><input type="radio" name="klasse" value="{c["key"]}" required{" checked" if i == 0 else ""}><span><strong>{ESC(c["short"])}</strong><small>{ESC(c["examples"])}</small></span></label>'''
@@ -275,7 +275,7 @@ def build_gutscheine(site, write):
     v = s["vouchers"]
     path = "/gutscheine.html"
     title = "Gutschein Fahrzeugaufbereitung Celle | ElbDetail"
-    desc = "Gutschein für Fahrzeugaufbereitung in Celle verschenken: Wunschbetrag oder Paket, persönliche Nachricht, als PDF per E-Mail. Ideal zu Weihnachten."
+    desc = "Gutschein für Fahrzeugaufbereitung in Celle verschenken: Wunschbetrag oder Paket, persönliche Nachricht, als PDF per E-Mail. Das ganze Jahr erhältlich."
     year = int(s["standIso"][:4])
     faq = [
         {"q": "Wie lange ist ein Gutschein gültig?", "a": f"Gutscheine sind drei Jahre gültig, gerechnet ab dem Ende des Kaufjahres. Ein {year} gekaufter Gutschein gilt also bis 31.12.{year + 3}."},
@@ -322,7 +322,7 @@ def build_gutscheine(site, write):
             <div class="form-row"><label for="g-for">Für <span class="hint">(Name auf dem Gutschein)</span></label><input type="text" id="g-for" name="fuer" maxlength="60" placeholder="z. B. Papa"></div>
             <div class="form-row"><label for="g-from">Von</label><input type="text" id="g-from" name="von" maxlength="60" placeholder="z. B. Lisa &amp; Tom"></div>
           </div>
-          <div class="form-row"><label for="g-msg">Nachricht <span class="hint">(max. 160 Zeichen)</span></label><textarea id="g-msg" name="widmung" rows="2" maxlength="160" placeholder="Frohe Weihnachten! Damit Ihr Auto endlich wieder glänzt."></textarea></div>
+          <div class="form-row"><label for="g-msg">Nachricht <span class="hint">(max. 160 Zeichen)</span></label><textarea id="g-msg" name="widmung" rows="2" maxlength="160" placeholder="Alles Gute! Damit Ihr Auto endlich wieder glänzt."></textarea></div>
         </fieldset>
         <fieldset class="form-block">
           <legend>3. Zustellung &amp; Kontakt</legend>
@@ -568,7 +568,7 @@ def build_winter(site, write):
         <div class="aside-card"><h3>Auch interessant</h3><ul>
           <li><a href="{prefix}leistungen/lackversiegelung-celle.html">Lackversiegelung Celle</a></li>
           <li><a href="{prefix}leistungen/lackpolitur-celle.html">Lackpolitur Celle</a></li>
-          <li><a href="{prefix}gutscheine.html">Gutscheine zu Weihnachten</a></li></ul></div>
+          <li><a href="{prefix}gutscheine.html">Gutscheine verschenken</a></li></ul></div>
       </aside>
     </div>
   </section>

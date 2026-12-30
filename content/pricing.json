@@ -303,22 +303,6 @@
     {
       "name": "Scheibenkeramik (C² Glass Ceramic)",
       "addon": "scheiben"
-    },
-    {
-      "name": "Dampfreinigung",
-      "price": null
-    },
-    {
-      "name": "Motorraumreinigung",
-      "price": null
-    },
-    {
-      "name": "Cabrioverdeck reinigen & imprägnieren",
-      "price": null
-    },
-    {
-      "name": "Felgen-Intensivreinigung",
-      "price": null
     }
   ],
   "compare": [

@@ -23,7 +23,7 @@ def build_agb(site, write):
     kontakt = f'Telefon {ESC(s["phoneIntl"])}, E-Mail <a href="mailto:{s["email"]}">{ESC(s["email"])}</a>'
     tax = ("Alle Preise sind Endpreise. Als Kleinunternehmer im Sinne von § 19 Abs. 1 UStG berechnen wir keine Umsatzsteuer und weisen sie daher auch nicht aus."
            if L.get("smallBusiness") else "Alle Preise sind Endpreise inklusive der gesetzlichen Umsatzsteuer.")
-    sur = ""
+    sur = " Mehrarbeit bei starker Verschmutzung berechnen wir nur nach vorheriger Absprache."
     if sc.get("percent"):
         tier = (sc.get("overrides") or {}).get("tierhaare")
         sur = (f" Für die bei der Buchung angegebenen Zustandsmerkmale erhöht sich der Richtpreis um je {sc['percent']} %"

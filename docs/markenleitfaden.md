@@ -100,7 +100,7 @@ Die vier Personas sind Arbeitsannahmen für Texte und Anzeigen. Sie beschreiben 
 | **Anlass** | Vor dem Winter, nach dem Kauf, vor der Saison, Swirls und Hologramme im Lack |
 | **Sorge** | "Waschstraßen-Bürsten machen Kratzer." "Wird mit falscher Chemie oder zu viel Abtrag poliert?" "Hält die Keramikversiegelung, oder wird nur schnell etwas aufgetragen?" |
 | **Kaufgrund** | Lackkorrektur mit Keramikversiegelung von einem offiziellen C²Coating Excellence Partner. Gründliche Lackvorbereitung, Lackschichtdickenmessung vor jeder Politur, Zwei-Eimer-Handwäsche. Lederreparatur mit Colourlock für den Innenraum. |
-| **Passendes Paket** | Keramikversiegelung C² CarCeramic (Pkw ab 659 €, ab Paket Signature, bei Neuwagen nach Lackprüfung auch ohne Paket), Excellence (ab 719 € / 779 € / 895 € / 1.075 €), Signature für mehr Glanz (ab 499 € / 545 € / 599 € / 695 €), Pflege keramikversiegelter Fahrzeuge, ElbDetail Care, Cabrioverdeckreinigung und -imprägnierung |
+| **Passendes Paket** | Keramikversiegelung C² CarCeramic (Pkw ab 659 €, ab Paket Signature, bei Neuwagen nach Lackprüfung auch ohne Paket), Excellence (ab 719 € / 779 € / 895 € / 1.075 €), Signature für mehr Glanz (ab 499 € / 545 € / 599 € / 695 €), Pflege keramikversiegelter Fahrzeuge, ElbDetail Care |
 | **Ziel-Seite** | `/leistungen/keramikversiegelung-celle.html`, `/leistungen/lackpolitur-celle.html`, `/leistungen/lederaufbereitung-celle.html` |
 
 ### Persona D: Firmenkunden und Händler

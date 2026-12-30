@@ -772,7 +772,7 @@ def build_home(site, write):
       </div>
       <div class="service-list stagger">{services_rows}
       </div>
-      <p class="service-more reveal">Außerdem: Cabrioverdeck reinigen und imprägnieren, Motorraumreinigung, Abhol- und Bringservice nach Vereinbarung. Für regelmäßige Pflege gibt es <a class="text-link" href="elbdetail-care.html">ElbDetail Care</a>, für Unternehmen unsere <a class="text-link" href="firmenkunden.html">Firmenkunden-Angebote</a>.</p>
+      <p class="service-more reveal">Außerdem: Abhol- und Bringservice nach Vereinbarung. Für regelmäßige Pflege gibt es <a class="text-link" href="elbdetail-care.html">ElbDetail Care</a>, für Unternehmen unsere <a class="text-link" href="firmenkunden.html">Firmenkunden-Angebote</a>.</p>
     </div>
   </section>
 {spotlight}
@@ -844,7 +844,7 @@ def build_home(site, write):
           <div><dt>Betrieb</dt><dd>{ESC(s["name"])} – {ESC(s["tagline"])}</dd></div>
           <div><dt>Standort</dt><dd>{ESC(site.addr_line())}</dd></div>
           <div><dt>Einzugsgebiet</dt><dd>Celle und Landkreis Celle</dd></div>
-          <div><dt>Leistungen</dt><dd>Keramikversiegelung, Lackkorrektur, Innen- &amp; Außenaufbereitung, Lederpflege und -reparatur, Geruchsneutralisierung, Cabrioverdeck</dd></div>
+          <div><dt>Leistungen</dt><dd>Keramikversiegelung, Lackkorrektur, Innen- &amp; Außenaufbereitung, Lederpflege und -reparatur, Geruchsneutralisierung</dd></div>
           <div><dt>Richtpreise</dt><dd>{" / ".join(f"ab {site.min_price(p['key'])} €" for p in pr["packages"])} (Kleinwagen)</dd></div>
           <div><dt>Inhaber</dt><dd>{ESC((s.get("about") or {}).get("name") or "")} ({ESC((s.get("about") or {}).get("role") or "Inhaber")})</dd></div>
           <div><dt>Partner</dt><dd>Offizieller C²Coating Excellence Partner, Koch-Chemie-Fachschulungen, Colourlock für Leder</dd></div>

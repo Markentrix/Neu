@@ -499,7 +499,7 @@ Auf Kontoebene anlegen, damit sie für G1 und G2 gelten. Asset "Winter-Lackschut
 
 | Header | Werte |
 |---|---|
-| Leistungen (engl. Services) | Keramikversiegelung, Lackkorrektur, Lackversiegelung, Innenraumaufbereitung, Lederreparatur, Handwäsche, Geruchsneutralisierung, Motorraumreinigung, Cabrioverdeckreinigung, Verkaufsaufbereitung |
+| Leistungen (engl. Services) | Keramikversiegelung, Lackkorrektur, Lackversiegelung, Innenraumaufbereitung, Lederreparatur, Handwäsche, Geruchsneutralisierung, Verkaufsaufbereitung |
 | Typen (engl. Types) | Refresh, Complete, Essential, Signature, Excellence |
 | Stadtteile (engl. Neighborhoods) | Altstadt, Neuenhäusen, Blumlage, Westercelle, Altencelle, Garßen, Klein Hehlen, Groß Hehlen, Vorwerk, Wietzenbruch |
 

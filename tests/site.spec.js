@@ -107,7 +107,7 @@ test("Terminbuchung komplett bis zur Danke-Seite", async ({ page }, info) => {
   await expect(page.locator('input[name="klasse"][value="suv"]')).toBeChecked();
   await page.fill("#t-vehicle", "VW Tiguan 2020");
   await page.locator("[data-wz-next]").click();
-  await page.locator('label.check:has(input[value="Motorraumreinigung"])').click();
+  await page.locator('label.check:has(input[value="Lederreparatur mit Colourlock"])').click();
   await page.locator("[data-wz-next]").click();
   await page.locator("[data-wz-next]").click();
   await expect(page.locator(".form-status")).toContainText("ergänzen");
@@ -131,7 +131,7 @@ test("Terminbuchung komplett bis zur Danke-Seite", async ({ page }, info) => {
   await expect(page.locator("[data-thanks-text]")).toContainText("Vorgangsnummer: T");
   const sent = await sentFor(page);
   expect(sent).toMatchObject({ typ: "termin", paket: "essential", klasse: "suv", uhrzeit: "10:00", email: "e2e@example.com", einwilligung: "ja", agb: "ja", website: "" });
-  expect(sent.extras).toContain("Motorraumreinigung");
+  expect(sent.extras).toContain("Lederreparatur mit Colourlock");
 });
 
 test("Buchung: nur freie Uhrzeiten aus dem Portal, Doppelbuchung lädt die Zeiten neu", async ({ page }, info) => {
@@ -320,21 +320,18 @@ test("Felgen- und Scheibenkeramik: Karten auf der Startseite, Preise und Herstel
   await expect(page.locator("#felgen-scheiben-preise")).toContainText("129 €");  // Winter-Aktion statt 199 €
 });
 
-test("Buchung: Zustandsangaben erhöhen den Richtpreis (Tierhaare 10 %, sonst 5 %, Ledersitze nicht)", async ({ page }) => {
+test("Buchung: Zustandsangaben ändern den Richtpreis nicht (Mehrarbeit nur nach Absprache), Extras mit Ab-Preis zählen dazu", async ({ page }) => {
   await page.goto("/termin.html?paket=essential&klasse=kompakt");
   await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 369 €");
   await page.locator("[data-wz-next]").click();
-  await page.locator('label.check:has(input[value="leder"])').click();
+  for (const z of ["leder", "tierhaare", "flecken"]) await page.locator(`label.check:has(input[value="${z}"])`).click();
   await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 369 €");
-  await page.locator('label.check:has(input[value="tierhaare"])').click();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 406 €");
-  await expect(page.locator("#t-surcharge")).toContainText("10 %");
-  await page.locator('label.check:has(input[value="flecken"])').click();
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 424 €");
+  await expect(page.locator("#t-surcharge")).toHaveCount(0);
   await page.fill("#t-vehicle", "VW Golf 2019");
   await page.locator("[data-wz-next]").click();
-  await page.locator('label.check:has(input[value="Tierhaarentfernung"])').click();  // Extra mit Ab-Preis zählt ohne Zuschlag dazu
-  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 473 €");
+  await expect(page.locator('label.check:has(input[value="Motorraumreinigung"])')).toHaveCount(0);
+  await page.locator('label.check:has(input[value="Tierhaarentfernung"])').click();
+  await expect(page.locator('[data-sum="preis"]')).toHaveText("ab 418 €");
   await expect(page.locator('[data-sum="extras"]')).toContainText("Tierhaarentfernung ab 49 €");
 });
 
@@ -550,8 +547,8 @@ test("EN: Terminbuchung komplett, Anfrage mit sprache=en und deutschen Werten", 
   await page.locator("[data-wz-next]").click();
   await page.fill("#t-vehicle", "VW Tiguan 2020");
   await page.locator("[data-wz-next]").click();
-  await page.locator('label.check:has(input[value="Motorraumreinigung"])').click();
-  await expect(page.locator('[data-sum="extras"]')).not.toContainText("Motorraumreinigung");
+  await page.locator('label.check:has(input[value="Lederreparatur mit Colourlock"])').click();
+  await expect(page.locator('[data-sum="extras"]')).not.toContainText("Lederreparatur mit Colourlock");
   await page.locator("[data-wz-next]").click();
   await page.locator("[data-wz-next]").click();
   await page.fill("#t-date1", nextWorkday(5 + dayShift(info)));
@@ -574,7 +571,7 @@ test("EN: Terminbuchung komplett, Anfrage mit sprache=en und deutschen Werten", 
   await expect(page.locator("[data-thanks-text]")).toContainText("T26");
   const sent = await sentFor(page);
   expect(sent).toMatchObject({ typ: "termin", paket: "essential", klasse: "suv", uhrzeit: "09:00", sprache: "en", email: "en@example.com" });
-  expect(sent.extras).toContain("Motorraumreinigung");
+  expect(sent.extras).toContain("Lederreparatur mit Colourlock");
 });
 
 test("Buchung: hinter dem Buchungszeitraum des Portals freundlicher Hinweis statt „ausgebucht“", async ({ page }, info) => {

@@ -68,10 +68,6 @@ Eine Tiefenreinigung von Polstern und Teppich entfernt Flecken und Staub aus den
 
 Eine Handwäsche mit sauberen Felgen reicht bei gepflegtem Lack oft aus. Wirkt der Lack stumpf oder zeigt im Sonnenlicht viele feine Kreise, bringt eine [Lackpolitur](/leistungen/lackpolitur-celle.html) den Glanz zurück. Das lohnt sich besonders bei höherwertigen Fahrzeugen, bei denen Käufer genauer hinschauen.
 
-### Motorraum
-
-Eine Motorraumreinigung kann sinnvoll sein, wenn er stark verschmutzt ist. Sagen Sie beim Verkauf dann offen, dass gereinigt wurde. So entsteht kein Verdacht, dass Undichtigkeiten verdeckt werden sollen.
-
 ## Was lohnt sich vor dem Verkauf nicht?
 
 Nicht lohnenswert ist alles, was Schäden verdecken soll oder keinen sichtbaren Effekt hat. Darauf können Sie verzichten:

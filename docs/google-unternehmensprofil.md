@@ -197,19 +197,10 @@ Gezielte Behandlung von Flecken in Polstern und Teppichen.
 **Geruchsneutralisierung**
 Wir neutralisieren unangenehme Gerüche im Innenraum gezielt. Als Extra "Geruchsbehandlung" ab 69 €. Den Aufwand besprechen wir vorab.
 
-**Dampfreinigung**
-Reinigung mit Dampf, zum Beispiel für Fugen, Lüftungsdüsen und Polster.
-
 **Kofferraumreinigung**
 Gründliche Reinigung des Kofferraums, auch bei Sand, Erde und Tierhaaren.
 
 ### Weitere Leistungen
-
-**Cabrioverdeckreinigung und -imprägnierung**
-Reinigung des Stoffverdecks von Hand und anschließende Imprägnierung.
-
-**Motorraumreinigung**
-Schonende Reinigung des Motorraums von Hand.
 
 **Leasingrückläufer- und Verkaufsaufbereitung**
 Aufbereitung vor Rückgabe oder Verkauf. Infos unter /leistungen/leasingrueckgabe-gebrauchtwagen-celle.html.
@@ -303,11 +294,12 @@ Eingetragen im Profil und genauso auf der Website (Grunddaten → openingHours):
 
 - **Typ:** Neuigkeiten
 - **Titel:** Felgen fit für den Winter
-- **Text (434 Zeichen, ohne Titelzeile):**
+- **Hinweis:** Die erste Fassung bewarb die Felgen-Intensivreinigung, die seit der Preisliste 2027 nicht mehr angeboten wird. Falls schon veröffentlicht: am 01.01.2027 löschen oder durch diesen Text ersetzen.
+- **Text (401 Zeichen, ohne Titelzeile):**
 
-> Bremsstaub, Streusalz und Schmutz setzen sich im Winter an den Felgen fest. Unsere Felgen-Intensivreinigung entfernt das gründlich von Hand, auch in den Zwischenräumen der Speichen. Eine Felgenreinigung ist in allen Paketen enthalten, die Intensivreinigung buchen Sie einzeln dazu. Den Preis für die Einzelleistung nennen wir Ihnen nach einer kurzen Anfrage per WhatsApp oder über unser Terminformular. Termine von Montag bis Samstag.
+> Bremsstaub, Streusalz und Schmutz setzen sich im Winter an den Felgen fest. Eine Felgenreinigung von Hand ist in allen unseren Paketen enthalten. Dauerhaft leichter wird die Pflege mit der Felgenkeramik C² WheelCeramic: Bremsstaub haftet weniger, Schmutz lässt sich leichter abwaschen. Für 4 Felgen ab 250 € (15 bis 17 Zoll). Termine von Montag bis Samstag per WhatsApp oder über unser Terminformular.
 
-- **Button:** Weitere Infos → https://www.elbdetail.de/leistungen/aussenaufbereitung-celle.html
+- **Button:** Weitere Infos → https://www.elbdetail.de/leistungen/felgenversiegelung-celle.html
 - **Bildidee:** Halbe Felge gereinigt, halbe Felge noch mit Bremsstaub. Gut sichtbarer Kontrast.
 
 ### Beitrag 4: 06.11.2026

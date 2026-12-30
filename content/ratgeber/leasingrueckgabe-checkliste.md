@@ -65,7 +65,7 @@ Eine Aufbereitung kann Verschmutzungen, Gerüche und oberflächliche Lackdefekte
 | Tierhaare | Ja | aufwendig, aber gut lösbar |
 | Feine Kratzer, Waschanlagenspuren, Hologramme | Ja | mehrstufige Lackpolitur |
 | Matter, stumpfer Lack | Ja | Politur mit anschließender Versiegelung |
-| Eingebrannter Bremsstaub auf Felgen | Meist ja | Felgen-Intensivreinigung |
+| Eingebrannter Bremsstaub auf Felgen | Meist ja | Felgenreinigung im Paket, danach Felgenkeramik |
 | Tiefe Kratzer bis in die Grundierung | Nein | Lackierer oder Smart Repair |
 | Dellen und Beulen | Nein | Ausbeulen oder Karosseriebetrieb |
 | Bordsteinschäden an Felgen | Nein | Felgenreparatur |

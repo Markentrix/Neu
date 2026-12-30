@@ -81,7 +81,7 @@ Wenn außen alles in Ordnung ist, buchen Sie nur den Innenraum, ohne Außenwäsc
 
 ### Extras
 
-Separat buchbar sind Lederversiegelung ab 79 €, Textilimprägnierung ab 59 €, Tierhaarentfernung ab 49 €, Dachhimmelreinigung ab 69 € und Geruchsbehandlung ab 69 €. Lederreparatur, Motorraumreinigung, Felgen-Intensivreinigung und die Reinigung eines Cabrioverdecks kalkulieren wir auf Anfrage, weil der Aufwand stark vom Fahrzeug abhängt.
+Separat buchbar sind Lederversiegelung ab 79 €, Textilimprägnierung ab 59 €, Tierhaarentfernung ab 49 €, Dachhimmelreinigung ab 69 € und Geruchsbehandlung ab 69 €. Eine Lederreparatur kalkulieren wir auf Anfrage, weil der Aufwand stark vom Schaden abhängt.
 
 ### Welches Paket passt zu Ihnen?
 

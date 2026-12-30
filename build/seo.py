@@ -37,7 +37,7 @@ def business(site):
         **({"geo": {"@type": "GeoCoordinates", "latitude": a["geo"]["lat"], "longitude": a["geo"]["lon"]}} if a.get("geo") else {}),
         "areaServed": [{"@type": "City", "name": a["city"]}] + [{"@type": "City", "name": n} for n in s["areas"]["region"]],
         "knowsAbout": ["Fahrzeugaufbereitung", "Car Detailing", "Keramikversiegelung", "Lackkorrektur", "Lackpolitur", "Lackversiegelung",
-                       "Innenraumreinigung", "Lederpflege", "Lederreparatur", "Geruchsentfernung", "Cabrioverdeckreinigung", "Leasingrückgabe", "Flottenpflege"],
+                       "Innenraumreinigung", "Lederpflege", "Lederreparatur", "Geruchsentfernung", "Leasingrückgabe", "Flottenpflege"],
         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": o["days"], "opens": o["opens"], "closes": o["closes"]}
                                       for o in s["openingHours"].get("schedule", [])],
         "sameAs": list(s["social"].values()) + [u for u in (s.get("googleKgUrl"), s.get("googleMapsUrl") if s.get("googlePlaceId") else None) if u],

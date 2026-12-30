@@ -59,7 +59,7 @@ Mehr zur Versiegelung finden Sie auf der Seite [Lackversiegelung](/leistungen/la
 
 Reinigen Sie die Felgen gründlich, bevor Sie die Winterräder montieren oder montieren lassen. Bremsstaub und Salz setzen sich im Winter besonders hartnäckig fest. Auf einer sauberen und versiegelten Felge haften sie schlechter und lassen sich leichter entfernen.
 
-Denken Sie auch an die Sommerräder: Lagern Sie sie nur sauber und trocken ein. Eingetrockneter Bremsstaub lässt sich nach einigen Monaten deutlich schwerer lösen. Bei stark verschmutzten Felgen hilft eine Felgen-Intensivreinigung. Dauerhaft leichter wird die Reinigung mit einer [Felgenversiegelung](/leistungen/felgenversiegelung-celle.html) mit C²Coating WheelCeramic ab {ab:felgen} €.
+Denken Sie auch an die Sommerräder: Lagern Sie sie nur sauber und trocken ein. Eingetrockneter Bremsstaub lässt sich nach einigen Monaten deutlich schwerer lösen. Dauerhaft leichter wird die Reinigung mit einer [Felgenversiegelung](/leistungen/felgenversiegelung-celle.html) mit C²Coating WheelCeramic ab {ab:felgen} €.
 
 ## Wie schützen Sie Dichtungen und Schlösser?
 
