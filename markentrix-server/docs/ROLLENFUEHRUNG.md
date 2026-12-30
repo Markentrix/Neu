@@ -1,0 +1,25 @@
+# Rollenführung Setter und Closer (Stand 30.12.2026, Branch `ux-ueberarbeitung`)
+
+## Wo was steht
+- Inhalt (Aufgaben A–F, Grenzen, Kurzhilfen, Kennzahlen-Definitionen): `portal/app/rollenfuehrung.py`, Endpunkt `GET /api/vertrieb/rollenfuehrung`. Eine Quelle, kein Text doppelt gepflegt.
+- Seite „Deine Rolle“ (Menü „Wissen & Konto“): `static/js/rolle.js`. Kurzhilfen (eingeklappt, nur der passende Schritt): Setter-Gesprächsbogen, Closer „Übergabe lesen“, Closer „Ergebnis“.
+- Gesprächsbogen: siebte Frage „Rahmen“ (Anlass, Zeitpunkt, Budget, freiwillig); je Frage „Woher kommt das?“ (vom Interessenten bestätigt / Einschätzung des Setters / noch zu klären). Alte Bögen bleiben gültig.
+- Übergabe (`uebergabe.uebersicht`): Kurzfassung in vier Sätzen, Bereiche A–G, Herkunft je Angabe, gesammelte offene Punkte, Status und „nächste Aktion liegt bei …“.
+- Mindestangaben vor dem Übergeben (`uebergabe.pruefung`, serverseitig, 422 mit Liste): Unternehmen, erreichbarer Ansprechpartner, Bedarf/Anlass im Bogen, dokumentiertes Interesse (Antwort des Interessenten oder gebuchter Termin), bei Status „Termin“ der gebuchte Termin, Closer gewählt. Budget und Entscheidungsprozess lösen nur einen Hinweis aus.
+- Closer: „Übergabe übernehmen“ oder „Mit Rückfrage zurückgeben“. Setter: Rückfrage beantworten und „Ergänzt, zurück an den Closer“. Migration `224_uebergabe_status.sql` (`uebergabe_status`, `uebergabe_rueckfrage`, `uebergabe_status_am`).
+- Neue Kontakt-Ergebnisse: „Aktuell nicht passend“ (abgelegt wie „Kein Interesse“, aber ohne Eintrag auf der Sperrliste) und „Weitere Klärung erforderlich“ (offen, Wiedervorlage 2 Tage).
+
+## Unverändert
+Sichtbarkeit der Leads, Provisionen, Zuständigkeit (die Rückfrage ändert den Closer nicht), Schalter „Übergabe an Closer“ (Standard weiterhin AUS), Abschlussprozess („Kunde sagt Ja“, „Zum Kunden machen“, Kunden-Onboarding). Es gibt keine zweite Checkliste.
+
+## Offene fachliche Fragen (bitte entscheiden, nichts davon ist erfunden oder festgelegt)
+1. **„Stattgefundenes Beratungsgespräch“:** Das System kennt keinen Anwesenheitsstatus. Die Kennzahl zählt gebuchte, nicht abgesagte Gespräche mit Ende in der Vergangenheit. Soll der Closer das Stattfinden künftig bestätigen (z. B. über „Gespräch hat stattgefunden“)?
+2. **Rollen- und Provisionswirkung der Übernahme:** „Übernommen“ ist nur ein Arbeitsstatus. Provisionsaufteilung hängt weiter nur an der bestehenden Zuteilung. Soll sich daran etwas knüpfen (z. B. Aufteilung erst nach Übernahme)? Das wäre eine Geldentscheidung.
+3. **Berechtigung für Angebote:** Der Auftrag nennt „je nach Berechtigung erstellen oder intern anfragen“. Es gibt aktuell keine eigene Angebotsberechtigung je Closer. Der Ablauf bleibt wie bisher. Soll es ein Recht „Angebote selbst erstellen“ geben?
+4. **Leistungskatalog:** Die Rollenführung verweist auf „den freigegebenen Leistungskatalog im System“. Ob und wo dieser als Freigabe-Liste geführt wird, wurde nicht geändert. Die Texte enthalten bewusst keine Leistungen, Preise oder Laufzeiten.
+5. **Interesse „dokumentiert“:** Als Beleg gelten aktuell Status „Antwort“, „Termin“ oder „Angebot“ oder ein gebuchter Termin. Eine eigene Notiz „Interesse bestätigt“ gibt es nicht. Reicht das?
+6. **Mündliche Zusagen / intern bestätigte Zusagen** bei der Übergabe an die Umsetzung: Es gibt dafür kein eigenes Feld, sie gehören in die Übergabe-Notizen bzw. die Kundenakte. Soll es ein Feld geben?
+7. **Rechtliches:** Die Ansprache-Regeln (Kontakt nur über freigegebene Kanäle) sind unverändert und gehören weiter in die Anwaltsprüfung (`docs/ANWALT-CHECKLISTE.md`).
+
+## Geprüft (Testumgebung)
+`t284` (59 Prüfungen) spielt einen fiktiven Ablauf durch: Erstkontakt → Übergabe abgelehnt (fehlende Mindestangaben) → Qualifizierung → Termin → Übergabe → Rückfrage → Ergänzung → Übernahme → Angebot → Abschluss melden, dazu Rollenseite, Kennzahlen und Oberfläche (390 und 1280 px). Der Schritt „Kunden-Onboarding“ selbst wird weiter von den bestehenden Tests abgedeckt.

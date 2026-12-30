@@ -15,7 +15,7 @@ import { seitenWechsel, appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
 import { leitfadenKarte } from './leitfaeden.js';
-import { bogenKarte, zusammenfassungKarte, uebergabeKarte, closerLesen, rueckfrageKarte } from './gespraechsbogen.js'; import { closerKarte, abwesenheitKarte } from './closerliste.js'; import { ergebnisKnoepfe, abgebenKnopf, neuTerminKnopf } from './closerergebnis.js';
+import { rolleSeite, kurzhilfe } from './rolle.js'; import { bogenKarte, zusammenfassungKarte, uebergabeKarte, closerLesen, rueckfrageKarte } from './gespraechsbogen.js'; import { closerKarte, abwesenheitKarte } from './closerliste.js'; import { ergebnisKnoepfe, abgebenKnopf, neuTerminKnopf } from './closerergebnis.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { pruefungSeite } from './pruefung.js'; import { spielregelnSeite } from './spielregeln.js'; import { verpflichtungSeite } from './verpflichtung.js';
@@ -25,12 +25,12 @@ const root = document.getElementById('app');
 let start = null;
 /** Solange die Startschritte offen sind, zeigt das Menü nur das Wichtigste (Heute, Leads, Pipeline, Zahlen, So geht’s); der Rest steht unter „Mehr“. */
 let einsteiger = false;
-const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebote'], ['leitfaden', 'Leitfaden'], ['spielregeln', 'Spielregeln'], ['verpflichtung', 'Verschwiegenheit'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['rechnungen', 'Rechnungen & Steuerdaten'], ['konto', 'Konto']];
+const NAV = [['willkommen', 'So geht’s'], ['heute', 'Heute anrufen'], ['uebersicht', 'Meine Zahlen'], ['leads', 'Meine Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebote'], ['leitfaden', 'Leitfaden'], ['rolle', 'Deine Rolle'], ['spielregeln', 'Spielregeln'], ['verpflichtung', 'Verschwiegenheit'], ['uebung', 'Übungsmodus'], ['vertrag', 'Mein Vertrag'], ['kunden', 'Meine Kunden'], ['provisionen', 'Provisionen'], ['rechnungen', 'Rechnungen & Steuerdaten'], ['konto', 'Konto']];
 
 /** Menügruppen je Rolle: Setter und Closer sehen dauerhaft eine andere Reihenfolge (Setter: Anrufe und Leads zuerst, Closer: Gespräche und Angebote zuerst). */
 const gruppenFuer = (rolle) => rolle === 'closer'
-  ? [['Mein Tag', ['heute', 'pipeline', 'uebersicht']], ['Angebote', ['angebote']], ['Leads', ['leads']], ['Provisionen', ['provisionen', 'kunden']], ['Wissen & Konto', ['leitfaden', 'spielregeln', 'verpflichtung', 'uebung', 'vertrag', 'rechnungen', 'konto', 'willkommen']]]
-  : [['Mein Tag', ['heute', 'pipeline', 'uebersicht']], ['Leads', ['leads']], ['Angebote', ['angebote']], ['Provisionen', ['provisionen', 'kunden']], ['Wissen & Konto', ['leitfaden', 'spielregeln', 'verpflichtung', 'uebung', 'vertrag', 'rechnungen', 'konto', 'willkommen']]];
+  ? [['Mein Tag', ['heute', 'pipeline', 'uebersicht']], ['Angebote', ['angebote']], ['Leads', ['leads']], ['Provisionen', ['provisionen', 'kunden']], ['Wissen & Konto', ['rolle', 'leitfaden', 'spielregeln', 'verpflichtung', 'uebung', 'vertrag', 'rechnungen', 'konto', 'willkommen']]]
+  : [['Mein Tag', ['heute', 'pipeline', 'uebersicht']], ['Leads', ['leads']], ['Angebote', ['angebote']], ['Provisionen', ['provisionen', 'kunden']], ['Wissen & Konto', ['rolle', 'leitfaden', 'spielregeln', 'verpflichtung', 'uebung', 'vertrag', 'rechnungen', 'konto', 'willkommen']]];
 
 function gerüst(aktiv, inhalt) {
   const gruppen = gruppenFuer(start.partner.unterrolle).map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
@@ -212,7 +212,7 @@ V.uebung = async () => {
     h('p', {}, 'Hier übst du Gespräche mit erfundenen Betrieben. Es wird nichts gespeichert, niemand wird angerufen und die Zahlen in „Meine Zahlen“ bleiben unverändert.')), wahl);
 };
 V.eignung = eignungSeite; V.pruefung = pruefungSeite;
-V.einfuehrung = einfuehrungSeite; V.spielregeln = spielregelnSeite; V.verpflichtung = async () => verpflichtungSeite(await api('/api/vertrieb/verpflichtung'), '');
+V.rolle = rolleSeite; V.einfuehrung = einfuehrungSeite; V.spielregeln = spielregelnSeite; V.verpflichtung = async () => verpflichtungSeite(await api('/api/vertrieb/verpflichtung'), '');
 V.willkommen = async () => { const e = await api('/api/vertrieb/einarbeitung');
   const offen = (c) => e.punkte.some(p => p.code === c && !p.erledigt);
   const frueh = offen('vertrag') || offen('iban') ? h('div', { class: 'card' }, h('h2', {}, 'Früh erledigen: Vertrag und Bankverbindung'),
@@ -561,18 +561,18 @@ async function leadDetail(lid) {
       ['ablauf', 'Ablauf', ablauf(lid, (ctrl) => {
         const basis = '/api/vertrieb/leads/' + lid, tel = l.telefon && !gesperrt ? 'tel:' + String(l.telefon).replace(/[^+\d]/g, '') : '';
         const weiterNach = (r, w) => { const z = schrittNachAnruf(w && w.code); if (z) { ctrl.fertig('anrufen'); ctrl.gehe(z); } else location.reload(); };
-        const gespraechsHilfen = async () => h('div', { class: 'stack' }, await rueckfrageKarte(basis).catch(() => ''), await bogenKarte(basis),
+        const gespraechsHilfen = async () => h('div', { class: 'stack' }, await rueckfrageKarte(basis).catch(() => ''), kurzhilfe('setter_bogen'), await bogenKarte(basis),
           h('details', {}, h('summary', { class: 'small muted' }, 'Gesprächshilfen: Leitfaden und Branchenhinweise'), h('div', { class: 'stack' }, await leitfadenKarte(basis), skriptKarte(l.skript, l.skript_am, basis + '/skript'), branchenKarte(lid))));
         if (d.rolle === 'closer') {   // Closer: Übergabe lesen → Gespräch → Ergebnis → Abschluss
           const notiz = (d.aktivitaeten || []).find(a => /^Übergabe an /.test(a.inhalt || ''));
           return [
             { k: 'lesen', titel: 'Übergabe lesen', hinweis: 'Erst lesen, was der Setter schon weiß, und dem Kunden nichts doppelt fragen. Dann zum Gespräch.', bauen: () => spaeter(async () => h('div', { class: 'stack' },
               notiz ? h('div', { class: 'card' }, h('h2', {}, 'Notiz vom Setter'), h('p', { style: 'white-space:pre-wrap;margin:0' }, String(notiz.inhalt).replace(/^Übergabe an [^:]*: /, '')), h('p', { class: 'small muted', style: 'margin-bottom:0' }, zeit(notiz.zeit) + (notiz.von ? ' · ' + notiz.von : ''))) : '',
-              await closerLesen(basis),
+              kurzhilfe('closer_lesen'), await closerLesen(basis),
               h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, l.telefon && !gesperrt ? h('a', { class: 'btn sec', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, symbol('anrufe', 20), ' ' + l.telefon) : '', gesperrt ? '' : abgebenKnopf(lid)))) },
             { k: 'gespraech', titel: 'Gespräch', hinweis: 'Stell die Fragen der Reihe nach. Was der Setter schon notiert hat, steht vorausgefüllt da. Alles wird automatisch gespeichert.', bauen: () => spaeter(gespraechsHilfen) },
             { k: 'ergebnis', titel: 'Ergebnis', hinweis: 'Ein Klick genügt. Danach geht es zum Abschluss.', bauen: () => gesperrt ? h('p', { class: 'muted' }, 'Dieser Lead ist gesperrt oder gewonnen.') : h('div', { class: 'stack' },
-              ergebnisKnoepfe(lid, d, ctrl, () => { leadReiterSetzen(lid, 'angebot'); location.reload(); }),
+              kurzhilfe('closer_ergebnis'), ergebnisKnoepfe(lid, d, ctrl, () => { leadReiterSetzen(lid, 'angebot'); location.reload(); }),
               h('details', {}, h('summary', { class: 'small muted' }, 'Weitere Ergebnisse (nicht erreicht, Rückruf, Termin verschoben …)'), h('div', { class: 'stack' },
                 kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Anderes Ergebnis festhalten', hinweis: 'Für alles, was die vier Knöpfe oben nicht abdecken.', naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, nach: () => { ctrl.fertig('ergebnis'); ctrl.gehe('abschluss'); } }),
                 neuTerminKnopf(lid)))) },
