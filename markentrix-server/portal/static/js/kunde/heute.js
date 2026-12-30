@@ -12,14 +12,30 @@ export function whatsappNummer(nr) {
 }
 export const telLink = (nr) => 'tel:' + String(nr || '').replace(/[^+\d]/g, '');
 
-/** Öffnet einen Entwurf im eigenen Mail-/SMS-/WhatsApp-Programm. Das Portal versendet nichts. */
-export function kanalKnoepfe(kontakt, betreff, text, nachher) {
+const KANAL_NAME = { mail: 'dem Mailprogramm', whatsapp: 'WhatsApp', sms: 'SMS', telefon: 'dem Telefon' };
+
+/** Rückfrage nach dem Öffnen einer externen App: Das Öffnen allein ist kein Nachweis. Erst die bewusste Bestätigung zählt. */
+export function kontaktRueckfrage(jaText, nachher, neinText = 'Noch nicht') {
+  const box = h('div', { class: 'msg info', role: 'status', hidden: true, 'data-kontakt-rueckfrage': '1' });
+  const zeige = (kanal) => {
+    const ja = h('button', { class: 'btn small', type: 'button', onclick: () => { ja.disabled = true; nachher(kanal); } }, jaText);
+    box.replaceChildren(h('p', {}, 'Kontakt über ' + (KANAL_NAME[kanal] || 'Ihr Programm') + ' gestartet. Das Portal weiß nicht, ob Sie wirklich abgeschickt haben.'),
+      h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, ja, h('button', { class: 'btn sec small', type: 'button', onclick: () => { box.hidden = true; box.replaceChildren(); } }, neinText)));
+    box.hidden = false;
+  };
+  return { box, zeige };
+}
+
+/** Öffnet einen Entwurf im eigenen Mail-/SMS-/WhatsApp-Programm. Das Portal versendet nichts.
+ *  `nachher(kanal)` läuft erst, wenn der Nutzer anschließend ausdrücklich bestätigt, dass er abgeschickt hat. */
+export function kanalKnoepfe(kontakt, betreff, text, nachher, jaText = 'Ja, abgeschickt') {
   const mail = String(kontakt || '').includes('@');
   const t = () => text.value;
-  const knopf = (beschriftung, href, kanal, art = 'btn') => h('a', { class: art, href: '#', onclick: (e) => { e.preventDefault(); const url = href(); window.open(url, '_blank', 'noopener'); nachher(kanal); } }, beschriftung);
-  if (mail) return [knopf('✉ Im Mailprogramm öffnen', () => 'mailto:' + encodeURIComponent(String(kontakt).trim()) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(t()), 'mail')];
+  const r = kontaktRueckfrage(jaText, nachher);
+  const knopf = (beschriftung, href, kanal, art = 'btn') => h('a', { class: art, href: '#', onclick: (e) => { e.preventDefault(); const url = href(); window.open(url, '_blank', 'noopener'); r.zeige(kanal); } }, beschriftung);
+  if (mail) return [knopf('✉ Im Mailprogramm öffnen', () => 'mailto:' + encodeURIComponent(String(kontakt).trim()) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(t()), 'mail'), r.box];
   return [knopf('WhatsApp öffnen', () => 'https://wa.me/' + whatsappNummer(kontakt) + '?text=' + encodeURIComponent(t()), 'whatsapp'),
-    knopf('SMS öffnen', () => 'sms:' + String(kontakt).replace(/[^+\d]/g, '') + '?body=' + encodeURIComponent(t()), 'sms', 'btn sec')];
+    knopf('SMS öffnen', () => 'sms:' + String(kontakt).replace(/[^+\d]/g, '') + '?body=' + encodeURIComponent(t()), 'sms', 'btn sec'), r.box];
 }
 
 /** Dialog „Antworten“: Vorlage wählen, Text anpassen, im eigenen Programm absenden. */
@@ -31,6 +47,7 @@ export async function antwortDialog(aid, danach) {
   text.value = d.vorlagen[0].text;
   const waehler = h('select', { 'aria-label': 'Vorlage', onchange: () => { text.value = d.vorlagen.find(v => v.code === waehler.value).text; } }, d.vorlagen.map(v => h('option', { value: v.code }, v.name + (v.eigene ? ' (eigene)' : ''))));
   const markieren = async (kanal) => { try { await api('/api/kunde/anfragen/' + aid + '/beantwortet', { method: 'POST', body: { kanal } }); dlg.zu(); if (danach) danach(); } catch (x) { melde(m, x.message); } };
+  const anruf = kontaktRueckfrage('Ja, Rückruf erledigt', markieren);
   const dlg = dialog('Antworten: ' + (a.name || 'Anfrage'), h('div', {},
     h('p', { class: 'small muted' }, '„' + (a.nachricht || '') + '“'),
     h('p', { class: 'small' }, 'Kontakt: ', h('b', {}, a.kontakt || 'keine Angabe')),
@@ -45,12 +62,13 @@ export async function antwortDialog(aid, danach) {
         const davor = text.value; b.disabled = true;
         try { const r = await api('/api/kunde/anfragen/' + aid + '/ki-vorschlag', { method: 'POST', body: { anweisung: code, text: text.value } }); text.value = r.text; rueck.hidden = false; rueck.onclick = () => { text.value = davor; rueck.hidden = true; }; melde(m, 'Das ist ein Entwurf der KI. Bitte lesen und anpassen, bevor Sie ihn abschicken.', 'info'); } catch (x) { melde(m, x.message); }
         b.disabled = false; } }, name)), rueck), m,
-    h('p', { class: 'small muted' }, 'Das Portal verschickt nichts. Die Schaltflächen öffnen Ihr eigenes Mail-, WhatsApp- oder SMS-Programm mit dem Text. Danach wird die Anfrage als beantwortet markiert.'),
+    h('p', { class: 'small muted' }, 'Das Portal verschickt nichts. Die Schaltflächen öffnen Ihr eigenes Mail-, WhatsApp- oder SMS-Programm mit dem Text. Die Anfrage gilt erst als beantwortet, wenn Sie danach bestätigen, dass Sie abgeschickt haben.'),
     h('div', { class: 'heuteknoepfe' },
-      a.kontakt ? kanalKnoepfe(a.kontakt, 'Ihre Anfrage', text, markieren) : '',
-      a.kontakt && !String(a.kontakt).includes('@') ? h('a', { class: 'btn sec', href: telLink(a.kontakt), onclick: () => { markieren('telefon'); } }, '📞 Anrufen') : '',
+      a.kontakt ? kanalKnoepfe(a.kontakt, 'Ihre Anfrage', text, markieren, 'Ja, Antwort gesendet') : '',
+      a.kontakt && !String(a.kontakt).includes('@') ? h('a', { class: 'btn sec', href: telLink(a.kontakt), onclick: () => { anruf.zeige('telefon'); } }, '📞 Anrufen') : '',
+      anruf.box,
       h('button', { class: 'btn sec', onclick: async () => { try { await navigator.clipboard.writeText(text.value); melde(m, 'Text kopiert.', 'ok'); } catch { text.select(); } } }, 'Text kopieren'),
-      h('button', { class: 'btn sec', onclick: () => markieren('sonst') }, 'Nur als beantwortet markieren'))), true);
+      h('button', { class: 'btn sec', onclick: () => markieren('sonst') }, 'Habe auf anderem Weg geantwortet'))), true);
 }
 
 const wartet = (hh) => hh === null || hh === undefined ? '' : (hh < 1 ? 'gerade eben' : hh < 24 ? 'seit ' + Math.floor(hh) + ' Std.' : 'seit ' + Math.floor(hh / 24) + ' Tg.');
