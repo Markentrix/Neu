@@ -47,7 +47,7 @@ async def ui():
         chk("Kunde: Übersichtskarte mit Ansprechpartner, Anrufen und E-Mail",("Max Muster" in r["txt"]) and r["tel"] and r["mail"],r)
         chk("Kunde: Übersicht nennt Paket, Module, Buchungen, Zugänge",all(x in r["txt"] for x in ["Paket","Module","Buchungen","Zugänge"]),r)
         chk("Kunde: kein seitliches Überlaufen",r["ueber"]<=1,r)
-        chk("Kunde: Firmenname sichtbar, vier Reiter in einer Zeile",await pg.evaluate("(()=>{const h1=document.querySelector(\".kundenkopf>h1\");const s=document.querySelector(\".main .tabs\");return !!h1&&h1.getBoundingClientRect().height>10&&!!s&&s.querySelectorAll(\"button\").length===4&&s.getBoundingClientRect().height<70})()"))
+        chk("Kunde: Firmenname sichtbar, vier Reiter in einer Zeile",await pg.evaluate("(()=>{const h1=document.querySelector(\".kundenkopf>h1\");const s=document.querySelector(\".main .tabs\");return !!h1&&h1.getBoundingClientRect().height>10&&!!s&&s.querySelectorAll(\"button\").length===6&&s.getBoundingClientRect().height<70})()"))
         await pg.screenshot(path="/tmp/k269.png")
         chk("Keine JavaScript-Fehler",not fe,fe)
         await br.close()

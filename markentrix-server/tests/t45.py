@@ -94,7 +94,7 @@ async def main():
         chk("Desktop: kein Handy-Banner",await pg.locator(".appbanner").count()==0); await ctx.close()
         # Admin-Kundenblatt: QR-Karte
         ctx=await br.new_context(viewport={"width":1280,"height":900},bypass_csp=True); pg=await (await _voll(ctx)).new_page(); await login(pg,"chef@test.de",PW,"admin")
-        await kgoto(pg,B,kA,"einrichtung"); await pg.wait_for_selector("text=Portal aufs Handy des Kunden",timeout=8000)
+        await kgoto(pg,B,kA,"verwaltung"); await pg.wait_for_selector("text=Portal aufs Handy des Kunden",timeout=8000)
         chk("Admin: QR-Karte im Kundenblatt mit WhatsApp",await pg.locator("img[alt='QR-Code zum Portal']").count()==1 and await pg.locator("a:has-text('Per WhatsApp senden')").get_attribute("href").__await__().__next__ is not None if False else await pg.locator("a:has-text('Per WhatsApp senden')").count()==1)
         await pg.goto(B+"/admin#vertrieb"); 
         await br.close()

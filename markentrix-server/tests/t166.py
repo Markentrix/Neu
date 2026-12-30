@@ -57,7 +57,7 @@ async def main():
             pg.once("dialog",lambda d: asyncio.ensure_future(d.dismiss()))
             await pg.click("button:text-is('Löschen')"); await pg.wait_for_selector("input[aria-label='Titel']",state="detached",timeout=8000)
             # Akte
-            await pg.goto(B+"/admin#kunde/"+kid); await pg.wait_for_selector("h2:text-is('Termine')",state="attached",timeout=10000)
+            await pg.goto(B+"/admin#kunde/"+kid); await pg.wait_for_selector(".kundenreiter",timeout=10000); await pg.click("#reiter-zusammenarbeit"); await pg.wait_for_selector("h2:text-is('Termine')",state="attached",timeout=10000)
             if not await pg.is_visible("button:text-is('+ Termin anlegen')"): await pg.click("summary:has(h2:text-is('Termine'))")   # am Handy sind Karten eingeklappt
             await pg.click("button:text-is('+ Termin anlegen')")
             await pg.wait_for_selector(".dlg input[aria-label='Titel']")

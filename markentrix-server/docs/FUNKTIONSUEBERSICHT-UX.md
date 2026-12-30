@@ -23,3 +23,6 @@ Gruppen: Täglich, Kunden, Vertrieb, Geld, Recht, System. „Datenschutz & Recht
 
 ## Nicht geändert
 Preise, Provisionsregeln, Vertragsinhalte, Berechnungen, serverseitige Berechtigungen, Datenbank.
+
+## Kundenakte im Admin (`admin/kunden.js`)
+Sechs feste Reiter: Übersicht, Zusammenarbeit, Leistungen, Finanzen, Verlauf, Verwaltung. Jede Karte trägt ihren Reiter fest (`data-reiter`, gesetzt mit `zu(...)`), keine Zuordnung mehr über Überschrifttext. Immer sichtbar: Kopf, Nächster Schritt, Hindernisse (AVV fehlt, überfällige Rechnung, wartende Freigabe, Website-Problem), Übersicht. Reiter und Scrollposition bleiben nach Speichern und Neuladen erhalten; Speichern lädt die Seite nicht mehr komplett neu (`aktualisieren()`), offene Dialoge werden dabei geschlossen.

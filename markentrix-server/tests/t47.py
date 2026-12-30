@@ -80,7 +80,7 @@ async def main():
         # Admin-Sicht
         ctx=await br.new_context(viewport={"width":1100,"height":900},bypass_csp=True); pg=await ctx.new_page()
         await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*")
-        await kgoto(pg,B,kA,"einrichtung"); await pg.wait_for_selector(".card h2:text-is('Website-Dienste')",timeout=10000)
+        await kgoto(pg,B,kA,"leistungen"); await pg.wait_for_selector(".card h2:text-is('Website-Dienste')",timeout=10000)
         ad=pg.locator(".card:has(h2:text-is('Website-Dienste'))"); t=await ad.inner_text()
         chk("Admin: Dienste und Einbau-Code sichtbar",sid in t and 'data-mk="kontakt"' in t and 'data-mk="termin"' in t and 'data-mk="bewertungen"' in t and 'data-mk="paypal"' in t and "Kalender verbunden: an" in t,t[:400])
         chk("Admin: keine Geheimnisse","ical/test" not in t and "places-test" not in t)
