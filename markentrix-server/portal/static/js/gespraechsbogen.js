@@ -50,11 +50,12 @@ export async function bogenKarte(basis) {
     const zahlenFelder = [...f.zahlen.map(zahl), f.auswahl ? h('label', { class: 'small' }, f.auswahl.label, h('select', { onchange: (e) => geaendert(f.auswahl.id, e.target.value) },
       h('option', { value: '' }, '– wählen –'), f.auswahl.optionen.map(o => h('option', { value: o, selected: a[f.auswahl.id] === o }, o)))) : ''].filter(Boolean);
     return h('div', { class: 'stack' },
-      h('p', { class: 'small muted', style: 'margin:0' }, 'Frage ' + (i + 1) + ' von ' + d.fragen.length + ' · ' + f.titel + (f.pflicht ? ' · Pflicht' : ' · freiwillig')),
+      h('div', { class: 'row', style: 'gap:8px;align-items:center;justify-content:space-between;flex-wrap:nowrap' },
+        h('p', { class: 'small muted', style: 'margin:0' }, 'Frage ' + (i + 1) + ' von ' + d.fragen.length + ' · ' + f.titel + (f.pflicht ? ' · Pflicht' : ' · frei')),
+        h('select', { class: 'small', 'data-quelle': f.id, 'aria-label': 'Herkunft der Angabe', title: 'Woher kommt die Angabe?', style: 'max-width:34%;min-height:32px;flex:none', onchange: (e) => geaendert(f.id + '_quelle', e.target.value) },
+          h('option', { value: '' }, 'Bestätigt'), Object.entries(d.quellen || {}).filter(([k]) => k !== 'bestaetigt').map(([k, t]) => h('option', { value: k, selected: a[f.id + '_quelle'] === k }, k === 'offen' ? 'Offen' : 'Vermutet')))),
       h('p', { class: 'bogenfragetext' }, f.frage),
       text(f.id, 'Antwort', 4, v.zeige), v.box,
-      h('label', { class: 'small' }, 'Woher kommt das?', h('select', { 'data-quelle': f.id, onchange: (e) => geaendert(f.id + '_quelle', e.target.value) },
-        h('option', { value: '' }, 'Vom Interessenten bestätigt (Standard)'), Object.entries(d.quellen || {}).filter(([k]) => k !== 'bestaetigt').map(([k, t]) => h('option', { value: k, selected: a[f.id + '_quelle'] === k }, t)))),
       zahlenFelder.length ? h('div', { class: 'form2 bogenzahlen' }, zahlenFelder) : '',
       nach ? h('details', { open: !!a[f.id + '_nach'] }, h('summary', { class: 'small muted' }, 'Nachfrage: ' + f.nachfrage), nach) : '');
   };

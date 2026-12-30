@@ -858,8 +858,8 @@ ul.prio>li.weg{transform:translateX(40px);opacity:0;max-height:0;overflow:hidden
 
 /* Ablauf, Gesprächsbogen und Terminwahl: eine Sache pro Bildschirm */
 .ablauf{max-width:860px}
-.bogenpunkte{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
-.bogenpunkte button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--txt);font:700 15px inherit;cursor:pointer;padding:0}
+.bogenpunkte{display:flex;gap:4px;flex-wrap:nowrap;margin:4px 0 14px}
+.bogenpunkte button{width:40px;min-width:0;flex:0 1 40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--txt);font:700 15px inherit;cursor:pointer;padding:0}
 .bogenpunkte button.ok{border-color:var(--link);color:var(--link)}
 .bogenpunkte button.ok::after{content:"";}
 .bogenpunkte button.on{background:var(--link);border-color:var(--link);color:#fff}
