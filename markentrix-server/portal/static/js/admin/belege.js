@@ -270,8 +270,18 @@ export async function belegEditor(id, kid, art) {
       } }, 'PDF ansehen')
       : h('a', { class: 'btn sec small', href: pdfUrl, target: '_blank', rel: 'noopener' }, 'PDF ansehen'));
     if (b.art === 'angebot') knoepfe.push(aktion('Angebot kopieren', '/api/admin/belege/' + id + '/kopie', {}, (r) => { location.hash = '#beleg/' + r.id; }, 'sec', 'Neuen Entwurf mit denselben Positionen und Texten anlegen?'));
-    if (b.status === 'entwurf') knoepfe.push(speichern, aktion('Ausstellen', '/api/admin/belege/' + id + '/ausstellen', {}, (r) => { melde(m, 'Ausgestellt als ' + r.nummer + '.' + (r.hinweis ? ' Achtung: ' + r.hinweis : ''), r.hinweis ? 'warn' : 'ok'); setTimeout(neu, r.hinweis ? 6000 : 700); }, 'btn',
-      'Beleg jetzt ausstellen? Danach bekommt er eine feste Nummer und kann nicht mehr geändert werden.'),
+    const ausstellen = knopf('Ausstellen', async () => {
+      if (!confirm('Beleg jetzt ausstellen? Danach bekommt er eine feste Nummer und kann nicht mehr geändert werden.')) return;
+      const fertig = (r) => { melde(m, 'Ausgestellt als ' + r.nummer + '.' + (r.hinweis ? ' Achtung: ' + r.hinweis : ''), r.hinweis ? 'warn' : 'ok'); setTimeout(neu, r.hinweis ? 6000 : 700); };
+      const pfad = '/api/admin/belege/' + id + '/ausstellen';
+      try { fertig(await api(pfad, { method: 'POST', body: {} })); } catch (x) {
+        // Gründer ohne Steuernummer: nur dieser eine Mangel, und nur nach ausdrücklicher Bestätigung
+        if (/Steuernummer oder USt-IdNr/.test(x.message || '') && !/Firmenname|Name des Kunden|Anschrift|Umsatzsteuersatz|Bezeichnung|Menge/.test((x.message || '').replace(/Steuernummer oder USt-IdNr\. \(Einstellungen → Firmendaten\)/, ''))) {
+          if (!confirm('Es ist noch keine Steuernummer oder USt-IdNr. hinterlegt.\n\nEine Rechnung ohne diese Angabe ist nach § 14 UStG formal unvollständig. Sie kann ausgestellt werden, muss aber nach Erhalt der Steuernummer berichtigt werden (neue Rechnung mit Hinweis auf die ursprüngliche). Mit dem Steuerberater abstimmen.\n\nTrotzdem ausstellen?')) return;
+          try { fertig(await api(pfad, { method: 'POST', body: { ohne_steuernummer: true } })); } catch (y) { fehler(m, y); }
+        } else fehler(m, x);
+      } }, 'btn');
+    if (b.status === 'entwurf') knoepfe.push(speichern, ausstellen,
       knopf('Entwurf löschen', async () => { if (confirm('Entwurf löschen?')) { try { await api('/api/admin/belege/' + id, { method: 'DELETE' }); location.hash = '#belege'; } catch (x) { fehler(m, x); } } }, 'bad'));
     if (['gestellt', 'versendet'].includes(b.status)) knoepfe.push(aktion(b.versendet_am ? 'Erneut per Mail senden' : 'Per Mail an Kunden senden', '/api/admin/belege/' + id + '/senden', {}, (r) => { melde(m, r.gesendet ? 'Per E-Mail gesendet.' : 'Nicht gesendet: ' + r.grund, r.gesendet ? 'ok' : 'err'); if (r.gesendet) setTimeout(neu, 800); }, 'btn'));
     if (b.art === 'rechnung' && ['gestellt', 'versendet'].includes(b.status)) {
