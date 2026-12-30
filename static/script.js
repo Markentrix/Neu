@@ -70,12 +70,14 @@
       utm: { s: Q.utm_source || "", m: Q.utm_medium || "", c: Q.utm_campaign || "" } });
   })();
   function waConversion() { var w = ELB.ads && ELB.ads.whatsapp; if (w && typeof adsEvent === "function") adsEvent(w); }
+  /* Telefon-Klick: Conversion nur mit Einwilligung; der Link selbst wird nie blockiert (beacon überträgt auch beim Wechsel in die Telefon-App) */
+  function telConversion() { var l = ELB.ads && ELB.ads.telefon; if (l && typeof adsEvent === "function") adsEvent(l, { value: 1.0, currency: "EUR", transport_type: "beacon" }); }
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
     var h = a.getAttribute("href");
     if (h.indexOf("wa.me/") !== -1) { track("WhatsApp-Klick", { ort: a.closest("[id]") ? a.closest("[id]").id : "" }); waConversion(); }
-    else if (h.indexOf("tel:") === 0) track("Anruf-Klick");
+    else if (h.indexOf("tel:") === 0) { track("Anruf-Klick"); telConversion(); }
     else if (h.indexOf("mailto:") === 0) track("E-Mail-Klick");
     else if (/termin\.html/.test(h)) track("Termin-Button", { ziel: h.split("?")[1] || "" });
   });
@@ -907,7 +909,7 @@
     });
   });
 
-  /* Google-Ads-Conversion „Termin angefragt“: nur auf der Danke-Seite nach erfolgreichem Absenden (Vorgangsnummer vorhanden),
+  /* Google-Ads-Conversions „Termin angefragt“ (termin, kontakt) und „Kauf“ (gutschein, mit Bestellwert): nur auf der Danke-Seite nach erfolgreichem Absenden (Vorgangsnummer vorhanden),
      nur mit Einwilligung in die Werbeerfolgsmessung, je Vorgangsnummer nur einmal (transaction_id entdoppelt zusätzlich bei Google). */
   function adsConversion() {
     var label = ADS && ADS.conversions && ADS.conversions[Q.typ];

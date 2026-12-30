@@ -656,15 +656,27 @@ test("Google Ads: Termin-Conversion nur auf der Danke-Seite, nur mit Werbe-Einwi
   await expect.poll(() => conv(p2)).toEqual([{ send_to: "AW-18502160520/w1VICISV_L8dEIihwvZE", transaction_id: "T26-ADS2" }]);
   expect(await p2.evaluate(() => !!document.querySelector('script[src*="gtag/js?id=AW-18502160520"]'))).toBe(true);
   expect(await p2.evaluate(() => window.__calls.some((c) => c[0] === "consent" && c[2] && c[2].ad_personalization === "denied"))).toBe(true);
-  // Neuladen zählt nicht doppelt; ohne Vorgangsnummer und beim Gutschein keine Conversion
+  // Neuladen zählt nicht doppelt; ohne Vorgangsnummer keine Conversion
   await p2.reload(); await p2.waitForTimeout(800); expect(await conv(p2)).toEqual([]);
   await p2.goto("/danke.html?typ=termin"); await p2.waitForTimeout(800); expect(await conv(p2)).toEqual([]);
-  await p2.goto("/danke.html?typ=gutschein&ref=G26-ADS3"); await p2.waitForTimeout(800); expect(await conv(p2)).toEqual([]);
-  // Gutschein-Kauf: Conversion mit Wert, sobald ein Label hinterlegt ist (hier im Test gesetzt)
+  await p2.goto("/danke.html?typ=gutschein"); await p2.waitForTimeout(800); expect(await conv(p2)).toEqual([]);
+  // Gutschein-Kauf: Kauf-Conversion mit Bestellwert und Vorgangsnummer, je Vorgang einmal
   const p3 = await page.context().newPage();
-  await p3.addInitScript(stub(true) + ` Object.defineProperty(window, "ELB", { configurable: true, set(v) { v.ads.conversions.gutschein = "TEST-KAUF"; Object.defineProperty(window, "ELB", { value: v, writable: true }); } });`);
+  await p3.addInitScript(stub(true));
   await p3.goto("/danke.html?typ=gutschein&ref=G26-ADS4&wert=150");
-  await expect.poll(() => conv(p3)).toEqual([{ send_to: "AW-18502160520/TEST-KAUF", transaction_id: "G26-ADS4", value: 150, currency: "EUR" }]);
+  await expect.poll(() => conv(p3)).toEqual([{ send_to: "AW-18502160520/Iv7CCM6tx9gdEIihwvZE", transaction_id: "G26-ADS4", value: 150, currency: "EUR" }]);
+  await p3.reload(); await p3.waitForTimeout(800); expect(await conv(p3)).toEqual([]);
+  // ohne Einwilligung: Telefon-Link bleibt ein normaler Link, keine Conversion
+  await p1.goto("/");
+  await p1.evaluate(() => { document.querySelectorAll('a[href^="tel:"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault())); });
+  await p1.locator('a[href^="tel:"]').first().click();
+  expect(await conv(p1)).toEqual([]);
+  expect(await p1.locator('a[href^="tel:"][onclick]').count()).toBe(0);
+  // Telefon-Klick mit Einwilligung: Conversion mit Wert 1 EUR
+  await p3.goto("/");
+  await p3.evaluate(() => { document.querySelectorAll('a[href^="tel:"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault())); });
+  await p3.locator('a[href^="tel:"]').first().click();
+  expect(await conv(p3)).toEqual([{ send_to: "AW-18502160520/x6rUCNGtx9gdEIihwvZE", value: 1, currency: "EUR", transport_type: "beacon" }]);
   // WhatsApp-Klick: Conversion
   await p2.goto("/");
   await p2.evaluate(() => { document.querySelectorAll('a[href*="wa.me/"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault())); });

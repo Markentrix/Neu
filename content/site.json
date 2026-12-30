@@ -309,9 +309,11 @@
     "id": "AW-18502160520",
     "conversions": {
       "termin": "w1VICISV_L8dEIihwvZE",
-      "kontakt": "w1VICISV_L8dEIihwvZE"
+      "kontakt": "w1VICISV_L8dEIihwvZE",
+      "gutschein": "Iv7CCM6tx9gdEIihwvZE"
     },
     "whatsapp": "5_ZNCNzz-78dEIihwvZE",
-    "_hinweis": "Google-Tag lädt erst nach Einwilligung „Werbeerfolgsmessung“ im Einstellungsfenster der Website. Termin-Conversion nur auf der Danke-Seite nach erfolgreichem Absenden (Vorgangsnummer), WhatsApp-Conversion bei Klick auf jeden wa.me-Link. Anrufe zählt Google selbst (Anrufzuordnung)."
+    "telefon": "x6rUCNGtx9gdEIihwvZE",
+    "_hinweis": "Google-Tag lädt erst nach Einwilligung „Werbeerfolgsmessung“ im Einstellungsfenster der Website. Termin-/Kontakt-Conversion nur auf der Danke-Seite nach erfolgreichem Absenden (Vorgangsnummer). Kauf-Conversion (gutschein) auf der Danke-Seite der Gutscheinbestellung mit Bestellwert und Vorgangsnummer als transaction_id, je Vorgang einmal. WhatsApp-Conversion bei Klick auf jeden wa.me-Link, Telefon-Conversion (Wert 1 EUR) bei Klick auf jeden tel:-Link."
   }
 }

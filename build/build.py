@@ -82,7 +82,7 @@ def config_js(site):
     }
     ga = site.s.get("googleAds") or {}
     if ga.get("id") and ga.get("conversions"):
-        cfg["ads"] = {"id": ga["id"], "conversions": ga["conversions"], "whatsapp": ga.get("whatsapp", "")}
+        cfg["ads"] = {"id": ga["id"], "conversions": ga["conversions"], "whatsapp": ga.get("whatsapp", ""), "telefon": ga.get("telefon", "")}
     return "/* automatisch erzeugt – nicht bearbeiten */\nwindow.ELB=" + json.dumps(cfg, ensure_ascii=False, separators=(",", ":")) + ";\n"
 
 
