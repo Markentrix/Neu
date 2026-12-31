@@ -31,9 +31,13 @@ class AendernIn(BaseModel):
 @router.get("")
 def liste(user: dict = Depends(require_admin)):
     with tx("admin") as cur:
-        cur.execute(f"SELECT {SPALTEN} {VON} WHERE m.status='wartet' ORDER BY m.erstellt_am LIMIT 200")
+        cur.execute(f"SELECT {SPALTEN} {VON} WHERE m.status IN ('wartet','sendet') ORDER BY m.erstellt_am LIMIT 200")
         wartend = [_zeile(r) for r in cur.fetchall()]
-        cur.execute(f"SELECT {SPALTEN} {VON} WHERE m.status<>'wartet' ORDER BY m.entschieden_am DESC NULLS LAST LIMIT 15")
+        for r in wartend:
+            if r["status"] == "sendet":      # Versand unterbrochen oder läuft noch: nicht als gesendet ausgeben
+                r["unklar"] = True
+                r["fehler"] = "Der Versand wurde unterbrochen. Bitte im Postausgang prüfen, ob die Mail angekommen ist, bevor du sie erneut sendest."
+        cur.execute(f"SELECT {SPALTEN} {VON} WHERE m.status NOT IN ('wartet','sendet') ORDER BY m.entschieden_am DESC NULLS LAST LIMIT 15")
         erledigt = [_zeile(r) for r in cur.fetchall()]
         automatik = mailfreigabe.automatik_an(cur)
     return {"automatik": automatik, "wartend": wartend, "erledigt": erledigt, "immer_automatisch": ["Neue Anfragen an Kunden", "Terminerinnerungen", "Erinnerung ans Erstgespräch"]}
@@ -59,7 +63,7 @@ def automatisch_gesendet(tage: int = 7, user: dict = Depends(require_admin)):
 @router.get("/anzahl")
 def anzahl(user: dict = Depends(require_admin)):
     with tx("admin") as cur:
-        cur.execute("SELECT count(*)::int AS n FROM mail_ausgang WHERE status='wartet'")
+        cur.execute("SELECT count(*)::int AS n FROM mail_ausgang WHERE status IN ('wartet','sendet')")
         return cur.fetchone()
 
 
@@ -102,11 +106,17 @@ def anhang(mid: int, user: dict = Depends(require_admin)):
 def senden(mid: int, user: dict = Depends(require_admin)):
     rate_limit("mailfreigabe:" + str(user["id"]), 120, 3600)
     with tx("admin") as cur:
-        _laden(cur, mid)
-        cur.execute("UPDATE mail_ausgang SET status='gesendet', entschieden_am=now(), entschieden_von=%s WHERE id=%s AND status='wartet' RETURNING *", (user["email"], mid))
-        m = cur.fetchone()
-        if not m:
+        cur.execute("SELECT status, entschieden_am < now() - interval '10 minutes' AS alt FROM mail_ausgang WHERE id=%s FOR UPDATE", (mid,))
+        z = cur.fetchone()
+        if not z:
+            raise HTTPException(404, "Mail nicht gefunden.")
+        if z["status"] == "sendet" and not z["alt"]:
+            raise HTTPException(409, "Diese Mail wird gerade gesendet.")
+        if z["status"] not in ("wartet", "sendet"):
             raise HTTPException(409, "Diese Mail ist schon entschieden.")
+        # Zwischenstatus: 'gesendet' gilt erst nach dem SMTP-Ergebnis. Bricht der Prozess dazwischen ab, bleibt 'sendet' und wird als unklar angezeigt.
+        cur.execute("UPDATE mail_ausgang SET status='sendet', entschieden_am=now(), entschieden_von=%s WHERE id=%s RETURNING *", (user["email"], mid))
+        m = cur.fetchone()
     anh = [(m["anhang_name"], bytes(m["anhang"]), m["anhang_typ"] or "application/octet-stream")] if m["anhang"] else []
     import base64
     anh += [(w["name"], base64.b64decode(w["daten"]), w["typ"] or "application/octet-stream") for w in (m.get("weitere_anhaenge") or [])]
@@ -116,6 +126,7 @@ def senden(mid: int, user: dict = Depends(require_admin)):
     ok, grund = mailer.senden(m["an"], m["betreff"], m["text"], anh, m["reply_to"], m["von_name"], m["kunden_id"], m["art"], m["vorlage"], html, m["lead_id"])
     with tx("admin") as cur:
         if ok:
+            cur.execute("UPDATE mail_ausgang SET status='gesendet', fehler=NULL WHERE id=%s", (mid,))
             audit(cur, user, "mail_freigegeben", m["kunden_id"], {"an": m["an"], "betreff": m["betreff"][:120]})
         else:
             cur.execute("UPDATE mail_ausgang SET status='wartet', entschieden_am=NULL, entschieden_von=NULL, fehler=%s WHERE id=%s", (grund[:300], mid))

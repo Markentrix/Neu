@@ -215,7 +215,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_partnerrechnung` | 3 | 198 | `main` |
 | `routes_planvertrag` | 3 | 69 | `main` |
 | `routes_postfach` | 3 | 177 | `jobs`, `main` |
-| `routes_provision` | 3 | 248 | `main` |
+| `routes_provision` | 3 | 266 | `main` |
 | `routes_signatur` | 3 | 375 | `jobs`, `main` |
 | `routes_suche` | 3 | 63 | `main`, `t290.py` |
 | `routes_teilrechnung` | 3 | 123 | `main` |
@@ -288,7 +288,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
 | `routes_kundengesundheit` | 3 | 89 | `main` |
 | `routes_kundenwerkzeuge` | 3 | 269 | `main` |
-| `routes_mailfreigabe` | 3 | 135 | `main` |
+| `routes_mailfreigabe` | 3 | 146 | `main` |
 | `routes_onboarding` | 3 | 131 | `main` |
 | `routes_sla` | 3 | 43 | `main` |
 | `routes_telefon` | 3 | 210 | `main` |
