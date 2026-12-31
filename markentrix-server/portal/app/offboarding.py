@@ -92,7 +92,8 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
                    "galerie/  Fotos und Videos Ihrer Galerie als Originaldateien\n"
                    "fotos/    Fotos, die Besucher Ihrer Website zu Anfragen und Terminen hochgeladen haben (werden nach der eingestellten Frist automatisch gelöscht)\n"
                    "dateien/  Dokumentenablage und Anhänge aus Nachrichten und Freigaben\n"
-                   "websites/ die Dateien Ihrer Website(n)\n")
+                   "websites/ die Dateien Ihrer Website(n)\n"
+                   "shop/     Produktbilder Ihres Online-Shops (shop/MANIFEST.json nennt, was enthalten ist)\n")
         z.writestr("daten/kunde.json", json.dumps(k, default=_json, ensure_ascii=False, indent=1))
         cur.execute("SELECT id, email, name, rolle, kunden_rolle, aktiv, letzter_login, erstellt_am FROM benutzer WHERE kunden_id=%s", (kid,))
         z.writestr("daten/zugaenge.json", json.dumps(cur.fetchall(), default=_json, ensure_ascii=False, indent=1))
@@ -133,6 +134,7 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
             e = cur.fetchone()
             endung = {"image/webp": "webp", "video/mp4": "mp4", "video/webm": "webm"}.get(e["mime"], "bin")
             z.writestr(f"galerie/{str(e['id'])[:8]}-{(e['titel'] or 'datei')[:40].replace('/', '-')}.{endung}", bytes(e["daten"]))
+        _shop_bilder_dazu(z, cur, kid)
         _websites_dazu(z, cur, kid)
         cur.execute("SELECT id, typ, daten FROM website_fotos WHERE kunden_id=%s AND loeschen_am IS NOT NULL ORDER BY erstellt_am", (kid,))
         for fo in cur.fetchall():
@@ -147,6 +149,34 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
 
 
 WEBSITE_MAX = 200 * 1024 * 1024
+
+
+def _shop_bilder_dazu(z, cur, kid):
+    """N08: Produktbilder des Online-Shops. Metadaten ohne Binärdaten als JSON, die Bilder selbst unter shop/bilder/<Artikel>/, eines nach dem anderen (kein Gesamtladen).
+    shop/MANIFEST.json nennt je Bild exportiert/fehlgeschlagen (mit Grund), damit nichts stillschweigend fehlt."""
+    cur.execute("""SELECT b.id, b.produkt_id, p.schluessel, b.groesse, b.w, b.h, b.alt, b.sort, b.erstellt_am FROM shop_bilder b
+                   LEFT JOIN shop_produkte p ON p.id = b.produkt_id WHERE b.kunden_id=%s ORDER BY p.schluessel, b.sort, b.erstellt_am""", (kid,))
+    bilder = cur.fetchall()
+    z.writestr("daten/shop_bilder.json", json.dumps(bilder, default=_json, ensure_ascii=False, indent=1))
+    manifest = {"erwartet": len(bilder), "exportiert": [], "fehlgeschlagen": [], "ausgeschlossen": []}
+    for b in bilder:
+        pfad = f"shop/bilder/{b['schluessel'] or 'ohne-artikel'}/{str(b['id'])[:8]}-{b['sort']}.webp"
+        try:
+            cur.execute("SELECT daten FROM shop_bilder WHERE id=%s", (b["id"],))
+            zeile = cur.fetchone()
+            if not zeile or zeile["daten"] is None:
+                raise ValueError("Bilddaten fehlen in der Datenbank")
+            daten = bytes(zeile["daten"])
+            if b["groesse"] and len(daten) != b["groesse"]:
+                raise ValueError(f"Größe weicht ab ({len(daten)} statt {b['groesse']} Bytes)")
+            z.writestr(pfad, daten)
+            manifest["exportiert"].append({"id": str(b["id"]), "datei": pfad, "bytes": len(daten)})
+        except Exception as e:
+            manifest["fehlgeschlagen"].append({"id": str(b["id"]), "artikel": b["schluessel"], "grund": str(e)[:200]})
+    manifest["vollstaendig"] = not manifest["fehlgeschlagen"] and len(manifest["exportiert"]) == manifest["erwartet"]
+    z.writestr("shop/MANIFEST.json", json.dumps(manifest, ensure_ascii=False, indent=1))
+    if manifest["fehlgeschlagen"]:
+        z.writestr("shop/FEHLER.txt", "Einzelne Produktbilder konnten nicht in den Export gepackt werden. Die Liste steht in shop/MANIFEST.json.")
 
 
 def _websites_dazu(z, cur, kid):
