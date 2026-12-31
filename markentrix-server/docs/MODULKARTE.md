@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 64 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 271 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 272 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -106,7 +106,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `erinnerungsautomat`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung` und 1 weitere |
-| `closerablauf` | 2 | 220 | `jobs`, `main`, `routes_buchung`, `routes_closerverteilung` und 3 weitere |
+| `closerablauf` | 2 | 220 | `jobs`, `main`, `routes_angebottermin`, `routes_buchung` und 4 weitere |
 | `closeruebergabe` | 2 | 48 | `main`, `rollenfuehrung`, `routes_leadtermin` |
 | `closerzeiten` | 2 | 42 | `routes_buchung`, `routes_closerverteilung`, `routes_leadtermin`, `t257.py` |
 | `demo` | 2 | 92 | `cli`, `main` |
@@ -146,7 +146,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 91 | `main` |
-| `routes_buchung` | 3 | 392 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 5 weitere |
+| `routes_buchung` | 3 | 392 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 6 weitere |
 | `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 65 | `main` |
@@ -203,13 +203,13 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `zugferd` | 2 | 258 | `belege` |
 | `routes_agb` | 3 | 126 | `main` |
 | `routes_angebotsplus` | 3 | 125 | `main` |
-| `routes_angebottermin` | 3 | 129 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
+| `routes_angebottermin` | 3 | 133 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
 | `routes_ausgaben` | 3 | 186 | `main` |
 | `routes_belege` | 3 | 549 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
 | `routes_belegexport` | 3 | 182 | `main` |
 | `routes_kontakte` | 3 | 78 | `main` |
 | `routes_kundenrechnung` | 3 | 46 | `main` |
-| `routes_leadangebot` | 3 | 359 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 3 weitere |
+| `routes_leadangebot` | 3 | 367 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 3 weitere |
 | `routes_pakete` | 3 | 214 | `main`, `tipps` |
 | `routes_paketverwaltung` | 3 | 189 | `main` |
 | `routes_partnerrechnung` | 3 | 198 | `main` |

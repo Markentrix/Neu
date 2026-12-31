@@ -326,8 +326,16 @@ def termin_waehlen(token: str, data: TerminWahl, bg: BackgroundTasks, request: R
         an = [x for x in [admin_empfaenger(cur)] if x]
         ids = _empfaenger(cur, b)
         audit(cur, None, "angebot_termin_gewaehlt", b["kunden_id"], {"beleg": str(b["id"]), "start": g["start"].isoformat(), "ip": client_ip(request)})
-    push.senden(ids, "Beratungstermin gewählt", f"{b['lead_firma'] or (b.get('empfaenger') or {}).get('firma') or ''}: {routes_angebottermin.lokal(g['start'])}", "/admin#kalender", "buchung")
+    closer = g.get("closer")
+    firma = b["lead_firma"] or (b.get("empfaenger") or {}).get("firma") or ""
+    if closer:
+        with tx("system") as cur:
+            ids = ids + push.partner(cur, closer["id"])
+    push.senden(ids, "Beratungstermin gewählt", f"{firma}: {routes_angebottermin.lokal(g['start'])}", "/admin#kalender", "buchung")
     bg.add_task(routes_angebottermin.mails, g, b["nummer"], an)
+    if closer and closer.get("email"):
+        from . import routes_buchung
+        bg.add_task(routes_buchung.mail_closer, g, g["ort"], closer, firma, b["lead_id"])
     return {"ok": True, "wann": routes_angebottermin.lokal(g["start"])}
 
 

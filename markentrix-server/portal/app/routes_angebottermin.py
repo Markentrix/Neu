@@ -99,7 +99,11 @@ def waehlen(cur, b: dict, start_roh: str) -> dict:
         raise nicht_frei
     g = cur.fetchone()
     g["ort"] = c["ort"]
+    g["closer"] = None
     if b["lead_id"]:
+        from . import closerablauf       # F12: derselbe Zuordnungsweg wie bei der öffentlichen Buchung
+        closerablauf.termin_zuordnen(cur, b["lead_id"])
+        g["closer"] = closerablauf.closer_von_lead(cur, b["lead_id"])
         cur.execute("UPDATE leads SET status=CASE WHEN status IN ('neu','kontaktiert','antwort') THEN 'termin' ELSE status END, wiedervorlage_am=%s, letzter_kontakt_am=now() WHERE id=%s",
                     (start.astimezone(TZ).date(), b["lead_id"]))
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von, ergebnis) VALUES (%s,'termin',%s,'Angebotsseite','termin')",
