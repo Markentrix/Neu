@@ -58,6 +58,7 @@ csv=f"Kontoauszug;;;\nBuchungstag;Valuta;Verwendungszweck;Betrag\n20.12.2026;20.
 j=a.post("/api/admin/belege/zahlungsabgleich",json={"csv":csv}).json(); chk("Abgleich: Teilbetrag als abweichend mit Hinweis",len(j["abweichend"])==1 and j["abweichend"][0]["teil"] is True and not j["sicher"],j)
 j=a.post("/api/admin/belege/zahlungsabgleich",json={"csv":csv,"anwenden":True}).json(); chk("Ohne Schalter nicht gebucht",j["gebucht"]==0 and sql(f"select count(*) from beleg_zahlungen where beleg_id='{an}'")=="0",j)
 j=a.post("/api/admin/belege/zahlungsabgleich",json={"csv":csv,"anwenden":True,"teilzahlungen":True}).json(); chk("Mit Schalter als Teilzahlung gebucht",j["gebucht"]==1 and sql(f"select betrag_cent||quelle from beleg_zahlungen where beleg_id='{an}'")=="20000kontoauszug",j)
+j=a.post("/api/admin/belege/zahlungsabgleich",json={"csv":csv,"anwenden":True,"teilzahlungen":True}).json(); chk("Audit F07: derselbe Import bucht die Teilzahlung nicht noch einmal",j["gebucht"]==0 and sql(f"select count(*) from beleg_zahlungen where beleg_id='{an}'")=="1",j)
 csv2=csv.replace("200,00","335,50")
 j=a.post("/api/admin/belege/zahlungsabgleich",json={"csv":csv2,"anwenden":True}).json(); chk("Restbetrag passt genau: sicher gebucht",j["gebucht"]==1 and sql(f"select status from belege where id='{an}'")=="bezahlt",j)
 chk("Stornierte Schlussrechnung zählt nicht mehr",a.post(f"/api/admin/belege/{sl}/stornieren").status_code==200 and not a.get(f"/api/admin/belege/{ang}/abrechnung").json()["schluss_vorhanden"])

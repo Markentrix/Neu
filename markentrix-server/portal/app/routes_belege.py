@@ -362,6 +362,10 @@ def zahlungsabgleich_route(data: AbgleichIn, user: dict = Depends(require_admin)
                 cur.execute("SELECT * FROM belege WHERE id=%s AND status IN ('gestellt','versendet') FOR UPDATE", (t["beleg_id"],))
                 r = cur.fetchone()
                 if r:
+                    if t.get("schluessel"):
+                        cur.execute("INSERT INTO bank_zeilen (schluessel, beleg_id, betrag_cent) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1", (t["schluessel"], r["id"], t["eingang_cent"]))
+                        if not cur.fetchone():
+                            continue   # diese Bankzeile wurde gerade (parallel) schon gebucht
                     zahlungen.buche(cur, r, t["eingang_cent"], t["datum"], "kontoauszug")
                     gebucht += 1
                     audit(cur, user, "rechnung_bezahlt" if not t.get("teil") else "rechnung_teilzahlung", r["kunden_id"], {"nummer": t["nummer"], "quelle": "kontoauszug"})
@@ -469,8 +473,13 @@ def aus_angebot(bid: str, user: dict = Depends(require_admin)):
             raise HTTPException(400, "Eine Rechnung kann nur aus einem ausgestellten Angebot erstellt werden.")
         if not b["kunden_id"]:
             raise HTTPException(400, "Das Angebot gehört noch zu einem Lead. Bitte erst den Lead in einen Kunden umwandeln.")
+        cur.execute("SELECT id FROM belege WHERE id=%s FOR UPDATE", (bid,))   # Doppelklick/parallele Aufrufe warten hier aufeinander
         if teilrechnung.bisherige(cur, bid):
             raise HTTPException(400, "Zu diesem Angebot gibt es schon Anzahlungs- oder Teilrechnungen. Bitte „Schlussrechnung“ nutzen, damit nichts doppelt berechnet wird.")
+        cur.execute("""SELECT nummer FROM belege WHERE angebot_id=%s AND art='rechnung' AND storno_von IS NULL AND status<>'storniert' LIMIT 1""", (bid,))
+        vorhanden = cur.fetchone()
+        if vorhanden:
+            raise HTTPException(409, "Aus diesem Angebot gibt es schon eine Rechnung" + (f" ({vorhanden['nummer']})" if vorhanden["nummer"] else " (Entwurf)") + ". Bitte diese verwenden oder zuerst stornieren.")
         f = rechtstexte.firma(cur)
         einmalig = [x for x in b["positionen"] if not x.get("monatlich")]      # laufende Betreuung wird monatlich eigens abgerechnet
         if not einmalig:

@@ -1,6 +1,7 @@
 """Kontoauszug (CSV) mit offenen Rechnungen abgleichen. Es werden nur Eingänge betrachtet; gebucht wird nur bei Rechnungsnummer UND passendem Betrag."""
 import csv
 import io
+import hashlib
 import re
 from datetime import datetime
 
@@ -64,14 +65,19 @@ def zeilen_lesen(text: str) -> list:
     i_datum = finde(KOPF_DATUM)
     i_text = [i for i, c in enumerate(low) if any(k in c for k in KOPF_TEXT) and i != i_betrag]
     out = []
+    gesehen: dict = {}
     for r in rows[kopf_i + 1:]:
         if len(r) <= max(i_betrag, *(i_text or [0])):
             continue
         b = betrag_cent(r[i_betrag])
         if b is None:
             continue
-        out.append({"datum": datum_lesen(r[i_datum]) if i_datum is not None and i_datum < len(r) else None, "betrag_cent": b,
-                    "text": " ".join(r[i] for i in i_text if i < len(r)).strip()})
+        zeile = {"datum": datum_lesen(r[i_datum]) if i_datum is not None and i_datum < len(r) else None, "betrag_cent": b,
+                 "text": " ".join(r[i] for i in i_text if i < len(r)).strip()}
+        roh = f"{zeile['datum']}|{b}|{re.sub(chr(32) + '+', chr(32), zeile['text'])}"
+        gesehen[roh] = gesehen.get(roh, 0) + 1
+        zeile["schluessel"] = hashlib.sha256(roh.encode()).hexdigest()[:40] + "#" + str(gesehen[roh])
+        out.append(zeile)
     return out
 
 
@@ -81,14 +87,21 @@ def abgleichen(cur, zeilen: list) -> dict:
     offen = cur.fetchall()
     sicher, abweichend, unbekannt = [], [], []
     benutzt = set()
+    schluessel = [z["schluessel"] for z in zeilen if z.get("schluessel")]
+    cur.execute("SELECT schluessel FROM bank_zeilen WHERE schluessel = ANY(%s)", (schluessel,))
+    schon = {r["schluessel"] for r in cur.fetchall()}   # früher schon gebuchte Zeilen dieser Bankdatei
+    bereits = 0
     for z in zeilen:
         if z["betrag_cent"] <= 0:
+            continue
+        if z.get("schluessel") in schon:
+            bereits += 1
             continue
         norm = re.sub(r"\s+", "", z["text"]).lower()
         treffer = [o for o in offen if o["nummer"].lower() in norm and o["id"] not in benutzt]
         if len(treffer) == 1:
             o = treffer[0]
-            eintrag = {"beleg_id": o["id"], "nummer": o["nummer"], "firma": o["firma"], "rechnung_cent": o["brutto_cent"], "eingang_cent": z["betrag_cent"], "datum": z["datum"], "text": z["text"][:160]}
+            eintrag = {"beleg_id": o["id"], "nummer": o["nummer"], "firma": o["firma"], "rechnung_cent": o["brutto_cent"], "eingang_cent": z["betrag_cent"], "datum": z["datum"], "schluessel": z.get("schluessel"), "text": z["text"][:160]}
             if o["brutto_cent"] == z["betrag_cent"]:
                 sicher.append(eintrag); benutzt.add(o["id"])
             else:
@@ -96,7 +109,7 @@ def abgleichen(cur, zeilen: list) -> dict:
                 benutzt.add(o["id"])
         elif len(treffer) > 1:
             abweichend.append({"beleg_id": None, "nummer": ", ".join(t["nummer"] for t in treffer), "firma": "mehrere Rechnungen", "rechnung_cent": None,
-                               "eingang_cent": z["betrag_cent"], "datum": z["datum"], "text": z["text"][:160]})
+                               "eingang_cent": z["betrag_cent"], "datum": z["datum"], "schluessel": z.get("schluessel"), "text": z["text"][:160]})
         else:
-            unbekannt.append({"eingang_cent": z["betrag_cent"], "datum": z["datum"], "text": z["text"][:160]})
-    return {"sicher": sicher, "abweichend": abweichend, "unbekannt": unbekannt[:100]}
+            unbekannt.append({"eingang_cent": z["betrag_cent"], "datum": z["datum"], "schluessel": z.get("schluessel"), "text": z["text"][:160]})
+    return {"sicher": sicher, "abweichend": abweichend, "unbekannt": unbekannt[:100], "bereits_gebucht": bereits}

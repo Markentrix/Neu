@@ -15,13 +15,13 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 64 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 268 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 270 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 92 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
-| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `bankverbindung` und 60 weitere |
-| `mailfreigabe` | 1 | 69 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 2 weitere |
+| `mailer` | 1 | 583 | `abo`, `angebotserinnerung`, `angebotsfluss`, `bankverbindung` und 61 weitere |
+| `mailfreigabe` | 1 | 74 | `angebotserinnerung`, `jobs`, `mailer`, `routes_mailfreigabe` und 3 weitere |
 | `mailqualitaet` | 1 | 61 | `mailer`, `routes_mailqualitaet` |
 | `mailvorlage` | 1 | 309 | `mailer`, `routes_sitedienste`, `sitedienste`, `t95.py` |
 | `passwortliste` | 1 | 26 | `security` |
@@ -146,11 +146,11 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 91 | `main` |
-| `routes_buchung` | 3 | 383 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 4 weitere |
+| `routes_buchung` | 3 | 392 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 5 weitere |
 | `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 65 | `main` |
-| `routes_kalender` | 3 | 184 | `main`, `routes_kalender_plus` |
+| `routes_kalender` | 3 | 190 | `main`, `routes_kalender_plus`, `t290.py` |
 | `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |
 | `routes_kundenbild` | 3 | 43 | `main` |
 | `routes_kundenservice` | 3 | 96 | `main` |
@@ -199,13 +199,13 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `teilrechnung` | 2 | 87 | `angebotsstart`, `routes_belege`, `routes_teilrechnung` |
 | `vertriebangebot` | 2 | 282 | `main` |
 | `zahlungen` | 2 | 38 | `routes_belege`, `routes_teilrechnung` |
-| `zahlungsabgleich` | 2 | 99 | `routes_belege` |
+| `zahlungsabgleich` | 2 | 115 | `routes_belege`, `t290.py` |
 | `zugferd` | 2 | 258 | `belege` |
 | `routes_agb` | 3 | 126 | `main` |
 | `routes_angebotsplus` | 3 | 125 | `main` |
 | `routes_angebottermin` | 3 | 129 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
 | `routes_ausgaben` | 3 | 186 | `main` |
-| `routes_belege` | 3 | 540 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
+| `routes_belege` | 3 | 549 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
 | `routes_belegexport` | 3 | 182 | `main` |
 | `routes_kontakte` | 3 | 78 | `main` |
 | `routes_kundenrechnung` | 3 | 46 | `main` |
@@ -221,7 +221,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_teilrechnung` | 3 | 123 | `main` |
 | `routes_terminvorschlag` | 3 | 238 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
-| `routes_zahlung` | 3 | 312 | `jobs`, `main`, `t25.py` |
+| `routes_zahlung` | 3 | 322 | `jobs`, `main`, `t25.py` |
 | `routes_zeit` | 3 | 127 | `main` |
 
 ## Verträge und Datenschutz (`recht`)
@@ -232,7 +232,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 |---|---|---|---|
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv`, `verzeichnis` |
-| `offboarding` | 2 | 185 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
+| `offboarding` | 2 | 195 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
 | `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 22 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_braucht_mich` und 2 weitere |
@@ -288,7 +288,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
 | `routes_kundengesundheit` | 3 | 89 | `main` |
 | `routes_kundenwerkzeuge` | 3 | 269 | `main` |
-| `routes_mailfreigabe` | 3 | 132 | `main` |
+| `routes_mailfreigabe` | 3 | 135 | `main` |
 | `routes_onboarding` | 3 | 131 | `main` |
 | `routes_sla` | 3 | 43 | `main` |
 | `routes_telefon` | 3 | 210 | `main` |
@@ -324,7 +324,7 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1193 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
+| `jobs` | 4 | 1197 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 206 | `jobs` |
 | `main` | 4 | 426 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |

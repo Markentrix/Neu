@@ -55,6 +55,7 @@ chk("angebot: Fußzeile mit Kontakt und IBAN",_t.count("IBAN")>=1 and "info@mark
 tok=re.search(r"token=([A-Za-z0-9_-]+)",[x for x in mails()] and "")  # placeholder
 # --- Rechnung aus Angebot
 r=a.post(f"/api/admin/belege/{ang}/rechnung"); chk("rechnung aus angebot",r.status_code==200,r.text); re_id=r.json()["id"]
+chk("Audit F08: zweiter Aufruf liefert 409, keine zweite Rechnung",a.post(f"/api/admin/belege/{ang}/rechnung").status_code==409)
 # Firmendaten fehlen Steuernummer → blockiert
 a.put("/api/admin/einstellungen/firma",json={"name":"Markentrix","inhaber":"Christian Wien","strasse":"Teststr. 1","plz":"29221","ort":"Celle","email":"info@markentrix.de","zahlungsziel_tage":14,"mwst_satz":19,"kleinunternehmer":False})
 subprocess.run(["su","postgres","-c","psql -q -h /var/tmp/pgtest -p 54329 markentrix -c \"update kunden set strasse=coalesce(nullif(strasse,''),'Teststr. 1'), plz=coalesce(nullif(plz,''),'29221'), ort=coalesce(nullif(ort,''),'Celle')\""],capture_output=True); o_id=a.post(f"/api/admin/kunden/{kid}/belege",json={"art":"rechnung","positionen":[{"text":"Ohne Steuernummer","menge":1,"preis_cent":5000}]}).json()["id"]
