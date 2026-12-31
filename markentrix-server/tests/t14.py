@@ -47,6 +47,8 @@ for x in reversed([x for x in open("/var/tmp/pt/mails.txt").read().split("\n====
                 if g: tok=g.group(1); break
     if tok: break
 chk("einladung gefunden",tok is not None)
+chk("B05: offene Rechnung blockiert das Löschen",a.post(f"/api/admin/kunden/{kid}/loeschen",json={"bestaetigung":knr,"export_uebergeben":True}).status_code==400)
+sql(f"update belege set status='bezahlt', bezahlt_cent=brutto_cent where kunden_id='{kid}'")
 r=a.post(f"/api/admin/kunden/{kid}/loeschen",json={"bestaetigung":knr,"export_uebergeben":True}); chk("löschen",r.status_code==200,r.text)
 chk("Zähler",r.json()["geloescht"].get("anfragen")==1 and r.json()["geloescht"].get("kontakte")==1,r.json())
 for t in ["anfragen","kontakte","wissensbasis","chat_verlauf","wochenangebote_uploads","benutzer"]:

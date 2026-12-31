@@ -68,6 +68,12 @@ def loeschen(kid: str, data: LoeschIn, user: dict = Depends(require_admin)):
                 raise HTTPException(400, "Zur Bestätigung muss die Kundennummer genau eingetippt werden.")
             if not data.export_uebergeben:
                 raise HTTPException(400, "Bitte bestätigen, dass der Datenexport an den Kunden übergeben wurde.")
+            if not k["geloescht_am"]:
+                cur.execute("""SELECT nummer FROM belege WHERE kunden_id=%s AND art='rechnung' AND storno_von IS NULL AND status IN ('gestellt','versendet')
+                               AND brutto_cent - coalesce(bezahlt_cent,0) > 0 ORDER BY nummer""", (kid,))
+                offen = [r["nummer"] or "Entwurf" for r in cur.fetchall()]
+                if offen:       # B05: erst löschen, wenn nichts mehr offen ist
+                    raise HTTPException(400, "Es sind noch Rechnungen offen: " + ", ".join(offen[:10]) + ". Bitte erst bezahlen lassen oder stornieren, danach löschen.")
             if k["geloescht_am"]:
                 wiederholung = k["loeschung_rest"]          # Datenbankteil ist schon erledigt, nur die offenen Reste wiederholen
                 cur.execute("SELECT domain, art FROM websites WHERE kunden_id=%s", (kid,))

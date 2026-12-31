@@ -32,3 +32,16 @@ try:
     ro.loeschen(kid, data, user); chk("F18: nach Abschluss erneut löschen abgelehnt", False)
 except HTTPException as e:
     chk("F18: nach Abschluss erneut löschen abgelehnt", e.status_code == 400, e.detail)
+# B05: offene Rechnung blockiert die Löschung
+with db.tx("system") as cur:
+    cur.execute("INSERT INTO kunden (firma, email, status) VALUES (%s,%s,'beendet') RETURNING id, kundennummer", (f"B05 {sfx}", f"b05{sfx}@probe.de")); k2 = cur.fetchone()
+    cur.execute("INSERT INTO belege (kunden_id, art, status, nummer, brutto_cent, netto_cent, positionen) VALUES (%s,'rechnung','versendet',%s,10000,8403,'[]') RETURNING id", (k2["id"], f"B05-{sfx}"))
+    bid = cur.fetchone()["id"]
+try:
+    ro.loeschen(str(k2["id"]), ro.LoeschIn(bestaetigung=k2["kundennummer"], export_uebergeben=True), user); chk("B05: offene Rechnung blockiert Löschung", False)
+except HTTPException as e:
+    chk("B05: offene Rechnung blockiert Löschung", e.status_code == 400 and f"B05-{sfx}" in e.detail, e.detail)
+with db.tx("system") as cur:
+    cur.execute("UPDATE belege SET status='bezahlt', bezahlt_cent=10000 WHERE id=%s", (bid,))
+r = ro.loeschen(str(k2["id"]), ro.LoeschIn(bestaetigung=k2["kundennummer"], export_uebergeben=True), user)
+chk("B05: nach Bezahlung ist Löschen möglich", r["ok"], r)
