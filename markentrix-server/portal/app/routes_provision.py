@@ -153,14 +153,14 @@ def abrechnungen_admin(pid: str, user: dict = Depends(require_admin)):
     try:
         with tx("admin") as cur:
             cur.execute("""SELECT pr.monat, coalesce(sum(pr.betrag_cent) FILTER (WHERE pr.status<>'storniert'),0)::int AS summe, count(*)::int AS posten,
-                                  f.freigegeben_am, f.freigegeben_von, f.summe_cent AS freigegeben_summe, f.stand AS freigegeben_stand, f.version
+                                  f.freigegeben_am, f.freigegeben_von, f.summe_cent AS freigegeben_summe, f.stand AS freigegeben_stand, f.version, (f.freigegeben_am IS NOT NULL AND f.stand IS NULL) AS ohne_stand
                            FROM provisionen pr LEFT JOIN abrechnung_freigaben f ON f.vertriebspartner_id=pr.vertriebspartner_id AND f.monat=pr.monat
                            WHERE pr.vertriebspartner_id=%s GROUP BY pr.monat, f.freigegeben_am, f.freigegeben_von, f.summe_cent, f.stand, f.version ORDER BY pr.monat DESC""", (pid,))
             rows = cur.fetchall()
             for r in rows:
                 if r["freigegeben_am"] and r.get("freigegeben_stand") is not None:
                     r["geaendert"] = r["freigegeben_stand"] != _positionen(cur, pid, r["monat"])    # auch andere Zusammensetzung bei gleicher Summe
-                else:
+                else:       # kein Stand festgehalten: ob sich etwas geändert hat, ist nicht feststellbar (nur die Summe lässt sich vergleichen)
                     r["geaendert"] = bool(r["freigegeben_am"]) and r["freigegeben_summe"] != r["summe"]
                 r.pop("freigegeben_stand", None)
     except errors.InvalidTextRepresentation:
@@ -210,7 +210,7 @@ def abrechnung_zurueckziehen(pid: str, monat: str, user: dict = Depends(require_
 @vertrieb_router.get("/abrechnungen")
 def abrechnungen_vertrieb(user: dict = Depends(require_vertrieb)):
     with tx("system") as cur:
-        cur.execute("SELECT monat, summe_cent, freigegeben_am FROM abrechnung_freigaben WHERE vertriebspartner_id=%s ORDER BY monat DESC", (user["vertriebspartner_id"],))
+        cur.execute("SELECT monat, summe_cent, freigegeben_am, (stand IS NULL) AS ohne_stand FROM abrechnung_freigaben WHERE vertriebspartner_id=%s ORDER BY monat DESC", (user["vertriebspartner_id"],))
         return cur.fetchall()
 
 
@@ -222,7 +222,9 @@ def abrechnung_vertrieb(monat: str, user: dict = Depends(require_vertrieb)):
         f = cur.fetchone()
         if not f:
             raise HTTPException(403, "Diese Abrechnung ist noch nicht freigegeben.")
-        # Der Vertriebler bekommt immer den freigegebenen Stand, nie nachträglich geänderte Positionen. Alte Freigaben ohne Stand: aktueller Stand.
+        # Der Vertriebler bekommt immer den freigegebenen Stand, nie nachträglich geänderte Positionen.
+        if f["stand"] is None:       # N13: alte Freigabe ohne festgehaltenen Stand: nichts rekonstruieren, Neufreigabe abwarten
+            raise HTTPException(409, "Für diese Freigabe wurde der damalige Stand nicht festgehalten. Markentrix gibt die Abrechnung neu frei; danach steht die PDF hier bereit.")
         return _pdf(_abrechnung(cur, user["vertriebspartner_id"], m, f["stand"]), f"Provisionsabrechnung-{monat}.pdf")
 
 

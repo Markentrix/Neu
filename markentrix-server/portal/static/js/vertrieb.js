@@ -293,7 +293,8 @@ V.kunden = async () => h('div', { class: 'card' }, h('h2', {}, 'Meine Kunden'),
 
 V.provisionen = async () => {
   const [d, regeln, frei] = await Promise.all([api('/api/vertrieb/provisionen'), api('/api/vertrieb/provisionsregeln').catch(() => []), api('/api/vertrieb/abrechnungen').catch(() => [])]);
-  const freiMonate = new Set(frei.map(f => String(f.monat).slice(0, 7)));
+  const freiMonate = new Set(frei.filter(f => !f.ohne_stand).map(f => String(f.monat).slice(0, 7)));
+  const neuFrei = new Set(frei.filter(f => f.ohne_stand).map(f => String(f.monat).slice(0, 7)));
   const team = await api('/api/vertrieb/team', { leise: true }).catch(() => null);
   const teamKarte = team ? h('div', { class: 'card' }, h('h2', {}, 'Mein Team'),
     h('p', { class: 'small muted' }, 'Von dir angeworbene Vertriebler. ' + (team.leiter_aktiv ? 'Dein Aufschlag: ' + String(team.leiter_prozent).replace('.', ',') + ' % auf deren Abschlüsse, von Markentrix gezahlt. Bisher berechnet: ' + euro(team.leiter_provision_cent) + '.' : 'Der Leiter-Aufschlag ist noch nicht eingeschaltet.')),
@@ -307,7 +308,7 @@ V.provisionen = async () => {
     h('p', { class: 'small muted' }, 'Nur zur Information. Die Sätze legt Markentrix fest; maßgeblich ist dein Vertrag.'),
     tabelle([['Regel', r => r.name], ['Art', r => ARTEN[r.art] || r.art], ['Vertragsmonat', r => r.bis_monat ? r.von_monat + ' bis ' + r.bis_monat : 'ab ' + r.von_monat], ['Satz', r => String(Number(r.prozent)).replace('.', ',') + ' %']], regeln, '')) : '';
   return h('div', { class: 'stack' }, provisionsKopf(d), teamKarte, regelKarte,
-    h('div', { class: 'card' }, h('h2', {}, 'Pro Monat'), tabelle([['Monat', z => z[0]], ['Summe', z => euro(z[1])], ['Abrechnung', z => freiMonate.has(z[0]) ? h('a', { href: '/api/vertrieb/abrechnung/' + z[0], target: '_blank', rel: 'noopener' }, 'PDF') : h('span', { class: 'small muted' }, 'in Prüfung')]], Object.entries(nachMonat), 'Noch keine Provisionen.')),
+    h('div', { class: 'card' }, h('h2', {}, 'Pro Monat'), tabelle([['Monat', z => z[0]], ['Summe', z => euro(z[1])], ['Abrechnung', z => freiMonate.has(z[0]) ? h('a', { href: '/api/vertrieb/abrechnung/' + z[0], target: '_blank', rel: 'noopener' }, 'PDF') : h('span', { class: 'small muted' }, neuFrei.has(z[0]) ? 'wird neu freigegeben' : 'in Prüfung')]], Object.entries(nachMonat), 'Noch keine Provisionen.')),
     h('div', { class: 'card' }, h('h2', {}, 'Einzelposten'), tabelle([['Monat', z => String(z.monat).slice(0, 7)], ['Kunde', z => z.kundennummer + ' ' + z.firma], ['Art', z => ({ laufend: 'Laufend', verlaengerung: 'Verlängerung', rueckbuchung: 'Rückbuchung', leiter: 'Leiter-Aufschlag' })[z.art] || z.art], ['Vertragsmonat', z => z.vertragsmonat || '–'], ['Basis', z => euro(z.basis_cent)], ['%', z => z.prozent], ['Betrag', z => euro(z.betrag_cent)], ['Status', z => pill(z.status)]], d, 'Noch keine Provisionen.')));
 };
 
