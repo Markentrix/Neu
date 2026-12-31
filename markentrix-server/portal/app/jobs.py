@@ -1096,6 +1096,12 @@ def closer_neu_verteilen(cfg):
     routes_closerverteilung.auto_lauf()
 
 
+def closer_ausfall(cfg):
+    """Meldet dem Admin Gespräche, deren Closer ausgefallen ist (Aufgabe je Gespräch, einmal)."""
+    from . import closerausfall
+    closerausfall.auto_lauf()
+
+
 def closer_nachfassen(cfg):
     """Meldet dem Closer (sonst dem Setter): Übergabe seit 3 Stunden nicht angesehen, Gespräch seit 2 Stunden vorbei ohne Ergebnis. Jede Meldung einmal, 8 bis 20 Uhr."""
     from . import closerablauf
@@ -1169,7 +1175,7 @@ def tick():
     for job in (sla.lauf, vertretung.lauf, datenpanne.lauf, push_spaeter_senden, wochenuebersicht.wochenuebersicht, erinnerungsautomat.lauf, tag_pushes, anruf_pushes, gespraechsnachlauf.gespraech_nachlauf, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, kalender_erinnerung, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
     # Fachliche Zustandsarbeit (Closer-Verteilung, Shop-Stornierung) hängt nicht am Mailversand und läuft auch ohne SMTP-Einrichtung
-    for job in (closer_neu_verteilen, shop_autostorno):
+    for job in (closer_neu_verteilen, closer_ausfall, shop_autostorno):
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         betrieb.notieren("mail", {"fehler_am": betrieb.jetzt(), "fehler": "E-Mail-Versand ist noch nicht eingerichtet."})

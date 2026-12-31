@@ -128,7 +128,7 @@
     "leadsbulk_plus",
     "naechsterschritt",
     "closeruebergabe",
-    "closerablauf", "rollenfuehrung",
+    "closerablauf", "closerausfall", "rollenfuehrung",
     "closerzeiten", "routes_closerverteilung",
     "routes_vertriebsteam",
     "routes_braucht_mich",
