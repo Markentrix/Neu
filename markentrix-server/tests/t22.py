@@ -138,6 +138,8 @@ g=a.get("/api/admin/gespraeche").json(); chk("Admin sieht Gespräch",any(x["emai
 chk("Kunde sieht Gespräche nicht",c.get("/api/admin/gespraeche").status_code==403)
 ab=re.search(r"absagen\?t=([\w-]+)",text(mm[0])).group(1)
 chk("Absagen braucht Bestätigung","Ja, Termin absagen" in httpx.get(B+"/api/public/buchung/absagen?t="+ab).text); r=httpx.post(B+"/api/public/buchung/absagen",headers=H,data={"t":ab}); chk("Absagen",r.status_code==200 and "abgesagt" in r.text,r.text[-200:])
+ms=[m for m in mail_an(f"bb{sfx}@k.de","abgesagt") if any(p.get_content_type()=="text/calendar" and "METHOD:CANCEL" in p.get_payload(decode=True).decode() and "STATUS:CANCELLED" in p.get_payload(decode=True).decode() for p in m.walk())]
+chk("Audit F24: Selbstabsage schickt CANCEL-Kalenderdatei an den Interessenten",len(ms)==1,len(ms))
 sl3=httpx.get(B+"/api/public/buchung/slots").json(); chk("Slot wieder frei",slot["start"] in [s["start"] for d in sl3["tage"] for s in d["slots"]])
 chk("Zweites Absagen ohne Wirkung","nicht mehr aktiv" in httpx.post(B+"/api/public/buchung/absagen",headers=H,data={"t":ab}).text)
 # bestehender Lead wird wiederverwendet

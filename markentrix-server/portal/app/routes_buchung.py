@@ -273,10 +273,16 @@ def absagen(request: Request, bg: BackgroundTasks, t: str = Form("")):
     if len(t) < 10 or len(t) > 100:
         return _seite("Dieser Link ist ungültig.")
     with tx("system") as cur:
-        cur.execute("UPDATE gespraechstermine SET status='abgesagt' WHERE token=%s AND status='gebucht' AND start > now() RETURNING id, start, name, lead_id", (t,))
+        cur.execute("UPDATE gespraechstermine SET status='abgesagt' WHERE token=%s AND status='gebucht' AND start > now() RETURNING id, start, ende, name, email, lead_id, closer_id, video_link", (t,))
         g = cur.fetchone()
         if not g:
             return _seite("Dieser Termin ist nicht mehr aktiv.")
+        from . import videolink
+        ort = videolink.ort(cur, lesen(cur)["ort"], g["lead_id"], g["video_link"])
+        closer_mail = None
+        if g["closer_id"]:
+            cur.execute("SELECT name, email FROM vertriebspartner WHERE id=%s", (g["closer_id"],))
+            closer_mail = cur.fetchone()
         ids = []
         if g["lead_id"]:
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin','Gespräch vom Interessenten abgesagt','website')", (g["lead_id"],))
@@ -288,6 +294,15 @@ def absagen(request: Request, bg: BackgroundTasks, t: str = Form("")):
     if ids:
         push.senden(ids, "Gespräch abgesagt", f"{g['name']} hat abgesagt. Bitte neu vereinbaren.", "/vertrieb#heute", "buchung")
     wann = g["start"].astimezone(TZ).strftime("%d.%m.%Y %H:%M")
+    # F24: Kalendereinträge von Interessent und Closer mit derselben UID als abgesagt aktualisieren
+    storno = ("termin.ics", ics(str(g["id"]), g["start"], g["ende"], "Erstgespräch mit Markentrix", ort, abgesagt=True, sequenz=2), "text/calendar")
+    if g["email"]:
+        bg.add_task(mailer.senden, g["email"], "Ihr Gespräch mit Markentrix wurde abgesagt",
+                    f"Guten Tag {g['name']},\n\nSie haben Ihr Gespräch am {wann} Uhr abgesagt. Der Kalendereintrag wird mit dieser Mail aktualisiert. "
+                    f"Sie können jederzeit einen neuen Termin buchen: {config.BASE_URL}/buchen" + mailer.SIGNATUR, storno)
+    if closer_mail and closer_mail.get("email"):
+        bg.add_task(mailer.senden, closer_mail["email"], f"Gespräch abgesagt: {g['name']} am {wann}",
+                    f"Hallo {closer_mail['name']},\n\n{g['name']} hat das Gespräch am {wann} Uhr abgesagt. Der Kalendereintrag wird mit dieser Mail aktualisiert.\n\nViele Grüße\nDein Markentrix-Team", storno)
     for a in an:
         bg.add_task(mailer.senden, a, f"Gespräch abgesagt: {g['name']}", f"{g['name']} hat das Gespräch am {wann} Uhr abgesagt.")
     return _seite("Ihr Termin wurde abgesagt. Sie können jederzeit einen neuen buchen.")
