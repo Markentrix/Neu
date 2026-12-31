@@ -13,13 +13,13 @@
 Sichtbarkeit der Leads, Provisionen, Zuständigkeit (die Rückfrage ändert den Closer nicht), Schalter „Übergabe an Closer“ (Standard weiterhin AUS), Abschlussprozess („Kunde sagt Ja“, „Zum Kunden machen“, Kunden-Onboarding). Es gibt keine zweite Checkliste.
 
 ## Offene fachliche Fragen (bitte entscheiden, nichts davon ist erfunden oder festgelegt)
-1. **„Stattgefundenes Beratungsgespräch“:** Das System kennt keinen Anwesenheitsstatus. Die Kennzahl zählt gebuchte, nicht abgesagte Gespräche mit Ende in der Vergangenheit. Soll der Closer das Stattfinden künftig bestätigen (z. B. über „Gespräch hat stattgefunden“)?
+1. ~~Stattgefundenes Gespräch~~ **Entschieden 31.12.2026:** Wer das Gespräch führt, erfasst danach ein Ergebnis (mit Notiz bzw. Grund). Das gilt als Beleg. Die Kennzahl zählt gebuchte Gespräche mit einem solchen Ergebnis nach dem Termin.
 2. **Rollen- und Provisionswirkung der Übernahme:** „Übernommen“ ist nur ein Arbeitsstatus. Provisionsaufteilung hängt weiter nur an der bestehenden Zuteilung. Soll sich daran etwas knüpfen (z. B. Aufteilung erst nach Übernahme)? Das wäre eine Geldentscheidung.
 3. **Berechtigung für Angebote:** Der Auftrag nennt „je nach Berechtigung erstellen oder intern anfragen“. Es gibt aktuell keine eigene Angebotsberechtigung je Closer. Der Ablauf bleibt wie bisher. Soll es ein Recht „Angebote selbst erstellen“ geben?
 4. **Leistungskatalog:** Die Rollenführung verweist auf „den freigegebenen Leistungskatalog im System“. Ob und wo dieser als Freigabe-Liste geführt wird, wurde nicht geändert. Die Texte enthalten bewusst keine Leistungen, Preise oder Laufzeiten.
-5. **Interesse „dokumentiert“:** Als Beleg gelten aktuell Status „Antwort“, „Termin“ oder „Angebot“ oder ein gebuchter Termin. Eine eigene Notiz „Interesse bestätigt“ gibt es nicht. Reicht das?
+5. **Entschieden 31.12.2026 (wie am sinnvollsten):** Es bleibt bei der heutigen Regel. Zuvor die Frage: **Interesse „dokumentiert“:** Als Beleg gelten aktuell Status „Antwort“, „Termin“ oder „Angebot“ oder ein gebuchter Termin. Eine eigene Notiz „Interesse bestätigt“ gibt es nicht. Reicht das?
 6. **Mündliche Zusagen / intern bestätigte Zusagen** bei der Übergabe an die Umsetzung: Es gibt dafür kein eigenes Feld, sie gehören in die Übergabe-Notizen bzw. die Kundenakte. Soll es ein Feld geben?
-7. **Rechtliches:** Die Ansprache-Regeln (Kontakt nur über freigegebene Kanäle) sind unverändert und gehören weiter in die Anwaltsprüfung (`docs/ANWALT-CHECKLISTE.md`).
+7. **Entschieden 31.12.2026 (wie am sinnvollsten):** Keine Änderung am Ablauf, die Prüfung bleibt beim Anwalt. **Rechtliches:** Die Ansprache-Regeln (Kontakt nur über freigegebene Kanäle) sind unverändert und gehören weiter in die Anwaltsprüfung (`docs/ANWALT-CHECKLISTE.md`).
 
 ## Geprüft (Testumgebung)
 `t284` (59 Prüfungen) spielt einen fiktiven Ablauf durch: Erstkontakt → Übergabe abgelehnt (fehlende Mindestangaben) → Qualifizierung → Termin → Übergabe → Rückfrage → Ergänzung → Übernahme → Angebot → Abschluss melden, dazu Rollenseite, Kennzahlen und Oberfläche (390 und 1280 px). Der Schritt „Kunden-Onboarding“ selbst wird weiter von den bestehenden Tests abgedeckt.

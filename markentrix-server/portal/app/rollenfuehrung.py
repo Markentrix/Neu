@@ -50,7 +50,7 @@ HILFEN = {
 }
 KENNZAHLEN = {
     "setter": [
-        {"id": "gespraeche", "titel": "Stattgefundene Beratungsgespräche", "definition": "Gebuchte Gespräche zu deinen Leads, deren Ende in der Vergangenheit liegt und die nicht abgesagt wurden. Ob das Gespräch wirklich stattfand, kann das System nicht prüfen (offene Frage)."},
+        {"id": "gespraeche", "titel": "Stattgefundene Beratungsgespräche", "definition": "Gebuchte Gespräche zu deinen Leads, deren Ende in der Vergangenheit liegt und zu denen der Gesprächsführer nach dem Termin ein Ergebnis mit Notiz erfasst hat. Die Markierung durch den Gesprächsführer gilt als Beleg, dass das Gespräch stattgefunden hat."},
         {"id": "uebergaben", "titel": "Übergaben insgesamt", "definition": "Leads, die du an einen Closer übergeben hast."},
         {"id": "rueckfragen", "titel": "Übergaben mit Rückfrage", "definition": "Davon Übergaben, bei denen der Closer zurückgefragt hat. Weniger Rückfragen bedeuten vollständigere Übergaben."},
         {"id": "passung", "titel": "Passende Interessenten", "definition": "Übergebene Leads, die später ein Angebot bekamen oder Kunde wurden. Anrufmenge und gebuchte Termine allein zählen nicht."},
@@ -69,7 +69,8 @@ def _zahlen(cur, pid, rolle: str) -> dict:
     z = {}
     if rolle == "setter":
         cur.execute("""SELECT count(DISTINCT g.lead_id) AS n FROM gespraechstermine g JOIN leads l ON l.id = g.lead_id
-                       WHERE l.vertriebspartner_id=%s AND g.status = 'gebucht' AND g.ende < now()""", (pid,))
+                       WHERE l.vertriebspartner_id=%s AND g.status = 'gebucht' AND g.ende < now()
+                         AND EXISTS (SELECT 1 FROM lead_aktivitaeten a WHERE a.lead_id=l.id AND a.ergebnis IS NOT NULL AND a.zeit >= g.start)""", (pid,))
         z["gespraeche"] = cur.fetchone()["n"]
         cur.execute("SELECT count(*) AS n FROM leads WHERE vertriebspartner_id=%s AND closer_id IS NOT NULL", (pid,))
         z["uebergaben"] = cur.fetchone()["n"]

@@ -95,6 +95,10 @@ chk("Setter sieht nur seine Rolle: sechs Schritte A–F, Grenzen, vier Kennzahle
 chk("Closer sieht nur seine Rolle: sechs Ergebnisse",[x["rolle"] for x in rc["rollen"]]==["closer"] and len(rc["rollen"][0]["ergebnisse"])==6,rc["rollen"][0]["titel"])
 K={k["id"]:k["wert"] for k in rs["rollen"][0]["kennzahlen"]}; KC={k["id"]:k["wert"] for k in rc["rollen"][0]["kennzahlen"]}
 chk("Kennzahlen Setter: 1 Übergabe, 1 mit Rückfrage, 1 passend",K["uebergaben"]==1 and K["rueckfragen"]==1 and K["passung"]==1,K)
+chk("Gespräch noch in der Zukunft zählt nicht als stattgefunden",K["gespraeche"]==0,K)
+sql(f"update gespraechstermine set start=now()-interval '2 hours', ende=now()-interval '1 hour' where lead_id='{l1}'")
+K2={k["id"]:k["wert"] for k in cS.get("/api/vertrieb/rollenfuehrung").json()["rollen"][0]["kennzahlen"]}
+chk("Vergangenes Gespräch mit erfasstem Ergebnis des Gesprächsführers zählt",K2["gespraeche"]==1,K2)
 chk("Kennzahlen Closer: 1 übernommen, 1 Rückfrage, 1 Angebot",KC["uebernommen"]==1 and KC["rueckfragen"]==1 and KC["angebote"]>=1,KC)
 chk("Jede Kennzahl hat eine Definition, keine Zielquote",all(k["definition"] for x in rs["rollen"]+rc["rollen"] for k in x["kennzahlen"]) and "Zielquoten" in rs["hinweis"])
 chk("Kurzhilfen nur für die eigene Rolle",all(k.startswith("setter") for k in rs["hilfen"]) and all(k.startswith("closer") for k in rc["hilfen"]),(list(rs["hilfen"]),list(rc["hilfen"])))
