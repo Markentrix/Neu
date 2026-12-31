@@ -307,7 +307,7 @@ Kunden- und Systemverwaltung, Einstellungen, Dashboard, Werkzeuge, Systemstatus 
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
-| `routes_admin` | 3 | 544 | `main`, `routes_verwaltung` |
+| `routes_admin` | 3 | 556 | `main`, `routes_verwaltung` |
 | `routes_betriebplus` | 3 | 543 | `main` |
 | `routes_dashboard` | 3 | 291 | `jobs`, `main` |
 | `routes_einstellungen` | 3 | 203 | `main` |

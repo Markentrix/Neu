@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from psycopg import errors, sql
@@ -354,10 +354,22 @@ def buchung_aendern(bid: str, data: BuchungPatch, user: dict = Depends(require_a
     if data.status and data.status not in ("angefragt", "beauftragt", "in_einrichtung", "aktiv", "pausiert", "gekuendigt", "beendet"):
         raise HTTPException(400, "Unbekannter Status.")
     with tx("admin") as cur:
-        cur.execute("UPDATE buchungen SET status=coalesce(%s,status), ende=coalesce(%s,ende) WHERE id=%s RETURNING kunden_id", (data.status, data.ende, bid))
+        cur.execute("UPDATE buchungen SET status=coalesce(%s,status), ende=coalesce(%s,ende) WHERE id=%s RETURNING kunden_id, produkt_code, ende", (data.status, data.ende, bid))
         r = cur.fetchone()
         if not r:
             raise HTTPException(404, "Buchung nicht gefunden.")
+        if data.status in ("gekuendigt", "beendet"):
+            # B04 Teilstorno: Module bleiben bis zum Vertragsende aktiv und werden nicht automatisch entzogen (Kundendaten/Zugang). Die Verwaltung bekommt eine Aufgabe, falls Module von keiner anderen Buchung mehr getragen werden.
+            cur.execute("""SELECT string_agg(pm.modul_code, ', ' ORDER BY pm.modul_code) AS m FROM produkt_module pm
+                           WHERE pm.produkt_code=%s AND NOT EXISTS (SELECT 1 FROM buchungen b2 JOIN produkt_module p2 ON p2.produkt_code=b2.produkt_code
+                                  WHERE b2.kunden_id=%s AND b2.id<>%s AND b2.status NOT IN ('gekuendigt','beendet') AND p2.modul_code=pm.modul_code)
+                             AND pm.modul_code NOT IN ('einstellungen','kontakte_angebote_vertraege')""", (r["produkt_code"], r["kunden_id"], bid))
+            frei = cur.fetchone()["m"]
+            if frei:
+                cur.execute("""INSERT INTO aufgaben (kunden_id, titel, zustaendig, faellig_am, quelle, auto_schluessel) VALUES (%s,%s,%s,%s,'auto',%s)
+                               ON CONFLICT (auto_schluessel) DO NOTHING""",
+                            (r["kunden_id"], f"Teilstorno {r['produkt_code']}: Module zum Vertragsende prüfen/abschalten ({frei}); offene Onboarding-Schritte und Rechnungsplan anpassen",
+                             user["email"], r["ende"] or datetime.now(timezone.utc).date(), f"teilstorno:{bid}"))
         audit(cur, user, "buchung_geaendert", r["kunden_id"], {"status": data.status})
     return {"ok": True}
 
