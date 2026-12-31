@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import mailer
+from . import aufgabenrecht, mailer
 from . import onboarding as onb_modul
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger, nicht_gefunden, ticket_anlegen
@@ -38,18 +38,21 @@ class AufgabeAendernIn(BaseModel):
 def aufgaben_liste(status: str = "offen", zustaendig: str = "", user: dict = Depends(require_admin)):
     if status not in ("offen", "erledigt", "alle"):
         raise HTTPException(400, "Status ungültig.")
+    sicht, sp = aufgabenrecht.sichtbar(user)
     with tx("admin") as cur:
-        cur.execute("""SELECT a.id, a.titel, a.beschreibung, a.zustaendig, a.faellig_am, a.status, a.quelle, a.ticket_id, a.erstellt_am, a.erledigt_am,
+        cur.execute(f"""SELECT a.id, a.titel, a.beschreibung, a.zustaendig, a.faellig_am, a.status, a.quelle, a.ticket_id, a.erstellt_am, a.erledigt_am,
                               k.id AS kunden_id, k.kundennummer, k.firma,
                               (a.status = 'offen' AND a.faellig_am IS NOT NULL AND a.faellig_am < current_date) AS ueberfaellig
                        FROM aufgaben a LEFT JOIN kunden k ON k.id = a.kunden_id
-                       WHERE (%s = 'alle' OR a.status = %s) AND (%s = '' OR a.zustaendig = %s)
-                       ORDER BY (a.status = 'erledigt'), a.faellig_am NULLS LAST, a.erstellt_am DESC LIMIT 500""", (status, status, zustaendig, zustaendig))
+                       WHERE (%(st)s = 'alle' OR a.status = %(st)s) AND (%(zu)s = '' OR a.zustaendig = %(zu)s) AND {sicht}
+                       ORDER BY (a.status = 'erledigt'), a.faellig_am NULLS LAST, a.erstellt_am DESC LIMIT 500""", {"st": status, "zu": zustaendig, **sp})
         return cur.fetchall()
 
 
 @router.post("/aufgaben")
 def aufgabe_neu(data: AufgabeIn, user: dict = Depends(require_admin)):
+    if not aufgabenrecht.anlegen_erlaubt(user, data.kunden_id, data.ticket_id):
+        raise HTTPException(403, "Dafür hast du keine Berechtigung. Bitte wende dich an die Inhaber.")
     try:
         with tx("admin") as cur:
             cur.execute("INSERT INTO aufgaben (kunden_id, ticket_id, titel, beschreibung, zustaendig, faellig_am) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
@@ -63,8 +66,12 @@ def aufgabe_neu(data: AufgabeIn, user: dict = Depends(require_admin)):
 
 @router.patch("/aufgaben/{aid}")
 def aufgabe_aendern(aid: str, data: AufgabeAendernIn, user: dict = Depends(require_admin)):
+    sicht, sp = aufgabenrecht.sichtbar(user)
     try:
         with tx("admin") as cur:
+            cur.execute("SELECT 1 FROM aufgaben a WHERE a.id=%(aid)s AND " + sicht, {"aid": aid, **sp})
+            if not cur.fetchone():
+                raise nicht_gefunden()
             cur.execute("""UPDATE aufgaben SET titel=coalesce(%s,titel), beschreibung=coalesce(%s,beschreibung), zustaendig=coalesce(%s,zustaendig),
                            faellig_am=CASE WHEN %s::boolean THEN NULL ELSE coalesce(%s,faellig_am) END, status=coalesce(%s,status),
                            erledigt_am=CASE WHEN %s='erledigt' THEN now() WHEN %s='offen' THEN NULL ELSE erledigt_am END,
@@ -81,9 +88,10 @@ def aufgabe_aendern(aid: str, data: AufgabeAendernIn, user: dict = Depends(requi
 
 @router.delete("/aufgaben/{aid}")
 def aufgabe_loeschen(aid: str, user: dict = Depends(require_admin)):
+    sicht, sp = aufgabenrecht.sichtbar(user)
     try:
         with tx("admin") as cur:
-            cur.execute("DELETE FROM aufgaben WHERE id=%s AND quelle='manuell' RETURNING id", (aid,))
+            cur.execute("DELETE FROM aufgaben a WHERE a.id=%(aid)s AND a.quelle='manuell' AND " + sicht + " RETURNING a.id", {"aid": aid, **sp})
             if not cur.fetchone():
                 raise HTTPException(404, "Nicht gefunden. Automatische Aufgaben können Sie nur als erledigt markieren.")
     except errors.InvalidTextRepresentation:
@@ -215,8 +223,9 @@ def heute(user: dict = Depends(require_admin)):
         cur.execute("""SELECT t.id, t.nummer, t.betreff, k.firma, k.id AS kunden_id FROM tickets t JOIN kunden k ON k.id = t.kunden_id
                        WHERE t.status <> 'erledigt' AND t.team_ungelesen ORDER BY t.geaendert_am LIMIT 6""")
         nachrichten = cur.fetchall()
-        cur.execute("""SELECT a.id, a.titel, a.faellig_am, a.kunden_id FROM aufgaben a WHERE a.status = 'offen' AND a.faellig_am <= current_date
-                       ORDER BY a.faellig_am, a.erstellt_am LIMIT 8""")
+        sicht, sp = aufgabenrecht.sichtbar(user)
+        cur.execute(f"""SELECT a.id, a.titel, a.faellig_am, a.kunden_id FROM aufgaben a WHERE a.status = 'offen' AND a.faellig_am <= current_date AND {sicht}
+                       ORDER BY a.faellig_am, a.erstellt_am LIMIT 8""", sp)
         aufgaben = cur.fetchall()
         cur.execute("""SELECT id, firma, temperatur, quelle, erstellt_am FROM leads WHERE status = 'neu'
                        ORDER BY (temperatur = 'heiss') DESC NULLS LAST, erstellt_am DESC LIMIT 6""")
@@ -261,7 +270,6 @@ def heute(user: dict = Depends(require_admin)):
     from .security import darf_bereich as _ok
     if not _ok(user, "nachrichten"): nachrichten = []
     if not _ok(user, "kunden"):
-        aufgaben = [x for x in aufgaben if not x.get("kunden_id")]
         freigaben, freigaben_termin, onboarding, avv_fehlt, avv_veraltet, vorschlaege = [], [], [], [], [], []
     if not _ok(user, "leads"): leads, wiedervorlagen, leads_n, gespraeche, angebote = [], [], 0, [], []
     if not _ok(user, "finanzen"): rechnungen = []

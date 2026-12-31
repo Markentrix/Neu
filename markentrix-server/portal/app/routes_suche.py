@@ -1,6 +1,7 @@
 """Globale Suche über Kunden, Leads, Belege, Aufgaben, eingegangene Mails und Notizen. Nur lesend, nur Admin."""
 from fastapi import APIRouter, Depends, HTTPException
 
+from . import aufgabenrecht
 from .db import tx
 from .security import darf_bereich, require_admin
 
@@ -31,7 +32,8 @@ def suche(q: str = "", user: dict = Depends(require_admin)):
         cur.execute("""SELECT b.id, b.art, b.nummer, b.betreff, b.status, b.brutto_cent, k.firma, b.kunden_id FROM belege b LEFT JOIN kunden k ON k.id=b.kunden_id
                        WHERE b.nummer ILIKE %(m)s OR b.betreff ILIKE %(m)s ORDER BY b.erstellt_am DESC LIMIT %(n)s""", p)
         belege = cur.fetchall()
-        cur.execute("SELECT id, titel, status, faellig_am, kunden_id FROM aufgaben WHERE titel ILIKE %(m)s ORDER BY erstellt_am DESC LIMIT %(n)s", p)
+        sicht, sp = aufgabenrecht.sichtbar(user)
+        cur.execute("SELECT a.id, a.titel, a.status, a.faellig_am, a.kunden_id FROM aufgaben a WHERE a.titel ILIKE %(m)s AND " + sicht + " ORDER BY a.erstellt_am DESC LIMIT %(n)s", {**p, **sp})
         aufgaben = cur.fetchall()
         cur.execute("""SELECT id, zeit, absender, betreff, kunden_id, lead_id FROM postfach_eingang
                        WHERE absender ILIKE %(m)s OR betreff ILIKE %(m)s OR vorschau ILIKE %(m)s ORDER BY zeit DESC LIMIT %(n)s""", p)
@@ -44,8 +46,6 @@ def suche(q: str = "", user: dict = Depends(require_admin)):
         kontakte = cur.fetchall()
     # Nur Bereiche, die dieser Admin sehen darf (eingeschränkte Mitarbeiter bekommen keine fremden Fachdaten)
     ok = lambda b: darf_bereich(user, b)  # noqa: E731
-    if not ok("kunden"):
-        aufgaben = [a for a in aufgaben if not a.get("kunden_id")]
     gruppen = {"kunden": kunden if ok("kunden") else [], "leads": leads if ok("leads") else [], "belege": belege if ok("finanzen") else [],
                "aufgaben": aufgaben, "mails": mails if ok("einstellungen") else [], "notizen": notizen if ok("leads") else [],
                "kontakte": kontakte if ok("kunden") else []}
