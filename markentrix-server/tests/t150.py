@@ -39,3 +39,10 @@ chk("Terminvorschlag umgehängt",sql(f"select count(*) from terminvorschlaege wh
 chk("Leere Felder ergänzt",sql(f"select branche||'|'||ansprechpartner from leads where id='{l1}'")=="Kfz|Frau Doppelt")
 chk("Vermerk im Verlauf",int(sql(f"select count(*) from lead_aktivitaeten where lead_id='{l1}' and inhalt like 'Zusammengeführt%'"))==1)
 chk("Ohne Anmeldung nicht möglich",httpx.post(B+f"/api/admin/leads/{l1}/zusammenfuehren",headers=H,json={"mit":l3}).status_code in (401,403))
+# Audit F19: Gesprächsbogen beider Leads geht beim Zusammenführen nicht verloren
+b1=lead(f"Bogen A {sfx}",telefon=f"0511 76{sfx[-5:]}",email=f"ba{sfx}@lead.de"); b2=lead(f"Bogen B {sfx}",email=f"ba{sfx}@lead.de")
+sql(f"insert into lead_gespraechsbogen (lead_id, antworten) values ('{b1}','{{\\\"f1\\\":\\\"Antwort A\\\"}}'), ('{b2}','{{\\\"f1\\\":\\\"Antwort B\\\",\\\"f2\\\":\\\"nur in B\\\"}}')")
+r=a.post(f"/api/admin/leads/{b1}/zusammenfuehren",json={"mit":b2}); chk("F19: Zusammenführen mit beidseitigem Bogen klappt",r.status_code==200,r.text)
+ant=sql(f"select antworten::text from lead_gespraechsbogen where lead_id='{b1}'")
+chk("F19: fehlende Antwort aus dem Doppel ergänzt, vorhandene bleibt",'"f2": "nur in B"' in ant and '"f1": "Antwort A"' in ant,ant)
+chk("F19: abweichende Antwort steht im Verlauf",int(sql(f"select count(*) from lead_aktivitaeten where lead_id='{b1}' and inhalt like '%abweichende Antworten%Antwort B%'"))==1)
