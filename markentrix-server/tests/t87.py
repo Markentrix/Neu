@@ -37,7 +37,7 @@ async def login(br,m,pw,pfad,w):
     except Exception: pass
     return ctx,pg,errs
 async def frage(pg,q):
-    if await pg.locator(".kopfhilfe").count() and await pg.locator(".kopfhilfe").is_visible():   # Handy: Suche steckt im „?“ der Kopfzeile
+    if await pg.locator(".kopfhilfe").count() and await pg.locator(".kopfhilfe").first.is_visible():   # Handy: Suche steckt im „?“ der Kopfzeile
         await pg.click(".kopfhilfe"); await pg.wait_for_selector(".dlg input[type=search]",timeout=4000)
         await pg.fill(".dlg input[type=search]",q); await pg.wait_for_timeout(300)
         return await pg.locator(".dlg .stack .stack button").all_inner_texts()
@@ -74,7 +74,7 @@ async def ui():
                 await pg.wait_for_selector(".dlg >> text=Team wurde informiert",timeout=4000); chk(f"Vertrieb@{w}: Nein → Team informiert",True)
                 await pg.keyboard.press("Escape")
                 t=await frage(pg,"Qwertzuiop"); chk(f"Vertrieb@{w}: Unsinn → freundlicher Hinweis",t==["Frage an das Team senden"] and "keine Anleitung" in await pg.locator(".hilfetreffer").inner_text() and await pg.locator(".hilfetreffer >> text=Frage an das Team senden").count()==1)
-            await pg.evaluate("fetch('/api/vertrieb/verpflichtung',{method:'POST',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({name:'Test Person',akzeptiert:true})})"); await pg.wait_for_timeout(800); await pg.goto(B+"/vertrieb#uebung"); await pg.wait_for_selector("h2:text-is('Übungsmodus')",timeout=6000)
+            await pg.evaluate("fetch('/api/vertrieb/verpflichtung',{method:'POST',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({name:'Test Person',akzeptiert:true})})"); await pg.wait_for_timeout(800); await pg.goto(B+"/vertrieb#uebung"); await pg.wait_for_selector("h1:text-is('Übungsmodus'), h2:text-is('Übungsmodus')",timeout=6000)
             chk(f"Vertrieb@{w}: Übungsmodus zeigt Beispiel",await pg.locator("text=Autohaus Beispiel").count()>0)
             await pg.click("text=Er sagt: „Ich habe keine Zeit.“"); chk(f"Vertrieb@{w}: Antwort erscheint",await pg.locator("text=Passt Ihnen Dienstag").is_visible())
             chk(f"Vertrieb@{w}: Übungsmodus kein Überlaufen",await pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))

@@ -892,3 +892,4 @@ details.datenzu>summary{cursor:pointer;min-height:44px;display:flex;align-items:
 /* Gesprächsbogen: drei Zahlenfelder (Wert) nebeneinander statt untereinander */
 .bogenzahlen:has(label:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bogenzahlen label{font-size:.8rem}
+@media(max-width:900px){main input[type=checkbox],main input[type=radio],.dlg input[type=checkbox],.dlg input[type=radio]{width:24px!important;height:24px!important;margin:10px!important}}

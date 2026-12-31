@@ -413,7 +413,7 @@ export function anpassenKnopf(liste, standard = []) {
 export function glocke() {
   const zahl = h('span', { class: 'badge', style: 'display:none' }), liste = h('div', { class: 'glockeliste' });
   const panel = h('div', { class: 'glockepanel', style: 'display:none' });
-  const knopf = h('button', { class: 'glocke', title: 'Benachrichtigungen', 'aria-label': 'Benachrichtigungen', onclick: async (e) => { e.stopPropagation(); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; if (panel.style.display === 'block') { document.body.append(panel); await laden(); } } }, '🔔', zahl);
+  const knopf = h('button', { class: 'glocke', title: 'Benachrichtigungen', 'aria-label': 'Benachrichtigungen', onclick: async (e) => { e.stopPropagation(); panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; if (panel.style.display === 'block') { document.body.append(panel); await laden(); } } }, symbol('glocke', 22), zahl);
   const aktualisieren = (n) => { zahl.textContent = n; zahl.style.display = n ? '' : 'none'; };
   async function laden() {
     try {
@@ -574,6 +574,8 @@ export function dialog(titel, inhalt, breit = false, beiZu = null) {
       h('div', { class: 'dlgkopf' }, h('h2', {}, titel), h('button', { type: 'button', class: 'btn sec small', 'aria-label': 'Schließen', onclick: abbruch }, '✕')), inhalt));
   const blatt = /** @type {HTMLElement} */ (ov.querySelector('.dlg'));
   ov.addEventListener('input', (e) => { const t = /** @type {HTMLInputElement} */ (e.target); if (t && t.matches && t.matches('input,textarea,select') && t.type !== 'search' && !t.closest('[data-ohne-schutz]')) veraendert = true; });
+  // Wer einen Knopf im Fenster drückt (Speichern, Anlegen, Weiter …), hat seine Eingabe verarbeitet: danach schließt Esc ohne Rückfrage, bis wieder etwas getippt wird.
+  ov.addEventListener('click', (e) => { const b = /** @type {HTMLElement} */ (e.target).closest && /** @type {HTMLElement} */ (e.target).closest('button'); if (b && !b.hasAttribute('data-schliessen')) veraendert = false; });
   document.addEventListener('keydown', taste); window.addEventListener('hashchange', aufraeumen); window.addEventListener('popstate', pop);
   // Offene Benachrichtigungen schließen, damit sie nicht über dem Fenster stehen bleiben
   document.querySelectorAll('.glockepanel').forEach(pn => { /** @type {HTMLElement} */ (pn).style.display = 'none'; });

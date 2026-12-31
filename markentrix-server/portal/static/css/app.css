@@ -62,7 +62,7 @@ body:has(.app-shell){background:var(--app-bg)}
 .app-content tbody tr:hover{background:var(--tint)}
 .app-content .tablewrap{border:1px solid var(--app-line);border-radius:12px}
 .app-content .tabs{gap:6px;padding:5px;background:var(--soft);border-radius:13px;max-width:100%}
-.app-content .tabs button,.app-content .tabs a.tab{border:0;min-height:42px;border-radius:9px;background:transparent;padding:10px 14px;color:var(--mut);line-height:1.35}
+.app-content .tabs button,.app-content .tabs a.tab{border:0;min-height:44px;border-radius:9px;background:transparent;padding:10px 14px;color:var(--mut);line-height:1.35}
 .app-content .tabs button.on,.app-content .tabs a.tab.on{background:var(--surface);color:var(--txt);box-shadow:0 1px 5px #0c212812;font-weight:600}
 .app-content details>summary{cursor:pointer;min-height:44px;align-content:center}
 .app-content .msg{border-radius:12px;padding:14px 16px;word-break:normal;overflow-wrap:anywhere}
@@ -155,3 +155,14 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-width:44px;ju
 .btn.small{min-width:44px}
 .app-content td select,.app-content select{min-width:96px}
 .app-content a[href^="tel:"],.app-content a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}
+.app-header .kopfhilfe{display:none}
+@media(max-width:900px){.app-header .kopfhilfe{display:inline-flex}}
+/* Formular-Dialoge bleiben am Handy Vollseite (die allgemeine Dialogregel der App-Hülle darf sie nicht überstimmen) */
+@media(max-width:700px){
+  body:has(.app-shell) .dlg.vollseite{height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:14px 14px 0}
+  body:has(.app-shell) .dlg.vollseite .dlgkopf{top:0;margin:-14px -14px 10px;padding:max(6px,env(safe-area-inset-top)) 14px 6px;border-bottom:1px solid var(--line)}
+}
+.app-content .leadkopf a[href^="tel:"]{min-height:48px}
+.app-content .card.wert{background:#0C2128;color:#fff;border-color:#0C2128}
+a.tab,.tabs a,.tabs button{min-height:44px;display:inline-flex;align-items:center}
+h2.app-doppelt{display:block!important;position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0!important;padding:0!important}

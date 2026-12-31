@@ -42,6 +42,7 @@ export function appKopf({ rolle, konto, titel, aktiv, gruppen, aktionen = [], st
     h('div', { class: 'app-toolbar' },
       h('button', { type: 'button', class: 'app-directory-button', 'aria-label': 'Alle Bereiche durchsuchen', onclick: () => bereicheSuche(gruppen, aktiv) }, symbol('suche', 19), h('span', { class: 'app-directory-label' }, 'Bereich suchen')),
       ...aktionen,
+      h('button', { type: 'button', class: 'app-icon-button kopfhilfe', 'aria-label': 'Hilfe zu dieser Seite', onclick: () => { const k = document.getElementById('hilfeknopf'); if (k) k.click(); } }, symbol('hilfe', 20)),
       h('a', { class: 'app-account', href: '#' + start, title: konto || rolle }, h('span', { class: 'app-avatar', 'aria-hidden': 'true' }, (konto || rolle).trim().slice(0, 1).toLocaleUpperCase('de-DE')), h('span', { class: 'app-account-name' }, konto || rolle))));
   aktuellerKopf = kopf; return kopf;
 }
@@ -53,11 +54,11 @@ let aktuellerKopf = /** @type {HTMLElement | null} */ (null);
 function ueberschriftenAbgleichen(kopfKnoten, box) {
   const lauf = () => {
     const kopf = kopfKnoten && kopfKnoten.querySelector('h1');
-    const seite = box.querySelector('h1:not(.app-doppelt)');
+    const seite = box.querySelector('h1:not(.app-doppelt), h2:not(.app-doppelt)');
     if (!kopf || !seite) return;
     const gleich = (seite.textContent || '').trim().toLocaleLowerCase('de-DE') === (kopf.textContent || '').trim().toLocaleLowerCase('de-DE');
     if (gleich) { seite.classList.add('app-doppelt'); return; }
-    kopf.replaceWith(h('p', { class: 'app-title' }, kopf.textContent));
+    if (seite.tagName === 'H1') kopf.replaceWith(h('p', { class: 'app-title' }, kopf.textContent));
   };
   lauf(); setTimeout(lauf, 60); setTimeout(lauf, 600);
 }
