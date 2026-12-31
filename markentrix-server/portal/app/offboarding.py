@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import berichte, belege, config, fotos, rechtstexte
 
-EXPORT_TABELLEN = ["anfragen", "termine", "kontakte", "nachrichten", "anrufe", "chat_verlauf", "wissensbasis", "berichte", "bewertungsanfragen",
+EXPORT_TABELLEN = ["aktuelles", "galerie_alben", "galerie_einstellungen", "anfragen", "termine", "kontakte", "nachrichten", "anrufe", "chat_verlauf", "wissensbasis", "berichte", "bewertungsanfragen",
                    "content_plaene", "content_beitraege", "newsletter_kampagnen", "einwilligungen", "wochenangebote_uploads", "websites",
                    "angebote", "vertraege", "projekte", "buchungen", "belege", "avv", "agent_laeufe",
                    "tickets", "ticket_nachrichten", "kundenfreigaben", "zufriedenheit", "angebots_inhalte", "briefings", "kennzahlen_extern", "kunden_werkzeuge", "antwortvorlagen_kunde", "domains", "website_termine", "website_leistungen", "website_gutscheine", "shop_bestellungen", "shop_positionen", "shop_produkte", "shop_varianten", "shop_kategorien", "shop_farben", "shop_einstellungen", "shop_rabattcodes", "website_warteliste", "website_mitarbeiter", "website_sperrtage", "website_stamm_notizen", "kunden_umfragen", "kuendigungswuensche"]
@@ -89,6 +89,7 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
                    "berichte/ Monatsberichte als PDF\n"
                    "avv/      Auftragsverarbeitungsvertrag (unterschrieben)\n"
                    "uploads/  hochgeladene Dateien (z. B. Wochenangebote)\n"
+                   "galerie/  Fotos und Videos Ihrer Galerie als Originaldateien\n"
                    "fotos/    Fotos, die Besucher Ihrer Website zu Anfragen und Terminen hochgeladen haben (werden nach der eingestellten Frist automatisch gelöscht)\n"
                    "dateien/  Dokumentenablage und Anhänge aus Nachrichten und Freigaben\n"
                    "websites/ die Dateien Ihrer Website(n)\n")
@@ -123,6 +124,15 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
         cur.execute("SELECT id, name, bereich, kategorie, daten FROM dateien WHERE kunden_id=%s" + (" AND sichtbar_kunde" if fuer_kunde else ""), (kid,))
         for d in cur.fetchall():
             z.writestr(f"dateien/{d['bereich']}/{str(d['id'])[:8]}-{d['name']}", bytes(d["daten"]))
+        # Galerie: Metadaten (ohne Binärdaten) als JSON, die Originaldateien lesbar im Ordner galerie/
+        cur.execute("SELECT id, art, mime, titel, beschreibung, album, groesse, w, h, dauer_s, aktiv, sort, erstellt_am, geaendert_am FROM galerie_eintraege WHERE kunden_id=%s ORDER BY sort, erstellt_am", (kid,))
+        z.writestr("daten/galerie_eintraege.json", json.dumps(cur.fetchall(), default=_json, ensure_ascii=False, indent=1))
+        cur.execute("SELECT id FROM galerie_eintraege WHERE kunden_id=%s ORDER BY sort, erstellt_am", (kid,))
+        for g in cur.fetchall():   # eine Datei nach der anderen, damit nicht alle Videos gleichzeitig im Speicher liegen
+            cur.execute("SELECT id, mime, titel, daten FROM galerie_eintraege WHERE id=%s", (g["id"],))
+            e = cur.fetchone()
+            endung = {"image/webp": "webp", "video/mp4": "mp4", "video/webm": "webm"}.get(e["mime"], "bin")
+            z.writestr(f"galerie/{str(e['id'])[:8]}-{(e['titel'] or 'datei')[:40].replace('/', '-')}.{endung}", bytes(e["daten"]))
         _websites_dazu(z, cur, kid)
         cur.execute("SELECT id, typ, daten FROM website_fotos WHERE kunden_id=%s AND loeschen_am IS NOT NULL ORDER BY erstellt_am", (kid,))
         for fo in cur.fetchall():

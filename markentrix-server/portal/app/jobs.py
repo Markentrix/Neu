@@ -1168,9 +1168,13 @@ def tick():
         cfg = einstellungen_lesen(cur)
     for job in (sla.lauf, vertretung.lauf, datenpanne.lauf, push_spaeter_senden, wochenuebersicht.wochenuebersicht, erinnerungsautomat.lauf, tag_pushes, anruf_pushes, gespraechsnachlauf.gespraech_nachlauf, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, kalender_erinnerung, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
+    # Fachliche Zustandsarbeit (Closer-Verteilung, Shop-Stornierung) hängt nicht am Mailversand und läuft auch ohne SMTP-Einrichtung
+    for job in (closer_neu_verteilen, shop_autostorno):
+        _lauf(job, cfg)
     if not mailer.konfiguriert():
+        betrieb.notieren("mail", {"fehler_am": betrieb.jetzt(), "fehler": "E-Mail-Versand ist noch nicht eingerichtet."})
         return
-    for job in (closer_neu_verteilen, closer_nachfassen, einarbeitung_stillstand, gespraech_erinnerungen, tagesbericht.tagesbericht, provisionsvorschau, mahnungen_automatisch, fruehwarnung_woche, geschaeftszahlen_mail, anfragen_mails, termin_erinnerungen, gutschein_erinnerungen, anzahlung_fristen, website_erinnerungen, website_bewertungen, domain_erinnerung, website_still, angebote_erinnern, angebote_abgelaufen, shop_autostorno, monatsberichte, fehler_melden, avv_erinnerung, avv_kunde_erinnerung, vertrag_erinnerung, umfragen_anlegen, vertrieb_erinnerung, website_online_meldungen, aufgaben_automatisch, lead_folgemails, funnel_folgemails, kunden_feedback, ueberwachung_stumm):
+    for job in (closer_nachfassen, einarbeitung_stillstand, gespraech_erinnerungen, tagesbericht.tagesbericht, provisionsvorschau, mahnungen_automatisch, fruehwarnung_woche, geschaeftszahlen_mail, anfragen_mails, termin_erinnerungen, gutschein_erinnerungen, anzahlung_fristen, website_erinnerungen, website_bewertungen, domain_erinnerung, website_still, angebote_erinnern, angebote_abgelaufen, monatsberichte, fehler_melden, avv_erinnerung, avv_kunde_erinnerung, vertrag_erinnerung, umfragen_anlegen, vertrieb_erinnerung, website_online_meldungen, aufgaben_automatisch, lead_folgemails, funnel_folgemails, kunden_feedback, ueberwachung_stumm):
         _lauf(job, cfg)   # ein kaputter Job darf die anderen nicht stoppen
 
 

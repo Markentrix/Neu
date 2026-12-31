@@ -19,7 +19,10 @@ IMG="$(docker inspect -f '{{.Config.Image}}' mk-db)"
 docker run -d --name "$NAME" -e POSTGRES_PASSWORD=test -e POSTGRES_USER=markentrix -e POSTGRES_DB=markentrix "$IMG" >/dev/null
 for i in $(seq 1 40); do docker exec "$NAME" pg_isready -U markentrix -d markentrix >/dev/null 2>&1 && break; sleep 1; done
 sleep 2
-zcat "$DUMP" | docker exec -i "$NAME" psql -U markentrix -d markentrix -v ON_ERROR_STOP=0 -q >/dev/null 2>&1 || true
+zcat "$DUMP" | docker exec -i "$NAME" psql -U markentrix -d markentrix -v ON_ERROR_STOP=0 -q >/dev/null 2>/tmp/restore-fehler.txt || true
+# Bekannte, harmlose Meldungen (Rolle des Live-Systems fehlt im Testcontainer, Objekt existiert schon) ignorieren; jeder andere SQL-Fehler macht den Test rot
+FEHLER_SQL="$(grep -E 'ERROR' /tmp/restore-fehler.txt | grep -Ev 'role ".*" does not exist|already exists|must be owner|permission denied to' | head -5 || true)"
+[ -z "$FEHLER_SQL" ] || { status restore_fehler "SQL-Fehler beim Einspielen von $LETZTE: $(echo "$FEHLER_SQL" | head -c 200)"; echo "FEHLER: SQL-Fehler beim Einspielen:"; echo "$FEHLER_SQL"; exit 1; }
 TABELLEN="$(docker exec "$NAME" psql -U markentrix -d markentrix -Atc "select count(*) from information_schema.tables where table_schema='public'")"
 KUNDEN="$(docker exec "$NAME" psql -U markentrix -d markentrix -Atc "select count(*) from kunden")"
 LIVE="$(docker exec mk-db psql -U markentrix -d markentrix -Atc "select count(*) from kunden")"
