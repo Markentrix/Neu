@@ -96,7 +96,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
        "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
-FORMULAR_PFADE = ("/api/public/buchung/absagen", "/api/public/abmelden")
+FORMULAR_PFADE = ("/api/public/buchung/absagen", "/api/public/buchung/verschieben", "/api/public/abmelden")
 
 
 @app.middleware("http")
@@ -104,7 +104,7 @@ async def schutz(request: Request, call_next):
     mailer.ADMIN_AKTION.set(request.url.path.startswith("/api/admin/"))   # Mails aus Admin-Aktionen kommen von der persönlichen Adresse des Inhabers
     # Buchungs-Baustein auf der eigenen Website (markentrix.de): nur die Buchungs-Schnittstellen sind für freigegebene Seiten offen
     herkunft = request.headers.get("origin")
-    baustein = bool(herkunft and request.url.path.startswith("/api/public/buchung") and not request.url.path.endswith("/absagen")
+    baustein = bool(herkunft and request.url.path.startswith("/api/public/buchung") and not request.url.path.endswith(("/absagen", "/verschieben"))
                     and await run_in_threadpool(herkunft_erlaubt, herkunft))
     cors = {"Access-Control-Allow-Origin": herkunft, "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
             "Access-Control-Allow-Headers": "Content-Type, X-MK", "Access-Control-Max-Age": "600"} if baustein else {}

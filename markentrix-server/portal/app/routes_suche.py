@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from .db import tx
-from .security import require_admin
+from .security import darf_bereich, require_admin
 
 router = APIRouter(prefix="/api/admin")
 LIMIT = 8
@@ -42,7 +42,13 @@ def suche(q: str = "", user: dict = Depends(require_admin)):
         cur.execute("""SELECT c.id, c.kunden_id, c.zeit, c.kanal, left(c.notiz, 140) AS notiz, k.firma FROM kunden_kontakte c JOIN kunden k ON k.id=c.kunden_id
                        WHERE c.notiz ILIKE %(m)s ORDER BY c.zeit DESC LIMIT %(n)s""", p)
         kontakte = cur.fetchall()
-    gruppen = {"kunden": kunden, "leads": leads, "belege": belege, "aufgaben": aufgaben, "mails": mails, "notizen": notizen, "kontakte": kontakte}
+    # Nur Bereiche, die dieser Admin sehen darf (eingeschränkte Mitarbeiter bekommen keine fremden Fachdaten)
+    ok = lambda b: darf_bereich(user, b)  # noqa: E731
+    if not ok("kunden"):
+        aufgaben = [a for a in aufgaben if not a.get("kunden_id")]
+    gruppen = {"kunden": kunden if ok("kunden") else [], "leads": leads if ok("leads") else [], "belege": belege if ok("finanzen") else [],
+               "aufgaben": aufgaben, "mails": mails if ok("einstellungen") else [], "notizen": notizen if ok("leads") else [],
+               "kontakte": kontakte if ok("kunden") else []}
     return {"q": q, "treffer": sum(len(v) for v in gruppen.values()), **gruppen}
 
 

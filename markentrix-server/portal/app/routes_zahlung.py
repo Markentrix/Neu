@@ -273,6 +273,9 @@ def einzug_zurueck(data: ZurueckIn, user: dict = Depends(require_admin)):
 
 
 # ---------------------------------------------------------------- Automatische Zahlungserinnerungen
+from . import mailfreigabe  # noqa: E402
+
+
 def mahnlauf(cfg=None) -> list:
     """Verschickt fällige Erinnerungen/Mahnungen (nur wenn eingeschaltet). Rechnungen mit angekündigtem Einzug werden übersprungen."""
     with tx("system") as cur:
@@ -297,6 +300,13 @@ def mahnlauf(cfg=None) -> list:
         ok, grund = mailer.mahnung(b["email"], TITEL[stufe], b["nummer"], daten, name)
         if not ok:
             log.warning("Auto-Mahnung %s fehlgeschlagen: %s", b["nummer"], grund)
+            continue
+        if grund == mailfreigabe.VORGEMERKT:
+            # Die Mail wartet nur auf deine Freigabe: noch keine Mahnung verschickt, die Mahnstufe bleibt unverändert.
+            # mahn_am verhindert, dass der Lauf dieselbe Mahnung täglich neu vormerkt.
+            with tx("system") as cur:
+                cur.execute("UPDATE belege SET mahn_am=current_date WHERE id=%s", (b["id"],))
+                audit(cur, None, "mahnung", b["kunden_id"], {"nummer": b["nummer"], "stufe": stufe, "gesendet": False, "vorgemerkt": True, "automatisch": True})
             continue
         with tx("system") as cur:
             cur.execute("UPDATE belege SET mahnstufe=%s, mahn_am=current_date, auto_gemahnt_am=current_date, geaendert_am=now() WHERE id=%s", (stufe, b["id"]))

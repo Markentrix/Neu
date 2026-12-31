@@ -25,8 +25,11 @@ def betrag_cent(s: str):
     elif "," in s:
         s = s.replace(",", ".")
     try:
-        c = round(float(s) * 100)
-    except ValueError:
+        w = float(s)
+        if w != w or abs(w) > 1_000_000_000:   # NaN, unendlich und unsinnig große Beträge sind keine Zahlung
+            return None
+        c = round(w * 100)
+    except (ValueError, OverflowError):
         return None
     return -c if neg else c
 

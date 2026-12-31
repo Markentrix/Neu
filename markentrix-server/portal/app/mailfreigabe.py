@@ -54,11 +54,16 @@ def abfangen(an, betreff, text, anhang=None, reply_to=None, von_name=None, kunde
             cur.execute("SELECT 1 FROM mail_ausgang WHERE status='wartet' AND lower(an)=lower(%s) AND betreff=%s", (an, betreff))
             if cur.fetchone():
                 return True                                   # genau diese Mail wartet schon
+            import base64
             import json
-            cur.execute("""INSERT INTO mail_ausgang (an, betreff, text, anhang_name, anhang_typ, anhang, html, logo, vorlage, reply_to, von_name, art, quelle, kunden_id, lead_id)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s)""",
-                        (an, betreff, text, anhang[0] if anhang else None, anhang[2] if anhang else None, anhang[1] if anhang else None,
-                         html[0] if html else None, html[1] if html else None, json.dumps(vorlage) if vorlage else None, reply_to, von_name, art, quelle, kunden_id, lead_id))
+            from .mailer import anhaenge
+            liste = anhaenge(anhang)   # ein Tupel oder eine Liste von Tupeln (Rechnung mit PDF + AGB)
+            erster = liste[0] if liste else None
+            weitere = json.dumps([{"name": a[0], "typ": a[2], "daten": base64.b64encode(bytes(a[1])).decode()} for a in liste[1:]]) if len(liste) > 1 else None
+            cur.execute("""INSERT INTO mail_ausgang (an, betreff, text, anhang_name, anhang_typ, anhang, html, logo, vorlage, reply_to, von_name, art, quelle, kunden_id, lead_id, weitere_anhaenge)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s::jsonb)""",
+                        (an, betreff, text, erster[0] if erster else None, erster[2] if erster else None, erster[1] if erster else None,
+                         html[0] if html else None, html[1] if html else None, json.dumps(vorlage) if vorlage else None, reply_to, von_name, art, quelle, kunden_id, lead_id, weitere))
             cur.execute("SELECT count(*) AS n FROM mail_ausgang WHERE status='wartet'")
             n = cur.fetchone()["n"]
             ids = push.admins(cur)

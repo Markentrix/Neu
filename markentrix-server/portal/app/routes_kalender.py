@@ -35,7 +35,7 @@ def kalender(von: str, bis: str, user: dict = Depends(require_admin)):
     if b < v or (b - v).days > 70:
         raise HTTPException(400, "Zeitraum ungültig (höchstens 70 Tage).")
     a = datetime(v.year, v.month, v.day, tzinfo=TZ).astimezone(timezone.utc)
-    e = datetime(b.year, b.month, b.day, tzinfo=TZ).astimezone(timezone.utc) + timedelta(days=1)
+    e = _tag_ende(b)
     with tx("admin") as cur:
         cur.execute("""SELECT g.id, g.start, g.ende, g.name, g.email, g.telefon, g.nachricht, g.lead_id, g.kunden_id, g.video_link, coalesce(l.firma, k.firma) AS firma
                        FROM gespraechstermine g LEFT JOIN leads l ON l.id=g.lead_id LEFT JOIN kunden k ON k.id=g.kunden_id
@@ -60,12 +60,18 @@ class EintragIn(BaseModel):
     notiz: str | None = Field(default=None, max_length=1000)
 
 
+def _tag_ende(d) -> datetime:
+    """Ende des lokalen Kalendertags = Berliner Mitternacht des Folgetags (an Zeitumstellungstagen 23 oder 25 Stunden, nicht fest 24)."""
+    n = datetime(d.year, d.month, d.day) + timedelta(days=1)
+    return datetime(n.year, n.month, n.day, tzinfo=TZ).astimezone(timezone.utc)
+
+
 def _eintrag_werte(d: EintragIn):
     s, e = _zeit(d.start), _zeit(d.ende)
     if d.ganztag:   # ganze Tage: von 0 Uhr des ersten bis 24 Uhr des letzten Tages (Berliner Zeit)
         sl, el = s.astimezone(TZ), e.astimezone(TZ)
         s = datetime(sl.year, sl.month, sl.day, tzinfo=TZ).astimezone(timezone.utc)
-        e = datetime(el.year, el.month, el.day, tzinfo=TZ).astimezone(timezone.utc) + timedelta(days=1)
+        e = _tag_ende(el)
     if e <= s:
         raise HTTPException(400, "Das Ende muss nach dem Beginn liegen.")
     if (e - s).days > 120:
@@ -143,7 +149,7 @@ def verschieben(gid: str, d: VerschiebenIn, bg: BackgroundTasks, user: dict = De
         if cur.fetchone():
             raise HTTPException(409, "Zu dieser Zeit ist schon ein anderes Gespräch.")
         alt = g["start"]
-        cur.execute("UPDATE gespraechstermine SET start=%s, ende=%s, erinnert_24=false, erinnert_2=false WHERE id=%s RETURNING id, start, ende, name, email, token", (neu, ende, gid))
+        cur.execute("UPDATE gespraechstermine SET start=%s, ende=%s, erinnert_24=false, erinnert_2=false, erinnert_10=false WHERE id=%s RETURNING id, start, ende, name, email, token", (neu, ende, gid))
         g2 = cur.fetchone()
         if g["lead_id"]:
             cur.execute("UPDATE leads SET wiedervorlage_am=%s WHERE id=%s AND kunden_id IS NULL", (neu.astimezone(TZ).date(), g["lead_id"]))

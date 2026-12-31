@@ -63,8 +63,8 @@ def liste(art: str = "", status: str = "", user: dict = Depends(require_admin)):
                        FROM belege b LEFT JOIN kunden k ON k.id=b.kunden_id LEFT JOIN leads l ON l.id=b.lead_id
                        WHERE (%s='' OR b.art=%s) AND (%s='' OR b.status=%s) ORDER BY b.erstellt_am DESC LIMIT 300""", (art, art, status, status))
         zeilen = cur.fetchall()
-        cur.execute(f"""SELECT coalesce(sum(brutto_cent) FILTER (WHERE art='rechnung' AND status IN ('gestellt','versendet')),0) AS offen,
-                               coalesce(sum(brutto_cent) FILTER (WHERE {UEBERFAELLIG}),0) AS ueberfaellig,
+        cur.execute(f"""SELECT coalesce(sum(brutto_cent - coalesce(bezahlt_cent,0)) FILTER (WHERE art='rechnung' AND status IN ('gestellt','versendet')),0) AS offen,
+                               coalesce(sum(brutto_cent - coalesce(bezahlt_cent,0)) FILTER (WHERE {UEBERFAELLIG}),0) AS ueberfaellig,
                                count(*) FILTER (WHERE {UEBERFAELLIG}) AS ueberfaellig_n,
                                coalesce(sum(brutto_cent) FILTER (WHERE art='rechnung' AND status='bezahlt' AND date_trunc('month', bezahlt_am) = date_trunc('month', current_date)),0) AS bezahlt_monat
                         FROM belege""")

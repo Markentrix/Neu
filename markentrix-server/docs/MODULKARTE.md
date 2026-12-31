@@ -28,7 +28,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 13 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closerablauf` und 49 weitere |
-| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 157 weitere |
+| `security` | 1 | 282 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 158 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
@@ -217,7 +217,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_postfach` | 3 | 177 | `jobs`, `main` |
 | `routes_provision` | 3 | 248 | `main` |
 | `routes_signatur` | 3 | 375 | `jobs`, `main` |
-| `routes_suche` | 3 | 57 | `main` |
+| `routes_suche` | 3 | 63 | `main`, `t290.py` |
 | `routes_teilrechnung` | 3 | 123 | `main` |
 | `routes_terminvorschlag` | 3 | 238 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
@@ -276,7 +276,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `wartung` | 2 | 72 | `main` |
 | `routes_ablaeufe` | 3 | 111 | `jobs`, `main` |
 | `routes_abnahme` | 3 | 221 | `main` |
-| `routes_aufgaben` | 3 | 262 | `main`, `routes_admin` |
+| `routes_aufgaben` | 3 | 270 | `main`, `routes_admin` |
 | `routes_briefing` | 3 | 181 | `main` |
 | `routes_datenpanne` | 3 | 159 | `main` |
 | `routes_diagramme` | 3 | 131 | `main` |

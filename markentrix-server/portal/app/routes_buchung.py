@@ -26,8 +26,8 @@ class BuchungEinst(BaseModel):
     aktiv: bool = False
     dauer: int = Field(default=30, ge=15, le=120)
     tage: int = Field(default=14, ge=1, le=60)
-    von: str = Field(default="09:00", pattern=r"^\d{2}:\d{2}$")
-    bis: str = Field(default="17:00", pattern=r"^\d{2}:\d{2}$")
+    von: str = Field(default="09:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    bis: str = Field(default="17:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     wochentage: list[int] = Field(default=[1, 2, 3, 4, 5], max_length=7)
     vorlauf_std: int = Field(default=12, ge=0, le=240)
     ort: str = Field(default=STANDARD["ort"], max_length=300)
@@ -89,8 +89,17 @@ def gespraeche(user: dict = Depends(require_admin)):
 def _slots(cur, c: dict) -> list[datetime]:
     jetzt = datetime.now(timezone.utc)
     frueh = jetzt + timedelta(hours=c["vorlauf_std"])
-    h1, m1 = map(int, c["von"].split(":"))
-    h2, m2 = map(int, c["bis"].split(":"))
+    def _zeit(w: str, standard: str) -> tuple[int, int]:
+        """Altwerte wie 99:99 dürfen die öffentliche Terminanzeige nicht beschädigen: dann gilt der Standard."""
+        try:
+            h, m = map(int, str(w).split(":"))
+            if 0 <= h <= 23 and 0 <= m <= 59:
+                return h, m
+        except ValueError:
+            pass
+        return tuple(map(int, standard.split(":")))  # type: ignore[return-value]
+    h1, m1 = _zeit(c["von"], STANDARD["von"])
+    h2, m2 = _zeit(c["bis"], STANDARD["bis"])
     ende_ges = jetzt + timedelta(days=c["tage"] + 1)
     cur.execute("""SELECT start, ende FROM gespraechstermine WHERE status='gebucht' AND ende > %s AND start < %s
                    UNION ALL SELECT start, ende FROM kalender_eintraege WHERE ende > %s AND start < %s""", (jetzt, ende_ges, jetzt, ende_ges))

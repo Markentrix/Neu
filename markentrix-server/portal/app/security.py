@@ -124,11 +124,17 @@ _BEREICH = {"kundenstimmen": "kunden", "braucht-mich": "leads", "bewerbungen": "
             "freigaben-kunden": "kunden", "unterlagen": "kunden", "buchungen": "kunden", "paket-buchungen": "kunden", "fruehwarnung": "kunden", "vorlagen": "kunden", "buchungsvorlagen": "kunden", "kunden-ampel": "kunden", "kunden-gesundheit": "kunden", "angebote-erinnerung": "leads", "angebote-grund": "leads", "preisanfragen": "leads", "hilfe-rueckmeldungen": "nachrichten", "cockpit": "finanzen", "lastschrift": "finanzen", "mahnvorschlaege": "finanzen", "mahnungen": "finanzen", "angebotsanfragen": "leads", "pipeline": "leads"}
 
 
+# Unterpfade /api/admin/kunden/{id}/<x>, die einem anderen Fachbereich gehören als die Kundenstammdaten
+_KUNDEN_UNTERPFAD = {"belege": "finanzen", "zahlungen": "finanzen", "rechnungen": "finanzen", "angebote": "finanzen", "mahnungen": "finanzen", "lastschrift": "finanzen", "preise": "finanzen", "konditionen": "finanzen", "abrechnung": "finanzen", "belege-vorlage": "finanzen", "abrechnungsplaene": "finanzen", "auszug": "finanzen", "kosten": "finanzen", "rentabilitaet": "finanzen"}
+
+
 def recht_fuer_pfad(pfad: str) -> str:
     teile = pfad.split("/")
     erst = teile[3] if len(teile) > 3 else ""
     if erst in _IMMER:
         return ""
+    if erst == "kunden" and len(teile) > 5 and teile[5] in _KUNDEN_UNTERPFAD:
+        return _KUNDEN_UNTERPFAD[teile[5]]
     return _BEREICH.get(erst, "einstellungen")
 
 
@@ -178,6 +184,12 @@ def _zwei_faktor_fehlt(user: dict) -> bool:
 
 
 ZWEI_FAKTOR_PFLICHT = "Für Administratoren ist die Zwei-Faktor-Anmeldung Pflicht. Bitte zuerst einrichten."
+
+
+def darf_bereich(user: dict, bereich: str) -> bool:
+    """Hat dieser Admin Zugriff auf den Fachbereich? (admin_rechte NULL = alles)"""
+    r = user.get("admin_rechte")
+    return r is None or bereich in r
 
 
 def require_admin(request: Request, user: dict = Depends(current_user)) -> dict:

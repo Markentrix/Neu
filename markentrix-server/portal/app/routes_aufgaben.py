@@ -257,6 +257,14 @@ def heute(user: dict = Depends(require_admin)):
                          AND (b.status IN ('gestellt','versendet') OR (b.status IN ('angenommen','abgelehnt') AND coalesce(b.angenommen_am, b.abgelehnt_am, b.geaendert_am) > now() - interval '30 days'))
                        ORDER BY coalesce(b.angesehen_am, b.versendet_am, b.erstellt_am) DESC LIMIT 30""")
         angebote = cur.fetchall()
+    # Eingeschränkte Admins sehen nur ihre Fachbereiche
+    from .security import darf_bereich as _ok
+    if not _ok(user, "nachrichten"): nachrichten = []
+    if not _ok(user, "kunden"):
+        aufgaben = [x for x in aufgaben if not x.get("kunden_id")]
+        freigaben, freigaben_termin, onboarding, avv_fehlt, avv_veraltet, vorschlaege = [], [], [], [], [], []
+    if not _ok(user, "leads"): leads, wiedervorlagen, leads_n, gespraeche, angebote = [], [], 0, [], []
+    if not _ok(user, "finanzen"): rechnungen = []
     gesamt = len(nachrichten) + len(aufgaben) + len(wiedervorlagen) + leads_n + len(freigaben) + len(onboarding) + len(rechnungen) + len(avv_fehlt)
     return {"nachrichten": nachrichten, "aufgaben": aufgaben, "leads": leads, "wiedervorlagen": wiedervorlagen, "leads_gesamt": leads_n, "freigaben": freigaben, "freigaben_termin": freigaben_termin,
             "onboarding": onboarding, "rechnungen": rechnungen, "avv_fehlt": avv_fehlt, "avv_veraltet": avv_veraltet, "angebote": angebote, "gespraeche": gespraeche, "vorschlaege": vorschlaege, "gesamt": gesamt}

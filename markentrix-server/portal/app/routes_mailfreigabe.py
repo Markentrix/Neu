@@ -107,7 +107,10 @@ def senden(mid: int, user: dict = Depends(require_admin)):
         m = cur.fetchone()
         if not m:
             raise HTTPException(409, "Diese Mail ist schon entschieden.")
-    anh = (m["anhang_name"], bytes(m["anhang"]), m["anhang_typ"] or "application/octet-stream") if m["anhang"] else None
+    anh = [(m["anhang_name"], bytes(m["anhang"]), m["anhang_typ"] or "application/octet-stream")] if m["anhang"] else []
+    import base64
+    anh += [(w["name"], base64.b64decode(w["daten"]), w["typ"] or "application/octet-stream") for w in (m.get("weitere_anhaenge") or [])]
+    anh = anh or None
     html = (m["html"], bytes(m["logo"]) if m["logo"] else None) if m["html"] else None
     mailer.ADMIN_AKTION.set(False)   # freigegebene Job-Mails behalten ihren üblichen Absender
     ok, grund = mailer.senden(m["an"], m["betreff"], m["text"], anh, m["reply_to"], m["von_name"], m["kunden_id"], m["art"], m["vorlage"], html, m["lead_id"])
