@@ -299,9 +299,9 @@ export function leerZustand(text, aktion) {
 
 /** Knopf für das Erscheinungsbild: automatisch → hell → dunkel. */
 export function themeKnopf() {
-  const T = /** @type {any} */ (window).mkTheme, namen = { auto: 'automatisch', hell: 'hell', dunkel: 'dunkel' }, icon = { auto: '◐', hell: '☀', dunkel: '☾' };
+  const T = /** @type {any} */ (window).mkTheme, namen = { auto: 'automatisch', hell: 'hell', dunkel: 'dunkel' }, icon = { auto: 'halb', hell: 'sonne', dunkel: 'mond' };
   const k = h('button', { type: 'button', class: 'themeknopf' });
-  const zeigen = () => { const w = T ? T.get() : 'auto'; k.textContent = icon[w] || '◐'; k.title = 'Darstellung: ' + namen[w] + ' (klicken zum Wechseln)'; k.setAttribute('aria-label', 'Darstellung wechseln, aktuell ' + namen[w]); };
+  const zeigen = () => { const w = T ? T.get() : 'auto'; k.replaceChildren(symbol(icon[w] || 'halb', 20)); k.title = 'Darstellung: ' + namen[w] + ' (klicken zum Wechseln)'; k.setAttribute('aria-label', 'Darstellung wechseln, aktuell ' + namen[w]); };
   k.addEventListener('click', () => { if (!T) return; T.set({ auto: 'hell', hell: 'dunkel', dunkel: 'auto' }[T.get()] || 'auto'); zeigen(); });
   zeigen();
   return k;
@@ -367,7 +367,7 @@ export function navGruppen(gruppen, aktiv, schluessel, stern) {
     let offen = enthaelt || (gemerkt === null ? standard !== false : gemerkt === '1');
     const summe = punkte.reduce((n, p) => n + (p[2] || 0), 0);
     const eintrag = (p) => {
-      const a = h('a', { class: 'nav' + (p[0] === aktiv ? ' on' : ''), href: '#' + p[0] }, kachelSymbole ? symbol(MENUE_SYMBOL[p[0]] || 'punkt', 26) : navSymbol(p[0]), p[1], p[2] ? h('span', { class: 'badge' }, p[2]) : '');
+      const a = h('a', { class: 'nav' + (p[0] === aktiv ? ' on' : ''), href: '#' + p[0], 'aria-current': p[0] === aktiv ? 'page' : null }, kachelSymbole ? symbol(MENUE_SYMBOL[p[0]] || 'punkt', 26) : navSymbol(p[0]), p[1], p[2] ? h('span', { class: 'badge' }, p[2]) : '');
       if (!stern) return a;
       const an = stern.ist(p[0]);
       return h('div', { class: 'navzeile' }, a, h('button', { type: 'button', class: 'sternknopf' + (an ? ' an' : ''), 'aria-pressed': String(an), 'aria-label': p[1] + (an ? ' aus den Favoriten entfernen' : ' zu den Favoriten'), title: an ? 'Aus Favoriten entfernen' : 'Zu Favoriten', onclick: () => stern.umschalten(p[0]) }, an ? '★' : '☆'));
@@ -439,7 +439,7 @@ export function glocke() {
 export function sucheKnopf(befehle = []) {
   let overlay = null;
   const oeffnen = (nurNeu = false) => {
-    if (overlay || document.querySelector('.suchoverlay')) return;
+    if (overlay || document.querySelector('.suchoverlay') || document.querySelector('.dlgoverlay')) return;
     const eingabe = h('input', { placeholder: nurNeu ? 'Was möchten Sie anlegen?' : 'Suchen oder Aktion eingeben …', autofocus: true, 'aria-label': 'Suche und Aktionen' }), ergebnis = h('div', { class: 'suchtreffer' });
     let timer = null, treffer = [], pos = -1;
     const schliessen = () => { overlay.remove(); overlay = null; };
@@ -514,8 +514,19 @@ export function delta(jetzt, vorher, gut = true, format = (x) => String(x), zeit
 }
 
 
-/** Dialogfenster (Esc oder Klick daneben schließt). Gibt { zu } zurück. */
+/** Dialogfenster. Gibt { zu } zurück.
+ *  - Fokus: beim Öffnen in das Fenster, Tab und Shift+Tab bleiben im obersten Fenster, beim Schließen zurück an die auslösende Stelle.
+ *  - Hintergrund ist während der Anzeige nicht bedienbar (inert), verschachtelte Fenster werden gestapelt.
+ *  - Esc, ✕, Klick daneben und die Zurück-Taste schließen das oberste Fenster; war darin etwas eingetippt, fragt es vorher nach.
+ *  - zu() schließt ohne Rückfrage (für Speichern und eigene Abbrechen-Knöpfe). */
 const offeneDialoge = new Set();
+const dialogStapel = [];   // Reihenfolge der offenen Fenster, das oberste zuletzt
+const inertZaehler = new Map();   // Element -> Anzahl Fenster, die es gerade sperren
+const FOKUSZIEL = 'a[href],button,input,select,textarea,summary,[tabindex]';
+/** @param {Element} wurzel */
+function fokussierbar(wurzel) {
+  return /** @type {HTMLElement[]} */ ([...wurzel.querySelectorAll(FOKUSZIEL)]).filter(e => !e.hasAttribute('disabled') && e.getAttribute('tabindex') !== '-1' && !(e instanceof HTMLInputElement && e.type === 'hidden') && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
+}
 if (typeof window !== 'undefined') {
   // Seite neu geladen oder Verlauf übrig geblieben: ein Eintrag eines längst geschlossenen Fensters wird übersprungen
   if (history.state && history.state.mkDlg) history.replaceState(null, '');
@@ -523,23 +534,67 @@ if (typeof window !== 'undefined') {
 }
 export function dialog(titel, inhalt, breit = false, beiZu = null) {
   // Ein Verlaufseintrag je Fenster: Die Zurück-Taste (oder der Zurück-Wisch am Handy) schließt dann das Fenster statt die Seite zu verlassen
-  const id = Math.random().toString(36).slice(2); let offen = true;
-  const aufraeumen = () => { if (!offen) return; offen = false; offeneDialoge.delete(id); ov.remove(); if (beiZu) beiZu(); document.removeEventListener('keydown', esc); window.removeEventListener('hashchange', aufraeumen); window.removeEventListener('popstate', pop); };
-  const pop = () => { if (!history.state || history.state.mkDlg !== id) aufraeumen(); };
+  const id = Math.random().toString(36).slice(2); let offen = true, veraendert = false, fragt = false;
+  const ausloeser = /** @type {HTMLElement | null} */ (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+  const gesperrt = /** @type {Element[]} */ ([]);
+  const obersterId = () => dialogStapel[dialogStapel.length - 1];
+  const entsperren = () => { for (const el of gesperrt) { const n = (inertZaehler.get(el) || 1) - 1; if (n <= 0) { inertZaehler.delete(el); /** @type {any} */ (el).inert = false; } else inertZaehler.set(el, n); } gesperrt.length = 0; };
+  const aufraeumen = () => {
+    if (!offen) return; offen = false; offeneDialoge.delete(id); const stelle = dialogStapel.indexOf(id); if (stelle >= 0) dialogStapel.splice(stelle, 1);
+    entsperren(); ov.remove(); document.removeEventListener('keydown', taste); window.removeEventListener('hashchange', aufraeumen); window.removeEventListener('popstate', pop);
+    if (beiZu) beiZu();
+    // Fokus zurück an die Stelle, die das Fenster geöffnet hat (sofern es sie noch gibt und kein anderes Fenster darüber liegt)
+    if (ausloeser && ausloeser.isConnected && !dialogStapel.length) { try { ausloeser.focus({ preventScroll: true }); } catch { /* Element nicht mehr fokussierbar */ } }
+  };
   const zu = () => { if (!offen) return; const unser = history.state && history.state.mkDlg === id; aufraeumen(); if (unser) history.back(); };
-  const esc = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') zu(); };
-  const ov = h('div', { class: 'dlgoverlay', onclick: (e) => { if (e.target === ov) zu(); } },
-    h('div', { class: 'dlg' + (breit ? ' breit' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': titel },
-      h('div', { class: 'dlgkopf' }, h('h2', {}, titel), h('button', { class: 'btn sec small', 'aria-label': 'Schließen', onclick: zu }, '✕')), inhalt));
-  document.addEventListener('keydown', esc); window.addEventListener('hashchange', aufraeumen); window.addEventListener('popstate', pop); document.body.append(ov);
+  /** Schließen durch den Menschen (Esc, ✕, Klick daneben, Zurück): bei ungespeicherten Eingaben erst nachfragen */
+  const abbruch = () => {
+    if (!offen || obersterId() !== id) return;
+    if (!veraendert) { zu(); return; }
+    if (fragt) return; fragt = true;
+    bestaetige('Ihre Eingaben in diesem Fenster sind noch nicht gespeichert. Wirklich schließen?', 'Verwerfen und schließen', 'Eingaben verwerfen?').then(ja => { fragt = false; if (ja) zu(); else if (offen) { const ziel = fokussierbar(blatt)[0]; if (ziel) ziel.focus(); } });
+  };
+  const pop = () => {
+    if (history.state && history.state.mkDlg === id) return;
+    if (offen && veraendert && obersterId() === id) { try { history.pushState({ mkDlg: id }, ''); } catch { /* ohne Verlauf kein Schutz */ } abbruch(); return; }
+    aufraeumen();
+  };
+  const taste = (/** @type {KeyboardEvent} */ e) => {
+    if (obersterId() !== id) return;
+    if (e.key === 'Escape') { e.preventDefault(); abbruch(); return; }
+    if (e.key !== 'Tab') return;
+    const ziele = fokussierbar(blatt);
+    if (!ziele.length) { e.preventDefault(); blatt.focus(); return; }
+    const erstes = ziele[0], letztes = ziele[ziele.length - 1], jetzt = document.activeElement;
+    if (e.shiftKey && (jetzt === erstes || jetzt === blatt || !blatt.contains(jetzt))) { e.preventDefault(); letztes.focus(); }
+    else if (!e.shiftKey && (jetzt === letztes || !blatt.contains(jetzt))) { e.preventDefault(); erstes.focus(); }
+  };
+  const ov = h('div', { class: 'dlgoverlay', onclick: (e) => { if (e.target === ov) abbruch(); } },
+    h('div', { class: 'dlg' + (breit ? ' breit' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': titel, tabindex: '-1' },
+      h('div', { class: 'dlgkopf' }, h('h2', {}, titel), h('button', { type: 'button', class: 'btn sec small', 'aria-label': 'Schließen', onclick: abbruch }, '✕')), inhalt));
+  const blatt = /** @type {HTMLElement} */ (ov.querySelector('.dlg'));
+  ov.addEventListener('input', (e) => { const t = /** @type {HTMLInputElement} */ (e.target); if (t && t.matches && t.matches('input,textarea,select') && t.type !== 'search' && !t.closest('[data-ohne-schutz]')) veraendert = true; });
+  document.addEventListener('keydown', taste); window.addEventListener('hashchange', aufraeumen); window.addEventListener('popstate', pop);
+  // Offene Benachrichtigungen schließen, damit sie nicht über dem Fenster stehen bleiben
+  document.querySelectorAll('.glockepanel').forEach(pn => { /** @type {HTMLElement} */ (pn).style.display = 'none'; });
+  // Hintergrund sperren: alles, was direkt im Body liegt (auch darunterliegende Fenster), bis dieses Fenster zu ist
+  for (const el of [...document.body.children]) { if (el === ov || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') continue; const n = inertZaehler.get(el) || 0; inertZaehler.set(el, n + 1); /** @type {any} */ (el).inert = true; gesperrt.push(el); }
+  document.body.append(ov); dialogStapel.push(id);
   try { history.pushState({ mkDlg: id }, ''); offeneDialoge.add(id); } catch { /* ohne Verlauf bleibt es ein normales Fenster */ }
+  // Fokus ins Fenster (Eigenfokus der Aufrufer hat Vorrang). Am Handy auf das Fenster selbst, damit nicht ungefragt die Tastatur aufgeht.
+  setTimeout(() => {
+    if (!offen || (blatt.contains(document.activeElement) && document.activeElement !== blatt)) return;
+    const grob = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
+    const erstes = fokussierbar(inhalt instanceof Element ? inhalt : blatt)[0];
+    (grob || !erstes ? (fokussierbar(blatt).length && !grob ? fokussierbar(blatt)[0] : blatt) : erstes).focus({ preventScroll: true });
+  }, 20);
   // Am Handy: Dialog als Blatt von unten, am Kopf nach unten wischen schließt ihn
-  const kopf = ov.querySelector('.dlgkopf'), blatt = /** @type {HTMLElement} */ (ov.querySelector('.dlg'));
+  const kopf = ov.querySelector('.dlgkopf');
   let y0 = null;
   if (kopf) {
     kopf.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
     kopf.addEventListener('touchmove', (e) => { if (y0 === null) return; const d = e.touches[0].clientY - y0; if (d > 0) blatt.style.transform = 'translateY(' + d + 'px)'; }, { passive: true });
-    kopf.addEventListener('touchend', (e) => { if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; if (d > 90) zu(); else blatt.style.transform = ''; });
+    kopf.addEventListener('touchend', (e) => { if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; if (d > 90) abbruch(); else blatt.style.transform = ''; });
   }
   return { zu };
 }

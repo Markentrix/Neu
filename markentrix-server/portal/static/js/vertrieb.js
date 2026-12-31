@@ -1,3 +1,4 @@
+import { appKopf, appInhalt } from './app-shell.js';
 import { schrittKarte } from './leadschritt.js';
 import { ablauf, schrittNachAnruf, spaeter } from './leadablauf.js';
 import { rechnungenSeite } from './rechnungen.js';
@@ -35,13 +36,12 @@ const gruppenFuer = (rolle) => rolle === 'closer'
 function gerüst(aktiv, inhalt) {
   const gruppen = gruppenFuer(start.partner.unterrolle).map(([titel, ids]) => [titel, NAV.filter(n => ids.includes(n[0])), true]);
   const einfach = einsteiger ? [['Los geht’s', ['heute', 'leads', 'pipeline', start.partner.unterrolle === 'closer' ? 'angebote' : 'uebersicht', 'willkommen'].map(i => NAV.find(n => n[0] === i)).filter(Boolean), true], ['Mehr', NAV.filter(n => !['heute', 'leads', 'pipeline', start.partner.unterrolle === 'closer' ? 'angebote' : 'uebersicht', 'willkommen'].includes(n[0])), false]] : null;
-  return h('div', { class: 'shell mobilleiste kompakt' },
+  return h('div', { class: 'shell mobilleiste kompakt vertriebapp app-shell' },
     h('aside', { class: 'side' }, h('div', { class: 'brand' }, h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), 'Partnerportal'),
-      h('div', { class: 'brandzeile' }, glocke(), themeKnopf()),
       navGruppen(einfach || gruppen, aktiv, 'vertrieb'),
       h('div', { class: 'grow' }), h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
-    h('main', { class: 'main' }, h('div', { class: 'top gerueststop' }, h('h1', {}, start.partner.name), h('span', { class: 'pill ' + (start.partner.status === 'aktiv' ? 'ok' : 'warn') }, start.partner.status)), hilfeSuche('vertrieb'), naechsterSchritt(), installBanner(), inhalt, rechtFuss()),
-    mobilLeiste({ aktiv, gruppen: einfach || gruppen, feste: einsteiger && start.partner.unterrolle === 'closer' ? ['heute', 'leads', 'pipeline', 'angebote'] : ['heute', 'leads', 'pipeline', 'uebersicht'], icons: { heute: symbol('anrufe'), leads: symbol('leads'), pipeline: symbol('pipeline'), uebersicht: symbol('zahlen'), angebote: symbol('dokument') }, kurz: { heute: 'Anrufe', leads: 'Leads', uebersicht: 'Zahlen' }, schluessel: 'vertrieb' }));
+    h('main', { class: 'main' }, appKopf({ rolle: start.partner.unterrolle === 'closer' ? 'Vertrieb · Closer' : 'Vertrieb · Setter', konto: start.partner.name, titel: aktiv === 'heute' ? 'Mein Tag' : (NAV.find(n => n[0] === aktiv) || ['', 'Mein Tag'])[1], aktiv, gruppen, aktionen: [glocke(), themeKnopf()], start: 'heute' }), hilfeSuche('vertrieb'), naechsterSchritt(), installBanner(), appInhalt(inhalt, aktiv), rechtFuss()),
+    mobilLeiste({ aktiv, gruppen, feste: start.partner.unterrolle === 'closer' ? ['heute', 'angebote', 'leads', 'provisionen'] : ['heute', 'leads', 'angebote', 'provisionen'], icons: { heute: symbol('anrufe'), leads: symbol('leads'), pipeline: symbol('pipeline'), uebersicht: symbol('zahlen'), angebote: symbol('dokument'), provisionen: symbol('zahlen') }, kurz: { heute: 'Mein Tag', leads: 'Leads', angebote: 'Angebote', provisionen: 'Provision' }, schluessel: 'vertrieb' }));
 }
 function tabelle(spalten, zeilen, leer) {
   if (!zeilen.length) return leerZustand(leer);

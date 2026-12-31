@@ -1,3 +1,4 @@
+import { appKopf, appInhalt } from '../app-shell.js';
 import { einfachesMenue } from '../menue.js';
 import { symbol } from '../symbole.js';
 import { seitenWechsel, h, api, datum, toast, nutzung, leerZustand, themeKnopf, dichteKnopf, gestenKnopf, spracheKnopf, navGruppen, dialog, abmelden, sparkline, rechtFuss, glocke, abschnitte } from '../common.js';
@@ -104,8 +105,10 @@ const zaehler = (id) => (start.badges && (id === 'nachrichten' ? start.badges.na
 
 /** Feste Leiste unten am Handy: Heute, Anfragen, Termine, Nachrichten und „Mehr“ mit dem ganzen Menü (Freigaben stehen dort mit Zähler). */
 function tabbar(aktiv) {
-  const ids = sichtbar().map(x => x[0]), feste = [...new Set(['heute', ids.includes('anfragen') ? 'anfragen' : 'nachrichten', ids.includes('termine') ? 'termine' : 'uebersicht', 'nachrichten'])].filter(i => i === 'heute' || ids.includes(i)).slice(0, 4);
-  const ICON = { heute: symbol('heute'), anfragen: symbol('anfragen'), termine: symbol('termine'), nachrichten: symbol('nachrichten'), uebersicht: symbol('zahlen') };
+  const ids = sichtbar().map(x => x[0]);
+  const vorschlag = start.kunden_rolle === 'buero' ? ['belege', 'ablage', 'nachrichten', 'hilfe'] : ['heute', ids.includes('anfragen') ? 'anfragen' : 'nachrichten', ids.includes('termine') ? 'termine' : 'uebersicht', 'nachrichten'];
+  const feste = [...new Set(vorschlag)].filter(i => ids.includes(i)).slice(0, 4);
+  const ICON = { heute: symbol('heute'), anfragen: symbol('anfragen'), termine: symbol('termine'), nachrichten: symbol('nachrichten'), uebersicht: symbol('zahlen'), belege: symbol('euro'), ablage: symbol('archiv'), hilfe: symbol('hilfe') };
   const rest = ids.filter(i => !feste.includes(i)), mehrZahl = rest.reduce((n, i) => n + zaehler(i), 0);
   const mehr = () => dialog('Menü', h('div', { class: 'mehrblatt kachel' }, navGruppen(GRUPPEN.map(([titel, g]) => [titel, sichtbar().filter(x => g.includes(x[0])).map(x => [x[0], x[1], zaehler(x[0])]), true]), aktiv, 'kunde-mehr'),
     h('div', { class: 'brandzeile', style: 'margin-top:10px;flex-wrap:wrap;gap:8px' }, themeKnopf(), dichteKnopf(), gestenKnopf(), spracheKnopf()), h('button', { class: 'btn sec', style: 'width:100%;margin-top:10px', onclick: () => abmelden() }, 'Abmelden')));
@@ -116,21 +119,17 @@ function tabbar(aktiv) {
 
 export function gerüst(aktiv, inhalt) {
   const k = start.kunde;
-  const menue = einfachesMenue(GRUPPEN.map(([titel, ids, offen]) => [titel, sichtbar().filter(s => ids.includes(s[0])).map(s => [s[0], s[1], zaehler(s[0])]), offen]), aktiv, 'kunde', ['heute', 'anfragen', 'termine', 'nachrichten', 'freigaben', 'uebersicht', 'hilfe']);
-  return h('div', { class: 'shell mobilleiste kundeapp' },
+  const bereiche = GRUPPEN.map(([titel, ids, offen]) => [titel, sichtbar().filter(s => ids.includes(s[0])).map(s => [s[0], s[1], zaehler(s[0])]), offen]);
+  const menue = einfachesMenue(bereiche, aktiv, 'kunde', ['heute', 'anfragen', 'termine', 'nachrichten', 'freigaben', 'uebersicht', 'hilfe']);
+  return h('div', { class: 'shell mobilleiste kundeapp app-shell' },
     h('aside', { class: 'side' },
       h('div', { class: 'brand' }, k.logo_vorhanden ? h('img', { class: 'kundenlogo', src: '/api/kunde/logo', alt: '' }) : h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), k.logo_vorhanden ? k.firma : ''),
-      h('div', { class: 'brandzeile' }, glocke(), themeKnopf()),
       navGruppen(menue.gruppen, aktiv, 'kunde'), menue.umschalter,
       h('div', { class: 'grow' }),
       h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
     h('main', { class: 'main' },
-      h('div', { class: 'top gerueststop' },
-        aktiv === 'heute' ? '' : h('button', { type: 'button', class: 'zurueck', 'aria-label': 'Zurück', onclick: () => { if (history.length > 1) history.back(); else location.hash = '#heute'; } }, '‹'),
-        h('h1', {}, k.firma),
-        h('span', { class: 'pill' }, 'Kundennr. ' + k.kundennummer),
-        h('span', { class: 'pill ok' }, '● Online')),
-      hilfeSuche('kunde'), installBanner(), HINWEISE[aktiv] ? h('p', { class: 'seitenhinweis small muted' }, HINWEISE[aktiv]) : '', inhalt, rechtFuss()),
+      appKopf({ rolle: 'Kundenportal', konto: k.firma, titel: (SEITEN.find(s => s[0] === aktiv) || ['', 'Start'])[1], aktiv, gruppen: bereiche, aktionen: [glocke(), themeKnopf()], start: sichtbar().some(s => s[0] === 'heute') ? 'heute' : 'belege' }),
+      hilfeSuche('kunde'), installBanner(), HINWEISE[aktiv] ? h('p', { class: 'seitenhinweis small muted' }, HINWEISE[aktiv]) : '', appInhalt(inhalt, aktiv), rechtFuss()),
     tabbar(aktiv));
 }
 
@@ -188,5 +187,3 @@ export async function zeige() {
   if (dieser !== aufruf) return;   // inzwischen wurde eine andere Seite geöffnet
   seitenWechsel(root, gerüst(seite, inhalt));
 }
-
-

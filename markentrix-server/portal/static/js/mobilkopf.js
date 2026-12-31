@@ -35,6 +35,8 @@ export function mobilKopf() {
   };
   const lauf = () => {
     const side = document.querySelector('.shell.mobilleiste > .side');
+    // The shared application header already handles all viewport sizes.
+    if (side && side.closest('.app-shell')) return;
     doppelt();
     if (!side || !mq.matches || side.querySelector('.kopftitel')) return;
     const z = zurueckZiel(), marke = side.querySelector('.brand');

@@ -1,3 +1,4 @@
+import { appKopf, appInhalt } from '../app-shell.js';
 import { symbol } from '../symbole.js';
 import { einfachesMenue } from '../menue.js';
 import { h, leerZustand, themeKnopf, navGruppen, api, euro, melde, abmelden, rechtFuss, glocke, sucheKnopf, neuKnopf, mobilLeiste, abschnitte } from '../common.js';
@@ -40,28 +41,22 @@ function befehle() {
   return [...ziele.filter(([, s]) => erlaubt(String(s).split('?')[0])).map(([titel, s, neu]) => ({ titel: String(titel), text: neu ? 'Anlegen' : 'Öffnen', link: '#' + s, neu: !!neu })), { titel: 'Abmelden', text: 'Sitzung beenden', aktion: () => abmelden() }];
 }
 
-/** Feste Kopfzeile am Handy: Zurück-Pfeil (außer auf den vier Hauptseiten) und Name des Bereichs. */
-function appleiste(aktiv) {
-  const hauptseiten = ['meintag', 'postfach', 'kunden', 'leads', 'uebersicht'], n = NAV.find(x => x[0] === aktiv);
-  return h('div', { class: 'appleiste' }, hauptseiten.includes(aktiv) && !location.hash.includes('/') ? '' : h('button', { type: 'button', class: 'zurueck', 'aria-label': 'Zurück', onclick: () => { if (history.length > 1) history.back(); else location.hash = '#meintag'; } }, '‹'), h('b', {}, n ? n[1] : 'Admin'));
-}
-
 export function gerüst(aktiv, inhalt) {
   const gruppen0 = NAV_GRUPPEN.map(([titel, ids, offen]) => [titel, NAV.filter(n => ids.includes(n[0]) && erlaubt(n[0])).map(n => [n[0], n[1], zaehlerAdmin[n[0]] || 0]), offen]);
   const fav = favoriten().filter(id => NAV.some(n => n[0] === id) && erlaubt(id));
   const gruppen = fav.length ? [['Favoriten', fav.map(id => [id, NAV.find(n => n[0] === id)[1], zaehlerAdmin[id] || 0]), true], ...gruppen0] : gruppen0;
   const stern = { ist: (id) => favoriten().includes(id), umschalten: (id) => { const l = favoriten(); favSetzen(l.includes(id) ? l.filter(x => x !== id) : [...l, id]); zeige(); } };
   const menue = einfachesMenue(gruppen, aktiv, 'admin', ['uebersicht', 'meintag', 'postfach', 'freigaben', 'kunden', 'leads', 'belege', 'einstellungen']);
-  return h('div', { class: 'shell mobilleiste kompakt kundeapp adminapp' },
+  return h('div', { class: 'shell mobilleiste kompakt kundeapp adminapp app-shell' },
     h('aside', { class: 'side' },
       h('div', { class: 'brand' }, h('div', { class: 'logo' }, h('img', { class: 'markelogo', src: '/static/brand/markentrix-logo-farbe-dunkel.svg', alt: 'Markentrix', width: 160, height: 26 })), 'Admin'),
-      h('div', { class: 'brandzeile' }, sucheKnopf(befehle()), glocke(), ampelPunkt(), themeKnopf()),
+      h('div', { class: 'brandzeile' }, sucheKnopf(befehle()), ampelPunkt()),
       h('div', { class: 'neuzeile' }, neuKnopf()),
       navGruppen(menue.gruppen, aktiv, 'admin', stern), menue.umschalter,
       h('a', { class: 'nav', href: location.origin.replace('//portal.', '//panel.'), target: '_blank', rel: 'noopener' }, 'Server-Dashboard ↗'),
       h('div', { class: 'grow' }),
       h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); abmelden(); } }, 'Abmelden')),
-    h('main', { class: 'main' }, appleiste(aktiv), hilfeSuche('admin'), ich && !ich.zwei_faktor && !zweiFaktorWeg() ? h('div', { class: 'msg info row small zfhinweis' + (aktiv === 'meintag' ? ' heute' : ''), style: 'align-items:center;gap:8px;padding:6px 10px' }, h('span', { class: 'grow' }, 'Noch keine Zwei-Faktor-Anmeldung. ', h('a', { href: '#einstellungen' }, 'Jetzt einrichten')), h('button', { class: 'btn sec small', 'aria-label': 'Hinweis ausblenden', onclick: (e) => { try { sessionStorage.setItem('mk-2fa-weg', '1'); } catch { /* egal */ } e.target.closest('.msg').remove(); } }, '×')) : '', inhalt, rechtFuss()),
+    h('main', { class: 'main' }, appKopf({ rolle: 'Administration', konto: ich && (ich.name || ich.email) || 'Markentrix', titel: (NAV.find(n => n[0] === aktiv) || ['', 'Administration'])[1], aktiv, gruppen: gruppen0, aktionen: [glocke(), themeKnopf()], start: 'meintag' }), hilfeSuche('admin'), ich && !ich.zwei_faktor && !zweiFaktorWeg() ? h('div', { class: 'msg info row small zfhinweis' + (aktiv === 'meintag' ? ' heute' : ''), style: 'align-items:center;gap:8px;padding:6px 10px' }, h('span', { class: 'grow' }, 'Noch keine Zwei-Faktor-Anmeldung. ', h('a', { href: '#einstellungen' }, 'Jetzt einrichten')), h('button', { class: 'btn sec small', 'aria-label': 'Hinweis ausblenden', onclick: (e) => { try { sessionStorage.setItem('mk-2fa-weg', '1'); } catch { /* egal */ } e.target.closest('.msg').remove(); } }, '×')) : '', appInhalt(inhalt, aktiv), rechtFuss()),
     mobilLeiste({ aktiv, gruppen: gruppen0, feste: ['meintag', 'postfach', 'kunden', 'leads'], icons: { meintag: symbol('heute'), postfach: symbol('nachrichten'), kunden: symbol('kunden'), leads: symbol('anrufe'), freigaben: symbol('freigaben'), aufgaben: symbol('aufgaben') }, kurz: { meintag: 'Heute', postfach: 'Nachrichten' }, schluessel: 'admin' }));
 }
 /** @param {any} [aktion] Knopf oder Link für den leeren Zustand („Ersten Eintrag anlegen“) */

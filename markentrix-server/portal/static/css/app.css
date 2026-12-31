@@ -1,0 +1,157 @@
+/* Shared application system. Loaded after the legacy component sheet on the three
+   authenticated entry pages only; public forms and embedded widgets are unchanged. */
+:root{--app-space:24px;--app-radius:18px;--app-bg:#f3f5f4;--app-line:#dce4e2;--app-shadow:0 3px 16px #0c212806;--app-nav:244px}
+:root[data-theme=dark]{--app-bg:#0d2027;--app-line:#304b54;--app-shadow:none}
+body:has(.app-shell){background:var(--app-bg)}
+.app-shell{grid-template-columns:var(--app-nav) minmax(0,1fr);background:var(--app-bg);min-height:100dvh}
+.app-shell .side{padding:24px 14px 16px;gap:6px;background:#0c2128;border-right:1px solid #ffffff0d}
+.app-shell .side .brand{min-height:55px;margin-bottom:12px;padding:0 12px 12px;flex-direction:column;align-items:flex-start;gap:7px;font-size:12px;font-weight:400;color:#b5c9cc;overflow:visible}
+.app-shell .side .brand .logo{width:174px;height:30px;background:none;border-radius:0;display:block}
+.app-shell .side .brand .markelogo{width:174px;height:30px;object-fit:contain;object-position:left center}
+.app-shell .side .brandzeile{padding:0 8px 14px;gap:10px}
+.app-shell .side a.nav{min-height:44px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;font-size:14px;line-height:1.35;color:#ccdadc}
+.app-shell .side a.nav.on{background:#1d4651;color:#fff;box-shadow:inset 3px 0 #72c4d2}
+.app-shell .side a.nav:hover{background:#ffffff0d;color:#fff}
+.app-shell .side a.nav.on:hover{background:#1d4651}
+.app-shell .side .navkopf{color:#aac0c4;font-size:12px;letter-spacing:.08em;padding:12px 12px 8px;min-height:44px}
+.app-shell .side .navgruppe{margin-top:0}
+.app-shell .side .menueschalter{margin-top:8px;border:1px solid #ffffff25;font-size:12px;flex-wrap:wrap}
+.app-shell .side .badge{margin-left:auto}
+.app-shell .main{padding:0 32px 28px;min-width:0}
+.app-header{position:sticky;top:0;z-index:34;min-height:100px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--app-bg);border-bottom:1px solid var(--app-line);margin-bottom:26px;padding:18px 0}
+.app-heading,.app-toolbar{display:flex;align-items:center;gap:12px;min-width:0}
+.app-heading-text{min-width:0}
+.app-eyebrow{display:block;color:var(--mut);font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;margin-bottom:3px}
+.app-header h1,.app-title{font-size:26px;font-family:Archivo,"Source Sans 3",sans-serif;font-weight:700;line-height:1.2;letter-spacing:-.7px;margin:0;overflow-wrap:anywhere}
+.app-toolbar{flex-shrink:0;gap:10px}
+.app-directory-button,.app-icon-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border:1px solid var(--app-line);border-radius:12px;background:var(--surface);color:var(--mut);padding:10px 12px;text-decoration:none;cursor:pointer;font:inherit;font-size:13px}
+.app-toolbar .glocke,.app-toolbar .themeknopf{color:var(--txt);background:var(--surface);border:1px solid var(--app-line);border-radius:12px;min-width:44px;min-height:44px}
+.app-account{display:flex;align-items:center;gap:8px;color:var(--txt);font-size:12px;text-decoration:none;min-width:44px;min-height:44px;max-width:180px}
+.app-avatar{width:36px;height:36px;flex:none;display:grid;place-items:center;background:var(--tint);color:var(--link);border:1px solid var(--tintline);border-radius:50%;font-weight:700;font-size:15px}
+.app-account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:105px}
+.app-content{max-width:1400px;margin:0 auto}
+.app-content>.stack{gap:20px}
+.app-content .card{border:1px solid var(--app-line);border-radius:var(--app-radius);padding:24px;background:var(--card);box-shadow:var(--app-shadow)}
+.app-content .card .card{box-shadow:none;padding:18px;border-radius:13px}
+.app-content h1{font-size:23px;letter-spacing:-.4px}
+.app-content h2{font-size:18px;line-height:1.35;letter-spacing:-.25px}
+.app-content h3{line-height:1.4}
+.app-content p{line-height:1.6}
+.app-content .small,.app-content .btn.small{font-size:14px}
+.app-content .hero{border:1px solid var(--app-line);border-left:4px solid #045268;padding:28px 30px;background:var(--card);border-radius:var(--app-radius)}
+.app-content .hero>h2{font-size:26px;line-height:1.25;max-width:800px;margin-top:12px;letter-spacing:-.6px}
+.app-content .hero>.pill{border:0;background:var(--tint);color:var(--link);padding:5px 10px}
+.app-content .hero p.muted{max-width:760px}
+.app-content .hero .btn{min-height:46px}
+.app-content .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:10px 16px;font-weight:600;line-height:1.35;vertical-align:middle;white-space:normal;text-align:center}
+.app-content .btn.small{min-height:44px;padding:8px 12px}
+.app-content .btn.sec{border-color:var(--app-line);background:var(--surface)}
+.app-content .btn:hover:not(:disabled){filter:brightness(.96)}
+.app-content input:not([type=checkbox]):not([type=radio]),.app-content select,.app-content textarea{border-color:var(--app-line);border-radius:10px;min-height:44px;padding:11px 12px;background:var(--surface)}
+.app-content input[type=checkbox],.app-content input[type=radio]{accent-color:#045268}
+.app-content label{font-size:13px;font-weight:600;color:var(--txt);line-height:1.4}
+.app-content .grid3{gap:16px}
+.app-content .stat b{font-size:32px;letter-spacing:-1px}
+.app-content .pill{line-height:1.4;font-size:12px;padding:4px 9px}
+.app-content .heutezeile{border:0;border-bottom:1px solid var(--app-line);border-radius:0;background:transparent;margin:0;padding:18px 0;box-shadow:none}
+.app-content .heutezeile:last-child{border-bottom:0}
+.app-content .heuteknoepfe{gap:8px;margin-top:12px}
+.app-content .prio li{padding-top:14px;padding-bottom:14px}
+.app-content table th{background:var(--app-bg);font-size:12px;padding:12px;text-transform:none;letter-spacing:0;font-weight:600}
+.app-content table td{font-size:14px;padding:14px 12px;border-color:var(--app-line)}
+.app-content tbody tr:hover{background:var(--tint)}
+.app-content .tablewrap{border:1px solid var(--app-line);border-radius:12px}
+.app-content .tabs{gap:6px;padding:5px;background:var(--soft);border-radius:13px;max-width:100%}
+.app-content .tabs button,.app-content .tabs a.tab{border:0;min-height:42px;border-radius:9px;background:transparent;padding:10px 14px;color:var(--mut);line-height:1.35}
+.app-content .tabs button.on,.app-content .tabs a.tab.on{background:var(--surface);color:var(--txt);box-shadow:0 1px 5px #0c212812;font-weight:600}
+.app-content details>summary{cursor:pointer;min-height:44px;align-content:center}
+.app-content .msg{border-radius:12px;padding:14px 16px;word-break:normal;overflow-wrap:anywhere}
+.app-shell .seitenhinweis{max-width:900px;margin:0 0 20px;font-size:14px}
+.app-shell .rechtfuss{font-size:12px;color:var(--mut);margin-top:32px}
+.app-shell .top.gerueststop,.app-shell .appleiste{display:none}
+.dlgoverlay:has(.app-directory){z-index:220}
+.app-directory{display:grid;gap:10px}
+.app-directory .app-search{position:sticky;top:0;min-height:48px;border:1px solid var(--app-line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.app-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-height:58dvh;overflow:auto;overscroll-behavior:contain}
+.app-search-group{min-width:0}
+.app-search-group h3{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:8px 0}
+.app-search-item{min-height:48px;padding:10px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--txt);border-radius:10px;font-size:14px}
+.app-search-item:hover,.app-search-item.on{background:var(--tint)}
+.app-search-item .grow{flex:1;min-width:0}
+.app-search-item .badge{margin-left:auto}
+.app-shell :focus-visible,.dlg:has(.app-directory) :focus-visible{outline:3px solid #c67432;outline-offset:3px}
+.app-shell .app-content .fortschritt{height:7px;margin:12px 0;border-radius:5px}
+body:has(.app-shell) .glockepanel{left:auto;right:20px;top:90px;border:1px solid var(--app-line);border-radius:16px;box-shadow:0 12px 40px #0c212825}
+body:has(.app-shell) .dlg{border:1px solid var(--app-line);border-radius:20px;padding:24px;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+body:has(.app-shell) .dlgkopf{position:sticky;top:-24px;background:var(--surface);z-index:1;padding:12px 0}
+body:has(.app-shell) .dlgoverlay{background:#071d29a6;backdrop-filter:blur(4px)}
+body:has(.app-shell) .dlg .btn{min-height:44px;border-radius:10px}
+@media(min-width:1200px){.app-dashboard>.stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.app-dashboard>.stack>*{grid-column:1/-1}.app-dashboard>.stack>.card:not(.hero):not(.startkarte):not(.top3karte),.app-dashboard>.stack>details.card{grid-column:auto}.app-dashboard>.stack>.hero{grid-column:1/-1}}
+@media(min-width:901px) and (max-width:1150px){:root{--app-nav:216px}.app-shell .main{padding-left:22px;padding-right:22px}.app-account-name{display:none}.app-directory-button .app-directory-label{display:none}.app-header h1,.app-title{font-size:23px}}
+@media(max-width:900px){
+  .app-shell{display:block;min-height:100dvh}
+  .app-shell.mobilleiste>.side{display:none}
+  .app-shell .main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+  .app-header{min-height:76px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;margin:0 -16px 20px;gap:8px;border-bottom:1px solid var(--app-line)}
+  .app-header h1,.app-title{font-size:21px;letter-spacing:-.5px}
+  .app-eyebrow{font-size:12px;letter-spacing:.06em;margin-bottom:2px}
+  .app-toolbar{gap:6px}.app-toolbar .themeknopf,.app-account{display:none}
+  .app-directory-button{width:44px;padding:0}.app-directory-button .app-directory-label{display:none}
+  .app-shell .main>.hilfesuche{display:none}
+  .app-content>.stack{gap:16px}
+  .app-content .card{padding:19px;border-radius:16px;border:1px solid var(--app-line)}
+  .app-shell .main .app-content .card:not(.hero):not(.top3karte){border-left-color:var(--app-line)}
+  .app-content .hero{padding:22px;border-left:3px solid #045268}
+  .app-content .hero>h2{font-size:24px}
+  .app-content .hero>p{font-size:15px}
+  .app-content .hero>.btn{width:100%;margin-top:6px}
+  .app-content .card .card{padding:14px;border:1px solid var(--app-line)}
+  .app-content .heutezeile{padding:16px 0}
+  .app-content .btn.small{min-height:44px}
+  .app-content .grid3{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .app-content .grid3>.card{padding:16px}
+  .app-content .stat b{font-size:27px}
+  .app-content .tabs{overflow-x:auto;flex-wrap:nowrap;scroll-padding:5px}
+  .app-content .tabs>*{flex-shrink:0}
+  .app-shell .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--app-line);border-radius:20px;padding:7px 4px;background:var(--surface);box-shadow:0 6px 26px #0c212818;gap:2px;z-index:40}
+  .app-shell .tabbar>a,.app-shell .tabbar>button{min-width:0;min-height:54px;border-radius:13px;padding:5px 1px;gap:2px;font-size:12px;letter-spacing:-.01em;color:var(--mut)}
+  .app-shell .tabbar .on{background:var(--tint);color:var(--link)}
+  .app-shell .tabbar .ic{height:23px}
+  .app-shell .tabbar .sym{width:21px;height:21px}
+  .app-shell .fab{bottom:calc(92px + env(safe-area-inset-bottom));right:16px;border-radius:14px}
+  .app-search-results{grid-template-columns:1fr;max-height:55dvh;gap:12px}
+  .app-content table.stapel tbody tr{background:transparent}
+  .app-shell .main .startkarte{display:flex!important}
+  body:has(.app-shell) .dlg{padding:20px;border-radius:22px 22px 0 0;max-height:88dvh}
+  body:has(.app-shell) .dlgkopf{top:-20px}
+  body:has(.app-shell) .glockepanel{right:12px;top:76px}
+}
+@media(max-width:390px){.app-shell .main{padding-left:12px;padding-right:12px}.app-header{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}.app-header h1,.app-title{font-size:19px}.app-toolbar{gap:4px}.app-content .hero{padding:19px}.app-content .hero>h2{font-size:22px}.app-content .card{padding:16px}}
+@media(prefers-reduced-motion:no-preference){.app-shell .btn,.app-search-item,.app-shell .side a.nav{transition:background .15s ease,border-color .15s ease}.app-content{animation:app-appear .16s ease-out}@keyframes app-appear{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}}
+@media print{.app-header,.app-shell .side,.app-shell .tabbar,.app-shell .fab{display:none!important}.app-shell{display:block}.app-shell .main{padding:0}.app-content .card{box-shadow:none;break-inside:avoid}}
+
+/* ===== Bedienflächen und Lesbarkeit (gilt für alle drei Oberflächen, ersetzt verstreute Einzelregeln) =====
+   Ziel: Bedienelemente mindestens 44 x 44 px, Text mindestens 12 px, Eingabetext mobil 16 px. */
+:root{--ziel:44px}
+.app-shell .btn,.app-shell button.neuknopf,.app-shell button.suchknopf,.app-shell .tabs button,.app-shell .tabs a,.app-shell summary,.app-shell select,.app-shell .filterchips button,.app-shell .chips button{min-height:var(--ziel)}
+.app-shell label:has(>input[type=checkbox]),.app-shell label:has(>input[type=radio]),.app-shell label.row:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:var(--ziel);cursor:pointer}
+.app-shell input[type=checkbox],.app-shell input[type=radio]{width:24px;height:24px;flex:none;padding:0;margin:0}
+.app-shell td>input[type=checkbox]:only-child,.app-shell th>input[type=checkbox]:only-child{margin:10px}
+.app-shell a.ampelpunkt{min-width:var(--ziel);min-height:var(--ziel);display:inline-flex;align-items:center;justify-content:center}
+.app-shell .badge,.app-shell th,.app-shell .pfeil{font-size:12px}
+.app-shell textarea{font-size:16px}
+@media(min-width:1025px){.app-shell textarea{font-size:14px}}
+.dlg:focus,.dlg:focus-visible{outline:none}
+
+.app-doppelt{display:none}
+.app-content .top:has(>.app-doppelt){justify-content:flex-end}
+.app-content td .pill,.app-content td .badge{white-space:nowrap}
+.app-shell .side .suchknopf{justify-content:flex-start;gap:10px;min-height:var(--ziel)}.app-shell .side .suchknopf kbd{margin-left:auto}
+/* Auswahlfelder: feste Größe auch dort, wo das Skript style="width:auto" setzt (einzige bewusste !important-Stelle dieser Datei) */
+.app-shell input[type=checkbox],.app-shell input[type=radio]{width:24px!important;height:24px!important;min-height:0!important;min-width:0!important}
+.app-shell label>input[type=checkbox],.app-shell label>input[type=radio]{margin:0!important}
+.app-content .btn.small{min-width:44px}
+label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-width:44px;justify-content:center}
+.btn.small{min-width:44px}
+.app-content td select,.app-content select{min-width:96px}
+.app-content a[href^="tel:"],.app-content a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}

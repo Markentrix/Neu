@@ -348,7 +348,7 @@ export async function leitfadenKarte() {
   const m = h('div');
   let d;
   try { d = await api('/api/admin/einstellungen/leitfaden'); } catch (x) { fehler(m, x); return h('div', { class: 'card' }, h('h2', {}, 'Gesprächsleitfaden'), m); }
-  const text = h('textarea', { rows: 18, 'aria-label': 'Leitfaden-Text', style: 'font-family:ui-monospace,monospace;font-size:13px' });
+  const text = h('textarea', { rows: 18, 'aria-label': 'Leitfaden-Text', style: 'font-family:ui-monospace,monospace' });
   text.value = d.text;
   const speichern = async (body, ok) => { try { await api('/api/admin/einstellungen/leitfaden', { method: 'PUT', body }); text.value = (await api('/api/admin/einstellungen/leitfaden')).text; melde(m, ok, 'ok'); } catch (x) { fehler(m, x); } };
   return h('div', { class: 'card' }, h('h2', {}, 'Gesprächsleitfaden für den Vertrieb'),
