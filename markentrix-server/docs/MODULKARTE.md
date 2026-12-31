@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 64 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 272 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 273 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -146,7 +146,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 91 | `main` |
-| `routes_buchung` | 3 | 399 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 6 weitere |
+| `routes_buchung` | 3 | 414 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 6 weitere |
 | `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 65 | `main` |
@@ -155,7 +155,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_kundenbild` | 3 | 43 | `main` |
 | `routes_kundenservice` | 3 | 97 | `main` |
 | `routes_leadimport` | 3 | 291 | `main` |
-| `routes_leadmerge` | 3 | 111 | `main` |
+| `routes_leadmerge` | 3 | 142 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
 | `routes_leadtermin` | 3 | 198 | `main` |
 | `routes_leitfaeden` | 3 | 99 | `main` |
@@ -232,12 +232,12 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 |---|---|---|---|
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv`, `verzeichnis` |
-| `offboarding` | 2 | 195 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
+| `offboarding` | 2 | 200 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
 | `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 22 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_braucht_mich` und 2 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |
-| `routes_offboarding` | 3 | 63 | `main` |
+| `routes_offboarding` | 3 | 89 | `main` |
 | `routes_public` | 3 | 13 | `main` |
 | `routes_uav` | 3 | 129 | `main` |
 | `routes_vertraege` | 3 | 369 | `main`, `routes_signatur`, `routes_vertragportal` |

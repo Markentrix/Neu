@@ -404,7 +404,7 @@ export function offboardingKarte(kid, k, domains = []) {
     beendet ? h('div', { class: 'stack', style: 'margin-top:12px' },
       h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, haken, 'Der Datenexport wurde an den Kunden übergeben'), best,
       h('p', {}, knopf('Inhalte endgültig löschen', async () => { if (!(await bestaetige('Alle Inhalte dieses Kunden endgültig löschen? Das kann nicht rückgängig gemacht werden.'))) return;
-        try { await api('/api/admin/kunden/' + kid + '/loeschen', { method: 'POST', body: { bestaetigung: best.value, export_uebergeben: haken.checked } }); melde(m, 'Gelöscht.', 'ok'); setTimeout(() => aktualisieren(), 1200); } catch (x) { fehler(m, x); } }, 'bad')))
+        try { const r = await api('/api/admin/kunden/' + kid + '/loeschen', { method: 'POST', body: { bestaetigung: best.value, export_uebergeben: haken.checked } }); if (r.vollstaendig === false) { melde(m, r.hinweis, 'warn'); } else { melde(m, 'Gelöscht.', 'ok'); setTimeout(() => aktualisieren(), 1200); } } catch (x) { fehler(m, x); } }, 'bad')))
       : h('p', { class: 'small muted' }, 'Löschen ist erst möglich, wenn der Status des Kunden „gekündigt“ oder „beendet“ ist.'));
 }
 

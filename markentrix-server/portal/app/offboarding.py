@@ -189,7 +189,12 @@ def loeschen(cur, kid, durch: str) -> dict:
     return {"zaehler": zaehler, "websites": sites}
 
 
-def dateien_entfernen(kid):
+def dateien_entfernen(kid) -> bool:
+    """Löscht den Upload-Ordner des Kunden. True, wenn danach nichts mehr da ist; False bei Fehlern (Aufrufer hält den Rest fest und wiederholt)."""
     basis = _upload_dir(kid)
     if basis.is_dir() and basis.parent == config.UPLOAD_DIR.resolve():
-        shutil.rmtree(basis, ignore_errors=True)
+        try:
+            shutil.rmtree(basis)
+        except OSError:
+            shutil.rmtree(basis, ignore_errors=True)
+    return not basis.exists()
