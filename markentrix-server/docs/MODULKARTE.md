@@ -58,7 +58,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `buchungsvorlagen` | 2 | 63 | `routes_buchungsvorlagen` |
-| `domaincheck` | 2 | 244 | `jobs`, `routes_websites` |
+| `domaincheck` | 2 | 247 | `jobs`, `routes_websites` |
 | `fotos` | 2 | 212 | `jobs`, `offboarding`, `routes_galerie`, `routes_kunde` und 3 weitere |
 | `livecheck` | 2 | 187 | `routes_webupload`, `webbetrieb` |
 | `pruefung` | 2 | 74 | `routes_pruefung`, `routes_vertragportal`, `startfreigabe` |
@@ -240,7 +240,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_braucht_mich` und 2 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |
-| `routes_offboarding` | 3 | 95 | `main` |
+| `routes_offboarding` | 3 | 137 | `main` |
 | `routes_public` | 3 | 13 | `main` |
 | `routes_uav` | 3 | 129 | `main` |
 | `routes_vertraege` | 3 | 369 | `main`, `routes_signatur`, `routes_vertragportal` |
@@ -327,7 +327,7 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1203 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
+| `jobs` | 4 | 1205 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 206 | `jobs` |
 | `main` | 4 | 426 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |

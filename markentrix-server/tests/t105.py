@@ -34,7 +34,7 @@ db.open_pool()
 
 from fastapi import HTTPException
 # ---------------------------------------------------------------- Löschkonzept: jede Tabelle mit kunden_id ist geregelt
-tabs=set(sql("select table_name from information_schema.columns where table_schema='public' and column_name='kunden_id'").split())
+tabs=set(sql("select c.table_name from information_schema.columns c join information_schema.tables t using (table_schema, table_name) where c.table_schema='public' and c.column_name='kunden_id' and t.table_type='BASE TABLE'").split())
 geregelt=set(offboarding.LOESCH_TABELLEN)|set(offboarding.AUFBEWAHREN)
 chk("Löschkonzept: keine Tabelle mit kunden_id ohne Regel",not (tabs-geregelt),sorted(tabs-geregelt))
 chk("Löschkonzept: Listen verweisen nur auf echte Tabellen",not (geregelt-tabs),sorted(geregelt-tabs))

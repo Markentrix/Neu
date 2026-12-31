@@ -33,27 +33,53 @@ class LoeschIn(BaseModel):
     export_uebergeben: bool = False
 
 
-def _aufraeumen(kid: str, sites: list, nur: dict | None = None) -> dict:
-    """Dateien außerhalb der Datenbank entfernen. Gibt zurück, was NICHT geklappt hat (leer = alles erledigt). Website-Ordner räumt der Worker auf; hier wird nur der Auftrag abgelegt."""
+def _site_vorhanden(domain: str) -> bool:
+    """Liegt der Website-Ordner noch auf dem Server? Nur wenn nicht mehr, gilt die Website als tatsächlich entfernt (in den Papierkorb verschoben)."""
+    return (routes_websites.SITES / "live" / domain).is_dir()
+
+
+def _aufraeumen(kid: str, auftrag: dict) -> tuple[dict, dict]:
+    """Führt die offenen Aktionen aus dem gespeicherten Löschauftrag aus (wiederholbar) und gibt (rest, neuer Auftrag) zurück.
+    uploads: Dateien entfernt. Website: Auftrag an den Worker abgelegt UND der Ordner ist verschwunden – ein bloß angenommener Auftrag ist noch kein Nachweis."""
+    from datetime import datetime, timedelta, timezone
+    jetzt = datetime.now(timezone.utc)
     rest: dict = {}
-    if nur is None or nur.get("uploads"):
-        if not offboarding.dateien_entfernen(kid):
+    neu = {**auftrag, "websites": [dict(w) for w in auftrag.get("websites", [])]}
+    if auftrag.get("uploads"):
+        if offboarding.dateien_entfernen(kid):
+            neu["uploads"] = False
+        else:
             rest["uploads"] = True
-    fehl = []
-    for s in sites:
-        if s["art"] == "live" and s["domain"] and (nur is None or s["domain"] in (nur.get("websites") or [])):
-            try:
-                routes_websites.auftrag({"aktion": "loeschen", "art": "live", "name": s["domain"]})
-            except HTTPException:
-                fehl.append(s["domain"])
+    fehl, wartet = [], []
+    for w in neu["websites"]:
+        if w.get("erledigt"):
+            continue
+        d = w["domain"]
+        if not _site_vorhanden(d):
+            w["erledigt"] = True                   # Nachweis: Ordner ist weg (Papierkorb)
+            continue
+        zuletzt = w.get("eingereicht_am")
+        if zuletzt and jetzt - datetime.fromisoformat(zuletzt) < timedelta(minutes=5):
+            wartet.append(d)                       # Auftrag liegt vor, Worker hat noch nicht aufgeräumt
+            continue
+        try:
+            routes_websites.auftrag({"aktion": "loeschen", "art": w.get("art") or "live", "name": d})
+            w["eingereicht_am"] = jetzt.isoformat(timespec="seconds")
+            if _site_vorhanden(d):
+                wartet.append(d)
+            else:
+                w["erledigt"] = True
+        except HTTPException:
+            fehl.append(d)
     if fehl:
         rest["websites"] = fehl
-    return rest
+    if wartet:
+        rest["websites_wartet"] = wartet
+    return rest, neu
 
 
 @router.post("/kunden/{kid}/loeschen")
 def loeschen(kid: str, data: LoeschIn, user: dict = Depends(require_admin)):
-    wiederholung = None
     try:
         with tx("admin") as cur:
             cur.execute("SELECT kundennummer, status, geloescht_am, loeschung_rest FROM kunden WHERE id=%s FOR UPDATE", (kid,))
@@ -75,21 +101,37 @@ def loeschen(kid: str, data: LoeschIn, user: dict = Depends(require_admin)):
                 if offen:       # B05: erst löschen, wenn nichts mehr offen ist
                     raise HTTPException(400, "Es sind noch Rechnungen offen: " + ", ".join(offen[:10]) + ". Bitte erst bezahlen lassen oder stornieren, danach löschen.")
             if k["geloescht_am"]:
-                wiederholung = k["loeschung_rest"]          # Datenbankteil ist schon erledigt, nur die offenen Reste wiederholen
-                cur.execute("SELECT domain, art FROM websites WHERE kunden_id=%s", (kid,))
-                ergebnis = {"zaehler": {}, "websites": cur.fetchall()}
+                cur.execute("SELECT loeschauftrag FROM kunden WHERE id=%s", (kid,))
+                auftrag = cur.fetchone()["loeschauftrag"]
+                if not auftrag:       # Altfall ohne gespeicherten Auftrag: nur Upload-Dateien erneut prüfen, Websites sind nicht mehr bekannt
+                    auftrag = {"uploads": True, "websites": [], "altfall": True}
+                ergebnis = {"zaehler": {}}
             else:
+                cur.execute("SELECT domain, art FROM websites WHERE kunden_id=%s", (kid,))
+                ziele = cur.fetchall()
+                from datetime import datetime, timezone
+                auftrag = {"uploads": True, "websites": [{"domain": w["domain"], "art": w["art"]} for w in ziele if w["art"] == "live" and w["domain"]],
+                           "gespeichert_am": datetime.now(timezone.utc).isoformat(timespec="seconds")}
                 ergebnis = offboarding.loeschen(cur, kid, user["email"])
+                # Ziele und „noch offen“ stehen in derselben Transaktion wie die Datenbanklöschung: bricht der Prozess danach ab, geht nichts verloren
+                cur.execute("UPDATE kunden SET loeschauftrag=%s, loeschung_rest=%s WHERE id=%s",
+                            (Jsonb(auftrag), Jsonb({"uploads": True, **({"websites": [w["domain"] for w in auftrag["websites"]]} if auftrag["websites"] else {})}), kid))
                 audit(cur, user, "kunde_inhalte_geloescht", kid, {"zaehler": {t: n for t, n in ergebnis["zaehler"].items() if n}})
     except errors.InvalidTextRepresentation:
         raise HTTPException(404, "Kunde nicht gefunden.")
-    rest = _aufraeumen(kid, ergebnis["websites"], wiederholung)
+    rest, neu_auftrag = _aufraeumen(kid, auftrag)
     with tx("admin") as cur:
-        cur.execute("UPDATE kunden SET loeschung_rest=%s WHERE id=%s", (Jsonb(rest) if rest else None, kid))
+        cur.execute("UPDATE kunden SET loeschung_rest=%s, loeschauftrag=%s WHERE id=%s", (Jsonb(rest) if rest else None, Jsonb(neu_auftrag), kid))
         audit(cur, user, "kunde_loeschung_offen" if rest else "kunde_loeschung_abgeschlossen", kid, {"rest": rest} if rest else {})
     antwort = {"ok": True, "vollstaendig": not rest, "offen": rest, "geloescht": {t: n for t, n in ergebnis["zaehler"].items() if n},
                "hinweis": "Website-Ordner landen 14 Tage im Papierkorb. Sicherungen enthalten die Daten bis zu 14 Tage (lokal) bzw. entsprechend lange extern."}
     if rest:
-        antwort["hinweis"] = ("Teilweise gelöscht: Die Datenbank ist bereinigt, aber " + ("Upload-Dateien" if rest.get("uploads") else "") + (" und " if len(rest) > 1 else "")
-                              + (("Website-Aufträge für " + ", ".join(rest["websites"])) if rest.get("websites") else "") + " konnten nicht entfernt werden. Bitte „Inhalte endgültig löschen“ erneut ausführen.")
+        teile = []
+        if rest.get("uploads"):
+            teile.append("Upload-Dateien konnten noch nicht entfernt werden")
+        if rest.get("websites"):
+            teile.append("der Auftrag zum Entfernen der Website(s) " + ", ".join(rest["websites"]) + " konnte nicht abgelegt werden")
+        if rest.get("websites_wartet"):
+            teile.append("der Auftrag für " + ", ".join(rest["websites_wartet"]) + " liegt beim Server vor, der Ordner ist aber noch nicht entfernt (meist nach etwa einer Minute)")
+        antwort["hinweis"] = ("Noch nicht vollständig: Die Datenbank ist bereinigt, aber " + "; ".join(teile) + ". Bitte „Inhalte endgültig löschen“ später erneut ausführen: Erst wenn alles nachgewiesen entfernt ist, gilt die Löschung als abgeschlossen.")
     return antwort
