@@ -88,6 +88,7 @@ def erzeugen(cur, plan: dict, jetzt: bool = False) -> dict | None:
 
 
 def senden(bid) -> tuple[bool, str]:
+    """Versendet eine Rechnung. Status „versendet“ und Versanddatum gelten erst nach tatsächlichem Versand (N03); eine zur Freigabe vorgemerkte Rechnung bleibt „gestellt“."""
     from .db import tx
     with tx("system") as cur:
         cur.execute("SELECT b.art, b.nummer, b.faellig_am, k.email, k.ansprechpartner FROM belege b JOIN kunden k ON k.id = b.kunden_id WHERE b.id=%s", (bid,))
@@ -95,11 +96,14 @@ def senden(bid) -> tuple[bool, str]:
         if not b or not b["email"]:
             return False, "keine E-Mail-Adresse beim Kunden"
         daten, name = belege.beleg_pdf(cur, bid)
-    ok, fehler = mailer.beleg(b["email"], b["art"], b["nummer"], b["ansprechpartner"], daten, name, b["faellig_am"])
-    if ok:
+    from . import mailfreigabe
+    with mailfreigabe.mit_folge({"typ": "beleg_versendet", "beleg_id": str(bid)}):
+        res = mailer.beleg(b["email"], b["art"], b["nummer"], b["ansprechpartner"], daten, name, b["faellig_am"])
+    ok, fehler = res
+    if res.versendet:
         with tx("system") as cur:
             cur.execute("UPDATE belege SET versendet_am=now(), status='versendet', geaendert_am=now() WHERE id=%s AND status='gestellt'", (bid,))
-    return ok, fehler
+    return res
 
 
 def lauf(cfg=None) -> int:
@@ -130,7 +134,7 @@ def lauf(cfg=None) -> int:
             n += 1
             gesendet = False
             if plan["auto_senden"] and mailer.konfiguriert():
-                gesendet, _ = senden(r["id"])
+                gesendet = bool(getattr(senden(r["id"]), "versendet", False))
             if admins:
                 push.senden(admins, "Wartungsrechnung", f"{r['nummer']} für {plan['firma']} ({r['zeitraum']}) " + ("wurde versendet." if gesendet else "liegt zum Versand bereit."), "/admin#kunden", "abo")
     try:

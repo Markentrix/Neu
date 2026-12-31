@@ -139,20 +139,26 @@ def ausfuehren(bid: str, benutzer: dict | None, text: str | None = None, betreff
         if betreff_neu and betreff_neu.strip():
             betreff = betreff_neu.strip()
         pdf, name = belege.beleg_pdf(cur, bid, f) if p["lead"] else belege.beleg_pdf(cur, bid)
-    ok, grund = mailer.senden(p["an"], betreff, text_neu, (name, pdf, "application/pdf"), kunden_id=b["kunden_id"], lead_id=b["lead_id"],
-                              art="erinnerung" if p["stufe"] > 0 else "angebot", automatisch=benutzer is None)
+    with mailfreigabe.mit_folge({"typ": "angebot_erinnerung", "beleg_id": str(bid), "stufe": p["stufe"], "lead_id": str(b["lead_id"]) if b["lead_id"] else None, "nummer": b["nummer"]}):
+        res = mailer.senden(p["an"], betreff, text_neu, (name, pdf, "application/pdf"), kunden_id=b["kunden_id"], lead_id=b["lead_id"],
+                            art="erinnerung" if p["stufe"] > 0 else "angebot", automatisch=benutzer is None)
+    ok, grund = res
     if not ok and grund.startswith("Nicht gesendet: Obergrenze"):
         return {"gesendet": False, "grund": grund, "stufe": p["stufe"], "an": p["an"]}   # kein Mailfehler: bewusst zurückgehalten
-    vorgemerkt = ok and grund == mailfreigabe.VORGEMERKT
+    vorgemerkt = res.vorgemerkt
     if not vorgemerkt:
         mail_ergebnis(bid, ok, grund)
-    if ok:
+    if ok and vorgemerkt:
+        # Wartet nur auf Freigabe: kein Kundenkontakt, Zähler und Wiedervorlage bleiben unverändert (sie ziehen nach, sobald die Mail wirklich rausgeht)
+        with tx("admin") as cur:
+            audit(cur, benutzer, "angebot_erinnerung_vorgemerkt", b["kunden_id"], {"nummer": b["nummer"], "stufe": p["stufe"], "automatisch": benutzer is None})
+    elif ok:
         with tx("admin") as cur:
             cur.execute("UPDATE belege SET erinnerungen = erinnerungen + 1, erinnert_am = now(), geaendert_am = now() WHERE id=%s", (bid,))
             if b["lead_id"]:
                 cur.execute("UPDATE leads SET wiedervorlage_am = current_date + 3, letzter_kontakt_am = now() WHERE id=%s", (b["lead_id"],))
                 cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,%s,%s,%s)",
-                            (b["lead_id"], "mail_gesendet", f"Angebot {b['nummer']}: Erinnerung {p['stufe']} " + ("zur Freigabe vorgemerkt (Admin → Mail-Freigabe)" if vorgemerkt else "per E-Mail gesendet" + (" (automatisch)" if benutzer is None else "")), benutzer["email"] if benutzer else "automatisch"))
+                            (b["lead_id"], "mail_gesendet", f"Angebot {b['nummer']}: Erinnerung {p['stufe']} per E-Mail gesendet" + (" (automatisch)" if benutzer is None else ""), benutzer["email"] if benutzer else "automatisch"))
             audit(cur, benutzer, "angebot_erinnert", b["kunden_id"], {"nummer": b["nummer"], "stufe": p["stufe"], "lead": str(b["lead_id"]) if b["lead_id"] else None, "automatisch": benutzer is None})
     return {"gesendet": ok and not vorgemerkt, "vorgemerkt": vorgemerkt, "grund": grund, "stufe": p["stufe"], "an": p["an"]}
 

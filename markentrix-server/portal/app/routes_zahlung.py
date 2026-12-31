@@ -11,7 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from . import belege, einstellungen, mailer, rechtstexte
+from . import belege, einstellungen, mailer, rechtstexte, zahlungen
 from .db import tx
 from .security import audit, client_ip, rate_limit, require_admin, require_inhaber
 
@@ -297,18 +297,20 @@ def mahnlauf(cfg=None) -> list:
             continue
         with tx("system") as cur:
             daten, name = belege.mahn_pdf(cur, b["id"], stufe)
-        ok, grund = mailer.mahnung(b["email"], TITEL[stufe], b["nummer"], daten, name)
+            cur.execute("SELECT brutto_cent FROM belege WHERE id=%s", (b["id"],))
+            offen_cent = int(cur.fetchone()["brutto_cent"]) - zahlungen.summe(cur, b["id"])
+        with mailfreigabe.mit_folge({"typ": "mahnung", "beleg_id": str(b["id"]), "stufe": stufe, "offen_cent": offen_cent, "nummer": b["nummer"]}):
+            res = mailer.mahnung(b["email"], TITEL[stufe], b["nummer"], daten, name)
+        ok, grund = res
         if not ok:
             log.warning("Auto-Mahnung %s fehlgeschlagen: %s", b["nummer"], grund)
             continue
-        if grund == mailfreigabe.VORGEMERKT:
+        if res.vorgemerkt:
             # Die Mail wartet nur auf deine Freigabe: noch keine Mahnung verschickt, die Mahnstufe bleibt unverändert.
             # mahn_am verhindert, dass der Lauf dieselbe Mahnung täglich neu vormerkt.
             with tx("system") as cur:
                 cur.execute("UPDATE belege SET mahn_am=current_date WHERE id=%s", (b["id"],))
-                # die wartende Mail merkt sich Rechnung und Stufe: erst bei der Freigabe wird die Stufe hochgezählt (routes_mailfreigabe.senden)
-                cur.execute("""UPDATE mail_ausgang SET beleg_id=%s, mahnstufe=%s WHERE id=(SELECT id FROM mail_ausgang WHERE status='wartet' AND art='mahnung'
-                               AND lower(an)=lower(%s) AND betreff=%s ORDER BY id DESC LIMIT 1)""", (b["id"], stufe, b["email"], f"{TITEL[stufe]} zu Rechnung {b['nummer']}"))
+                # die wartende Mail trägt Rechnung, Stufe und offenen Betrag als „Folge“: erst nach tatsächlichem Versand wird die Stufe hochgezählt (mailfreigabe.folge_anwenden)
                 audit(cur, None, "mahnung", b["kunden_id"], {"nummer": b["nummer"], "stufe": stufe, "gesendet": False, "vorgemerkt": True, "automatisch": True})
             continue
         with tx("system") as cur:

@@ -39,7 +39,10 @@ chk("F06: Mail vorgemerkt",bool(mid))
 sql(f"update mail_ausgang set status='sendet', entschieden_am=now() where id={mid}")
 chk("F06: frisch im Versand: Freigabe 409 (kein Doppelversand)",a.post(f"/api/admin/mail-ausgang/{mid}/senden").status_code==409)
 d=a.get("/api/admin/mail-ausgang").json()["wartend"]; z=[x for x in d if x["an"]==adr2]
-chk("F06: 'sendet' erscheint nicht als gesendet, sondern als wartend/unklar",len(z)==1 and z[0]["status"]=="sendet" and z[0].get("unklar"),z)
+chk("F06: frischer Versand erscheint als 'läuft', nicht als gesendet",len(z)==1 and z[0]["status"]=="sendet" and z[0].get("laeuft") and not z[0].get("unklar"),z)
 sql(f"update mail_ausgang set entschieden_am=now()-interval '20 minutes' where id={mid}")
-r=a.post(f"/api/admin/mail-ausgang/{mid}/senden"); chk("F06: nach Zeitüberschreitung bewusst erneut senden",r.status_code==200,r.text)
+d=a.get("/api/admin/mail-ausgang").json()["wartend"]; z=[x for x in d if x["an"]==adr2]
+chk("F06: nach 10 Minuten eindeutig 'unklar'",len(z)==1 and z[0].get("unklar") and not z[0].get("laeuft"),z)
+chk("F06/N12: Erneutes Senden ohne Bestätigung abgewiesen",a.post(f"/api/admin/mail-ausgang/{mid}/senden").status_code==409)
+r=a.post(f"/api/admin/mail-ausgang/{mid}/senden",json={"bestaetigt":True}); chk("F06: nach Zeitüberschreitung bewusst erneut senden",r.status_code==200,r.text)
 chk("F06: Endstatus gesendet",sql(f"select status from mail_ausgang where id={mid}")=="gesendet")

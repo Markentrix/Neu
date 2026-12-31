@@ -356,7 +356,9 @@ def avv_kunde_erinnern():
     for r in todo:
         try:
             if (r["email"] or "").strip():
-                mailer.avv_erinnerung_kunde(r["email"].strip(), r["ansprechpartner"])
+                res = mailer.avv_erinnerung_kunde(r["email"].strip(), r["ansprechpartner"])
+                if getattr(res, "vorgemerkt", False):
+                    continue        # wartet auf Freigabe: noch kein Kundenkontakt, Zähler unverändert (N03)
             with tx("system") as cur:
                 cur.execute("UPDATE avv SET erinnert_am=now(), erinnerungen=erinnerungen+1 WHERE id=%s", (r["id"],))
         except Exception:  # noqa: BLE001

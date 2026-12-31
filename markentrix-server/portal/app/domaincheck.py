@@ -233,9 +233,12 @@ def kundenmail(domain: str, erinnerung: bool = False) -> tuple[bool, str]:
     if r["ok"]:
         return False, "Die Domain zeigt schon auf den Server, die Anleitung ist nicht nötig."
     text = r["kundentext"].replace("Guten Tag,\n\nfür die Umstellung", "Guten Tag,\n\nkurze Erinnerung: Für die Umstellung", 1) if erinnerung else r["kundentext"]
-    ok, grund = mailer.senden(an, ("Erinnerung: " if erinnerung else "") + f"Ihre Website {domain}: Umstellung der Domain", text + "\nIhr Markentrix-Team", kunden_id=k["kunden_id"])
+    res = mailer.senden(an, ("Erinnerung: " if erinnerung else "") + f"Ihre Website {domain}: Umstellung der Domain", text + "\nIhr Markentrix-Team", kunden_id=k["kunden_id"])
+    ok, grund = res
     if not ok:
         return False, "Die Mail konnte nicht gesendet werden: " + str(grund)[:120]
+    if res.vorgemerkt:      # wartet auf Freigabe: noch kein Kundenkontakt, Zähler bleiben unverändert (N03)
+        return True, an
     with tx("system") as cur:
         if erinnerung:
             cur.execute("UPDATE domain_pruefung SET erinnert_am=now(), erinnerungen=erinnerungen+1 WHERE domain=%s", (domain,))

@@ -27,17 +27,25 @@ V.mailfreigabe = async () => {
     const box = h('div', { 'aria-live': 'polite' });
     const aktion = (name, f) => async (e) => { e.target.disabled = true; try { await f(); } catch (x) { melde(box, x.message); e.target.disabled = false; } };
     return h('article', { class: 'card', 'aria-label': m.betreff },
-      h('p', { class: 'small muted' }, m.quelle_text || m.art, ' · ', zeit(m.erstellt_am)),
+      h('p', { class: 'small muted' }, h('span', { class: 'pill ' + (m.unklar ? 'warn' : '') }, m.unklar ? 'Versand unklar' : m.laeuft ? 'Versand läuft' : 'wartet auf Freigabe'), ' ', m.quelle_text || m.art, ' · ', zeit(m.erstellt_am)),
       h('p', {}, h('b', {}, 'An: '), m.an, m.wer ? [' (', h('a', { href: m.kunden_id ? '#kunde/' + m.kunden_id : '#lead/' + m.lead_id }, m.wer), ')'] : ''),
       h('label', { class: 'small' }, 'Betreff', betreff), h('label', { class: 'small' }, 'Text', text),
-      m.anhang_name ? h('p', { class: 'small' }, 'Anhang: ', h('a', { href: '/api/admin/mail-ausgang/' + m.id + '/anhang', target: '_blank', rel: 'noopener' }, m.anhang_name)) : '',
-      h('p', { class: 'row', style: 'gap:8px;flex-wrap:wrap' },
-        h('button', { class: 'btn', type: 'button', onclick: aktion('senden', async () => {
+      (m.anhaenge || []).length ? h('div', { class: 'small' }, h('b', {}, 'Anhänge (' + m.anhaenge.length + '):'),
+        h('ul', { style: 'margin:4px 0 8px;padding-left:18px' }, m.anhaenge.map(a => h('li', {}, h('a', { href: '/api/admin/mail-ausgang/' + m.id + '/anhang/' + a.index, target: '_blank', rel: 'noopener' }, a.name), ' (' + (a.typ.split('/')[1] || a.typ) + ', ' + Math.max(1, Math.round(a.groesse / 1024)) + ' KB)')))) : h('p', { class: 'small muted' }, 'Kein Anhang.'),
+      m.laeuft ? h('p', { class: 'pill warn', role: 'status' }, 'Versand läuft gerade …') : '',
+      m.unklar ? h('div', { class: 'card', role: 'alert', style: 'border:2px solid #b45309' },
+        h('p', {}, h('b', {}, 'Versand unklar. '), 'Der Versand wurde unterbrochen. Die Mail kann angekommen sein oder nicht. Bitte im Postausgang prüfen und dann entscheiden:'),
+        h('p', { class: 'row', style: 'gap:8px;flex-wrap:wrap' },
+          h('button', { class: 'btn sec', type: 'button', onclick: aktion('angekommen', async () => { if (!confirm('Die Mail ist angekommen? Sie gilt dann als versendet.')) throw new Error('Nicht geändert.'); await api('/api/admin/mail-ausgang/' + m.id + '/unklar-klaeren', { method: 'POST', body: { entscheidung: 'angekommen', bestaetigt: true } }); toast('Als versendet markiert.', 'ok'); neuLaden(); }) }, 'Ist angekommen'),
+          h('button', { class: 'btn sec', type: 'button', onclick: aktion('nicht_angekommen', async () => { if (!confirm('Die Mail ist nicht angekommen? Sie wartet danach wieder auf deine Freigabe.')) throw new Error('Nicht geändert.'); await api('/api/admin/mail-ausgang/' + m.id + '/unklar-klaeren', { method: 'POST', body: { entscheidung: 'nicht_angekommen', bestaetigt: true } }); toast('Wartet wieder auf Freigabe.', 'ok'); neuLaden(); }) }, 'Ist nicht angekommen'))) : '',
+      h('details', {}, h('summary', {}, 'Verlauf'), h('div', { class: 'small', 'aria-live': 'polite', ontoggle: async (e) => { if (!e.target.open || e.target.dataset.geladen) return; e.target.dataset.geladen = '1'; try { const dd = await api('/api/admin/mail-ausgang/' + m.id); const z = e.target.querySelector('div'); z.textContent = ''; (dd.historie || []).length ? dd.historie.forEach(x => z.append(h('p', { style: 'margin:2px 0' }, zeit(x.zeit) + ' · ' + x.von + ' · ' + x.aktion + (x.notiz ? ' (' + x.notiz + ')' : '')))) : z.append('Noch keine Einträge.'); } catch (x) { e.target.querySelector('div').textContent = 'Verlauf konnte nicht geladen werden.'; } } }, 'Wird beim Öffnen geladen.')),
+      m.laeuft ? '' : h('p', { class: 'row', style: 'gap:8px;flex-wrap:wrap' },
+        m.unklar ? '' : h('button', { class: 'btn', type: 'button', onclick: aktion('senden', async () => {
           if (betreff.value !== m.betreff || text.value !== m.text) await api('/api/admin/mail-ausgang/' + m.id, { method: 'PUT', body: { betreff: betreff.value, text: text.value } });
-          await api('/api/admin/mail-ausgang/' + m.id + '/senden', { method: 'POST' }); toast('Mail gesendet.', 'ok'); neuLaden();
+          await api('/api/admin/mail-ausgang/' + m.id + '/senden', { method: 'POST', body: {} }); toast('Mail gesendet.', 'ok'); neuLaden();
         }) }, 'Senden'),
-        h('button', { class: 'btn sec', type: 'button', onclick: aktion('speichern', async () => { await api('/api/admin/mail-ausgang/' + m.id, { method: 'PUT', body: { betreff: betreff.value, text: text.value } }); melde(box, 'Änderung gespeichert.', 'ok'); }) }, 'Änderung speichern'),
-        h('button', { class: 'btn danger', type: 'button', onclick: aktion('verwerfen', async () => { if (!confirm('Diese Mail verwerfen? Sie wird nicht gesendet.')) throw new Error('Nicht verworfen.'); await api('/api/admin/mail-ausgang/' + m.id + '/verwerfen', { method: 'POST' }); toast('Mail verworfen.', 'ok'); neuLaden(); }) }, 'Verwerfen')),
+        m.unklar ? '' : h('button', { class: 'btn sec', type: 'button', onclick: aktion('speichern', async () => { await api('/api/admin/mail-ausgang/' + m.id, { method: 'PUT', body: { betreff: betreff.value, text: text.value } }); melde(box, 'Änderung gespeichert.', 'ok'); }) }, 'Änderung speichern'),
+        m.unklar ? '' : h('button', { class: 'btn danger', type: 'button', onclick: aktion('verwerfen', async () => { if (!confirm('Diese Mail verwerfen? Sie wird nicht gesendet.')) throw new Error('Nicht verworfen.'); await api('/api/admin/mail-ausgang/' + m.id + '/verwerfen', { method: 'POST' }); toast('Mail verworfen.', 'ok'); neuLaden(); }) }, 'Verwerfen')),
       m.fehler ? h('p', { class: 'small', role: 'alert' }, 'Letzter Versuch fehlgeschlagen: ' + m.fehler) : '', box);
   };
 
@@ -51,5 +59,5 @@ V.mailfreigabe = async () => {
     d.wartend.length ? d.wartend.map(karte) : h('div', { class: 'card' }, h('p', {}, 'Keine Mail wartet auf deine Freigabe.')),
     d.erledigt.length ? h('div', { class: 'card' }, h('h2', {}, 'Zuletzt entschieden'),
       h('ul', { class: 'small', style: 'list-style:none;padding:0;margin:0' }, d.erledigt.map(m => h('li', { style: 'padding:4px 0' },
-        h('span', { class: 'pill ' + (m.status === 'gesendet' ? 'ok' : '') }, m.status === 'gesendet' ? 'gesendet' : 'verworfen'), ' ', m.betreff, ' · an ', m.an, ' · ', zeit(m.entschieden_am), m.entschieden_von ? ' · ' + m.entschieden_von : '')))) : '');
+        h('span', { class: 'pill ' + (m.status === 'gesendet' ? 'ok' : '') }, { gesendet: 'versendet', verworfen: 'verworfen', hinfaellig: 'überholt, nicht versendet' }[m.status] || m.status), m.status === 'hinfaellig' && m.fehler ? ' (' + m.fehler + ')' : '', ' ', m.betreff, ' · an ', m.an, ' · ', zeit(m.entschieden_am), m.entschieden_von ? ' · ' + m.entschieden_von : '')))) : '');
 };

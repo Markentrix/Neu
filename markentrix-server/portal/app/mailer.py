@@ -77,6 +77,26 @@ def anhaenge(anhang) -> list:
     return [anhang] if isinstance(anhang, tuple) else list(anhang)
 
 
+class Versand(tuple):
+    """Ergebnis eines Versandversuchs: verhält sich wie (ok, grund), trägt aber den eindeutigen Zustand mit.
+    status: 'versendet' (SMTP hat angenommen), 'vorgemerkt' (wartet auf Freigabe, NICHT versendet), 'fehlgeschlagen', 'uebersprungen' (bewusst nicht gesendet).
+    Fachliche Folgen (Versanddatum, Erinnerungszähler, Wiedervorlage) dürfen nur bei status == 'versendet' eintreten."""
+    status: str
+
+    def __new__(cls, ok: bool, grund: str, status: str):
+        o = super().__new__(cls, (ok, grund))
+        o.status = status
+        return o
+
+    @property
+    def versendet(self) -> bool:
+        return self.status == "versendet"
+
+    @property
+    def vorgemerkt(self) -> bool:
+        return self.status == "vorgemerkt"
+
+
 def senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | None = None, reply_to: str | None = None,
            von_name: str | None = None, kunden_id=None, art: str = "system", vorlage: dict | None = None, html: tuple[str, bytes | None] | None = None, lead_id=None,
            automatisch: bool = False) -> tuple[bool, str]:
@@ -86,18 +106,18 @@ def senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | No
     from . import mailfreigabe
     try:
         if mailfreigabe.abfangen(an, betreff, text, anhang, reply_to, von_name, kunden_id, art, vorlage, html, lead_id):
-            return True, mailfreigabe.VORGEMERKT     # Hintergrundjob: Mail wartet auf deine Freigabe (Admin → Mail-Freigabe)
+            return Versand(True, mailfreigabe.VORGEMERKT, "vorgemerkt")     # Hintergrundjob: Mail wartet auf deine Freigabe (Admin → Mail-Freigabe)
     except mailfreigabe.FreigabeFehler:
-        return False, "Nicht gesendet: Die Mail konnte nicht zur Freigabe vorgemerkt werden."
+        return Versand(False, "Nicht gesendet: Die Mail konnte nicht zur Freigabe vorgemerkt werden.", "fehlgeschlagen")
     if automatisch and art == "erinnerung" and verlauf.erinnerung_gesperrt(an, kunden_id, lead_id):
         verlauf.notieren(an, betreff, art, False, "nicht gesendet: Obergrenze für Erinnerungen erreicht", kunden_id, lead_id, uebersprungen=True)
-        return False, "Nicht gesendet: Obergrenze für Erinnerungen erreicht."
+        return Versand(False, "Nicht gesendet: Obergrenze für Erinnerungen erreicht.", "uebersprungen")
     ok, grund = _senden(an, betreff, text, anhang, reply_to, von_name, vorlage, html, art)
     if grund != "E-Mail-Versand ist noch nicht eingerichtet.":
         zustellung.protokoll(kunden_id, art, an, ok, grund)
         verlauf.notieren(an, betreff, art, ok, grund, kunden_id, lead_id)
         betrieb.notieren("mail", {"ok_am": betrieb.jetzt()} if ok else {"fehler_am": betrieb.jetzt(), "fehler": grund[:200]})
-    return ok, grund
+    return Versand(ok, grund, "versendet" if ok else "fehlgeschlagen")
 
 
 def _senden(an: str, betreff: str, text: str, anhang: tuple[str, bytes, str] | None = None, reply_to: str | None = None,
