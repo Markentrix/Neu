@@ -306,6 +306,9 @@ def mahnlauf(cfg=None) -> list:
             # mahn_am verhindert, dass der Lauf dieselbe Mahnung täglich neu vormerkt.
             with tx("system") as cur:
                 cur.execute("UPDATE belege SET mahn_am=current_date WHERE id=%s", (b["id"],))
+                # die wartende Mail merkt sich Rechnung und Stufe: erst bei der Freigabe wird die Stufe hochgezählt (routes_mailfreigabe.senden)
+                cur.execute("""UPDATE mail_ausgang SET beleg_id=%s, mahnstufe=%s WHERE id=(SELECT id FROM mail_ausgang WHERE status='wartet' AND art='mahnung'
+                               AND lower(an)=lower(%s) AND betreff=%s ORDER BY id DESC LIMIT 1)""", (b["id"], stufe, b["email"], f"{TITEL[stufe]} zu Rechnung {b['nummer']}"))
                 audit(cur, None, "mahnung", b["kunden_id"], {"nummer": b["nummer"], "stufe": stufe, "gesendet": False, "vorgemerkt": True, "automatisch": True})
             continue
         with tx("system") as cur:

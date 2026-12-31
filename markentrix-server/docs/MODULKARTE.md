@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 64 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 273 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 274 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -221,7 +221,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_teilrechnung` | 3 | 123 | `main` |
 | `routes_terminvorschlag` | 3 | 239 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
-| `routes_zahlung` | 3 | 322 | `jobs`, `main`, `t25.py` |
+| `routes_zahlung` | 3 | 325 | `jobs`, `main`, `t25.py` |
 | `routes_zeit` | 3 | 127 | `main` |
 
 ## Verträge und Datenschutz (`recht`)
@@ -288,7 +288,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_kundenampel` | 3 | 101 | `main`, `routes_kundengesundheit` |
 | `routes_kundengesundheit` | 3 | 89 | `main` |
 | `routes_kundenwerkzeuge` | 3 | 269 | `main` |
-| `routes_mailfreigabe` | 3 | 146 | `main` |
+| `routes_mailfreigabe` | 3 | 150 | `main` |
 | `routes_onboarding` | 3 | 131 | `main` |
 | `routes_sla` | 3 | 43 | `main` |
 | `routes_telefon` | 3 | 210 | `main` |

@@ -127,6 +127,10 @@ def senden(mid: int, user: dict = Depends(require_admin)):
     with tx("admin") as cur:
         if ok:
             cur.execute("UPDATE mail_ausgang SET status='gesendet', fehler=NULL WHERE id=%s", (mid,))
+            if m.get("beleg_id") and m.get("mahnstufe"):      # freigegebene Mahnung: jetzt gilt sie als verschickt
+                cur.execute("UPDATE belege SET mahnstufe=greatest(mahnstufe, %s), mahn_am=current_date, auto_gemahnt_am=current_date, geaendert_am=now() WHERE id=%s",
+                            (m["mahnstufe"], m["beleg_id"]))
+                audit(cur, user, "mahnung", m["kunden_id"], {"stufe": m["mahnstufe"], "gesendet": True, "ueber_freigabe": True})
             audit(cur, user, "mail_freigegeben", m["kunden_id"], {"an": m["an"], "betreff": m["betreff"][:120]})
         else:
             cur.execute("UPDATE mail_ausgang SET status='wartet', entschieden_am=NULL, entschieden_von=NULL, fehler=%s WHERE id=%s", (grund[:300], mid))
