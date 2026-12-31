@@ -30,7 +30,12 @@ def buche(cur, b: dict, betrag_cent: int, datum: date | None = None, quelle: str
         raise HTTPException(400, "Zahlungen lassen sich nur bei offenen Rechnungen eintragen.")
     if betrag_cent <= 0:
         raise HTTPException(400, "Der Betrag muss größer als 0 sein.")
-    offen = b["brutto_cent"] - summe(cur, b["id"])
+    # Zeile sperren, bevor der Restbetrag gelesen wird: parallele Buchungen warten hier und sehen die Zahlung der anderen (F09)
+    cur.execute("SELECT status, brutto_cent FROM belege WHERE id=%s FOR UPDATE", (b["id"],))
+    akt = cur.fetchone()
+    if not akt or akt["status"] not in ("gestellt", "versendet"):
+        raise HTTPException(400, "Zahlungen lassen sich nur bei offenen Rechnungen eintragen.")
+    offen = akt["brutto_cent"] - summe(cur, b["id"])
     if betrag_cent > offen and not ueber:
         raise HTTPException(400, "Der Betrag ist höher als der offene Betrag der Rechnung.")
     cur.execute("INSERT INTO beleg_zahlungen (beleg_id, kunden_id, betrag_cent, datum, quelle, notiz) VALUES (%s,%s,%s,%s,%s,%s)",
