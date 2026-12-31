@@ -15,7 +15,7 @@ import { seitenWechsel, appStil, anrufNachfrage, leitfadenKnopf, vibriere, toast
 stapelTabellen(); appGefuehl();
 appStil({ fab: (seite) => seite === 'leads' ? { text: '＋ Lead', zielText: 'Neuer Lead' } : seite === 'heute' ? { text: '＋ Lead', href: '#leads' } : null });
 import { leitfadenKarte } from './leitfaeden.js';
-import { rolleSeite, kurzhilfe } from './rolle.js'; import { angebotKatalogKarte } from './closerangebot.js'; import { bogenKarte, zusammenfassungKarte, uebergabeKarte, closerLesen, rueckfrageKarte } from './gespraechsbogen.js'; import { closerKarte, abwesenheitKarte } from './closerliste.js'; import { ergebnisKnoepfe, abgebenKnopf, neuTerminKnopf } from './closerergebnis.js';
+import { rolleSeite, kurzhilfe } from './rolle.js'; import { bogenKarte, zusammenfassungKarte, uebergabeKarte, closerLesen, rueckfrageKarte } from './gespraechsbogen.js'; import { closerKarte, abwesenheitKarte } from './closerliste.js'; import { ergebnisKnoepfe, abgebenKnopf, neuTerminKnopf } from './closerergebnis.js';
 import { nutzung, navGruppen, leerZustand, themeKnopf, kontaktKarte, notizWerkzeug, skriptKarte, wiedervorlageWahl, dialog, delta, h, api, datum, zeit, euro, melde, abmelden, passkeyKarte, zweiFaktorKarte, pushKarte, pushNachfrage, rechtFuss, glocke, formular, mobilLeiste, zielFuerRolle, startFehler } from './common.js';
 import { anleitungSeite, erstStart, installBanner } from './anleitung.js';
 import { eignungSeite, einfuehrungSeite } from './eignung.js'; import { pruefungSeite } from './pruefung.js'; import { spielregelnSeite } from './spielregeln.js'; import { verpflichtungSeite } from './verpflichtung.js';
@@ -572,7 +572,7 @@ async function leadDetail(lid) {
               h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, l.telefon && !gesperrt ? h('a', { class: 'btn sec', href: 'tel:' + String(l.telefon).replace(/[^+\d]/g, ''), 'data-lead': lid, 'data-firma': l.firma }, symbol('anrufe', 20), ' ' + l.telefon) : '', gesperrt ? '' : abgebenKnopf(lid)))) },
             { k: 'gespraech', titel: 'Gespräch', hinweis: 'Stell die Fragen der Reihe nach. Was der Setter schon notiert hat, steht vorausgefüllt da. Alles wird automatisch gespeichert.', bauen: () => spaeter(gespraechsHilfen) },
             { k: 'ergebnis', titel: 'Ergebnis', hinweis: 'Ein Klick genügt. Danach geht es zum Abschluss.', bauen: () => gesperrt ? h('p', { class: 'muted' }, 'Dieser Lead ist gesperrt oder gewonnen.') : h('div', { class: 'stack' },
-              kurzhilfe('closer_ergebnis'), angebotKatalogKarte(lid), ergebnisKnoepfe(lid, d, ctrl, () => { leadReiterSetzen(lid, 'angebot'); location.reload(); }),
+              kurzhilfe('closer_ergebnis'), ergebnisKnoepfe(lid, d, ctrl, () => { leadReiterSetzen(lid, 'angebot'); location.reload(); }),
               h('details', {}, h('summary', { class: 'small muted' }, 'Weitere Ergebnisse (nicht erreicht, Rückruf, Termin verschoben …)'), h('div', { class: 'stack' },
                 kontaktKarte(d.kontakt_optionen, basis + '/kontakt', l.wiedervorlage_am, { titel: 'Anderes Ergebnis festhalten', hinweis: 'Für alles, was die vier Knöpfe oben nicht abdecken.', naechster: () => naechsterLead(lid), verlustgruende: d.verlustgruende, nach: () => { ctrl.fertig('ergebnis'); ctrl.gehe('abschluss'); } }),
                 neuTerminKnopf(lid)))) },
