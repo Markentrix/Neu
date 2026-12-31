@@ -9,7 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Re
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from . import closerzeiten, config, einstellungen, leadeingang, mailer, push
+from . import closerzeiten, config, kapazitaet, einstellungen, leadeingang, mailer, push
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, client_ip, rate_limit, require_admin
@@ -101,9 +101,8 @@ def _slots(cur, c: dict) -> list[datetime]:
     h1, m1 = _zeit(c["von"], STANDARD["von"])
     h2, m2 = _zeit(c["bis"], STANDARD["bis"])
     ende_ges = jetzt + timedelta(days=c["tage"] + 1)
-    cur.execute("""SELECT start, ende FROM gespraechstermine WHERE status='gebucht' AND ende > %s AND start < %s
-                   UNION ALL SELECT start, ende FROM kalender_eintraege WHERE ende > %s AND start < %s""", (jetzt, ende_ges, jetzt, ende_ges))
-    belegt = [(r["start"], r["ende"]) for r in cur.fetchall()]     # gebuchte Gespräche und eigene Termine/Sperren aus dem Admin-Kalender
+    gespraeche, sperren = kapazitaet.belegung(cur, jetzt, ende_ges)     # gebuchte Gespräche (je Closer) und Blockaden aus dem Admin-Kalender
+    closers = kapazitaet.closer_laden(cur)
     heute = datetime.now(TZ).date()
     liste = []
     for i in range(c["tage"] + 1):
@@ -114,7 +113,7 @@ def _slots(cur, c: dict) -> list[datetime]:
         schluss = datetime(tag.year, tag.month, tag.day, h2, m2, tzinfo=TZ)
         while t + timedelta(minutes=c["dauer"]) <= schluss:
             u = t.astimezone(timezone.utc)
-            if u >= frueh and not any(b0 < u + timedelta(minutes=c["dauer"]) and b1 > u for b0, b1 in belegt):
+            if u >= frueh and kapazitaet.frei(closers, gespraeche, sperren, u, u + timedelta(minutes=c["dauer"])):
                 liste.append(u)
             t += timedelta(minutes=c["dauer"])
     return liste
@@ -225,6 +224,10 @@ def buchen(data: BuchenIn, bg: BackgroundTasks, request: Request):
                         (data.name.strip(), data.name.strip(), email, (data.telefon or "").strip() or None, start.astimezone(TZ).date()))
             lid = cur.fetchone()["id"]
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'consent','Einwilligung bei der Terminbuchung erteilt','website')", (lid,))
+        cur.execute("SELECT closer_id FROM leads WHERE id=%s", (lid,))
+        lc = cur.fetchone()
+        if lc and lc["closer_id"] and not kapazitaet.frei_db(cur, start, ende, closer_id=lc["closer_id"]):
+            raise HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen.")     # B02: der zugeteilte Closer hat dann schon ein Gespräch
         try:
             cur.execute("""INSERT INTO gespraechstermine (start, ende, name, email, telefon, nachricht, lead_id, token)
                            VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id, start, ende, name, email, telefon, nachricht, token""",
@@ -379,7 +382,8 @@ def verschieben(request: Request, bg: BackgroundTasks, t: str = Form(""), start:
         termin_sperre(cur)
         c = lesen(cur)
         ende = neu + timedelta(minutes=c["dauer"])
-        if not c["aktiv"] or neu not in _slots(cur, c) or not _closer_ok(cur, g["closer_id"], neu, ende):
+        if not c["aktiv"] or neu not in _slots(cur, c) or not _closer_ok(cur, g["closer_id"], neu, ende) \
+                or (g["closer_id"] and not kapazitaet.frei_db(cur, neu, ende, closer_id=g["closer_id"], ausser_id=g["id"])):
             return _seite("Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen.")
         alt = g["start"]
         try:

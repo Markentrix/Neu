@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import config, mailer
+from . import config, kapazitaet, mailer
 from .db import tx
 from .routes_buchung import TZ, ics, lesen, termin_sperre
 from .security import audit, require_admin
@@ -147,9 +147,8 @@ def verschieben(gid: str, d: VerschiebenIn, bg: BackgroundTasks, user: dict = De
         g = _gespraech(cur, gid)
         c = lesen(cur)
         ende = neu + (g["ende"] - g["start"])
-        cur.execute("SELECT 1 FROM gespraechstermine WHERE status='gebucht' AND id<>%s AND start < %s AND ende > %s", (gid, ende, neu))
-        if cur.fetchone():
-            raise HTTPException(409, "Zu dieser Zeit ist schon ein anderes Gespräch.")
+        if not kapazitaet.frei_db(cur, neu, ende, closer_id=g.get("closer_id"), ausser_id=gid, sperren_beachten=False):
+            raise HTTPException(409, "Zu dieser Zeit ist kein Closer mehr frei" + (" (der zugeteilte Closer hat schon ein Gespräch)." if g.get("closer_id") else "."))
         # F13: dieselben Sperren wie beim Selbstverschieben des Kunden; Admin darf nur ausdrücklich übersteuern
         hinweise = []
         cur.execute("SELECT 1 FROM kalender_eintraege WHERE start < %s AND ende > %s LIMIT 1", (ende, neu))

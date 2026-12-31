@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
 
-from . import config, mailer
+from . import config, kapazitaet, mailer
 from .routes_buchung import TZ, ics, lesen, termin_sperre
 
 MAX = 3
@@ -27,11 +27,11 @@ def _parse(s: str) -> datetime:
 
 def _belegt(cur, start: datetime, ende: datetime, ausser_beleg=None) -> bool:
     """Überschneidet sich die Zeit mit einem gebuchten Gespräch oder einem Eintrag im Admin-Kalender?"""
-    cur.execute("SELECT 1 FROM gespraechstermine WHERE status='gebucht' AND start < %s AND ende > %s AND (beleg_id IS DISTINCT FROM %s) LIMIT 1", (ende, start, ausser_beleg))
-    if cur.fetchone():
-        return True
-    cur.execute("SELECT 1 FROM kalender_eintraege WHERE start < %s AND ende > %s LIMIT 1", (ende, start))
-    return bool(cur.fetchone())
+    if ausser_beleg:       # Gespräch dieses Angebots zählt nicht als belegt
+        cur.execute("SELECT id FROM gespraechstermine WHERE status='gebucht' AND beleg_id=%s LIMIT 1", (ausser_beleg,))
+        e = cur.fetchone()
+        return not kapazitaet.frei_db(cur, start, ende, ausser_id=e["id"] if e else None)
+    return not kapazitaet.frei_db(cur, start, ende)
 
 
 def pruefen(cur, liste: list, beleg_id=None) -> list[str]:
@@ -89,6 +89,11 @@ def waehlen(cur, b: dict, start_roh: str) -> dict:
     nicht_frei = HTTPException(409, "Dieser Vorschlag ist leider nicht mehr frei. Bitte wählen Sie einen anderen oder rufen Sie uns kurz an.")
     if start <= datetime.now(timezone.utc) or _belegt(cur, start, ende):
         raise nicht_frei
+    if b["lead_id"]:
+        cur.execute("SELECT closer_id FROM leads WHERE id=%s", (b["lead_id"],))
+        lc = cur.fetchone()
+        if lc and lc["closer_id"] and not kapazitaet.frei_db(cur, start, ende, closer_id=lc["closer_id"]):
+            raise nicht_frei       # B02: der zugeteilte Closer hat dann schon ein Gespräch
     emp = b.get("empfaenger") or {}
     name = (emp.get("ansprechpartner") or emp.get("firma") or b.get("lead_firma") or "Interessent").strip()
     email = (emp.get("email") or "").strip().lower()

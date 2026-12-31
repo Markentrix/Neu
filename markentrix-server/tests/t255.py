@@ -88,6 +88,7 @@ chk("Link zum Absagen steht weiter in der Mail",f"absagen?t={tok}" in text(km[0]
 r=httpx.post(B+"/api/public/buchung/verschieben",headers=H,data={"t":tok,"start":alle[15]}); chk("Zweites Verschieben ist erlaubt",r.status_code==200 and "verschoben" in r.text)
 # Slot schon vergeben
 L2=lead(2,closer=C2); cS.post(f"/api/vertrieb/leads/{L2}/termin",json={"start":alle[20],"zugestimmt":True})
+L9=lead(9,closer=C1); cS.post(f"/api/vertrieb/leads/{L9}/termin",json={"start":alle[20],"zugestimmt":True})   # B02: erst wenn alle Closer belegt sind, ist die Zeit vergeben
 r=httpx.post(B+"/api/public/buchung/verschieben",headers=H,data={"t":tok,"start":alle[20]}); chk("Vergebene Zeit: freundliche Meldung, Termin bleibt",("nicht mehr frei" in r.text) and sql(f"select start=('{alle[15]}')::timestamptz from gespraechstermine where id='{gid}'")=="t",r.text[-150:])
 r=httpx.post(B+"/api/public/buchung/verschieben",headers=H,data={"t":tok,"start":alle[5]}); chk("Gesperrte Zeit per POST abgelehnt",("nicht mehr frei" in r.text))
 r=httpx.post(B+"/api/public/buchung/verschieben",headers=H,data={"t":tok,"start":"quatsch"}); chk("Ungültige Zeit",("Ungültiger Termin" in r.text))

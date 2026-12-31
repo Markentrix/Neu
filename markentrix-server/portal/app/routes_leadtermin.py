@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, closeruebergabe, closerzeiten, config, gespraechsbogen, mailer, push, uebergabe
+from . import closerablauf, closeruebergabe, closerzeiten, config, gespraechsbogen, kapazitaet, mailer, push, uebergabe
 from .db import tx
 from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe, termin_sperre
 from .routes_vertrieb import eigener_lead
@@ -91,6 +91,8 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         if not c["aktiv"] or start not in _slots(cur, c):
             raise HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen.")
         ende = start + timedelta(minutes=c["dauer"])
+        if l["closer_id"] and not kapazitaet.frei_db(cur, start, ende, closer_id=l["closer_id"]):
+            raise HTTPException(409, "Der zugeteilte Closer hat zu dieser Zeit schon ein Gespräch. Bitte einen anderen Termin wählen.")
         if not _closer_frei(cur, l)(start.astimezone(TZ).date(), start, ende):
             raise HTTPException(409, "Zu diesem Zeitpunkt ist kein Closer da. Bitte einen anderen Termin wählen.")
         name = (l["ansprechpartner"] or l["firma"]).strip()
