@@ -4,7 +4,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, config, mailer, push, rollen, uebergabe
+from . import closerablauf, config, mailer, push, rollen, terminpruefung, uebergabe
 from .db import tx
 from .routes_vertrieb import eigener_lead
 from .security import audit, require_admin, require_vertrieb
@@ -43,6 +43,8 @@ def einstellung_setzen(data: RollenIn, user: dict = Depends(require_admin)):
 
 class CloserIn(BaseModel):
     closer_id: str | None = None
+    uebersteuern: bool = False          # N07: nur Admin; bewusst trotz Terminkonflikt zuteilen (Begründung Pflicht, wird protokolliert)
+    grund: str | None = None
 
 
 @admin.put("/leads/{lid}/closer")
@@ -65,6 +67,10 @@ def closer_zuteilen(lid: str, data: CloserIn, user: dict = Depends(require_admin
             if str(l["vertriebspartner_id"] or "") == cid:
                 raise HTTPException(400, "Setter und Closer sind dieselbe Person. Dann ist keine Zuteilung nötig.")
             name = c["name"]
+            ueber = terminpruefung.pruefen(cur, lid, cid, data.uebersteuern, data.grund)
+            if ueber:
+                terminpruefung.uebersteuert_protokollieren(cur, lid, ueber, data.grund, user["email"])
+                audit(cur, user, "termin_pruefung_uebersteuert", None, {"lead": lid, "closer": cid, "grund": data.grund.strip(), "konflikte": ueber})
             cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false, uebergabe_status=NULL, uebergabe_rueckfrage=NULL WHERE id=%s", (cid, lid))
             cur.execute("SELECT firma FROM leads WHERE id=%s", (lid,))
             firma = cur.fetchone()["firma"]

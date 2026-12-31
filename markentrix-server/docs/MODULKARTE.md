@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 64 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 279 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 280 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -107,7 +107,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 |---|---|---|---|
 | `anrufzeiten` | 2 | 62 | `erinnerungsautomat`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_verwaltung` und 1 weitere |
 | `aufgabenrecht` | 2 | 23 | `routes_aufgaben`, `routes_suche` |
-| `closerablauf` | 2 | 220 | `jobs`, `main`, `routes_angebottermin`, `routes_buchung` und 4 weitere |
+| `closerablauf` | 2 | 220 | `jobs`, `leadsbulk_plus`, `main`, `routes_angebottermin` und 6 weitere |
 | `closerausfall` | 2 | 34 | `jobs` |
 | `closeruebergabe` | 2 | 48 | `main`, `rollenfuehrung`, `routes_leadtermin` |
 | `closerzeiten` | 2 | 42 | `closerausfall`, `kapazitaet`, `routes_buchung`, `routes_closerverteilung` und 2 weitere |
@@ -119,12 +119,12 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `heissleads` | 2 | 46 | `routes_vertriebsplus` |
 | `kalender_regeln` | 2 | 96 | `routes_kalender_plus`, `t165.py` |
 | `kalenderabo` | 2 | 95 | `main` |
-| `kapazitaet` | 2 | 48 | `routes_angebottermin`, `routes_buchung`, `routes_kalender`, `routes_leadtermin` |
+| `kapazitaet` | 2 | 53 | `routes_angebottermin`, `routes_buchung`, `routes_kalender`, `routes_leadtermin` und 1 weitere |
 | `ki_wissen` | 2 | 69 | `main`, `routes_leitfaeden`, `routes_vertriebsplus` |
 | `leadeingang` | 2 | 24 | `routes_buchung`, `routes_funnel`, `routes_websitecheck` |
 | `leadkontakt` | 2 | 87 | `jobs`, `jobs_vertrieb`, `routes_vertrieb`, `routes_vertriebsplus` und 4 weitere |
 | `leadpruefung` | 2 | 51 | `routes_vertrieb`, `routes_verwaltung` |
-| `leadsbulk_plus` | 2 | 44 | `main` |
+| `leadsbulk_plus` | 2 | 59 | `main` |
 | `leadschritt` | 2 | 60 | `routes_leadmerge`, `routes_vertrieb` |
 | `leitfaden` | 2 | 173 | `routes_vertriebwerkzeuge` |
 | `mailtest` | 2 | 47 | `main` |
@@ -138,6 +138,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `startcheck` | 2 | 48 | `main` |
 | `startfreigabe` | 2 | 42 | `routes_vertragportal`, `routes_vertrieb`, `routes_vertriebfluss`, `routes_vertriebsplus` und 1 weitere |
 | `tagesbericht` | 2 | 110 | `jobs`, `main`, `startcheck` |
+| `terminpruefung` | 2 | 74 | `leadsbulk_plus`, `routes_closerverteilung`, `routes_leadtermin`, `routes_rollen` und 1 weitere |
 | `textbausteine` | 2 | 72 | `main` |
 | `uebergabe` | 2 | 150 | `closerablauf`, `routes_leadtermin`, `routes_leitfaeden`, `routes_rollen` und 2 weitere |
 | `vertriebsfeedback` | 2 | 76 | `main` |
@@ -150,7 +151,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 91 | `main` |
 | `routes_buchung` | 3 | 418 | `closerausfall`, `jobs`, `main`, `routes_angebottermin` und 7 weitere |
-| `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
+| `routes_closerverteilung` | 3 | 368 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 65 | `main` |
 | `routes_kalender` | 3 | 201 | `main`, `routes_kalender_plus`, `t290.py` |
@@ -160,14 +161,14 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_leadimport` | 3 | 291 | `main` |
 | `routes_leadmerge` | 3 | 142 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
-| `routes_leadtermin` | 3 | 200 | `main` |
+| `routes_leadtermin` | 3 | 201 | `main` |
 | `routes_leitfaeden` | 3 | 99 | `main` |
 | `routes_mailqualitaet` | 3 | 22 | `main` |
 | `routes_mailverlauf` | 3 | 112 | `main` |
 | `routes_monatsabschluss` | 3 | 121 | `main` |
 | `routes_partnerloeschen` | 3 | 63 | `main` |
 | `routes_rangliste` | 3 | 69 | `main` |
-| `routes_rollen` | 3 | 139 | `main` |
+| `routes_rollen` | 3 | 145 | `main` |
 | `routes_vertrieb` | 3 | 252 | `main`, `routes_gespraechsbogen`, `routes_leadtermin`, `routes_leitfaeden` und 5 weitere |
 | `routes_vertriebfluss` | 3 | 137 | `main` |
 | `routes_vertriebqualitaet` | 3 | 93 | `main` |
@@ -222,7 +223,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_signatur` | 3 | 375 | `jobs`, `main` |
 | `routes_suche` | 3 | 63 | `main`, `t290.py` |
 | `routes_teilrechnung` | 3 | 123 | `main` |
-| `routes_terminvorschlag` | 3 | 239 | `main` |
+| `routes_terminvorschlag` | 3 | 244 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
 | `routes_zahlung` | 3 | 327 | `jobs`, `main`, `t25.py` |
 | `routes_zeit` | 3 | 127 | `main` |

@@ -35,10 +35,15 @@ def frei(closers: list, gespraeche: list, sperren: list, start: datetime, ende: 
     if sperren_beachten and any(b0 < ende and b1 > start for b0, b1 in sperren):
         return False
     ueber = [g for g in gespraeche if str(g[3]) != str(ausser_id) and g[0] < ende and g[1] > start]
+    if closer_id:
+        # N06: Ist ein Closer fest zugeordnet, zählt genau dieser: aktiv, Rolle Closer, nicht abwesend, keine Sperrzeit, kein überschneidender eigener Termin.
+        # Die Kapazität anderer Closer darf einen belegten oder nicht verfügbaren zugeordneten Closer nie „freimachen“.
+        mein = next((c for c in closers if str(c["id"]) == str(closer_id)), None)
+        if mein is None or not closer_da(mein, start, ende):
+            return False
+        return not any(str(g[2]) == str(closer_id) for g in ueber)
     if not closers:
         return not ueber
-    if closer_id and any(str(g[2]) == str(closer_id) for g in ueber):
-        return False
     da = sum(1 for c in closers if closer_da(c, start, ende))
     return len(ueber) < max(1, da)
 

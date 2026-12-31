@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import closerablauf, closerzeiten, einstellungen, push
+from . import closerablauf, closerzeiten, einstellungen, push, terminpruefung
 from .db import tx
 from .routes_buchung import TZ, lesen as buchung_lesen, mail_nach_uebergabe
 from .routes_zusammenarbeit import admin_empfaenger
@@ -64,7 +64,9 @@ def weitergeben(cur, l: dict, art: str, grund: str | None, user: dict | None, su
     cur.execute("SELECT id, start, ende FROM gespraechstermine WHERE lead_id=%s AND status='gebucht' AND start > now() ORDER BY start LIMIT 1", (lid,))
     termin = cur.fetchone()
     cur.execute("INSERT INTO closer_wechsel (lead_id, von_closer, art, grund) VALUES (%s,%s,%s,%s)", (lid, alt, art, grund))
+    terminpruefung.sperre(cur)
     kand = kandidaten(cur, lid, ausser, termin) if suchen else []
+    kand = [k for k in kand if not terminpruefung.konflikte(cur, lid, k["id"])]      # N07: alle künftigen Gespräche, Überschneidung und Kapazität, nicht nur das erste
     meld, firma = [], l["firma"]
     if not kand:
         if art == "abgelehnt":
@@ -329,6 +331,7 @@ def closer_zurueck(lid: str, user: dict = Depends(require_admin)):
             raise HTTPException(400, f"{w['name']} ist nicht mehr als Closer aktiv. Bitte einen Closer von Hand zuteilen.")
         if str(l["vertriebspartner_id"] or "") == str(w["von_closer"]):
             raise HTTPException(400, "Setter und Closer wären dieselbe Person.")
+        terminpruefung.pruefen(cur, lid, w["von_closer"])       # N07: der frühere Closer muss die Gespräche heute noch übernehmen können
         cur.execute("UPDATE leads SET closer_id=%s, closer_zugeteilt_am=now(), closer_gesehen_am=NULL, uebergabe_erinnert=false, uebergabe_status=NULL, uebergabe_rueckfrage=NULL WHERE id=%s", (w["von_closer"], lid))
         cur.execute("DELETE FROM closer_wechsel WHERE id=%s", (w["id"],))
         if l["kunden_id"]:

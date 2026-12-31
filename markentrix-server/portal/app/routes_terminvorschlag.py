@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import config, mailer, push
+from . import closerablauf, config, mailer, push, terminpruefung
 from .db import tx
 from .routes_angebottermin import MAX, _belegt, _parse, lokal, pruefen
 from .routes_buchung import TZ, EMAIL, ics, lesen, termin_sperre
@@ -134,7 +134,8 @@ def _frei(cur, v: dict, c: dict) -> list[str]:
     out = []
     for x in v["zeiten"]:
         d = _parse(x)
-        if d > jetzt + timedelta(hours=1) and not _belegt(cur, d, d + timedelta(minutes=c["dauer"])):
+        if d > jetzt + timedelta(hours=1) and not _belegt(cur, d, d + timedelta(minutes=c["dauer"])) \
+                and not (v["lead_id"] and not terminpruefung.lead_closer_frei(cur, v["lead_id"], d, d + timedelta(minutes=c["dauer"]))):
             out.append(d.isoformat())
     return out
 
@@ -184,6 +185,8 @@ def waehlen(data: WahlIn, bg: BackgroundTasks, request: Request):
         ende = start + timedelta(minutes=c["dauer"])
         if start <= datetime.now(timezone.utc) or _belegt(cur, start, ende):
             raise nicht_frei
+        if v["lead_id"] and not terminpruefung.lead_closer_frei(cur, v["lead_id"], start, ende):
+            raise nicht_frei        # N07: der zugeteilte Closer ist zu dieser Zeit nicht frei
         try:
             cur.execute("""INSERT INTO gespraechstermine (start, ende, name, email, lead_id, kunden_id, vorschlag_id, token, gebucht_von, nachricht)
                            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'terminvorschlag',%s) RETURNING id, start, ende, name, email, token""",
@@ -191,6 +194,8 @@ def waehlen(data: WahlIn, bg: BackgroundTasks, request: Request):
         except Exception:
             raise nicht_frei
         g = cur.fetchone()
+        if v["lead_id"]:
+            closerablauf.termin_zuordnen(cur, v["lead_id"])       # N07: Gespräch gehört dem Closer des Leads (Kalender, Videolink, Erinnerungen hängen daran)
         from . import videolink
         g["ort"] = videolink.ort(cur, c["ort"], v["lead_id"])
         cur.execute("UPDATE terminvorschlaege SET status='gewaehlt', gespraech_id=%s WHERE id=%s", (g["id"], v["id"]))
