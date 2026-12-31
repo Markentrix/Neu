@@ -15,8 +15,8 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 64 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 267 weitere |
-| `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 269 weitere |
+| `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 80 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
 | `loginlog` | 1 | 92 | `jobs`, `routes_auth`, `routes_loginlink`, `routes_loginprotokoll` und 3 weitere |
@@ -28,7 +28,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 13 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closerablauf` und 49 weitere |
-| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 157 weitere |
+| `security` | 1 | 270 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `bankverbindung` und 158 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
@@ -147,6 +147,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 91 | `main` |
 | `routes_buchung` | 3 | 383 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 4 weitere |
+| `routes_closerangebot` | 3 | 136 | `main` |
 | `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 65 | `main` |
@@ -187,7 +188,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsstart` | 2 | 52 | `routes_teilrechnung` |
 | `angebotsvorlagen` | 2 | 98 | `routes_belege` |
-| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 10 weitere |
+| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 11 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
 | `erechnung_lesen` | 2 | 129 | `routes_ausgaben` |
 | `geldblick` | 2 | 86 | `routes_teilrechnung` |
@@ -209,7 +210,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_belegexport` | 3 | 182 | `main` |
 | `routes_kontakte` | 3 | 78 | `main` |
 | `routes_kundenrechnung` | 3 | 46 | `main` |
-| `routes_leadangebot` | 3 | 359 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 3 weitere |
+| `routes_leadangebot` | 3 | 359 | `angebotserinnerung`, `main`, `routes_angebotsplus`, `routes_belege` und 4 weitere |
 | `routes_pakete` | 3 | 214 | `main`, `tipps` |
 | `routes_paketverwaltung` | 3 | 189 | `main` |
 | `routes_partnerrechnung` | 3 | 198 | `main` |
@@ -233,7 +234,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv`, `verzeichnis` |
 | `offboarding` | 2 | 185 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
-| `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 22 weitere |
+| `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 23 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_braucht_mich` und 2 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |
@@ -327,5 +328,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | `jobs` | 4 | 1193 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 206 | `jobs` |
-| `main` | 4 | 426 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
+| `main` | 4 | 428 | `smoke.py`, `t16.py`, `t28.py`, `t41.py` und 1 weitere |
 
