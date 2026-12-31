@@ -4,6 +4,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from psycopg import errors
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from . import pdf, rechtstexte
@@ -88,15 +89,22 @@ def _monat(text: str) -> date:
         raise HTTPException(400, "Monat bitte als JJJJ-MM angeben.")
 
 
-def _abrechnung(cur, pid: str, monat: date) -> bytes:
+def _positionen(cur, pid: str, monat: date) -> list:
+    """Aktuelle (nicht stornierte) Provisionspositionen eines Monats, als einfache JSON-taugliche Zeilen."""
+    cur.execute("""SELECT pr.art, pr.vertragsmonat, pr.basis_cent, pr.prozent, pr.betrag_cent, k.kundennummer, k.firma
+                   FROM provisionen pr JOIN kunden k ON k.id=pr.kunden_id
+                   WHERE pr.vertriebspartner_id=%s AND pr.monat=%s AND pr.status<>'storniert' ORDER BY k.kundennummer, pr.art, pr.vertragsmonat, pr.id""", (pid, monat))
+    return [{"art": z["art"], "vertragsmonat": z["vertragsmonat"], "basis_cent": int(z["basis_cent"]), "prozent": float(z["prozent"]),
+             "betrag_cent": int(z["betrag_cent"]), "kundennummer": z["kundennummer"], "firma": z["firma"]} for z in cur.fetchall()]
+
+
+def _abrechnung(cur, pid: str, monat: date, stand: list | None = None) -> bytes:
+    """PDF der Abrechnung. Mit `stand` (bei der Freigabe gespeicherte Positionen) wird genau dieser Stand gedruckt, sonst der aktuelle."""
     cur.execute("SELECT name, firma, email FROM vertriebspartner WHERE id=%s", (pid,))
     v = cur.fetchone()
     if not v:
         raise HTTPException(404, "Vertriebler nicht gefunden.")
-    cur.execute("""SELECT pr.art, pr.vertragsmonat, pr.basis_cent, pr.prozent, pr.betrag_cent, pr.status, k.kundennummer, k.firma
-                   FROM provisionen pr JOIN kunden k ON k.id=pr.kunden_id
-                   WHERE pr.vertriebspartner_id=%s AND pr.monat=%s AND pr.status<>'storniert' ORDER BY k.kundennummer, pr.art""", (pid, monat))
-    zeilen = cur.fetchall()
+    zeilen = stand if stand is not None else _positionen(cur, pid, monat)
     art_text = {"laufend": "Laufende Provision", "verlaengerung": "Verlängerungsbonus", "rueckbuchung": "Rückbuchung"}
     summe = sum(int(z["betrag_cent"]) for z in zeilen)
     f = rechtstexte.firma_system()
@@ -140,14 +148,18 @@ def abrechnungen_admin(pid: str, user: dict = Depends(require_admin)):
     try:
         with tx("admin") as cur:
             cur.execute("""SELECT pr.monat, coalesce(sum(pr.betrag_cent) FILTER (WHERE pr.status<>'storniert'),0)::int AS summe, count(*)::int AS posten,
-                                  f.freigegeben_am, f.freigegeben_von, f.summe_cent AS freigegeben_summe
+                                  f.freigegeben_am, f.freigegeben_von, f.summe_cent AS freigegeben_summe, f.stand AS freigegeben_stand, f.version
                            FROM provisionen pr LEFT JOIN abrechnung_freigaben f ON f.vertriebspartner_id=pr.vertriebspartner_id AND f.monat=pr.monat
-                           WHERE pr.vertriebspartner_id=%s GROUP BY pr.monat, f.freigegeben_am, f.freigegeben_von, f.summe_cent ORDER BY pr.monat DESC""", (pid,))
+                           WHERE pr.vertriebspartner_id=%s GROUP BY pr.monat, f.freigegeben_am, f.freigegeben_von, f.summe_cent, f.stand, f.version ORDER BY pr.monat DESC""", (pid,))
             rows = cur.fetchall()
+            for r in rows:
+                if r["freigegeben_am"] and r.get("freigegeben_stand") is not None:
+                    r["geaendert"] = r["freigegeben_stand"] != _positionen(cur, pid, r["monat"])    # auch andere Zusammensetzung bei gleicher Summe
+                else:
+                    r["geaendert"] = bool(r["freigegeben_am"]) and r["freigegeben_summe"] != r["summe"]
+                r.pop("freigegeben_stand", None)
     except errors.InvalidTextRepresentation:
         raise HTTPException(404, "Nicht gefunden.")
-    for r in rows:
-        r["geaendert"] = bool(r["freigegeben_am"]) and r["freigegeben_summe"] != r["summe"]
     return rows
 
 
@@ -164,9 +176,13 @@ def abrechnung_freigeben(pid: str, monat: str, user: dict = Depends(require_admi
             cur.execute("SELECT count(*)::int AS n FROM provisionen WHERE vertriebspartner_id=%s AND monat=%s", (pid, m))
             if not cur.fetchone()["n"]:
                 raise HTTPException(400, "Für diesen Monat gibt es keine Provisionen.")
-            cur.execute("""INSERT INTO abrechnung_freigaben (vertriebspartner_id, monat, summe_cent, freigegeben_von) VALUES (%s,%s,%s,%s)
-                           ON CONFLICT (vertriebspartner_id, monat) DO UPDATE SET summe_cent=EXCLUDED.summe_cent, freigegeben_am=now(), freigegeben_von=EXCLUDED.freigegeben_von""", (pid, m, s, user["email"]))
-            audit(cur, user, "abrechnung_freigegeben", None, {"vertriebspartner": pid, "monat": monat, "summe_cent": s})
+            stand = _positionen(cur, pid, m)
+            cur.execute("""INSERT INTO abrechnung_freigaben (vertriebspartner_id, monat, summe_cent, freigegeben_von, stand) VALUES (%s,%s,%s,%s,%s)
+                           ON CONFLICT (vertriebspartner_id, monat) DO UPDATE SET summe_cent=EXCLUDED.summe_cent, freigegeben_am=now(),
+                               freigegeben_von=EXCLUDED.freigegeben_von, stand=EXCLUDED.stand, version=abrechnung_freigaben.version+1
+                           RETURNING version""", (pid, m, s, user["email"], Jsonb(stand)))
+            version = cur.fetchone()["version"]
+            audit(cur, user, "abrechnung_freigegeben", None, {"vertriebspartner": pid, "monat": monat, "summe_cent": s, "version": version, "posten": len(stand)})
     except errors.InvalidTextRepresentation:
         raise HTTPException(404, "Nicht gefunden.")
     return {"ok": True, "summe_cent": s}
@@ -197,10 +213,12 @@ def abrechnungen_vertrieb(user: dict = Depends(require_vertrieb)):
 def abrechnung_vertrieb(monat: str, user: dict = Depends(require_vertrieb)):
     m = _monat(monat)
     with tx("system") as cur:
-        cur.execute("SELECT 1 FROM abrechnung_freigaben WHERE vertriebspartner_id=%s AND monat=%s", (user["vertriebspartner_id"], m))
-        if not cur.fetchone():
+        cur.execute("SELECT stand FROM abrechnung_freigaben WHERE vertriebspartner_id=%s AND monat=%s", (user["vertriebspartner_id"], m))
+        f = cur.fetchone()
+        if not f:
             raise HTTPException(403, "Diese Abrechnung ist noch nicht freigegeben.")
-        return _pdf(_abrechnung(cur, user["vertriebspartner_id"], m), f"Provisionsabrechnung-{monat}.pdf")
+        # Der Vertriebler bekommt immer den freigegebenen Stand, nie nachträglich geänderte Positionen. Alte Freigaben ohne Stand: aktueller Stand.
+        return _pdf(_abrechnung(cur, user["vertriebspartner_id"], m, f["stand"]), f"Provisionsabrechnung-{monat}.pdf")
 
 
 # ---------------------------------------------------------------- Kosten pro Kunde

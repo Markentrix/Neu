@@ -29,3 +29,16 @@ chk("Erneute Freigabe aktualisiert Summe",a.post(f"/api/admin/vertrieb/{pid}/abr
 chk("Zurückziehen",a.delete(f"/api/admin/vertrieb/{pid}/abrechnung/2026-10/freigabe").status_code==200 and v.get("/api/vertrieb/abrechnung/2026-10").status_code==403)
 chk("Zurückziehen ohne Freigabe: 404",a.delete(f"/api/admin/vertrieb/{pid}/abrechnung/2026-10/freigabe").status_code==404)
 chk("Protokoll enthält Freigabe",int(sql("select count(*) from audit_log where aktion in ('abrechnung_freigegeben','abrechnung_zurueckgezogen')"))>=3)
+# Audit F11: freigegebener Stand bleibt unveränderlich, auch bei gleicher Summe mit anderer Zusammensetzung
+def _txt(b):
+    open("/var/tmp/pt/f11.pdf","wb").write(b); return subprocess.run(["pdftotext","-layout","/var/tmp/pt/f11.pdf","-"],capture_output=True,text=True).stdout
+chk("F11: Neu freigeben (Version 2)",a.post(f"/api/admin/vertrieb/{pid}/abrechnung/2026-10/freigabe").status_code==200)
+vor=_txt(v.get("/api/vertrieb/abrechnung/2026-10").content)
+sql(f"update provisionen set betrag_cent=900 where vertriebspartner_id='{pid}' and art='laufend' and monat='2026-10-01'")
+sql(f"update provisionen set betrag_cent=600 where vertriebspartner_id='{pid}' and art='verlaengerung' and monat='2026-10-01'")
+l=a.get(f"/api/admin/vertrieb/{pid}/abrechnungen").json()
+chk("F11: gleiche Summe, andere Zusammensetzung wird als geändert erkannt",l[0]["summe"]==1500 and l[0]["geaendert"],l)
+nach=_txt(v.get("/api/vertrieb/abrechnung/2026-10").content)
+chk("F11: Vertriebler-PDF bleibt der freigegebene Stand",vor==nach and "10,00" in nach and "9,00" not in nach,nach[:400])
+chk("F11: Admin-PDF zeigt den aktuellen Stand",("9,00" in _txt(a.get(f"/api/admin/vertrieb/{pid}/abrechnung/2026-10").content)))
+chk("F11: Erneut freigeben erhöht die Version",a.post(f"/api/admin/vertrieb/{pid}/abrechnung/2026-10/freigabe").status_code==200 and sql(f"select version from abrechnung_freigaben where vertriebspartner_id='{pid}'")=="2" and "9,00" in _txt(v.get("/api/vertrieb/abrechnung/2026-10").content))
