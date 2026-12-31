@@ -8,6 +8,8 @@ from datetime import datetime
 KOPF_DATUM = ("buchungstag", "buchungsdatum", "valuta", "datum", "date", "wertstellung")
 KOPF_TEXT = ("verwendungszweck", "buchungstext", "zweck", "beschreibung", "reference", "verwendung", "text")
 KOPF_BETRAG = ("betrag", "umsatz", "amount", "soll/haben")
+KOPF_ID = ("transaktions-id", "transaktions id", "transaktionsid", "transaction id", "transactionid", "buchungsreferenz", "archivreferenz", "bankreferenz", "umsatzreferenz", "bank-referenz", "ende-zu-ende", "end-to-end", "end to end", "entry reference")
+KOPF_KONTO = ("iban", "gegenkonto", "kontonummer", "zahlungsbeteiligter", "auftraggeber", "zahlungspflichtiger", "payer")
 
 
 def _trenner(text: str) -> str:
@@ -63,7 +65,10 @@ def zeilen_lesen(text: str) -> list:
                 return i
     i_betrag = finde(KOPF_BETRAG)
     i_datum = finde(KOPF_DATUM)
-    i_text = [i for i, c in enumerate(low) if any(k in c for k in KOPF_TEXT) and i != i_betrag]
+    i_id = finde(KOPF_ID)
+    i_konto = finde(KOPF_KONTO, ausser=(i_id,) if i_id is not None else ())
+    i_text = [i for i, c in enumerate(low) if any(k in c for k in KOPF_TEXT) and i != i_betrag and i != i_id and i != i_konto]
+    datei_hash = hashlib.sha256(text.encode()).hexdigest()[:32]
     out = []
     gesehen: dict = {}
     for r in rows[kopf_i + 1:]:
@@ -74,9 +79,15 @@ def zeilen_lesen(text: str) -> list:
             continue
         zeile = {"datum": datum_lesen(r[i_datum]) if i_datum is not None and i_datum < len(r) else None, "betrag_cent": b,
                  "text": " ".join(r[i] for i in i_text if i < len(r)).strip()}
-        roh = f"{zeile['datum']}|{b}|{re.sub(chr(32) + '+', chr(32), zeile['text'])}"
-        gesehen[roh] = gesehen.get(roh, 0) + 1
-        zeile["schluessel"] = hashlib.sha256(roh.encode()).hexdigest()[:40] + "#" + str(gesehen[roh])
+        bank_id = r[i_id].strip() if i_id is not None and i_id < len(r) else ""
+        konto = re.sub(r"\s+", "", r[i_konto]).upper() if i_konto is not None and i_konto < len(r) else ""
+        zeile.update({"bank_id": bank_id or None, "gegenkonto": konto or None, "datei_hash": datei_hash})
+        if bank_id:      # belastbar: die Transaktions-ID der Bank (zusammen mit dem Betrag, damit eine wiederverwendete ID nicht verschiedene Beträge verwechselt)
+            zeile["schluessel"] = "id:" + hashlib.sha256(f"{bank_id}|{b}".encode()).hexdigest()[:40]
+        else:            # Ersatz: Datum, Betrag, Text und Gegenkonto plus laufende Nummer innerhalb der Datei; nur innerhalb DERSELBEN Datei eindeutig
+            roh = f"{zeile['datum']}|{b}|{re.sub(chr(32) + '+', chr(32), zeile['text'])}|{konto}"
+            gesehen[roh] = gesehen.get(roh, 0) + 1
+            zeile["schluessel"] = hashlib.sha256(roh.encode()).hexdigest()[:40] + "#" + str(gesehen[roh])
         out.append(zeile)
     return out
 
@@ -88,20 +99,27 @@ def abgleichen(cur, zeilen: list) -> dict:
     sicher, abweichend, unbekannt = [], [], []
     benutzt = set()
     schluessel = [z["schluessel"] for z in zeilen if z.get("schluessel")]
-    cur.execute("SELECT schluessel FROM bank_zeilen WHERE schluessel = ANY(%s)", (schluessel,))
-    schon = {r["schluessel"] for r in cur.fetchall()}   # früher schon gebuchte Zeilen dieser Bankdatei
-    bereits = 0
+    cur.execute("""SELECT s.schluessel, s.datei_hash, s.gebucht_am, b.nummer FROM bank_zeilen s LEFT JOIN belege b ON b.id = s.beleg_id WHERE s.schluessel = ANY(%s)""", (schluessel,))
+    schon = {r["schluessel"]: r for r in cur.fetchall()}   # früher schon gebuchte Zeilen
+    bereits, zu_klaeren = 0, []
     for z in zeilen:
         if z["betrag_cent"] <= 0:
             continue
-        if z.get("schluessel") in schon:
-            bereits += 1
+        alt = schon.get(z.get("schluessel"))
+        if alt:
+            # Mit Transaktions-ID der Bank oder aus derselben Datei: sicher dieselbe Zahlung. Ohne ID aus einer ANDEREN Datei: gleiche Daten könnten eine zweite echte Zahlung sein.
+            if (z.get("bank_id") and str(z["schluessel"]).startswith("id:")) or (alt["datei_hash"] and alt["datei_hash"] == z.get("datei_hash")):
+                bereits += 1
+            else:
+                zu_klaeren.append({"eingang_cent": z["betrag_cent"], "datum": z["datum"], "text": z["text"][:160], "schluessel": z.get("schluessel"),
+                                   "frueher_gebucht_am": alt["gebucht_am"], "frueher_rechnung": alt["nummer"],
+                                   "hinweis": "Gleiche Zeile (Datum, Betrag, Text) wurde schon aus einer anderen Datei gebucht. Ohne Transaktions-ID der Bank ist nicht erkennbar, ob es dieselbe oder eine zweite Zahlung ist. Bitte im Kontoauszug prüfen und gegebenenfalls unter „Zahlung eintragen“ buchen."})
             continue
         norm = re.sub(r"\s+", "", z["text"]).lower()
         treffer = [o for o in offen if o["nummer"].lower() in norm and o["id"] not in benutzt]
         if len(treffer) == 1:
             o = treffer[0]
-            eintrag = {"beleg_id": o["id"], "nummer": o["nummer"], "firma": o["firma"], "rechnung_cent": o["brutto_cent"], "eingang_cent": z["betrag_cent"], "datum": z["datum"], "schluessel": z.get("schluessel"), "text": z["text"][:160]}
+            eintrag = {"beleg_id": o["id"], "nummer": o["nummer"], "firma": o["firma"], "rechnung_cent": o["brutto_cent"], "eingang_cent": z["betrag_cent"], "datum": z["datum"], "schluessel": z.get("schluessel"), "bank_id": z.get("bank_id"), "gegenkonto": z.get("gegenkonto"), "datei_hash": z.get("datei_hash"), "text": z["text"][:160]}
             if o["brutto_cent"] == z["betrag_cent"]:
                 sicher.append(eintrag); benutzt.add(o["id"])
             else:
@@ -112,4 +130,4 @@ def abgleichen(cur, zeilen: list) -> dict:
                                "eingang_cent": z["betrag_cent"], "datum": z["datum"], "schluessel": z.get("schluessel"), "text": z["text"][:160]})
         else:
             unbekannt.append({"eingang_cent": z["betrag_cent"], "datum": z["datum"], "schluessel": z.get("schluessel"), "text": z["text"][:160]})
-    return {"sicher": sicher, "abweichend": abweichend, "unbekannt": unbekannt[:100], "bereits_gebucht": bereits}
+    return {"sicher": sicher, "abweichend": abweichend, "unbekannt": unbekannt[:100], "bereits_gebucht": bereits, "zu_klaeren": zu_klaeren}

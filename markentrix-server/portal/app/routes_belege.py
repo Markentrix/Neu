@@ -363,7 +363,8 @@ def zahlungsabgleich_route(data: AbgleichIn, user: dict = Depends(require_admin)
                 r = cur.fetchone()
                 if r:
                     if t.get("schluessel"):
-                        cur.execute("INSERT INTO bank_zeilen (schluessel, beleg_id, betrag_cent) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1", (t["schluessel"], r["id"], t["eingang_cent"]))
+                        cur.execute("INSERT INTO bank_zeilen (schluessel, beleg_id, betrag_cent, bank_id, gegenkonto, datei_hash, datum, text_auszug) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1",
+                                    (t["schluessel"], r["id"], t["eingang_cent"], t.get("bank_id"), t.get("gegenkonto"), t.get("datei_hash"), t.get("datum"), (t.get("text") or "")[:300]))
                         if not cur.fetchone():
                             continue   # diese Bankzeile wurde gerade (parallel) schon gebucht
                     zahlungen.buche(cur, r, t["eingang_cent"], t["datum"], "kontoauszug")

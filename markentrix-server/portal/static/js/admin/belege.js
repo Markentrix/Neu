@@ -123,6 +123,9 @@ export async function abgleichKarte() {
       h('h3', {}, 'Passt genau (' + j.sicher.length + ')'), tabelle([['Rechnung', z => z.nummer], ['Kunde', z => z.firma], ['Betrag', z => fmtEuro(z.eingang_cent)], ['Datum', z => z.datum ? datum(z.datum) : '']], j.sicher, 'Keine eindeutigen Treffer.'),
       h('h3', {}, 'Bitte prüfen: Betrag weicht ab (' + j.abweichend.length + ')'), tabelle([['Rechnung', z => z.nummer], ['Kunde', z => z.firma], ['Rechnung', z => z.rechnung_cent == null ? '–' : fmtEuro(z.rechnung_cent)], ['Eingang', z => fmtEuro(z.eingang_cent)]], j.abweichend, 'Keine.'),
       h('p', { class: 'small muted' }, 'Abweichende Beträge werden nur gebucht, wenn der Haken „Teilbeträge“ gesetzt ist und der Betrag unter dem offenen Betrag liegt. Alles andere bitte in der Rechnung unter „Zahlungen“ eintragen.'),
+      (j.zu_klaeren || []).length ? h('div', { class: 'msg warn' }, h('b', {}, 'Bitte klären (' + j.zu_klaeren.length + '): gleiche Zeile schon aus einer anderen Datei gebucht'),
+        h('p', { class: 'small' }, 'Ohne Transaktions-ID der Bank ist nicht erkennbar, ob es dieselbe oder eine zweite echte Zahlung ist. Diese Zeilen werden nicht automatisch gebucht.'),
+        tabelle([['Datum', z => z.datum ? datum(z.datum) : ''], ['Betrag', z => fmtEuro(z.eingang_cent)], ['Verwendungszweck', z => z.text], ['Früher gebucht für', z => z.frueher_rechnung || '–']], j.zu_klaeren, '')) : '',
       h('h3', {}, 'Nicht zugeordnet (' + j.unbekannt.length + ')'), tabelle([['Datum', z => z.datum ? datum(z.datum) : ''], ['Betrag', z => fmtEuro(z.eingang_cent)], ['Verwendungszweck', z => z.text]], j.unbekannt, 'Keine.'));
     if (!gebucht && j.sicher.length) erg.append(h('p', {}, knopf(j.sicher.length + ' Treffer als bezahlt buchen', () => los(true), 'btn')));
   };
