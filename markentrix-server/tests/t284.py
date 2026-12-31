@@ -55,7 +55,7 @@ chk("Sechs Setter-Ergebnisse als Kontakt-Ergebnis vorhanden",all(k in op for k i
 r=cS.post(f"/api/vertrieb/leads/{l1}/kontakt",json={"ergebnis":"klaerung","notiz":"Inhaber im Urlaub"}); chk("Weitere Klärung erforderlich: ok, Wiedervorlage gesetzt",r.status_code==200 and sql(f"select wiedervorlage_am is not null from leads where id='{l1}'")=="t",r.text)
 l9=lead(9); r=cS.post(f"/api/vertrieb/leads/{l9}/kontakt",json={"ergebnis":"nicht_passend","notiz":"Betrieb aufgelöst"}); chk("Aktuell nicht passend: abgelegt als verloren, nicht auf der Sperrliste",r.status_code==200 and sql(f"select status from leads where id='{l9}'")=="verloren" and sql(f"select count(*) from sperrliste where quelle like '%{l9}%'")=="0",r.text)
 # --- 3. Gesprächsbogen mit Herkunft
-b={"verlust":"Anfragen über das Kontaktformular werden erst nach Tagen beantwortet","verlust_quelle":"bestaetigt","ziel":"Mehr Probefahrt-Anfragen","u_ansprechpartner":"Inhaberin, entscheidet mit ihrem Mann","u_leistung":"Website und Google-Ads","u_zitate":"„Wir kommen abends nicht dazu“","W":"2000","entscheidung":"Inhaberin entscheidet mit ihrem Mann"}
+b={"verlust":"Anfragen über das Kontaktformular werden erst nach Tagen beantwortet","verlust_quelle":"bestaetigt","ziel":"Mehr Probefahrt-Anfragen","u_ansprechpartner":"Inhaberin, entscheidet mit ihrem Mann","u_leistung":"Website und Google-Ads","u_zitate":"„Wir kommen abends nicht dazu“","W":"2000","u_zusagen":"Einrichtung bis 15.02. zugesagt","entscheidung":"Inhaberin entscheidet mit ihrem Mann"}
 r=cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json=b); chk("Bogen mit Herkunft und neuen Feldern gespeichert",r.status_code==200,r.text)
 r=cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={**b,"verlust_quelle":"quatsch"}); chk("Unbekannte Herkunft abgelehnt",r.status_code==422,r.text)
 r=cS.put(f"/api/vertrieb/leads/{l1}/gespraechsbogen",json={**b,"rahmen_quelle":"offen"}); chk("„Noch zu klären“ bei Budget und Zeitpunkt gespeichert",r.status_code==200,r.text)
@@ -71,6 +71,7 @@ chk("Sieben Bereiche A–G",[x["id"] for x in u["bereiche"]]==list("ABCDEFG"),[x
 chk("Vier Sätze Kurzfassung, „Noch zu klären“ nennt das Budget",len(u["zusammenfassung"])==4 and u["zusammenfassung"][0].startswith("Das Unternehmen") and "Budget" in u["zusammenfassung"][3],u["zusammenfassung"])
 F={f["label"]:f for x in u["bereiche"] for f in x["felder"]}
 chk("Herkunft: bestätigt / Einschätzung / offen",F["Konkretes Anliegen"]["quelle"]=="bestaetigt" and F["Vermuteter Leistungsbereich (vorläufig)"]["quelle"]=="einschaetzung" and F["Anlass, Start und Rahmen (Budget)"]["quelle"]=="offen",{k:F[k]["quelle"] for k in F})
+chk("Intern bestätigte Zusagen stehen in der Übergabe (Bereich F)",F["Intern bestätigte Zusagen"]["wert"].startswith("Einrichtung") and u["zusagen"],F.get("Intern bestätigte Zusagen"))
 chk("Vorhandene Daten vorausgefüllt (Branche, Ort, Ansprechpartner, Termin)",F["Branche"]["wert"]=="Autohaus" and F["Standort und Einzugsgebiet"]["wert"]=="Celle" and F["Name"]["wert"]=="Frau Beispiel" and True,F["Termin"])
 # --- 5. Rückfrage
 r=cC.post(f"/api/vertrieb/leads/{l1}/uebergabe-rueckfrage",json={"frage":"Wer entscheidet außer der Inhaberin?"}); chk("Closer gibt mit Rückfrage zurück",r.status_code==200,r.text)

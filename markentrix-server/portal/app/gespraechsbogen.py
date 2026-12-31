@@ -27,6 +27,7 @@ UEBERGABE = [
     {"id": "u_einwaende", "label": "Einwände", "hinweis": "Welche kamen, wie wurden sie beantwortet"},
     {"id": "u_hinweise", "label": "Hinweise", "hinweis": "Wer entscheidet, Vorlieben, Stolpersteine"},
     {"id": "u_ansprechpartner", "label": "Funktion und Rolle bei der Entscheidung", "hinweis": "Wer ist der Ansprechpartner, entscheidet er allein?"},
+    {"id": "u_zusagen", "label": "Intern bestätigte Zusagen", "hinweis": "Nur was intern ausdrücklich freigegeben ist (z. B. Sonderwunsch, Termin, Umfang). Wird mit der Übergabe an die Umsetzung in die Kundenakte übernommen"},
     {"id": "u_leistung", "label": "Vermuteter Leistungsbereich", "hinweis": "Nur eine vorläufige Einordnung, der Closer prüft sie"},
 ]
 MAX_TEXT = 2000

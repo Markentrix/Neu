@@ -51,7 +51,7 @@ def uebersicht(cur, lid) -> dict:
         "zahlen": _zahlen(a), "kanal": kanal or "", "verlust": a.get("verlust", ""), "auffindbarkeit": a.get("auffindbarkeit", ""), "ablauf": a.get("ablauf", ""),
         "ziel": a.get("ziel", ""), "ziel_nach": a.get("ziel_nach", ""), "entscheidung": a.get("entscheidung", ""), "entscheidung_nach": a.get("entscheidung_nach", ""),
         "setter": l["setter_name"] or "", "closer": l["closer_name"] or "",
-        "ort": (l.get("ort") or ""), "branche": (l.get("branche") or ""), "website": (l.get("website") or ""), "rahmen": a.get("rahmen", ""), "u_ansprechpartner": a.get("u_ansprechpartner", ""), "u_leistung": a.get("u_leistung", ""), "quellen": {k[:-7]: v for k, v in a.items() if k.endswith("_quelle")}, "zugriff": [x for x in (("Setter: " + l["setter_name"]) if l["setter_name"] else "", ("Closer: " + l["closer_name"]) if l["closer_name"] else "", "Markentrix-Administration") if x],
+        "ort": (l.get("ort") or ""), "branche": (l.get("branche") or ""), "website": (l.get("website") or ""), "rahmen": a.get("rahmen", ""), "u_ansprechpartner": a.get("u_ansprechpartner", ""), "u_leistung": a.get("u_leistung", ""), "zusagen": a.get("u_zusagen", ""), "quellen": {k[:-7]: v for k, v in a.items() if k.endswith("_quelle")}, "zugriff": [x for x in (("Setter: " + l["setter_name"]) if l["setter_name"] else "", ("Closer: " + l["closer_name"]) if l["closer_name"] else "", "Markentrix-Administration") if x],
     }
     status = l.get("uebergabe_status") or (("uebergeben" if not l.get("closer_gesehen_am") else "uebernommen") if l.get("closer_id") else None)
     d["uebergabe_status"] = status
@@ -104,7 +104,7 @@ def bereiche(u: dict) -> list:
         {"id": "C", "titel": "Bedarf und Ziel", "felder": [f("Konkretes Anliegen", "verlust"), f("Gewünschte Verbesserung", "ziel", _ziel_text(u, "ziel"), True), f("Wichtigste aktuelle Schwierigkeit", "ablauf"), f("Vermuteter Leistungsbereich (vorläufig)", "u_leistung")]},
         {"id": "D", "titel": "Ausgangslage", "felder": [f("Weg zu neuen Kunden", "auffindbarkeit"), f("Kanal der verpassten Anfragen", "kanal"), f("Zahlen", "zahlen"), f("Das hat der Setter gesehen", "gesehen")]},
         {"id": "E", "titel": "Kaufbereitschaft und Rahmen", "felder": [f("Anlass, Start und Rahmen (Budget)", "rahmen", None, True), f("Entscheidungsprozess", "entscheidung", _ziel_text(u, "entscheidung"), True)]},
-        {"id": "F", "titel": "Gesprächsverlauf", "felder": [f("Aussagen in seinen Worten", "zitate"), f("Einwände", "einwaende"), f("Hinweise des Setters", "hinweise")]},
+        {"id": "F", "titel": "Gesprächsverlauf", "felder": [f("Aussagen in seinen Worten", "zitate"), f("Einwände", "einwaende"), f("Hinweise des Setters", "hinweise"), f("Intern bestätigte Zusagen", "zusagen")]},
         {"id": "G", "titel": "Termin und nächste Aktion", "felder": [f("Termin", "termin"), f("Video-Link", "videolink"), f("Setter", "setter"), f("Zuständiger Closer", "closer", None, True)]},
     ]
 

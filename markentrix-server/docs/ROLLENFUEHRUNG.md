@@ -19,7 +19,7 @@ Sichtbarkeit der Leads, Provisionen, Zuständigkeit (die Rückfrage ändert den 
 3. **Entschieden 31.12.2026:** Closer sollen Angebote laut Katalog selbst erstellen und senden können. Das gibt es schon (`vertriebangebot.py`: Pakete mit festem Preis, Preise nur vom Server, Preisänderungen nur über Freigabe des Admins) und gilt auch für den Closer eines Leads. Es ist per Schalter „Vertriebler dürfen Angebote senden“ unter Admin → Leads → Steuerung geregelt, Standard aus. Es muss nur eingeschaltet werden. Nichts Neues gebaut.
 4. **Entschieden 31.12.2026:** Katalog = Preisliste im System (`v_preise_aktuell`). Angebote kommen nur daraus.
 5. **Entschieden 31.12.2026 (wie am sinnvollsten):** Es bleibt bei der heutigen Regel. Zuvor die Frage: **Interesse „dokumentiert“:** Als Beleg gelten aktuell Status „Antwort“, „Termin“ oder „Angebot“ oder ein gebuchter Termin. Eine eigene Notiz „Interesse bestätigt“ gibt es nicht. Reicht das?
-6. **Mündliche Zusagen / intern bestätigte Zusagen** bei der Übergabe an die Umsetzung: Es gibt dafür kein eigenes Feld, sie gehören in die Übergabe-Notizen bzw. die Kundenakte. Soll es ein Feld geben?
+6. **Entschieden 31.12.2026:** Feld „Intern bestätigte Zusagen“ in der Übergabe (Bereich F, Übergabe-Stufe des Gesprächsbogens). Es wandert beim Kundenwerden mit der Übergabe in die Kundenakte (`kunden_uebergabe`). Ob die Kundenakte dieses Feld schon anzeigt, ist nicht geprüft (Abruf über `GET /api/admin/kunden/{id}/uebergabe`).
 7. **Entschieden 31.12.2026 (wie am sinnvollsten):** Keine Änderung am Ablauf, die Prüfung bleibt beim Anwalt. **Rechtliches:** Die Ansprache-Regeln (Kontakt nur über freigegebene Kanäle) sind unverändert und gehören weiter in die Anwaltsprüfung (`docs/ANWALT-CHECKLISTE.md`).
 
 ## Geprüft (Testumgebung)
