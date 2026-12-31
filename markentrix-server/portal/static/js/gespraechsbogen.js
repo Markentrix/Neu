@@ -157,7 +157,7 @@ export async function rueckfrageKarte(basis) {
 /** Kundenakte (nur Admin): die Übergabe, wie sie beim Kundenwerden festgehalten wurde. Ohne Eintrag erscheint nichts. */
 export async function kundenUebergabeKarte(kid) {
   const r = await api('/api/admin/kunden/' + kid + '/uebergabe');
-  return r.uebergabe ? uebergabeAnsicht(r.uebergabe, 'Übergabe aus dem Vertrieb (Stand ' + zeit(r.erstellt_am) + ')') : '';
+  return r.uebergabe ? uebergabeAnsicht({ ...r.uebergabe, uebergabe_status: null, rueckfrage: null }, 'Übergabe aus dem Vertrieb (Stand ' + zeit(r.erstellt_am) + ')') : '';
 }
 
 const QUELLE_KLASSE = { bestaetigt: 'Vom Interessenten bestätigt', einschaetzung: 'Einschätzung des Setters', offen: 'Noch zu klären' };
