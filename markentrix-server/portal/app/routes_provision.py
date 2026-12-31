@@ -64,12 +64,15 @@ def rueckbuchung(rid: str, data: RueckIn, user: dict = Depends(require_admin)):
     monat = data.monat + "-01"
     try:
         with tx("admin") as cur:
-            cur.execute("SELECT * FROM provisionen WHERE id=%s", (rid,))
+            cur.execute("SELECT * FROM provisionen WHERE id=%s FOR UPDATE", (rid,))     # Zeile sperren: parallele Aufrufe laufen nacheinander
             o = cur.fetchone()
             if not o:
                 raise HTTPException(404, "Provision nicht gefunden.")
             if o["status"] != "ausgezahlt" or o["art"] == "rueckbuchung":
                 raise HTTPException(400, "Zurückgebucht werden kann nur eine bereits ausgezahlte Provision. Andere bitte einfach stornieren.")
+            cur.execute("SELECT coalesce(sum(abs(betrag_cent)),0) AS n FROM provisionen WHERE ursprung_id=%s AND art='rueckbuchung'", (rid,))
+            if cur.fetchone()["n"] + abs(o["betrag_cent"]) > abs(o["betrag_cent"]):
+                raise HTTPException(409, "Diese Provision wurde schon zurückgebucht. Mehr als der ursprüngliche Betrag kann nicht abgezogen werden.")
             cur.execute("""INSERT INTO provisionen (vertriebspartner_id, kunden_id, buchung_id, regel_id, monat, vertragsmonat, basis_cent, prozent, betrag_cent, art, ursprung_id, notiz)
                            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'rueckbuchung',%s,%s) ON CONFLICT DO NOTHING RETURNING id""",
                         (o["vertriebspartner_id"], o["kunden_id"], o["buchung_id"], o["regel_id"], monat, o["vertragsmonat"], o["basis_cent"], o["prozent"],
@@ -79,6 +82,8 @@ def rueckbuchung(rid: str, data: RueckIn, user: dict = Depends(require_admin)):
             audit(cur, user, "provision_rueckbuchung", o["kunden_id"], {"id": rid})
     except errors.InvalidTextRepresentation:
         raise HTTPException(404, "Provision nicht gefunden.")
+    except errors.CheckViolation:     # Datenbank-Schutz (Trigger) als letzte Sicherung
+        raise HTTPException(409, "Diese Provision wurde schon zurückgebucht. Mehr als der ursprüngliche Betrag kann nicht abgezogen werden.")
     return {"ok": True}
 
 
