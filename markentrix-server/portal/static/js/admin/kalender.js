@@ -73,7 +73,8 @@ function gespraechDialog(g, danach) {
     } }, 'Videolink speichern')),
     h('h3', {}, 'Verschieben'), feld('Neuer Termin', neu), mailBox,
     h('p', {}, h('button', { class: 'btn', type: 'button', onclick: async () => {
-      try { const r = await api('/api/admin/gespraeche/' + g.id + '/verschieben', { method: 'POST', body: { start: neu.value, mail: mail.checked } }); dlg.zu(); toast('Verschoben auf ' + r.wann + '.', 'ok'); danach(); } catch (x) { melde(m, x.message); }
+      const senden = (uebersteuern) => api('/api/admin/gespraeche/' + g.id + '/verschieben', { method: 'POST', body: { start: neu.value, mail: mail.checked, uebersteuern } });
+      try { let r; try { r = await senden(false); } catch (x) { if (x.message.startsWith('Sperre:') && confirm(x.message + '\n\nTrotzdem verschieben? Das wird protokolliert.')) r = await senden(true); else throw x; } dlg.zu(); toast('Verschoben auf ' + r.wann + '.', 'ok'); danach(); } catch (x) { melde(m, x.message); }
     } }, 'Verschieben')),
     h('h3', {}, 'Absagen'), grund,
     h('p', {}, h('button', { class: 'btn danger', type: 'button', onclick: async () => {

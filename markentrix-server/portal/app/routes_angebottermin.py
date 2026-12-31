@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 
 from . import config, mailer
-from .routes_buchung import TZ, ics, lesen
+from .routes_buchung import TZ, ics, lesen, termin_sperre
 
 MAX = 3
 
@@ -83,6 +83,7 @@ def waehlen(cur, b: dict, start_roh: str) -> dict:
     start = _parse(start_roh)
     if start not in [_parse(x) for x in (b.get("terminvorschlaege") or [])]:
         raise HTTPException(400, "Dieser Termin gehört nicht zu den Vorschlägen.")
+    termin_sperre(cur)
     c = lesen(cur)
     ende = start + timedelta(minutes=c["dauer"])
     nicht_frei = HTTPException(409, "Dieser Vorschlag ist leider nicht mehr frei. Bitte wählen Sie einen anderen oder rufen Sie uns kurz an.")

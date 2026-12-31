@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from . import closerablauf, closeruebergabe, closerzeiten, config, gespraechsbogen, mailer, push, uebergabe
 from .db import tx
-from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe
+from .routes_buchung import EMAIL, TZ, _mails, _slots, lesen, mail_nach_uebergabe, termin_sperre
 from .routes_vertrieb import eigener_lead
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, require_vertrieb
@@ -86,6 +86,7 @@ def termin_buchen(lid: str, data: TerminIn, bg: BackgroundTasks, user: dict = De
         email = (l["email"] or "").strip().lower()
         if not EMAIL.match(email):
             raise HTTPException(400, "Bitte zuerst die E-Mail-Adresse des Leads ergänzen (Bestätigung und Kalendereinladung gehen dorthin).")
+        termin_sperre(cur)
         c = lesen(cur)
         if not c["aktiv"] or start not in _slots(cur, c):
             raise HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte einen anderen wählen.")

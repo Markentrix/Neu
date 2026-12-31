@@ -205,6 +205,7 @@ def buchen(data: BuchenIn, bg: BackgroundTasks, request: Request):
     except ValueError:
         raise HTTPException(400, "Ungültiger Termin.")
     with tx("system") as cur:
+        termin_sperre(cur)
         c = lesen(cur)
         if not c["aktiv"] or start not in _slots(cur, c):
             raise HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen.")
@@ -293,6 +294,11 @@ def absagen(request: Request, bg: BackgroundTasks, t: str = Form("")):
 
 
 # ---- Kunde verschiebt den Termin selbst (Link aus Bestätigung und Erinnerung)
+def termin_sperre(cur):
+    """Serialisiert alle Termin-Schreibvorgänge bis zum Transaktionsende: Der Unique-Index schützt nur gleiche Startzeiten, nicht verschieden beginnende, überlappende Termine (Audit F15)."""
+    cur.execute("SELECT pg_advisory_xact_lock(7270001)")
+
+
 def _closer_ok(cur, closer_id, start: datetime, ende: datetime) -> bool:
     if not closer_id:
         return True
@@ -355,6 +361,7 @@ def verschieben(request: Request, bg: BackgroundTasks, t: str = Form(""), start:
             return _seite("Dieser Termin ist nicht mehr aktiv. Sie können jederzeit einen neuen buchen.")
         if g["start"] - datetime.now(timezone.utc) < timedelta(hours=2):
             return _seite("Der Termin beginnt in Kürze. Bitte rufen Sie uns kurz an, wenn Sie nicht können.")
+        termin_sperre(cur)
         c = lesen(cur)
         ende = neu + timedelta(minutes=c["dauer"])
         if not c["aktiv"] or neu not in _slots(cur, c) or not _closer_ok(cur, g["closer_id"], neu, ende):

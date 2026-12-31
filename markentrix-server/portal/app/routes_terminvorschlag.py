@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from . import config, mailer, push
 from .db import tx
 from .routes_angebottermin import MAX, _belegt, _parse, lokal, pruefen
-from .routes_buchung import TZ, EMAIL, ics, lesen
+from .routes_buchung import TZ, EMAIL, ics, lesen, termin_sperre
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, client_ip, rate_limit, require_admin, require_vertrieb
 
@@ -179,6 +179,7 @@ def waehlen(data: WahlIn, bg: BackgroundTasks, request: Request):
         start = _parse(data.start)
         if start not in [_parse(x) for x in v["zeiten"]]:
             raise HTTPException(400, "Dieser Termin gehört nicht zu den Vorschlägen.")
+        termin_sperre(cur)
         c = lesen(cur)
         ende = start + timedelta(minutes=c["dauer"])
         if start <= datetime.now(timezone.utc) or _belegt(cur, start, ende):

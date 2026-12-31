@@ -146,18 +146,18 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `zuweisung` | 2 | 39 | `jobs`, `leadeingang`, `routes_leadimport`, `routes_leadsteuerung` und 2 weitere |
 | `routes_ansicht` | 3 | 67 | `main` |
 | `routes_braucht_mich` | 3 | 91 | `main` |
-| `routes_buchung` | 3 | 392 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 6 weitere |
+| `routes_buchung` | 3 | 399 | `jobs`, `main`, `routes_angebottermin`, `routes_closerverteilung` und 6 weitere |
 | `routes_closerverteilung` | 3 | 365 | `jobs`, `main`, `t257.py` |
 | `routes_eignung` | 3 | 179 | `main`, `t187.py`, `t252.py` |
 | `routes_gespraechsbogen` | 3 | 65 | `main` |
-| `routes_kalender` | 3 | 190 | `main`, `routes_kalender_plus`, `t290.py` |
+| `routes_kalender` | 3 | 202 | `main`, `routes_kalender_plus`, `t290.py` |
 | `routes_kalender_plus` | 3 | 291 | `jobs`, `main` |
 | `routes_kundenbild` | 3 | 43 | `main` |
-| `routes_kundenservice` | 3 | 96 | `main` |
+| `routes_kundenservice` | 3 | 97 | `main` |
 | `routes_leadimport` | 3 | 291 | `main` |
 | `routes_leadmerge` | 3 | 111 | `main` |
 | `routes_leadsteuerung` | 3 | 70 | `main` |
-| `routes_leadtermin` | 3 | 197 | `main` |
+| `routes_leadtermin` | 3 | 198 | `main` |
 | `routes_leitfaeden` | 3 | 99 | `main` |
 | `routes_mailqualitaet` | 3 | 22 | `main` |
 | `routes_mailverlauf` | 3 | 112 | `main` |
@@ -203,7 +203,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `zugferd` | 2 | 258 | `belege` |
 | `routes_agb` | 3 | 126 | `main` |
 | `routes_angebotsplus` | 3 | 125 | `main` |
-| `routes_angebottermin` | 3 | 133 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
+| `routes_angebottermin` | 3 | 134 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
 | `routes_ausgaben` | 3 | 186 | `main` |
 | `routes_belege` | 3 | 549 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
 | `routes_belegexport` | 3 | 182 | `main` |
@@ -219,7 +219,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_signatur` | 3 | 375 | `jobs`, `main` |
 | `routes_suche` | 3 | 63 | `main`, `t290.py` |
 | `routes_teilrechnung` | 3 | 123 | `main` |
-| `routes_terminvorschlag` | 3 | 238 | `main` |
+| `routes_terminvorschlag` | 3 | 239 | `main` |
 | `routes_ustva` | 3 | 57 | `main` |
 | `routes_zahlung` | 3 | 322 | `jobs`, `main`, `t25.py` |
 | `routes_zeit` | 3 | 127 | `main` |

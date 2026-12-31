@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from . import config, push
 from .db import tx
-from .routes_buchung import TZ, _mails, _slots, lesen
+from .routes_buchung import TZ, _mails, _slots, lesen, termin_sperre
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit, rate_limit, require_inhaber, require_inhaber_oder_buero
 
@@ -43,6 +43,7 @@ def buchen(data: BeratungIn, bg: BackgroundTasks, user: dict = Depends(require_i
         raise HTTPException(400, "Ungültiger Termin.")
     nicht_frei = HTTPException(409, "Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen.")
     with tx("system") as cur:
+        termin_sperre(cur)
         c = lesen(cur)
         if not c["aktiv"]:
             raise HTTPException(409, "Die Terminbuchung ist gerade nicht verfügbar. Bitte schreiben Sie uns eine Nachricht.")

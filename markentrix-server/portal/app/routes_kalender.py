@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from . import config, mailer
 from .db import tx
-from .routes_buchung import TZ, ics, lesen
+from .routes_buchung import TZ, ics, lesen, termin_sperre
 from .security import audit, require_admin
 
 router = APIRouter(prefix="/api")
@@ -112,7 +112,7 @@ def eintrag_loeschen(eid: str, user: dict = Depends(require_admin)):
 
 
 def _gespraech(cur, gid: str) -> dict:
-    cur.execute("SELECT id, start, ende, name, email, lead_id, token, status, video_link FROM gespraechstermine WHERE id=%s FOR UPDATE", (gid,))
+    cur.execute("SELECT id, start, ende, name, email, lead_id, token, status, video_link, closer_id FROM gespraechstermine WHERE id=%s FOR UPDATE", (gid,))
     g = cur.fetchone()
     if not g or g["status"] != "gebucht":
         raise HTTPException(404, "Termin nicht gefunden oder schon abgesagt.")
@@ -126,6 +126,7 @@ def _wann(d: datetime) -> str:
 class VerschiebenIn(BaseModel):
     start: str = Field(max_length=40)
     mail: bool = True
+    uebersteuern: bool = False      # bewusst trotz Kalender-Sperre oder Closer-Abwesenheit verschieben (wird protokolliert)
 
 
 def _verschoben_mail(g: dict, alt: datetime, ort: str, sequenz: int):
@@ -142,19 +143,30 @@ def verschieben(gid: str, d: VerschiebenIn, bg: BackgroundTasks, user: dict = De
     if neu < datetime.now(timezone.utc):
         raise HTTPException(400, "Der neue Termin liegt in der Vergangenheit.")
     with tx("admin") as cur:
+        termin_sperre(cur)
         g = _gespraech(cur, gid)
         c = lesen(cur)
         ende = neu + (g["ende"] - g["start"])
         cur.execute("SELECT 1 FROM gespraechstermine WHERE status='gebucht' AND id<>%s AND start < %s AND ende > %s", (gid, ende, neu))
         if cur.fetchone():
             raise HTTPException(409, "Zu dieser Zeit ist schon ein anderes Gespräch.")
+        # F13: dieselben Sperren wie beim Selbstverschieben des Kunden; Admin darf nur ausdrücklich übersteuern
+        hinweise = []
+        cur.execute("SELECT 1 FROM kalender_eintraege WHERE start < %s AND ende > %s LIMIT 1", (ende, neu))
+        if cur.fetchone():
+            hinweise.append("im Kalender ist die Zeit blockiert")
+        from .routes_buchung import _closer_ok
+        if g.get("closer_id") and not _closer_ok(cur, g["closer_id"], neu, ende):
+            hinweise.append("der zugeteilte Closer ist dann abwesend oder gesperrt")
+        if hinweise and not d.uebersteuern:
+            raise HTTPException(409, "Sperre: " + " und ".join(hinweise) + ".")
         alt = g["start"]
         cur.execute("UPDATE gespraechstermine SET start=%s, ende=%s, erinnert_24=false, erinnert_2=false, erinnert_10=false WHERE id=%s RETURNING id, start, ende, name, email, token", (neu, ende, gid))
         g2 = cur.fetchone()
         if g["lead_id"]:
             cur.execute("UPDATE leads SET wiedervorlage_am=%s WHERE id=%s AND kunden_id IS NULL", (neu.astimezone(TZ).date(), g["lead_id"]))
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'termin',%s,'admin')", (g["lead_id"], f"Gespräch verschoben auf {_wann(neu)}"))
-        audit(cur, user, "gespraech_verschoben", None, {"id": gid})
+        audit(cur, user, "gespraech_verschoben", None, {"id": gid, "uebersteuert": " und ".join(hinweise) if hinweise else None})
         from . import videolink
         ort = videolink.ort(cur, c["ort"], g["lead_id"], g["video_link"])
     if d.mail:
