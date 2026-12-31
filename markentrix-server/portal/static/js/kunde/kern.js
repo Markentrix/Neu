@@ -55,10 +55,11 @@ const SEITEN = [
 /** Menügruppen: Täglich und Zahlen & Berichte sind offen, selten Gebrauchtes klappt zu. */
 /** @type {[string, string[], boolean][]} */
 const GRUPPEN = [
-  ['Täglich', ['heute', 'anfragen', 'termine', 'kalender', 'stamm', 'bewertungen', 'nachrichten', 'freigaben', 'anrufe'], true],
-  ['Zahlen & Berichte', ['uebersicht', 'briefing', 'auswertung', 'berichte'], true],
-  ['Mein Betrieb', ['assistent', 'wissen', 'mailpostfach', 'website', 'einrichten', 'status', 'dienste', 'shop', 'galerie', 'aktuelles', 'wochenangebote', 'werbung', 'automationen', 'kontakte', 'dokumente', 'unterlagen'], false],
-  ['Verwaltung', ['willkommen', 'belege', 'ablage', 'beratung', 'avv', 'betroffene', 'vertraege', 'team', 'pakete', 'hilfe', 'einstellungen'], false],
+  ['Start', ['heute', 'willkommen', 'uebersicht', 'briefing', 'status'], true],
+  ['Anfragen & Termine', ['anfragen', 'termine', 'kalender', 'stamm', 'bewertungen', 'anrufe', 'kontakte', 'dokumente'], true],
+  ['Zusammenarbeit', ['nachrichten', 'freigaben', 'unterlagen', 'berichte', 'auswertung', 'beratung', 'assistent', 'wissen'], true],
+  ['Meine Website', ['website', 'einrichten', 'mailpostfach', 'dienste', 'shop', 'galerie', 'aktuelles', 'wochenangebote', 'werbung', 'automationen'], false],
+  ['Rechnungen & Konto', ['belege', 'ablage', 'avv', 'betroffene', 'vertraege', 'team', 'pakete', 'hilfe', 'einstellungen'], false],
 ];
 /** Ein Satz „Wozu ist das hier?“ unter der Kopfzeile jeder Seite. */
 const HINWEISE = {

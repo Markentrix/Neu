@@ -1,5 +1,5 @@
 import { assistent } from '../assistent.js';
-import { listenKnopf, h, api, csvLaden, datum, dialog, zeit, euro, melde, formular, el, rueckgaengig } from '../common.js'; import { ansichtKnopf } from './ansicht.js';
+import { listenKnopf, bestaetige, h, api, csvLaden, datum, dialog, zeit, euro, melde, formular, el, rueckgaengig } from '../common.js'; import { ansichtKnopf } from './ansicht.js';
 import { belegeKarte } from './belege.js';
 import { planVertragKnoepfe, vertragText } from './planvertrag.js';
 import { abnahmeKarte } from './abnahme.js';
@@ -63,7 +63,7 @@ async function kundenSammelDialog(aktion, ids) {
     const vsel = h('select', { 'aria-label': 'Vorlage', onchange: (e) => { const v = mv.find(x => x.id === e.target.value); if (v) { betreff.value = v.betreff || ''; text.value = v.text || ''; } } }, h('option', { value: '' }, '– Vorlage wählen (optional) –'), mv.map(v => h('option', { value: v.id }, v.name)));
     inhalt.replaceChildren(h('p', { class: 'small muted' }, 'Platzhalter: {firma}, {name}, {kundennummer}, {ort}. Jeder Kunde bekommt seine eigene Mail. Höchstens 40 Kunden pro Sammelmail. Nur für Informationen zur laufenden Zusammenarbeit, keine Werbung.'),
       h('label', {}, 'Vorlage'), vsel, h('label', {}, 'Betreff'), betreff, h('label', {}, 'Text'), text, m,
-      h('p', {}, knopf('Mails senden', () => { if (confirm('Jetzt ' + ids.length + ' Mails senden?')) senden({ betreff: betreff.value, text: text.value }, r => r.gesendet + ' von ' + r.kunden + ' Mails verschickt' + (r.ohne_mail ? ', ' + r.ohne_mail + ' ohne E-Mail-Adresse' : '') + (r.fehler.length ? '. Fehler: ' + r.fehler.map(f => f.firma + ' (' + f.grund + ')').join('; ') : '') + '.'); }, 'btn')));
+      h('p', {}, knopf('Mails senden', async () => { if ((await bestaetige('Jetzt ' + ids.length + ' Mails senden?'))) senden({ betreff: betreff.value, text: text.value }, r => r.gesendet + ' von ' + r.kunden + ' Mails verschickt' + (r.ohne_mail ? ', ' + r.ohne_mail + ' ohne E-Mail-Adresse' : '') + (r.fehler.length ? '. Fehler: ' + r.fehler.map(f => f.firma + ' (' + f.grund + ')').join('; ') : '') + '.'); }, 'btn')));
   }
   return d;
 }
@@ -188,7 +188,7 @@ export function vorlagenKarte(kid, k) {
     const liste = await api('/api/admin/vorlagen');
     const sel = select('code', liste.map(v => [v.code, v.name + ' – ' + v.beschreibung]), liste[0].code);
     box.replaceChildren(h('div', { class: 'row' }, sel, knopf('Vorlage anwenden', async () => {
-      if (!confirm('Die Vorlage legt Wissenseinträge (inaktiv), Beitrags-Entwürfe und Aufgaben an. Fortfahren?')) return;
+      if (!(await bestaetige('Die Vorlage legt Wissenseinträge (inaktiv), Beitrags-Entwürfe und Aufgaben an. Fortfahren?'))) return;
       try { const r = await api('/api/admin/kunden/' + kid + '/vorlage', { method: 'POST', body: { code: sel.value } }); melde(m, r.name + ': ' + r.wissen + ' Wissenseinträge (inaktiv, bitte prüfen), ' + r.beitraege + ' Beitrags-Entwürfe, ' + r.aufgaben + ' Aufgaben angelegt.', 'ok'); box.replaceChildren(); } catch (x) { fehler(m, x); } }, '')));
   };
   laden().catch(x => fehler(m, x));
@@ -196,7 +196,7 @@ export function vorlagenKarte(kid, k) {
   api('/api/admin/buchungsvorlagen').then(liste => {
     const sel = select('code', liste.map(v => [v.code, v.name + ' – ' + v.leistungen.join(', ')]), liste[0].code);
     bbox.replaceChildren(h('div', { class: 'row' }, sel, knopf('Buchungsvorlage anwenden', async () => {
-      if (!confirm('Legt typische Leistungen (inaktiv, ohne Preis), Zusatzfragen und Arbeitszeiten an. Geht nur bei einem Kunden ohne Leistungen. Fortfahren?')) return;
+      if (!(await bestaetige('Legt typische Leistungen (inaktiv, ohne Preis), Zusatzfragen und Arbeitszeiten an. Geht nur bei einem Kunden ohne Leistungen. Fortfahren?'))) return;
       try { const r = await api('/api/admin/kunden/' + kid + '/buchungsvorlage', { method: 'POST', body: { code: sel.value } }); melde(bm, r.name + ': ' + r.leistungen + ' Leistungen angelegt (inaktiv). Bitte Preise eintragen und die Leistungen im Kundenportal oder hier aktivieren.', 'ok'); } catch (x) { fehler(bm, x); } }, '')));
   }).catch(x => fehler(bm, x));
   return h('div', { class: 'card' }, h('h2', {}, 'Branchenvorlage'), h('div', { class: 'card' }, h('h3', {}, 'Buchung: Leistungen und Arbeitszeiten'), h('p', { class: 'small muted' }, 'Startpaket für die Terminbuchung: typische Leistungen mit Dauer und Zusatzfragen, Arbeitszeiten mit Pausen. Alles startet inaktiv und ohne Preise.'), bm, bbox), h('p', { class: 'small muted' }, 'Startpaket für typische Branchen: Wissenseinträge für den Assistenten (zunächst inaktiv, mit Platzhaltern zum Ausfüllen), Entwürfe für Beiträge und eine Aufgabenliste. Es wird nichts veröffentlicht.'), m, box);
@@ -226,7 +226,7 @@ async function avvDialog(kid, aid) {
     } catch (x) { fehler(m, x); } };
   const speichern = async () => {
     const body = bodyBauen();
-    try { if (aid) await api('/api/admin/avv/' + aid + '/anlage', { method: 'PUT', body }); else await api('/api/admin/kunden/' + kid + '/avv', { method: 'POST', body }); location.reload(); } catch (x) { fehler(m, x); } };
+    try { if (aid) await api('/api/admin/avv/' + aid + '/anlage', { method: 'PUT', body }); else await api('/api/admin/kunden/' + kid + '/avv', { method: 'POST', body }); aktualisieren(); } catch (x) { fehler(m, x); } };
   dialog(aid ? 'AVV-Angaben prüfen' : 'Neuen AVV erstellen', h('div', { class: 'stack' },
     info.offen.length ? h('div', { class: 'msg warn' }, h('b', {}, 'Vor dem Versand fehlt noch:'), h('ul', {}, info.offen.map(o => h('li', {}, o)))) : '',
     h('p', { class: 'small muted' }, 'Kreuze an, welche Module der Kunde gebucht hat. Daraus entstehen Anlage 1 und die Liste der Unterauftragsverarbeiter in Anlage 3. Der Vertragstext selbst ist feststehend (Version 2).'),
@@ -238,13 +238,13 @@ export async function avvKarte(kid) {
   const neu = () => avvDialog(kid).catch(x => fehler(m, x));
   const hoch = (z) => { const datei = h('input', { type: 'file', accept: 'application/pdf,image/png,image/jpeg' }), tag = h('input', { type: 'date', value: new Date().toISOString().slice(0, 10), style: 'max-width:160px' });
     return h('span', { class: 'row' }, datei, tag, knopf('Ablegen', () => { const f = datei.files[0]; if (!f) return fehler(m, { message: 'Bitte zuerst die unterschriebene Datei wählen.' });
-      const r = new FileReader(); r.onload = async () => { try { await api('/api/admin/avv/' + z.id + '/upload', { method: 'POST', body: { datei_base64: r.result, datei_name: f.name, unterschrieben_am: tag.value } }); location.reload(); } catch (x) { fehler(m, x); } }; r.readAsDataURL(f); }, 'btn')); };
+      const r = new FileReader(); r.onload = async () => { try { await api('/api/admin/avv/' + z.id + '/upload', { method: 'POST', body: { datei_base64: r.result, datei_name: f.name, unterschrieben_am: tag.value } }); aktualisieren(); } catch (x) { fehler(m, x); } }; r.readAsDataURL(f); }, 'btn')); };
   const aktion = (z) => h('span', { class: 'row' },
     h('a', { class: 'btn sec small', href: '/api/admin/avv/' + z.id + '/vorlage.pdf', target: '_blank', rel: 'noopener' }, 'Vertrag (PDF)'),
     !z.hat_datei && !z.portal_freigabe_am ? knopf('Module & Angaben prüfen', () => avvDialog(kid, z.id).catch(x => fehler(m, x)), 'sec small') : '',
-    !z.hat_datei ? knopf(z.portal_freigabe_am ? 'Erneut zur Bestätigung freigeben' : 'Im Portal zur Bestätigung freigeben', async () => { if (confirm('Der Kunde bekommt eine Mail und kann den Vertrag im Portal mit einem Klick bestätigen. Fortfahren?')) { try { await api('/api/admin/avv/' + z.id + '/portal-freigeben', { method: 'POST' }); melde(m, 'Freigegeben, der Kunde wurde benachrichtigt.', 'ok'); setTimeout(() => location.reload(), 900); } catch (x) { fehler(m, x); } } }, 'small') : '',
-    knopf('Per Mail senden', async () => { if (confirm('AVV jetzt per E-Mail an den Kunden senden?')) { try { await api('/api/admin/avv/' + z.id + '/senden', { method: 'POST' }); melde(m, 'Gesendet.', 'ok'); setTimeout(() => location.reload(), 900); } catch (x) { fehler(m, x); } } }, 'sec small'),
-    z.hat_datei ? h('a', { class: 'btn sec small', href: '/api/admin/avv/' + z.id + '/datei', target: '_blank', rel: 'noopener' }, 'Unterschrieben ansehen') : knopf('Entwurf löschen', async () => { if (confirm('Entwurf löschen?')) { try { await api('/api/admin/avv/' + z.id, { method: 'DELETE' }); location.reload(); } catch (x) { fehler(m, x); } } }, 'bad small'));
+    !z.hat_datei ? knopf(z.portal_freigabe_am ? 'Erneut zur Bestätigung freigeben' : 'Im Portal zur Bestätigung freigeben', async () => { if ((await bestaetige('Der Kunde bekommt eine Mail und kann den Vertrag im Portal mit einem Klick bestätigen. Fortfahren?'))) { try { await api('/api/admin/avv/' + z.id + '/portal-freigeben', { method: 'POST' }); melde(m, 'Freigegeben, der Kunde wurde benachrichtigt.', 'ok'); setTimeout(() => aktualisieren(), 900); } catch (x) { fehler(m, x); } } }, 'small') : '',
+    knopf('Per Mail senden', async () => { if ((await bestaetige('AVV jetzt per E-Mail an den Kunden senden?'))) { try { await api('/api/admin/avv/' + z.id + '/senden', { method: 'POST' }); melde(m, 'Gesendet.', 'ok'); setTimeout(() => aktualisieren(), 900); } catch (x) { fehler(m, x); } } }, 'sec small'),
+    z.hat_datei ? h('a', { class: 'btn sec small', href: '/api/admin/avv/' + z.id + '/datei', target: '_blank', rel: 'noopener' }, 'Unterschrieben ansehen') : knopf('Entwurf löschen', async () => { if ((await bestaetige('Entwurf löschen?'))) { try { await api('/api/admin/avv/' + z.id, { method: 'DELETE' }); aktualisieren(); } catch (x) { fehler(m, x); } } }, 'bad small'));
   return h('div', { class: 'card' }, h('h2', {}, 'Auftragsverarbeitungsvertrag (AVV) ', d.vorhanden ? h('span', { class: 'pill ok' }, 'liegt vor') : h('span', { class: 'pill warn' }, 'fehlt')),
     d.veraltet ? h('div', { class: 'msg warn' }, 'Dieser Kunde hat noch die alte Fassung des AVV (Version 1). ', d.veraltet.entwurf_id ? 'Ein Entwurf der neuen Fassung (Version 2) liegt bereit, siehe unten.' : [knopf('Neue Fassung (Version 2) vorbereiten', () => avvDialog(kid).catch(x => fehler(m, x)), 'btn small')]) : '',
     h('p', { class: 'small muted' }, 'Ablauf A (empfohlen): Vertrag erstellen, im Portal zur Bestätigung freigeben, der Kunde bestätigt per Klick. Ablauf B: per Mail senden, unterschrieben zurückbekommen und hier ablegen. Der Kunde sieht die abgelegte Fassung in seinem Portal.'), m,
@@ -258,15 +258,15 @@ export async function onboardingKarte(kid) {
   const d = await api('/api/admin/kunden/' + kid + '/onboarding'), m = h('div');
   const pct = d.gesamt ? Math.round(d.fertig / d.gesamt * 100) : 0;
   const zeilen = d.punkte.map(p => {
-    const cb = h('input', { type: 'checkbox', checked: p.fertig, disabled: p.automatisch, style: 'width:auto', onchange: async (e) => { try { await api('/api/admin/kunden/' + kid + '/onboarding/' + p.code, { method: 'PATCH', body: { erledigt: e.target.checked } }); location.reload(); } catch (x) { fehler(m, x); e.target.checked = !e.target.checked; } } });
+    const cb = h('input', { type: 'checkbox', checked: p.fertig, disabled: p.automatisch, style: 'width:auto', onchange: async (e) => { try { await api('/api/admin/kunden/' + kid + '/onboarding/' + p.code, { method: 'PATCH', body: { erledigt: e.target.checked } }); aktualisieren(); } catch (x) { fehler(m, x); e.target.checked = !e.target.checked; } } });
     return h('div', { class: 'modul' }, cb, h('div', { class: 'grow' }, h('b', {}, p.titel), p.automatisch ? [' ', h('span', { class: 'pill ok' }, 'automatisch erkannt')] : '', p.hilfe ? h('div', { class: 'small muted' }, p.hilfe) : '', p.erledigt_am ? h('div', { class: 'small muted' }, 'erledigt am ' + datum(p.erledigt_am)) : ''));
   });
   const neu = h('input', { placeholder: 'Eigener Punkt, z. B. „Flyer drucken“' });
   return h('div', { class: 'card' }, h('h2', {}, 'Onboarding-Checkliste ', h('span', { class: 'pill ' + (pct === 100 ? 'ok' : 'warn') }, d.fertig + ' von ' + d.gesamt)),
     h('div', { class: 'bar', style: 'margin:6px 0 12px' }, h('i', { style: 'width:' + pct + '%' })), m, zeilen,
-    pct === 100 && d.status === 'onboarding' ? h('div', { class: 'msg ok' }, 'Alles erledigt. ', knopf('Kunde auf „aktiv“ setzen', async () => { try { await api('/api/admin/kunden/' + kid + '/status', { method: 'POST', body: { status: 'aktiv' } }); location.reload(); } catch (x) { fehler(m, x); } }, 'btn')) : '',
-    h('div', { class: 'row', style: 'margin-bottom:10px' }, knopf('Startpaket auslösen', async () => { if (!confirm('Aufgaben für das Team anlegen, Checkliste ergänzen und (einmalig) die Willkommensmail mit den Wünschen an den Kunden senden?')) return; try { const r = await api('/api/admin/kunden/' + kid + '/startpaket', { method: 'POST' }); melde(m, r.aufgaben + ' Aufgaben angelegt' + (r.mail ? ', Willkommensmail gesendet.' : ' (Willkommensmail war schon raus oder keine E-Mail hinterlegt).'), 'ok'); } catch (x) { melde(m, x.message); } }, 'sec small'), h('span', { class: 'small muted' }, 'Legt die ersten Aufgaben und die Willkommensmail an. Mehrfach klickbar, nichts doppelt.')),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('div', { class: 'grow' }, neu), knopf('Punkt hinzufügen', async () => { if (!neu.value.trim()) return; try { await api('/api/admin/kunden/' + kid + '/onboarding', { method: 'POST', body: { titel: neu.value } }); location.reload(); } catch (x) { fehler(m, x); } })));
+    pct === 100 && d.status === 'onboarding' ? h('div', { class: 'msg ok' }, 'Alles erledigt. ', knopf('Kunde auf „aktiv“ setzen', async () => { try { await api('/api/admin/kunden/' + kid + '/status', { method: 'POST', body: { status: 'aktiv' } }); aktualisieren(); } catch (x) { fehler(m, x); } }, 'btn')) : '',
+    h('div', { class: 'row', style: 'margin-bottom:10px' }, knopf('Startpaket auslösen', async () => { if (!(await bestaetige('Aufgaben für das Team anlegen, Checkliste ergänzen und (einmalig) die Willkommensmail mit den Wünschen an den Kunden senden?'))) return; try { const r = await api('/api/admin/kunden/' + kid + '/startpaket', { method: 'POST' }); melde(m, r.aufgaben + ' Aufgaben angelegt' + (r.mail ? ', Willkommensmail gesendet.' : ' (Willkommensmail war schon raus oder keine E-Mail hinterlegt).'), 'ok'); } catch (x) { melde(m, x.message); } }, 'sec small'), h('span', { class: 'small muted' }, 'Legt die ersten Aufgaben und die Willkommensmail an. Mehrfach klickbar, nichts doppelt.')),
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('div', { class: 'grow' }, neu), knopf('Punkt hinzufügen', async () => { if (!neu.value.trim()) return; try { await api('/api/admin/kunden/' + kid + '/onboarding', { method: 'POST', body: { titel: neu.value } }); aktualisieren(); } catch (x) { fehler(m, x); } })));
 }
 
 export function brandingKarte(kid, k) {
@@ -275,11 +275,11 @@ export function brandingKarte(kid, k) {
   const farbe = h('input', { type: 'color', value: k.branding_farbe || '#045268', style: 'width:60px;padding:2px' });
   let farbeGesetzt = !!k.branding_farbe;
   farbe.addEventListener('input', () => { farbeGesetzt = true; });
-  const senden = async (extra) => { try { await api('/api/admin/kunden/' + kid + '/branding', { method: 'PUT', body: { farbe: farbeGesetzt ? farbe.value : null, logo_base64: logoB64, ...extra } }); melde(m, 'Gespeichert. Der Kunde sieht es beim nächsten Laden.', 'ok'); setTimeout(() => location.reload(), 900); } catch (x) { fehler(m, x); } };
+  const senden = async (extra) => { try { await api('/api/admin/kunden/' + kid + '/branding', { method: 'PUT', body: { farbe: farbeGesetzt ? farbe.value : null, logo_base64: logoB64, ...extra } }); melde(m, 'Gespeichert. Der Kunde sieht es beim nächsten Laden.', 'ok'); setTimeout(() => aktualisieren(), 900); } catch (x) { fehler(m, x); } };
   return h('div', { class: 'card' }, h('h2', {}, 'Branding im Kundenportal'),
     h('p', { class: 'small muted' }, 'Logo (PNG oder JPG, max. 400 KB) und Akzentfarbe, die der Kunde in seinem Portal sieht.'), m,
     k.logo_vorhanden ? h('p', {}, h('img', { src: '/api/admin/kunden/' + kid + '/logo', style: 'max-height:48px;background:#fff;border-radius:8px' })) : h('p', { class: 'small muted' }, 'Noch kein Logo.'),
-    h('div', { class: 'row' }, datei, h('span', { class: 'small muted' }, 'Farbe'), farbe, knopf('Speichern', () => senden({}), 'btn'), k.logo_vorhanden && knopf('Logo entfernen', () => confirm('Logo entfernen?') && senden({ logo_entfernen: true }), 'bad'),
+    h('div', { class: 'row' }, datei, h('span', { class: 'small muted' }, 'Farbe'), farbe, knopf('Speichern', () => senden({}), 'btn'), k.logo_vorhanden && knopf('Logo entfernen', async () => (await bestaetige('Logo entfernen?')) && senden({ logo_entfernen: true }), 'bad'),
       k.branding_farbe && knopf('Farbe zurücksetzen', async () => { farbeGesetzt = false; senden({}); }, 'sec')));
 }
 
@@ -309,7 +309,7 @@ export async function domainKarte(kid) {
   const liste = await api('/api/admin/kunden/' + kid + '/domains'), m = h('div');
   const dialogDomain = (z) => {
     const f = h('form', { class: 'stack', onsubmit: async (e) => { e.preventDefault(); const o = formular(e.target); o.auto_verlaengern = e.target.auto_verlaengern.checked; o.preis_jahr_eur = o.preis_jahr_eur === '' ? null : Number(o.preis_jahr_eur);
-        try { await api(z ? '/api/admin/domains/' + z.id : '/api/admin/kunden/' + kid + '/domains', { method: z ? 'PUT' : 'POST', body: o }); location.reload(); } catch (x) { melde(fm, x.message); } } },
+        try { await api(z ? '/api/admin/domains/' + z.id : '/api/admin/kunden/' + kid + '/domains', { method: z ? 'PUT' : 'POST', body: o }); aktualisieren(); } catch (x) { melde(fm, x.message); } } },
       h('div', { class: 'form2' }, feld('Domain', 'domain', z ? z.domain : '', { required: true, placeholder: 'firma.de' }), feld('Registrar', 'registrar', z ? z.registrar : 'INWX'),
         h('div', {}, h('label', {}, 'Inhaber der Domain'), h('select', { name: 'inhaber' }, h('option', { value: 'markentrix', selected: !z || z.inhaber === 'markentrix' }, 'Markentrix (wir verwalten)'), h('option', { value: 'kunde', selected: z && z.inhaber === 'kunde' }, 'Kunde (eigener Registrar-Account)'))),
         feld('Name des Inhabers', 'inhaber_name', z ? z.inhaber_name || '' : ''), feld('Kontakt des Inhabers', 'inhaber_kontakt', z ? z.inhaber_kontakt || '' : ''),
@@ -326,7 +326,7 @@ export async function domainKarte(kid) {
     tabelle([['Domain', z => z.domain], ['Registrar', z => z.registrar], ['Inhaber', z => z.inhaber === 'kunde' ? 'Kunde' : 'Markentrix'],
       ['Läuft ab', z => { const t = tage(z.ablauf_am); return z.ablauf_am ? datum(z.ablauf_am) + (t !== null && t <= 60 && z.status === 'aktiv' ? ' (' + (t < 0 ? 'abgelaufen' : 'in ' + t + ' Tagen') + ')' : '') : '–'; }],
       ['Preis/Jahr', z => z.preis_jahr_cent != null ? fmtEuro(z.preis_jahr_cent) : '–'], ['Status', z => z.status === 'aktiv' ? 'aktiv' : z.status === 'transfer' ? 'wird übertragen' : 'gekündigt'],
-      ['', z => h('span', { class: 'row' }, knopf('Bearbeiten', () => dialogDomain(z), 'sec small'), knopf('Löschen', async () => { if (confirm('Domain ' + z.domain + ' aus der Liste entfernen?')) { try { await api('/api/admin/domains/' + z.id, { method: 'DELETE' }); location.reload(); } catch (x) { fehler(m, x); } } }, 'bad small'))]], liste, 'Noch keine Domain eingetragen.'),
+      ['', z => h('span', { class: 'row' }, knopf('Bearbeiten', () => dialogDomain(z), 'sec small'), knopf('Löschen', async () => { if ((await bestaetige('Domain ' + z.domain + ' aus der Liste entfernen?'))) { try { await api('/api/admin/domains/' + z.id, { method: 'DELETE' }); aktualisieren(); } catch (x) { fehler(m, x); } } }, 'bad small'))]], liste, 'Noch keine Domain eingetragen.'),
     h('p', { style: 'margin-top:12px' }, knopf('Domain eintragen', () => dialogDomain(null), 'btn')));
 }
 
@@ -339,9 +339,9 @@ export async function abrechnungKarte(kid) {
     box.replaceChildren(tabelle([['Titel', p => p.titel], ['Turnus', p => INT[p.intervall_monate]], ['Inhalt', p => p.aus_buchungen ? 'aus den Buchungen' : p.positionen.map(x => x.text + ' ' + fmtEuro(x.preis_cent)).join('; ')],
       ['Nächste Rechnung', p => datum(p.naechste_am) + (p.enddatum ? ' (bis ' + datum(p.enddatum) + ')' : '')], ['Versand', p => p.auto_senden ? 'automatisch' : 'von Hand'], ['Vertrag', vertragText], ['Status', p => p.aktiv ? 'aktiv' : 'pausiert'],
       ['', p => h('span', { class: 'row' }, planVertragKnoepfe(p, m, laden),
-        knopf('Jetzt erzeugen', async () => { if (!confirm('Die nächste Rechnung jetzt erzeugen und ausstellen?')) return; try { const r = await api('/api/admin/abrechnungsplaene/' + p.id + '/jetzt', { method: 'POST', body: {} }); melde(m, 'Rechnung ' + r.nummer + ' (' + r.zeitraum + ') ausgestellt. Sie liegt unter Belege zum Versand bereit.', 'ok'); laden(); } catch (x) { fehler(m, x); } }, 'sec small'),
+        knopf('Jetzt erzeugen', async () => { if (!(await bestaetige('Die nächste Rechnung jetzt erzeugen und ausstellen?'))) return; try { const r = await api('/api/admin/abrechnungsplaene/' + p.id + '/jetzt', { method: 'POST', body: {} }); melde(m, 'Rechnung ' + r.nummer + ' (' + r.zeitraum + ') ausgestellt. Sie liegt unter Belege zum Versand bereit.', 'ok'); laden(); } catch (x) { fehler(m, x); } }, 'sec small'),
         knopf(p.aktiv ? 'Pausieren' : 'Fortsetzen', async () => { try { await api('/api/admin/abrechnungsplaene/' + p.id, { method: 'PUT', body: { aktiv: !p.aktiv } }); laden(); } catch (x) { fehler(m, x); } }, 'sec small'),
-        knopf('Löschen', async () => { if (!confirm('Plan löschen? Bereits erzeugte Rechnungen bleiben.')) return; try { await api('/api/admin/abrechnungsplaene/' + p.id, { method: 'DELETE' }); laden(); } catch (x) { fehler(m, x); } }, 'bad small'))]], d.plaene, 'Noch kein Wartungsvertrag.'));
+        knopf('Löschen', async () => { if (!(await bestaetige('Plan löschen? Bereits erzeugte Rechnungen bleiben.'))) return; try { await api('/api/admin/abrechnungsplaene/' + p.id, { method: 'DELETE' }); laden(); } catch (x) { fehler(m, x); } }, 'bad small'))]], d.plaene, 'Noch kein Wartungsvertrag.'));
   };
   const neu = () => {
     const titel = h('input', { value: 'Wartung & Betrieb', maxlength: 200 }), turnus = select('turnus', Object.entries(INT), '1');
@@ -381,7 +381,7 @@ export async function auszugKarte(kid) {
       a.ohne_dateiinhalt.length ? h('p', { class: 'small muted' }, 'Nicht enthalten (Dateien/Dokumente): ' + a.ohne_dateiinhalt.join(', ') + '.') : '',
       zeilen.length ? h('p', {}, knopf('Ausgewählte Zeilen zurückholen', async () => {
         const wahl = zeilen.filter(z => z.c.checked).map(z => z.tabelle); if (!wahl.length) return;
-        if (!confirm('Fehlende Zeilen aus ' + wahl.length + ' Bereich(en) zurückspielen?')) return;
+        if (!(await bestaetige('Fehlende Zeilen aus ' + wahl.length + ' Bereich(en) zurückspielen?'))) return;
         try { const r = await api('/api/admin/kunden/auszug/' + uid + '/zurueckspielen', { method: 'POST', body: { tabellen: wahl } });
           melde(m, Object.entries(r.ergebnis).map(([t, v]) => t + ': ' + v.zurueck + ' zurück' + (v.uebrig ? ', ' + v.uebrig + ' nicht möglich' : '')).join(' · '), 'ok'); await api('/api/admin/kunden/auszug/' + uid, { method: 'DELETE' }); ergebnis.replaceChildren(); } catch (x) { fehler(m, x); } }, 'btn')) : '');
   };
@@ -403,15 +403,15 @@ export function offboardingKarte(kid, k, domains = []) {
     h('p', {}, h('a', { class: 'btn', href: '/api/admin/kunden/' + kid + '/export.zip' }, 'Datenexport als ZIP herunterladen')),
     beendet ? h('div', { class: 'stack', style: 'margin-top:12px' },
       h('label', { style: 'display:flex;gap:8px;align-items:center;color:inherit;font-size:14px' }, haken, 'Der Datenexport wurde an den Kunden übergeben'), best,
-      h('p', {}, knopf('Inhalte endgültig löschen', async () => { if (!confirm('Alle Inhalte dieses Kunden endgültig löschen? Das kann nicht rückgängig gemacht werden.')) return;
-        try { await api('/api/admin/kunden/' + kid + '/loeschen', { method: 'POST', body: { bestaetigung: best.value, export_uebergeben: haken.checked } }); melde(m, 'Gelöscht.', 'ok'); setTimeout(() => location.reload(), 1200); } catch (x) { fehler(m, x); } }, 'bad')))
+      h('p', {}, knopf('Inhalte endgültig löschen', async () => { if (!(await bestaetige('Alle Inhalte dieses Kunden endgültig löschen? Das kann nicht rückgängig gemacht werden.'))) return;
+        try { await api('/api/admin/kunden/' + kid + '/loeschen', { method: 'POST', body: { bestaetigung: best.value, export_uebergeben: haken.checked } }); melde(m, 'Gelöscht.', 'ok'); setTimeout(() => aktualisieren(), 1200); } catch (x) { fehler(m, x); } }, 'bad')))
       : h('p', { class: 'small muted' }, 'Löschen ist erst möglich, wenn der Status des Kunden „gekündigt“ oder „beendet“ ist.'));
 }
 
 export async function kostenKarte(kid) {
   const d = await api('/api/admin/kunden/' + kid + '/kosten'), m = h('div');
   const dienst = h('input', { placeholder: 'z. B. telefonie, domain, werbung', maxlength: 40 }), betrag = h('input', { type: 'number', step: '0.01', min: '0.01', placeholder: 'Betrag in €' }), tag = h('input', { type: 'date' });
-  const speichern = knopf('Kosten eintragen', async () => { try { await api('/api/admin/kunden/' + kid + '/kosten', { method: 'POST', body: { dienst: dienst.value, betrag_eur: Number(betrag.value), datum: tag.value || null } }); location.reload(); } catch (x) { fehler(m, x); } }, 'btn');
+  const speichern = knopf('Kosten eintragen', async () => { try { await api('/api/admin/kunden/' + kid + '/kosten', { method: 'POST', body: { dienst: dienst.value, betrag_eur: Number(betrag.value), datum: tag.value || null } }); aktualisieren(); } catch (x) { fehler(m, x); } }, 'btn');
   return h('div', { class: 'card' }, h('h2', {}, 'Kosten pro Monat'),
     h('p', { class: 'small muted' }, 'Monatlicher Umsatz laut aktiven Buchungen: ' + fmtEuro(d.umsatz_monat_cent) + '.' + (d.domains_jahr_cent ? ' Domains, die wir bezahlen: ' + fmtEuro(d.domains_jahr_cent) + ' pro Jahr (' + fmtEuro(Math.round(d.domains_jahr_cent / 12)) + ' pro Monat, noch nicht in den Kosten unten enthalten).' : '') + ' KI-Kosten werden automatisch aus den Tokens berechnet, alle anderen Kosten (Telefonie, Domain, Werbung …) trägst du hier von Hand ein.'),
     tabelle([['Monat', z => String(z.monat).slice(0, 7)], ['Tokens', z => z.tokens], ['Kosten gesamt', z => fmtEuro(Math.round(z.kosten_cent))], ['Anteil am Umsatz', z => d.umsatz_monat_cent ? (z.kosten_cent / d.umsatz_monat_cent * 100).toFixed(1).replace('.', ',') + ' %' : '–']], d.monate, 'Noch keine Kosten erfasst.'),
@@ -430,7 +430,7 @@ export async function berichtTexte(id, m) {
       knopf('Zurück auf automatisch', () => { ein.value = ''; sch.value = ''; melde(m, 'Leer speichern setzt die automatische Einordnung wieder ein.', 'info'); }, 'sec small'),
       h('span', { class: 'grow' }),
       knopf('Speichern', async () => { try { await api('/api/admin/berichte/' + id, { method: 'PUT', body: { einordnung: ein.value, schritte: sch.value.split('\n') } }); melde(m, 'Gespeichert. Das PDF und die Kundenansicht zeigen jetzt diese Texte.', 'ok'); } catch (x) { fehler(m, x); } }, 'btn'),
-      knopf('Speichern und erneut senden', async () => { if (!confirm('Bericht mit diesen Texten erneut an den Kunden senden?')) return; try { await api('/api/admin/berichte/' + id, { method: 'PUT', body: { einordnung: ein.value, schritte: sch.value.split('\n') } }); const r = await api('/api/admin/berichte/' + id + '/senden', { method: 'POST' }); melde(m, r.gesendet ? 'Gesendet.' : 'Nicht gesendet: ' + (r.grund || 'unbekannt'), r.gesendet ? 'ok' : 'info'); } catch (x) { fehler(m, x); } }, 'sec small')));
+      knopf('Speichern und erneut senden', async () => { if (!(await bestaetige('Bericht mit diesen Texten erneut an den Kunden senden?'))) return; try { await api('/api/admin/berichte/' + id, { method: 'PUT', body: { einordnung: ein.value, schritte: sch.value.split('\n') } }); const r = await api('/api/admin/berichte/' + id + '/senden', { method: 'POST' }); melde(m, r.gesendet ? 'Gesendet.' : 'Nicht gesendet: ' + (r.grund || 'unbekannt'), r.gesendet ? 'ok' : 'info'); } catch (x) { fehler(m, x); } }, 'sec small')));
   m.after(f);
 }
 
@@ -440,7 +440,7 @@ export async function berichteKarte(kid) {
   for (let i = 1; i <= 12; i++) { const d = new Date(jetzt.getFullYear(), jetzt.getMonth() - i, 1); monate.push([d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })]); }
   const sel = select('monat', monate, monate[0][0]);
   const los = async (senden) => { try { const r = await api('/api/admin/kunden/' + kid + '/bericht', { method: 'POST', body: { monat: sel.value, senden } });
-    melde(m, senden ? (r.gesendet ? 'Bericht erstellt und per E-Mail gesendet.' : 'Bericht erstellt, aber nicht gesendet: ' + (r.grund || 'unbekannt')) : 'Bericht erstellt.', r.gesendet || !senden ? 'ok' : 'info'); setTimeout(() => location.reload(), 900); } catch (x) { fehler(m, x); } };
+    melde(m, senden ? (r.gesendet ? 'Bericht erstellt und per E-Mail gesendet.' : 'Bericht erstellt, aber nicht gesendet: ' + (r.grund || 'unbekannt')) : 'Bericht erstellt.', r.gesendet || !senden ? 'ok' : 'info'); setTimeout(() => aktualisieren(), 900); } catch (x) { fehler(m, x); } };
   return h('div', { class: 'card' }, h('h2', {}, 'Monatsberichte'), h('p', { class: 'small muted' }, 'Wird jeden Monat automatisch erstellt und an den Kunden gemailt (wenn der Versand eingerichtet ist). Hier kannst du einen Monat von Hand erstellen oder erneut senden.'), m,
     tabelle([['Monat', z => z.titel], ['Gesendet', z => z.versendet_am ? zeit(z.versendet_am) : 'nein'], ['PDF', z => h('a', { href: '/api/admin/berichte/' + z.id + '/pdf', target: '_blank', rel: 'noopener' }, 'Öffnen')], ['', z => knopf('Einordnung bearbeiten', () => berichtTexte(z.id, m), 'sec small')]], liste, 'Noch keine Berichte.'),
     h('div', { class: 'row', style: 'margin-top:12px' }, sel, knopf('Erstellen', () => los(false)), knopf('Erstellen und per Mail senden', () => los(true), 'btn')));
@@ -478,33 +478,57 @@ async function websiteProblemKarte(kid) {
       h('div', { class: 'small muted', style: 'word-break:break-word' }, 'Technische Meldung: ' + (p.fehler || 'keine')))));
 }
 
-// Kundenseite in vier Reiter: Übersicht, Einrichtung, Abrechnung, Verlauf. Die ersten drei Elemente (Kopf, Nächster Schritt, Übersicht) bleiben immer sichtbar.
-const REITER = [
-  ['einrichtung', 'Einrichtung', /^(Stammdaten$|Vertriebler|Module des|Portal-Zugang|Websites|Domains|Website-Dienste|Portal aufs Handy|Branding|Branchenvorlage|Wissensbasis|Leistungen und Preise|Zahlen für die Auswertung|Anmeldungen der Zugänge|Daten des Kunden|Daten aus der Sicherung|Vertragsende)/],
-  ['abrechnung', 'Abrechnung', /^(Buchungen|Angebote|Kosten pro Monat|Wartungsvertrag|Zeit und Rentabilität|Dokumente|Monatsberichte)/],
-  ['verlauf', 'Verlauf', /^(Zeitleiste|Abläufe|Gespräche und Nachrichten|Gesendete E-Mails|Terminvorschläge|Briefing|Nachrichten|Neue Freigabe|Änderungshistorie)/]
-];
+// Kundenakte in sechs Reiter. Jede Karte trägt ihren Reiter fest (data-reiter, gesetzt mit zu(...)); Kopf, Hindernisse, Nächster Schritt und Übersicht bleiben immer sichtbar.
+export const REITER = [['uebersicht', 'Übersicht'], ['zusammenarbeit', 'Zusammenarbeit'], ['leistungen', 'Leistungen'], ['finanzen', 'Finanzen'], ['verlauf', 'Verlauf'], ['verwaltung', 'Verwaltung']];
+/** Ordnet eine Karte einem Reiter zu (leere Karten bleiben leer). */
+const zu = (reiter, karte) => { if (karte && karte.dataset) karte.dataset.reiter = reiter; return karte; };
+/** Merkt sich je Kunde und Reiter die Scrollposition, damit nach dem Speichern nichts springt. */
+/** Aktualisiert die Kundenakte an Ort und Stelle: Reiter und Scrollposition bleiben erhalten (statt die ganze Seite neu zu laden). */
+const aktualisieren = () => { try { const o = JSON.parse(sessionStorage.getItem('mk-kundenreiter') || 'null'); if (o) sessionStorage.setItem('mk-kundenreiter', JSON.stringify({ ...o, y: window.scrollY })); } catch { /* egal */ } document.querySelectorAll('.dlgoverlay .dlgkopf button[aria-label="Schließen"]').forEach(b => /** @type {HTMLElement} */ (b).click()); zeige(); };
+const reiterMerken = (kid, k, extra = {}) => { try { const o = JSON.parse(sessionStorage.getItem('mk-kundenreiter') || 'null'); sessionStorage.setItem('mk-kundenreiter', JSON.stringify({ ...(o && o.kid === kid ? o : {}), kid, k, ...extra })); } catch { /* egal */ } };
 function kundenReiter(kid, wurzel) {
-  const kinder = [...wurzel.children], fest = kinder.slice(0, 3), rest = kinder.slice(3);
-  const gruppen = { uebersicht: [], einrichtung: [], abrechnung: [], verlauf: [] };
-  rest.forEach((c) => { const t = ((c.querySelector('h2') || {}).textContent || '').trim(); const r = REITER.find(x => /** @type {RegExp} */ (x[2]).test(t)); gruppen[r ? r[0] : 'uebersicht'].push(c); });
-  const namen = [['uebersicht', 'Übersicht'], ...REITER.map(r => [r[0], r[1]])];
-  let aktiv = 'uebersicht'; try { const o = JSON.parse(sessionStorage.getItem('mk-kundenreiter') || 'null'); if (o && o.kid === kid && gruppen[o.k]) aktiv = o.k; } catch { /* egal */ }
-  const leiste = h('div', { class: 'tabs kundenreiter', role: 'tablist' }), feld = h('div', { class: 'stack' });
+  const kinder = [...wurzel.children], fest = kinder.filter(c => /** @type {HTMLElement} */ (c).dataset && /** @type {HTMLElement} */ (c).dataset.fest === '1'), rest = kinder.filter(c => !fest.includes(c));
+  /** @type {Record<string, any[]>} */
+  const gruppen = Object.fromEntries(REITER.map(r => [r[0], []]));
+  rest.forEach((c) => { const r = /** @type {HTMLElement} */ (c).dataset.reiter; gruppen[r && gruppen[r] ? r : 'uebersicht'].push(c); });
+  let aktiv = 'uebersicht'; let gemerkt = null;
+  try { gemerkt = JSON.parse(sessionStorage.getItem('mk-kundenreiter') || 'null'); if (gemerkt && gemerkt.kid === kid && gruppen[gemerkt.k]) aktiv = gemerkt.k; else gemerkt = null; } catch { gemerkt = null; }
+  const leiste = h('div', { class: 'tabs kundenreiter', role: 'tablist', 'aria-label': 'Bereiche der Kundenakte' }), feld = h('div', { class: 'stack' });
   const inhalte = {};
-  const zeige = (k) => {
-    aktiv = k; try { sessionStorage.setItem('mk-kundenreiter', JSON.stringify({ kid, k })); } catch { /* egal */ }
-    leiste.replaceChildren(...namen.map(([key, text]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(key === k), class: key === k ? 'on' : '', onclick: () => zeige(key) }, text)));
+  const zeige = (k, erstes = false) => {
+    aktiv = k; reiterMerken(kid, k);
+    leiste.replaceChildren(...REITER.map(([key, text]) => h('button', { type: 'button', role: 'tab', id: 'reiter-' + key, 'aria-selected': String(key === k), 'data-reiter': key, class: key === k ? 'on' : '', onclick: () => zeige(key) }, text)));
     if (!inhalte[k]) inhalte[k] = k === 'uebersicht' ? h('div', { class: 'stack' }, ...gruppen[k]) : abschnitte(h('div', { class: 'stack' }, ...gruppen[k]));
     feld.replaceChildren(inhalte[k]);
+    if (erstes && gemerkt && typeof gemerkt.y === 'number') { const y = gemerkt.y; reiterMerken(kid, k, { y: undefined }); setTimeout(() => window.scrollTo(0, y), 80); }
   };
-  zeige(aktiv);
+  zeige(aktiv, true);
+  window.addEventListener('beforeunload', () => reiterMerken(kid, aktiv, { y: window.scrollY }));
   return h('div', { class: 'stack' }, ...fest, leiste, feld);
+}
+
+/** Kopfbereich „Hindernisse“: was bei diesem Kunden gerade klemmt (fehlender AVV, überfällige Rechnung, wartende Freigabe, Website-Problem). */
+async function hindernisKarte(kid) {
+  const [avv, belege, freigaben, probleme] = await Promise.all([
+    api('/api/admin/kunden/' + kid + '/avv', { leise: true }).catch(() => null), api('/api/admin/kunden/' + kid + '/belege', { leise: true }).catch(() => []),
+    api('/api/admin/freigaben-kunden?status=wartet', { leise: true }).catch(() => []), api('/api/admin/kunden/' + kid + '/website-probleme', { leise: true }).catch(() => [])]);
+  const heute = new Date().toISOString().slice(0, 10), liste = [];
+  if (avv && !avv.vorhanden) liste.push(['AVV fehlt', 'reiter:finanzen']);
+  const ueberfaellig = (belege || []).filter(b => b.art === 'rechnung' && ['gestellt', 'versendet'].includes(b.status) && b.faellig_am && String(b.faellig_am).slice(0, 10) < heute);
+  if (ueberfaellig.length) liste.push([ueberfaellig.length === 1 ? 'Eine Rechnung überfällig' : ueberfaellig.length + ' Rechnungen überfällig', 'reiter:finanzen']);
+  const offen = (freigaben || []).filter(f => String(f.kunden_id) === String(kid));
+  if (offen.length) liste.push([offen.length === 1 ? 'Eine Freigabe wartet auf den Kunden' : offen.length + ' Freigaben warten auf den Kunden', 'reiter:zusammenarbeit']);
+  if ((probleme || []).length) liste.push([probleme.length === 1 ? 'Ein Website-Problem offen' : probleme.length + ' Website-Probleme offen', '#website-probleme']);
+  const spring = (ziel) => (e) => { e.preventDefault(); if (ziel.startsWith('reiter:')) { const b = document.getElementById('reiter-' + ziel.slice(7)); if (b) b.click(); } else { const x = document.querySelector(ziel); if (x) x.scrollIntoView({ behavior: 'smooth' }); } };
+  const karte = h('div', { class: 'card hindernisse', 'data-fest': '1', role: 'region', 'aria-label': 'Hindernisse bei diesem Kunden' },
+    liste.length ? [h('span', { class: 'pill warn' }, 'Hindernisse (' + liste.length + ')'), h('ul', { class: 'prio' }, liste.map(([t, ziel]) => h('li', {}, h('span', { class: 'punkt', 'aria-hidden': 'true' }), h('div', { class: 'pt' }, h('b', {}, t)), h('a', { class: 'btn sec small', href: ziel.startsWith('#') ? ziel : '#', onclick: spring(ziel) }, 'Ansehen'))))]
+      : h('p', { style: 'margin:0' }, h('span', { class: 'pill ok' }, '✓ Keine Hindernisse'), ' AVV, Rechnungen, Freigaben und Website sind in Ordnung.'));
+  return karte;
 }
 
 export async function kundeDetail(kid) {
   const d = await api('/api/admin/kunden/' + kid), k = d.kunde;
-  const neu = () => { const s = location.hash; location.hash = ''; setTimeout(() => { location.hash = s; }, 0); };
+  const neu = () => aktualisieren();
   const mk = h('div'), mz = h('div'), mb = h('div'), mw = h('div'), mdaten = h('div'), mv = h('div');
   const partnerListe = await api('/api/admin/vertrieb/partnerliste');
 
@@ -513,7 +537,7 @@ export async function kundeDetail(kid) {
     e.preventDefault();
     const o = formular(e.target);
     o.referenzkunde = refK.checked; o.referenz_nennen_erlaubt = refK.checked && refE.checked;
-    try { await api('/api/admin/kunden/' + kid, { method: 'PATCH', body: o }); melde(mk, 'Gespeichert.', 'ok'); setTimeout(() => location.reload(), 600); } catch (x) { melde(mk, x.message); }
+    try { await api('/api/admin/kunden/' + kid, { method: 'PATCH', body: o }); melde(mk, 'Gespeichert.', 'ok'); setTimeout(() => aktualisieren(), 600); } catch (x) { melde(mk, x.message); }
   } }, h('div', { class: 'form2' },
     feld('Firma', 'firma', k.firma), feld('Rechtsform', 'rechtsform', k.rechtsform), feld('Ansprechpartner', 'ansprechpartner', k.ansprechpartner),
     feld('E-Mail', 'email', k.email), feld('Telefon', 'telefon', k.telefon), feld('Branche', 'branche', k.branche),
@@ -526,7 +550,7 @@ export async function kundeDetail(kid) {
     h('p', { class: 'row' }, h('button', { class: 'btn' }, 'Speichern')));
 
   const status = h('select', { style: 'width:auto', onchange: async (e) => {
-    if (!confirm('Status ändern auf "' + e.target.value + '"? Bei pausiert/gekündigt/beendet werden die Zugänge gesperrt.')) { e.target.value = k.status; return; }
+    if (!(await bestaetige('Status ändern auf "' + e.target.value + '"? Bei pausiert/gekündigt/beendet werden die Zugänge gesperrt.'))) { e.target.value = k.status; return; }
     try { await api('/api/admin/kunden/' + kid + '/status', { method: 'POST', body: { status: e.target.value } }); neu(); } catch (x) { melde(mk, x.message); }
   } }, STATI.map(s => h('option', { value: s, selected: s === k.status }, s)));
 
@@ -544,7 +568,7 @@ export async function kundeDetail(kid) {
     try { const r = await api('/api/admin/kunden/' + kid + '/einladung', { method: 'POST', body: { email: mail.value, per_mail: true } });
       linkbox.replaceChildren(h('div', { class: 'msg info' }, 'Einladungslink (' + r.gueltig_tage + ' Tage gültig): ', h('br'), r.einladungslink), mailHinweis(r.mail)); } catch (x) { melde(linkbox, x.message); }
   } }, 'Einladungslink erzeugen');
-  const zugaenge = tabelle([['E-Mail', z => z.email], ['Rolle', z => ({ inhaber: 'Inhaber', mitarbeiter: 'Mitarbeiter', nur_lesen: 'Nur ansehen', empfang: 'Empfang', buero: 'Büro' })[z.kunden_rolle] || z.kunden_rolle], ['Passwort', z => z.hat_passwort ? 'gesetzt' : 'offen'], ['2FA', (z) => z.totp_aktiv ? knopf('2FA zurücksetzen', async () => { if (confirm('Zwei-Faktor-Anmeldung dieses Zugangs ausschalten?')) { try { await api('/api/admin/benutzer/' + z.id + '/2fa-zuruecksetzen', { method: 'POST' }); location.reload(); } catch (x) { alert(x.message); } } }) : '–'], ['Letzter Login', z => zeit(z.letzter_login)],
+  const zugaenge = tabelle([['E-Mail', z => z.email], ['Rolle', z => ({ inhaber: 'Inhaber', mitarbeiter: 'Mitarbeiter', nur_lesen: 'Nur ansehen', empfang: 'Empfang', buero: 'Büro' })[z.kunden_rolle] || z.kunden_rolle], ['Passwort', z => z.hat_passwort ? 'gesetzt' : 'offen'], ['2FA', (z) => z.totp_aktiv ? knopf('2FA zurücksetzen', async () => { if ((await bestaetige('Zwei-Faktor-Anmeldung dieses Zugangs ausschalten?'))) { try { await api('/api/admin/benutzer/' + z.id + '/2fa-zuruecksetzen', { method: 'POST' }); aktualisieren(); } catch (x) { alert(x.message); } } }) : '–'], ['Letzter Login', z => zeit(z.letzter_login)],
     ['Zugang', z => h('button', { class: 'btn small ' + (z.aktiv ? 'bad' : 'sec'), onclick: async () => { try { await api('/api/admin/benutzer/' + z.id + '/aktiv', { method: 'POST', body: { aktiv: !z.aktiv } }); neu(); } catch (x) { alert(x.message); } } }, z.aktiv ? 'Sperren' : 'Freigeben')]], d.benutzer, 'Noch kein Zugang.');
 
   const prod = h('select', { name: 'produkt_code' }, paketListe.map(p => h('option', { value: p.code }, p.name + ' (' + p.code + ')')));
@@ -583,57 +607,59 @@ export async function kundeDetail(kid) {
       tel ? h('a', { class: 'btn small', href: tel }, mitSymbol('anrufe', 'Anrufen', 16)) : '', k.email ? h('a', { class: 'btn sec small', href: 'mailto:' + k.email }, mitSymbol('nachrichten', 'E-Mail', 16)) : ''),
     h('div', { class: 'form2 leaddaten' }, [['Paket', paket ? paket.name : '–'], ['Domain', k.domain || '–'], ['Vertriebler', partner ? partner.name : '–'], ['Module', aktivM + ' von ' + d.module.length + ' aktiv'], ['Buchungen', d.buchungen.filter(x => x.status === 'aktiv').length + ' aktiv'], ['Zugänge', String(d.benutzer.length)]].map(([t, v]) => h('div', {}, h('div', { class: 'small muted' }, t), h('div', {}, v)))));
   const kk = kopf(k.firma, h('span', { class: 'pill' }, k.kundennummer), pill(k.status), ansichtKnopf({ kunden_id: kid }, 'Ansehen als Kunde'), k.referenzkunde ? h('span', { class: 'pill warn' }, 'Referenzkunde') : '', status, listenKnopf('kunden'));
-  kk.classList.add('kundenkopf');
+  kk.classList.add('kundenkopf'); kk.dataset.fest = '1'; uebersicht.dataset.fest = '1';
+  const fest = (karte) => { if (karte && karte.dataset) karte.dataset.fest = '1'; return karte; };
   return kundenReiter(kid, h('div', { class: 'stack' },
     kk,
-    await sicher(() => naechsterSchrittKarte(kid)),
+    fest(await sicher(() => naechsterSchrittKarte(kid))),
+    await sicher(() => hindernisKarte(kid)),
     uebersicht,
-    await websiteProblemKarte(kid),
-    await zeitachseKarte(kid),
-    await sicher(() => kundenUebergabeKarte(kid)),
-    await sicher(() => zeitleisteKarte('/api/admin/kunden/' + kid + '/zeitleiste')),
-    await sicher(() => ablaeufeKarte(kid)),
-    await sicher(() => kontakteKarte(kid)),
-    await sicher(() => zeitKarte(kid)),
-    await sicher(() => stammdatenKarte(kid)),
-    await sicher(() => terminKarte({ kunden_id: kid }, k.firma, k.email)),
-    await sicher(() => eingangKarte('/api/admin/kunden/' + kid)),
-    await sicher(() => mailKarte('/api/admin/kunden/' + kid + '/mails', true)),
-    await sicher(() => anmeldungenKarte('/api/admin/kunden/' + kid + '/anmeldungen', 'Anmeldungen der Zugänge')),
-    await sicher(() => terminvorschlagKarte({ kunden_id: kid }, k.email)),
-    h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), mk, stamm),
-    await onboardingKarte(kid),
-    await avvKarte(kid),
-    await sicher(() => signaturKarteAvv(kid)),
-    await referenzKarte(kid, k),
-    h('div', { class: 'card' }, h('h2', {}, 'Vertriebler'), mv, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('select', { id: 'vsel' }, h('option', { value: '' }, '– kein Vertriebler –'), partnerListe.map(p => h('option', { value: p.id, selected: p.id === k.vertriebspartner_id }, p.name + (p.status !== 'aktiv' ? ' (' + p.status + ')' : ''))))),
-      knopf('Zuordnen', async () => { try { await api('/api/admin/kunden/' + kid + '/partner', { method: 'PUT', body: { partner_id: el('vsel').value || null } }); melde(mv, 'Gespeichert.', 'ok'); } catch (x) { melde(mv, x.message); } }))),
-    h('div', { class: 'card' }, h('h2', {}, 'Module des Kunden (Schalter)'), h('p', { class: 'small muted' }, 'Was hier aktiv ist, sieht der Kunde in seinem Portal.'), mz, module),
-    h('div', { class: 'card' }, h('h2', {}, 'Portal-Zugang'), zugaenge, h('div', { class: 'row', style: 'margin-top:12px' }, h('div', { class: 'grow' }, mail), einladen), linkbox),
-    h('div', { class: 'card' }, h('h2', {}, 'Buchungen'), mb, buchungen, h('h3', { style: 'margin-top:18px' }, 'Neue Buchung'), bform),
-    h('div', { class: 'card' }, h('h2', {}, 'Websites'), mw, webs, h('div', { style: 'height:10px' }), wform,
-      h('p', { class: 'small muted' }, 'Domain ohne „www.“ eintragen (Hauptadresse). Danach auf dem Server einmal: mkctl site-add <domain>, damit Ordner und Webserver bereit sind.')),
-    await sicher(() => belegeKarte(kid, k.referenzkunde)),
-    await briefingKarte(kid),
-    await sicher(() => nachrichtenKundeKarte(kid, k)),
-    await freigabenKundeKarte(kid, k),
-    await unterlagenKarte(kid),
-    await berichteKarte(kid),
-    await externKarte(kid),
-    await domainKarte(kid),
-    await diensteKarte(kid),
-    await qrKarte('kunde', (k.ansprechpartner || '').split(' ')[0]),
-    await kostenKarte(kid),
-    brandingKarte(kid, k),
-    await abrechnungKarte(kid),
-    await abnahmeKarte(kid),
-    await auszugKarte(kid),
-    offboardingKarte(kid, k, await api('/api/admin/kunden/' + kid + '/domains')),
-    await historieKarte(kid),
-    vorlagenKarte(kid, k),
-    wissenKarte(kid),
-    leistungsKarte(kid),
-    aufgabenpaketKarte(kid),
-    h('div', { class: 'card' }, h('h2', {}, 'Daten des Kunden'), tabs, mdaten)));
+    zu('uebersicht', await websiteProblemKarte(kid)),
+    zu('uebersicht', await zeitachseKarte(kid)),
+    zu('uebersicht', await sicher(() => kundenUebergabeKarte(kid))),
+    zu('verlauf', await sicher(() => zeitleisteKarte('/api/admin/kunden/' + kid + '/zeitleiste'))),
+    zu('verlauf', await sicher(() => ablaeufeKarte(kid))),
+    zu('zusammenarbeit', await sicher(() => kontakteKarte(kid))),
+    zu('finanzen', await sicher(() => zeitKarte(kid))),
+    zu('uebersicht', await sicher(() => stammdatenKarte(kid))),
+    zu('zusammenarbeit', await sicher(() => terminKarte({ kunden_id: kid }, k.firma, k.email))),
+    zu('zusammenarbeit', await sicher(() => eingangKarte('/api/admin/kunden/' + kid))),
+    zu('zusammenarbeit', await sicher(() => mailKarte('/api/admin/kunden/' + kid + '/mails', true))),
+    zu('verwaltung', await sicher(() => anmeldungenKarte('/api/admin/kunden/' + kid + '/anmeldungen', 'Anmeldungen der Zugänge'))),
+    zu('zusammenarbeit', await sicher(() => terminvorschlagKarte({ kunden_id: kid }, k.email))),
+    zu('verwaltung', h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), mk, stamm)),
+    zu('uebersicht', await onboardingKarte(kid)),
+    zu('finanzen', await avvKarte(kid)),
+    zu('finanzen', await sicher(() => signaturKarteAvv(kid))),
+    zu('verwaltung', await referenzKarte(kid, k)),
+    zu('verwaltung', h('div', { class: 'card' }, h('h2', {}, 'Vertriebler'), mv, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('select', { id: 'vsel' }, h('option', { value: '' }, '– kein Vertriebler –'), partnerListe.map(p => h('option', { value: p.id, selected: p.id === k.vertriebspartner_id }, p.name + (p.status !== 'aktiv' ? ' (' + p.status + ')' : ''))))),
+      knopf('Zuordnen', async () => { try { await api('/api/admin/kunden/' + kid + '/partner', { method: 'PUT', body: { partner_id: el('vsel').value || null } }); melde(mv, 'Gespeichert.', 'ok'); } catch (x) { melde(mv, x.message); } })))),
+    zu('leistungen', h('div', { class: 'card' }, h('h2', {}, 'Module des Kunden (Schalter)'), h('p', { class: 'small muted' }, 'Was hier aktiv ist, sieht der Kunde in seinem Portal.'), mz, module)),
+    zu('verwaltung', h('div', { class: 'card' }, h('h2', {}, 'Portal-Zugang'), zugaenge, h('div', { class: 'row', style: 'margin-top:12px' }, h('div', { class: 'grow' }, mail), einladen), linkbox)),
+    zu('finanzen', h('div', { class: 'card' }, h('h2', {}, 'Buchungen'), mb, buchungen, h('h3', { style: 'margin-top:18px' }, 'Neue Buchung'), bform)),
+    zu('leistungen', h('div', { class: 'card' }, h('h2', {}, 'Websites'), mw, webs, h('div', { style: 'height:10px' }), wform,
+      h('p', { class: 'small muted' }, 'Domain ohne „www.“ eintragen (Hauptadresse). Danach auf dem Server einmal: mkctl site-add <domain>, damit Ordner und Webserver bereit sind.'))),
+    zu('finanzen', await sicher(() => belegeKarte(kid, k.referenzkunde))),
+    zu('zusammenarbeit', await briefingKarte(kid)),
+    zu('zusammenarbeit', await sicher(() => nachrichtenKundeKarte(kid, k))),
+    zu('zusammenarbeit', await freigabenKundeKarte(kid, k)),
+    zu('zusammenarbeit', await unterlagenKarte(kid)),
+    zu('zusammenarbeit', await berichteKarte(kid)),
+    zu('leistungen', await externKarte(kid)),
+    zu('leistungen', await domainKarte(kid)),
+    zu('leistungen', await diensteKarte(kid)),
+    zu('verwaltung', await qrKarte('kunde', (k.ansprechpartner || '').split(' ')[0])),
+    zu('finanzen', await kostenKarte(kid)),
+    zu('verwaltung', brandingKarte(kid, k)),
+    zu('finanzen', await abrechnungKarte(kid)),
+    zu('uebersicht', await abnahmeKarte(kid)),
+    zu('verwaltung', await auszugKarte(kid)),
+    zu('verwaltung', offboardingKarte(kid, k, await api('/api/admin/kunden/' + kid + '/domains'))),
+    zu('verlauf', await historieKarte(kid)),
+    zu('verwaltung', vorlagenKarte(kid, k)),
+    zu('leistungen', wissenKarte(kid)),
+    zu('leistungen', leistungsKarte(kid)),
+    zu('verwaltung', aufgabenpaketKarte(kid)),
+    zu('verwaltung', h('div', { class: 'card' }, h('h2', {}, 'Daten des Kunden'), tabs, mdaten))));
 }
 

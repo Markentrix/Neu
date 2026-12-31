@@ -47,7 +47,7 @@ async def ui():
             await pg.goto(B+f"/admin#beleg/{an}"); await pg.reload(); await pg.wait_for_timeout(1500)
             chk(f"[{w}] Hinweis Teilzahlung erhalten",await pg.locator("text=Teilzahlung erhalten").count()>=1)
             # Plan: Laufzeit und Preisänderung
-            await kgoto(pg,B,kid,"abrechnung"); await pg.wait_for_timeout(1500)
+            await kgoto(pg,B,kid,"finanzen"); await pg.wait_for_timeout(1500)
             det=pg.locator("details:has(h2:has-text('Wartungsvertrag'))").first
             if await det.count() and not await det.evaluate("d=>d.open"): await det.locator("summary").first.click(); await pg.wait_for_timeout(500)
             await pg.locator("button:has-text('Laufzeit')").first.scroll_into_view_if_needed(); await pg.click("button:has-text('Laufzeit')"); await pg.wait_for_timeout(600)

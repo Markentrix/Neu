@@ -34,13 +34,17 @@ r=a.post(f"/api/admin/belege/{bid}/ausstellen"); chk("API: ohne Steuernummer blo
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(); ctx=await br.new_context(viewport={"width":1280,"height":800}); pg=await ctx.new_page()
-        dlg=[]
-        async def d(x): dlg.append(x.message); await x.accept()
+        native=[]
+        async def d(x): native.append(x.message); await x.accept()
         pg.on("dialog",lambda x:asyncio.ensure_future(d(x)))
         await pg.goto(B+"/admin"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",open("/var/tmp/pt/adminpw").read().strip()); await pg.click("#b"); await pg.wait_for_timeout(1500)
         await pg.goto(B+f"/admin#beleg/{bid}"); await pg.wait_for_selector("button:text-is('Ausstellen')",timeout=8000)
-        await pg.locator("button:text-is('Ausstellen')").click(); await pg.wait_for_selector("text=Ausgestellt als",timeout=8000)
-        chk("Oberfläche: zweite Rückfrage nennt § 14 UStG und die Berichtigung",len(dlg)==2 and "§ 14 UStG" in dlg[1] and "berichtig" in dlg[1],dlg)
+        await pg.locator("button:text-is('Ausstellen')").click()
+        await pg.wait_for_selector(".dlg [data-bestaetigen=ja]",timeout=8000); t1=await pg.locator(".dlg").inner_text(); await pg.locator(".dlg [data-bestaetigen=ja]").click()
+        await pg.wait_for_selector(".dlg:has-text('§ 14 UStG')",timeout=8000); t2=await pg.locator(".dlg").inner_text()
+        chk("Oberfläche: Rückfragen sind Dialoge, keine Browserfenster",len(native)==0,native)
+        await pg.locator(".dlg [data-bestaetigen=ja]").click(); await pg.wait_for_selector("text=Ausgestellt als",timeout=8000)
+        chk("Oberfläche: zweite Rückfrage nennt § 14 UStG und die Berichtigung","§ 14 UStG" in t2 and "berichtig" in t2 and "ausstellen" in t1,[t1,t2])
         chk("Oberfläche: Rechnung ausgestellt mit Warnhinweis",await pg.locator("text=Achtung").count()>=1)
         chk("Rechnung hat jetzt eine Nummer",sql(f"select status from belege where id='{bid}'")=="gestellt")
         await br.close()

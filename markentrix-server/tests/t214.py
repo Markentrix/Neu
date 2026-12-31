@@ -28,6 +28,7 @@ def partner(name,rolle):
     return pid,c
 S,cS=partner("ssetter","setter"); C,cC=partner("ccloser","closer"); S2,_=partner("sandersetter","setter")
 lead=a.post("/api/admin/leads",json={"firma":f"Übergabe Lead {sfx}","telefon":f"0512{sfx}","ansprache_grundlage":"anfrage","vertriebspartner_id":S}).json()["id"]
+sql(f"insert into lead_gespraechsbogen(lead_id,antworten,geaendert_von) values ('{lead}',jsonb_build_object('verlust','Anfragen gehen unter'),'test') on conflict do nothing"); sql(f"update leads set status='antwort' where id='{lead}'")
 glocke=lambda p,t: int(sql(f"select count(*) from benachrichtigungen n join benutzer b on b.id=n.benutzer_id where b.vertriebspartner_id='{p}' and n.titel='{t}'") or 0)
 # --- Übergabe
 chk("Übergabe standardmäßig aus",a.get("/api/admin/einstellungen/uebergabe").json()["aktiv"] is False and cS.get("/api/vertrieb/uebergabe").json()["aktiv"] is False)

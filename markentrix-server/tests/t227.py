@@ -94,6 +94,8 @@ async def ui():
             ctx2=await br.new_context(viewport={"width":w,"height":hh},bypass_csp=True); kp=await ctx2.new_page(); f2=[]
             kp.on("pageerror",lambda e:f2.append(str(e))); kp.set_default_timeout(8000)
             await kp.goto(B+"/"); await kp.fill("#e",em); await kp.fill("#p","InhaberPasswort1"); await kp.click("#b"); await kp.wait_for_url("**/app*"); await kp.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})"); await kp.goto(B+"/app#heute"); await kp.reload(); await kp.wait_for_timeout(2000)
+            try: await kp.wait_for_selector("text=Bitte Abnahme bestätigen",timeout=8000)
+            except Exception: pass
             t=await kp.locator("body").inner_text(); chk(f"[{w}] Kunde sieht die Abnahme-Karte","Bitte Abnahme bestätigen" in t and "Impressum vorhanden" in t,kp.url+" "+t[:1500])
             await kp.fill("input[aria-label='Ihr Name']","Uwe Inhaber"); await kp.check("input[type=checkbox] >> nth=0"); await kp.click("button:has-text('Abnahme bestätigen')"); await kp.wait_for_timeout(2000)
             chk(f"[{w}] Bestätigt: Protokoll sichtbar","Abnahmeprotokolle (1)" in await kp.locator("body").inner_text() and a.get(f"/api/admin/abnahmen/{lid}").json()["status"]=="abgenommen")

@@ -20,6 +20,8 @@ OPTIONEN = [
     ("angebot", "Angebot geschickt", "notiz", "angebot", 5),
     ("rueckruf", "Bittet um Rückruf", "notiz", "antwort", 1),
     ("kein_interesse", "Kein Interesse", "notiz", "verloren", 0),
+    ("nicht_passend", "Aktuell nicht passend", "notiz", "verloren", 0),   # Setter-Ergebnis: Unternehmen passt derzeit nicht zu Markentrix (wird abgelegt, mit Verlustgrund auswählbar)
+    ("klaerung", "Weitere Klärung erforderlich", "notiz", "antwort", 2),   # Setter-Ergebnis: offener Vorgang, nächste Aktion über die Wiedervorlage
     ("widerspruch", "Widerspricht der Ansprache / bittet um Löschung", "notiz", "gesperrt", 0),   # kommt auf die Sperrliste
     ("falsche_nummer", "Nummer falsch / nicht erreichbar", "notiz", "tot", 0),   # wird abgelegt (Status „tot“): taucht in keiner Anrufliste mehr auf
 ]

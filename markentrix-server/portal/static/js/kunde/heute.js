@@ -12,14 +12,30 @@ export function whatsappNummer(nr) {
 }
 export const telLink = (nr) => 'tel:' + String(nr || '').replace(/[^+\d]/g, '');
 
-/** Öffnet einen Entwurf im eigenen Mail-/SMS-/WhatsApp-Programm. Das Portal versendet nichts. */
-export function kanalKnoepfe(kontakt, betreff, text, nachher) {
+const KANAL_NAME = { mail: 'dem Mailprogramm', whatsapp: 'WhatsApp', sms: 'SMS', telefon: 'dem Telefon' };
+
+/** Rückfrage nach dem Öffnen einer externen App: Das Öffnen allein ist kein Nachweis. Erst die bewusste Bestätigung zählt. */
+export function kontaktRueckfrage(jaText, nachher, neinText = 'Noch nicht') {
+  const box = h('div', { class: 'msg info', role: 'status', hidden: true, 'data-kontakt-rueckfrage': '1' });
+  const zeige = (kanal) => {
+    const ja = h('button', { class: 'btn small', type: 'button', onclick: () => { ja.disabled = true; nachher(kanal); } }, jaText);
+    box.replaceChildren(h('p', {}, 'Kontakt über ' + (KANAL_NAME[kanal] || 'Ihr Programm') + ' gestartet. Das Portal weiß nicht, ob Sie wirklich abgeschickt haben.'),
+      h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, ja, h('button', { class: 'btn sec small', type: 'button', onclick: () => { box.hidden = true; box.replaceChildren(); } }, neinText)));
+    box.hidden = false;
+  };
+  return { box, zeige };
+}
+
+/** Öffnet einen Entwurf im eigenen Mail-/SMS-/WhatsApp-Programm. Das Portal versendet nichts.
+ *  `nachher(kanal)` läuft erst, wenn der Nutzer anschließend ausdrücklich bestätigt, dass er abgeschickt hat. */
+export function kanalKnoepfe(kontakt, betreff, text, nachher, jaText = 'Ja, abgeschickt') {
   const mail = String(kontakt || '').includes('@');
   const t = () => text.value;
-  const knopf = (beschriftung, href, kanal, art = 'btn') => h('a', { class: art, href: '#', onclick: (e) => { e.preventDefault(); const url = href(); window.open(url, '_blank', 'noopener'); nachher(kanal); } }, beschriftung);
-  if (mail) return [knopf('✉ Im Mailprogramm öffnen', () => 'mailto:' + encodeURIComponent(String(kontakt).trim()) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(t()), 'mail')];
+  const r = kontaktRueckfrage(jaText, nachher);
+  const knopf = (beschriftung, href, kanal, art = 'btn') => h('a', { class: art, href: '#', onclick: (e) => { e.preventDefault(); const url = href(); window.open(url, '_blank', 'noopener'); r.zeige(kanal); } }, beschriftung);
+  if (mail) return [knopf('✉ Im Mailprogramm öffnen', () => 'mailto:' + encodeURIComponent(String(kontakt).trim()) + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(t()), 'mail'), r.box];
   return [knopf('WhatsApp öffnen', () => 'https://wa.me/' + whatsappNummer(kontakt) + '?text=' + encodeURIComponent(t()), 'whatsapp'),
-    knopf('SMS öffnen', () => 'sms:' + String(kontakt).replace(/[^+\d]/g, '') + '?body=' + encodeURIComponent(t()), 'sms', 'btn sec')];
+    knopf('SMS öffnen', () => 'sms:' + String(kontakt).replace(/[^+\d]/g, '') + '?body=' + encodeURIComponent(t()), 'sms', 'btn sec'), r.box];
 }
 
 /** Dialog „Antworten“: Vorlage wählen, Text anpassen, im eigenen Programm absenden. */
@@ -31,6 +47,7 @@ export async function antwortDialog(aid, danach) {
   text.value = d.vorlagen[0].text;
   const waehler = h('select', { 'aria-label': 'Vorlage', onchange: () => { text.value = d.vorlagen.find(v => v.code === waehler.value).text; } }, d.vorlagen.map(v => h('option', { value: v.code }, v.name + (v.eigene ? ' (eigene)' : ''))));
   const markieren = async (kanal) => { try { await api('/api/kunde/anfragen/' + aid + '/beantwortet', { method: 'POST', body: { kanal } }); dlg.zu(); if (danach) danach(); } catch (x) { melde(m, x.message); } };
+  const anruf = kontaktRueckfrage('Ja, Rückruf erledigt', markieren);
   const dlg = dialog('Antworten: ' + (a.name || 'Anfrage'), h('div', {},
     h('p', { class: 'small muted' }, '„' + (a.nachricht || '') + '“'),
     h('p', { class: 'small' }, 'Kontakt: ', h('b', {}, a.kontakt || 'keine Angabe')),
@@ -45,12 +62,13 @@ export async function antwortDialog(aid, danach) {
         const davor = text.value; b.disabled = true;
         try { const r = await api('/api/kunde/anfragen/' + aid + '/ki-vorschlag', { method: 'POST', body: { anweisung: code, text: text.value } }); text.value = r.text; rueck.hidden = false; rueck.onclick = () => { text.value = davor; rueck.hidden = true; }; melde(m, 'Das ist ein Entwurf der KI. Bitte lesen und anpassen, bevor Sie ihn abschicken.', 'info'); } catch (x) { melde(m, x.message); }
         b.disabled = false; } }, name)), rueck), m,
-    h('p', { class: 'small muted' }, 'Das Portal verschickt nichts. Die Schaltflächen öffnen Ihr eigenes Mail-, WhatsApp- oder SMS-Programm mit dem Text. Danach wird die Anfrage als beantwortet markiert.'),
+    h('p', { class: 'small muted' }, 'Das Portal verschickt nichts. Die Schaltflächen öffnen Ihr eigenes Mail-, WhatsApp- oder SMS-Programm mit dem Text. Die Anfrage gilt erst als beantwortet, wenn Sie danach bestätigen, dass Sie abgeschickt haben.'),
     h('div', { class: 'heuteknoepfe' },
-      a.kontakt ? kanalKnoepfe(a.kontakt, 'Ihre Anfrage', text, markieren) : '',
-      a.kontakt && !String(a.kontakt).includes('@') ? h('a', { class: 'btn sec', href: telLink(a.kontakt), onclick: () => { markieren('telefon'); } }, '📞 Anrufen') : '',
+      a.kontakt ? kanalKnoepfe(a.kontakt, 'Ihre Anfrage', text, markieren, 'Ja, Antwort gesendet') : '',
+      a.kontakt && !String(a.kontakt).includes('@') ? h('a', { class: 'btn sec', href: telLink(a.kontakt), onclick: () => { anruf.zeige('telefon'); } }, '📞 Anrufen') : '',
+      anruf.box,
       h('button', { class: 'btn sec', onclick: async () => { try { await navigator.clipboard.writeText(text.value); melde(m, 'Text kopiert.', 'ok'); } catch { text.select(); } } }, 'Text kopieren'),
-      h('button', { class: 'btn sec', onclick: () => markieren('sonst') }, 'Nur als beantwortet markieren'))), true);
+      h('button', { class: 'btn sec', onclick: () => markieren('sonst') }, 'Habe auf anderem Weg geantwortet'))), true);
 }
 
 const wartet = (hh) => hh === null || hh === undefined ? '' : (hh < 1 ? 'gerade eben' : hh < 24 ? 'seit ' + Math.floor(hh) + ' Std.' : 'seit ' + Math.floor(hh / 24) + ' Tg.');
@@ -127,6 +145,8 @@ async function ersteWocheKarte() {
     liste,
     mehr,
     h('p', { class: 'small' }, h('a', { href: '#', onclick: async (ev) => { ev.preventDefault(); try { await api('/api/me/ansicht', { method: 'PUT', body: { erste_woche_zu: true } }); karte.remove(); } catch { /* bleibt sichtbar */ } } }, 'Nicht mehr anzeigen')));
+  const n = geordnet[0];
+  /** @type {any} */ (karte).offen = { titel: n.titel, knopf: n.knopf, link: n.link };
   return karte;
 }
 
@@ -177,13 +197,20 @@ V.heute = async () => {
     : d.freigaben ? { titel: d.freigaben === 1 ? 'Eine Freigabe wartet auf Sie' : d.freigaben + ' Freigaben warten auf Sie', text: 'Schauen Sie kurz drüber, dann geht es für Sie weiter.', knopf: 'Freigaben prüfen', link: '#freigaben' }
     : d.nachrichten ? { titel: 'Das Markentrix-Team hat Ihnen geschrieben', text: d.nachrichten + (d.nachrichten === 1 ? ' Nachricht wartet.' : ' Nachrichten warten.'), knopf: 'Nachrichten lesen', link: '#nachrichten' }
     : d.bewertung_vorschlaege ? { titel: 'Bitte um eine Bewertung', text: d.bewertung_vorschlaege + ' Kunden waren kürzlich bei Ihnen. Eine freundliche Bitte bringt oft eine Bewertung.', knopf: 'Bitten vorbereiten', link: '#bewertungen' } : null;
+  const einrichten = await einrichtenKarte(), ersteWoche = await ersteWocheKarte(), abnahme = await abnahmeKarte();
+  const abnahmeOffen = abnahme && abnahme.querySelector && abnahme.querySelector('h2') && /Bitte Abnahme bestätigen/.test(abnahme.textContent || '');
+  // Pflicht vor Empfehlung: erst die Tagesaufgaben, dann offene Freigabe/Abnahme-Hindernisse, dann die Einrichtung. „Alles erledigt“ nur, wenn wirklich nichts mehr offen ist.
+  const offen = schritt ? null : abnahmeOffen ? { titel: 'Eine Abnahme wartet auf Ihre Bestätigung', text: 'Bitte prüfen Sie das Ergebnis und bestätigen Sie es, oder melden Sie, was noch nicht passt.', knopf: 'Zur Abnahme', tun: () => abnahme.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+    : einrichten && einrichten.offen ? einrichten.offen : null;
+  const keinTag = !schritt && !offen;
   const hero = h('div', { class: 'card hero' }, h('span', { class: 'pill' }, 'Ihr nächster Schritt'),
-    schritt ? [h('h2', {}, schritt.titel), h('p', { class: 'muted' }, schritt.text), schritt.link ? h('a', { class: 'btn', href: schritt.link }, schritt.knopf) : h('button', { class: 'btn', onclick: schritt.tun }, schritt.knopf)]
-      : [h('h2', {}, 'Alles erledigt'), h('p', { class: 'muted' }, 'Es wartet nichts auf Sie. Neue Anfragen und Termine erscheinen hier, sobald etwas passiert.'), h('a', { class: 'btn sec', href: '#auswertung' }, 'Meinen Verlauf ansehen')]);
-  const abnahme = await abnahmeKarte();
+    schritt || offen ? [h('h2', {}, (schritt || offen).titel), h('p', { class: 'muted' }, (schritt || offen).text), (schritt || offen).link ? h('a', { class: 'btn', href: (schritt || offen).link }, (schritt || offen).knopf) : h('button', { class: 'btn', onclick: (schritt || offen).tun }, (schritt || offen).knopf)]
+      : keinTag ? [h('h2', {}, ersteWoche && ersteWoche.offen ? 'Heute nichts zu tun' : 'Alles erledigt'),
+        h('p', { class: 'muted' }, ersteWoche && ersteWoche.offen ? 'Die Einrichtung ist noch nicht ganz abgeschlossen: ' + ersteWoche.offen.titel + '. Neue Anfragen und Termine erscheinen hier, sobald etwas passiert.' : 'Die Einrichtung ist abgeschlossen, und es wartet nichts auf Sie. Neue Anfragen und Termine erscheinen hier, sobald etwas passiert.'),
+        ersteWoche && ersteWoche.offen ? h('a', { class: 'btn sec', href: ersteWoche.offen.link }, ersteWoche.offen.knopf) : h('a', { class: 'btn sec', href: '#auswertung' }, 'Meinen Verlauf ansehen')] : '');
   const weitere = [await umfrageKarte(), await stimmeKarte(), bew, await wertKarte()].filter(Boolean);
   const mehr = weitere.length ? h('details', { class: 'heutemehr' }, h('summary', {}, 'Weitere Infos und Rückmeldung'), h('div', { class: 'stack' }, weitere)) : '';
-  return h('div', { class: 'stack' }, hero, await einrichtenKarte(), await ersteWocheKarte(), meld, abnahme, entscheidungen, karteAnfragen, karteTermine, kopf, mehr);
+  return h('div', { class: 'stack' }, hero, einrichten, ersteWoche, meld, abnahme, entscheidungen, karteAnfragen, karteTermine, kopf, mehr);
 };
 
 /** Hinweis auf den Einrichtungs-Assistenten, solange die Website noch nicht startklar ist. */
@@ -191,7 +218,9 @@ async function einrichtenKarte() {
   if (!inhaber() || !hat('website')) return '';
   let s; try { s = (await api('/api/kunde/website-dienste')).start; } catch { return ''; }
   if (!s || s.fertig) return '';
-  return h('div', { class: 'card' }, h('h2', {}, 'Ihre Website einrichten (' + s.erledigt + ' von ' + s.gesamt + ')'),
+  const karte = h('div', { class: 'card' }, h('h2', {}, 'Ihre Website einrichten (' + s.erledigt + ' von ' + s.gesamt + ')'),
     h('p', { class: 'small muted' }, 'Wir führen Sie Schritt für Schritt durch: Anfragen-Adresse, Logo, Signatur und Testmail. Das dauert wenige Minuten.'),
     h('a', { class: 'btn', href: '#einrichten' }, s.erledigt ? 'Weiter einrichten' : 'Jetzt einrichten'));
+  /** @type {any} */ (karte).offen = { titel: s.erledigt ? 'Richten Sie Ihre Website zu Ende ein' : 'Richten Sie Ihre Website ein', text: s.erledigt + ' von ' + s.gesamt + ' Schritten sind erledigt. Jeder weitere dauert nur wenige Minuten.', knopf: s.erledigt ? 'Weiter einrichten' : 'Jetzt einrichten', link: '#einrichten' };
+  return karte;
 }

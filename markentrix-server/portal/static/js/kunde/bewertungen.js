@@ -8,9 +8,9 @@ const ST = { geplant: 'Entwurf', gesendet: 'Von Ihnen gesendet', abgelehnt: 'Ver
 function bitteDialog(b, kontakt, fertig) {
   const m = h('div'), text = h('textarea', { rows: 6, maxlength: 1500, 'aria-label': 'Text der Bitte' }); text.value = b.text;
   const frei = async (kanal) => { try { await api('/api/kunde/bewertungen/' + b.id + '/freigeben', { method: 'POST', body: { kanal, text: text.value } }); d.zu(); fertig(); } catch (x) { melde(m, x.message); } };
-  const d = dialog('Bewertungsbitte an ' + (b.name || 'Kunde'), h('div', {}, h('p', { class: 'small muted' }, 'Prüfen Sie den Text. Das Portal verschickt nichts: Die Schaltfläche öffnet Ihr eigenes Programm. Erst danach gilt die Bitte als gesendet.'),
+  const d = dialog('Bewertungsbitte an ' + (b.name || 'Kunde'), h('div', {}, h('p', { class: 'small muted' }, 'Prüfen Sie den Text. Das Portal verschickt nichts: Die Schaltfläche öffnet Ihr eigenes Programm. Als gesendet gilt die Bitte erst, wenn Sie das nach dem Öffnen bestätigen.'),
     h('label', {}, 'Text'), text, m,
-    h('div', { class: 'heuteknoepfe' }, kanalKnoepfe(kontakt, 'Kurze Bitte um Ihre Bewertung', text, frei),
+    h('div', { class: 'heuteknoepfe' }, kanalKnoepfe(kontakt, 'Kurze Bitte um Ihre Bewertung', text, frei, 'Ja, Bitte gesendet'),
       h('button', { class: 'btn sec', onclick: async () => { try { await api('/api/kunde/bewertungen/' + b.id, { method: 'DELETE' }); d.zu(); fertig(); } catch (x) { melde(m, x.message); } } }, 'Verwerfen'))), true);
 }
 

@@ -23,7 +23,7 @@ async def pruefe(pg,name):
     h1=await pg.evaluate("document.querySelector('.bogenkarte').getBoundingClientRect().height")
     chk(name+": Bogenkarte kompakt (unter 740 px)",h1<740,h1)
     await pg.locator(".bogenpunkte button").first.click(); await pg.wait_for_timeout(300); await pg.locator(".bogenkarte textarea").first.fill("Antwort eins"); await pg.locator(".bogennav button:has-text('Nächste Frage')").click(); await pg.wait_for_timeout(500)
-    chk(name+": Nächste Frage zeigt Frage 2",await pg.locator(".bogenkarte >> text=Frage 2 von 6").count()==1)
+    chk(name+": Nächste Frage zeigt Frage 2",await pg.locator(".bogenkarte >> text=Frage 2 von 7").count()==1)
     await pg.locator(".ablaufleiste button").nth(2).click(); await pg.wait_for_timeout(2500)
     txt=await pg.locator(".ablauffeld").inner_text()
     chk(name+": Termin ohne [object …]",not "[object" in txt,txt[:200])

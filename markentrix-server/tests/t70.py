@@ -106,7 +106,7 @@ async def main():
     async with async_playwright() as pw:
         br=await pw.chromium.launch(); ctx=await br.new_context(viewport={"width":1300,"height":1000},bypass_csp=True); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.goto(B+"/"); await pg.fill("#e","chef@test.de"); await pg.fill("#p",PW); await pg.click("#b"); await pg.wait_for_url("**/admin*")
-        await pg.goto(B+f"/admin#kunde/{kA}"); await pg.wait_for_selector("h2:has-text('Referenzvertrag')",timeout=8000)
+        await pg.goto(B+f"/admin#kunde/{kA}"); await pg.wait_for_selector(".kundenreiter",timeout=8000); await pg.click("#reiter-verwaltung"); await pg.wait_for_selector("h2:has-text('Referenzvertrag')",timeout=8000)
         c=pg.locator(".card:has(h2:has-text('Referenzvertrag'))"); chk("UI Kunde: Referenzvertrag-Karte mit Liste und Formular",await c.get_by_role("button",name="Erstellen und per Mail senden").count()==1 and await c.get_by_text("unterschrieben").count()>=1)
         vals=await c.locator("input").evaluate_all("e=>e.map(x=>x.value)"); chk("UI Kunde: Vorbelegung (Vertreter und E-Mail)","Tina Test" in vals and f"rv{sfx}@k.de" in vals,vals)
         await pg.goto(B+f"/admin#partner/{pid}"); await pg.wait_for_selector("h2:has-text('Handelsvertretervertrag')",timeout=8000)
