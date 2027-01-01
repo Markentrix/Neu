@@ -248,6 +248,7 @@ h1{letter-spacing:-.01em}.top{margin-bottom:6px}
   .tabbar .on{color:var(--link);background:var(--tint)}
   .tabbar .badge{position:absolute;top:-4px;right:-12px;font-size:10px}
   .btn{min-height:44px}
+  .prio li>.btn,.prio li>button,.prio li>a.btn{min-height:44px}
   input,select,textarea{font-size:16px}
 }
 
@@ -303,7 +304,7 @@ h1,h2,h3,b,strong,.pt,.pill{overflow-wrap:anywhere}
   body{font-size:14px}
   h1{font-size:20px}h2{font-size:16px}h3{font-size:14.5px}
   .main{padding:12px}
-  .btn{min-height:40px;padding:8px 14px}.btn.small{min-height:36px;padding:5px 10px}
+  .btn{min-height:44px;padding:8px 14px}.btn.small{min-height:44px;padding:5px 10px}
   .pill{font-size:12px}
   .shell.kompakt .side .brand{font-size:0;gap:0}.shell.kompakt .side .brand .logo{font-size:16px}
   .tabbar a,.tabbar button{min-height:52px;font-size:11px;gap:2px}

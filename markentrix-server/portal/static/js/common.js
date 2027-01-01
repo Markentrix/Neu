@@ -524,10 +524,21 @@ if (typeof window !== 'undefined') {
 export function dialog(titel, inhalt, breit = false, beiZu = null) {
   // Ein Verlaufseintrag je Fenster: Die Zurück-Taste (oder der Zurück-Wisch am Handy) schließt dann das Fenster statt die Seite zu verlassen
   const id = Math.random().toString(36).slice(2); let offen = true;
-  const aufraeumen = () => { if (!offen) return; offen = false; offeneDialoge.delete(id); ov.remove(); if (beiZu) beiZu(); document.removeEventListener('keydown', esc); window.removeEventListener('hashchange', aufraeumen); window.removeEventListener('popstate', pop); };
+  const vorher = document.activeElement;   // Tastatur: nach dem Schließen zurück zum auslösenden Element
+  const aufraeumen = () => { if (!offen) return; offen = false; offeneDialoge.delete(id); ov.remove(); if (beiZu) beiZu(); if (vorher instanceof HTMLElement && vorher.isConnected) vorher.focus(); document.removeEventListener('keydown', esc); window.removeEventListener('hashchange', aufraeumen); window.removeEventListener('popstate', pop); };
   const pop = () => { if (!history.state || history.state.mkDlg !== id) aufraeumen(); };
   const zu = () => { if (!offen) return; const unser = history.state && history.state.mkDlg === id; aufraeumen(); if (unser) history.back(); };
-  const esc = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') zu(); };
+  const esc = (/** @type {KeyboardEvent} */ e) => {
+    if (e.key === 'Escape') zu();
+    else if (e.key === 'Tab') {   // Fokus bleibt im Fenster (aria-modal)
+      const f = [...blatt.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x => /** @type {HTMLElement} */ (x).offsetParent !== null);
+      if (!f.length) return;
+      const erst = /** @type {HTMLElement} */ (f[0]), letzt = /** @type {HTMLElement} */ (f[f.length - 1]);
+      if (!blatt.contains(document.activeElement)) { e.preventDefault(); erst.focus(); }
+      else if (e.shiftKey && document.activeElement === erst) { e.preventDefault(); letzt.focus(); }
+      else if (!e.shiftKey && document.activeElement === letzt) { e.preventDefault(); erst.focus(); }
+    }
+  };
   const ov = h('div', { class: 'dlgoverlay', onclick: (e) => { if (e.target === ov) zu(); } },
     h('div', { class: 'dlg' + (breit ? ' breit' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': titel },
       h('div', { class: 'dlgkopf' }, h('h2', {}, titel), h('button', { class: 'btn sec small', 'aria-label': 'Schließen', onclick: zu }, '✕')), inhalt));
@@ -535,6 +546,11 @@ export function dialog(titel, inhalt, breit = false, beiZu = null) {
   try { history.pushState({ mkDlg: id }, ''); offeneDialoge.add(id); } catch { /* ohne Verlauf bleibt es ein normales Fenster */ }
   // Am Handy: Dialog als Blatt von unten, am Kopf nach unten wischen schließt ihn
   const kopf = ov.querySelector('.dlgkopf'), blatt = /** @type {HTMLElement} */ (ov.querySelector('.dlg'));
+  setTimeout(() => {   // Tastatur: Fokus ins Fenster, falls der Aufrufer nichts anderes fokussiert hat
+    if (!offen || blatt.contains(document.activeElement)) return;
+    const ziel = /** @type {HTMLElement | null} */ (blatt.querySelector('input:not([type=hidden]):not([disabled]),textarea:not([disabled]),select:not([disabled])') || blatt.querySelector('.dlgkopf + * button:not([disabled])') || blatt.querySelector('button'));
+    if (ziel) ziel.focus();
+  }, 0);
   let y0 = null;
   if (kopf) {
     kopf.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
