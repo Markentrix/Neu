@@ -31,3 +31,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS umsetzungsuebergaben_auftrag_uq ON umsetzungsu
 ALTER TABLE umsetzung_rueckfragen ADD COLUMN IF NOT EXISTS auftrag_id uuid;
 UPDATE umsetzung_rueckfragen r SET auftrag_id = u.id FROM umsetzungsuebergaben u WHERE u.kunden_id = r.kunden_id AND u.auftrag_nr = 1 AND r.auftrag_id IS NULL;
 ALTER TABLE buchungen ADD COLUMN IF NOT EXISTS umsetzung_id uuid;
+
+-- B07: Aufgabenabhängigkeiten (Vorgänger-Aufgabe und Beleg) und begründete Ausnahme
+ALTER TABLE leistung_vorlagen ADD COLUMN IF NOT EXISTS vorgaenger text;
+ALTER TABLE leistung_vorlagen ADD COLUMN IF NOT EXISTS braucht text CHECK (braucht IN ('freigabe','pruefung'));
+UPDATE leistung_vorlagen SET vorgaenger='unterlagen' WHERE kategorie='website' AND schluessel='entwurf' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='entwurf', braucht='freigabe' WHERE kategorie='website' AND schluessel='freigabe' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='freigabe', braucht='pruefung' WHERE kategorie='website' AND schluessel='pruefung' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='pruefung' WHERE kategorie='website' AND schluessel='veroeffentlichung' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='veroeffentlichung' WHERE kategorie='website' AND schluessel='betreuung' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='einrichtung' WHERE kategorie='ki' AND schluessel='umsetzung' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='umsetzung', braucht='freigabe' WHERE kategorie='ki' AND schluessel='freigabe' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='freigabe' WHERE kategorie='ki' AND schluessel='betreuung' AND vorgaenger IS NULL;
+UPDATE leistung_vorlagen SET vorgaenger='einrichtung' WHERE kategorie='sichtbarkeit' AND schluessel='betreuung' AND vorgaenger IS NULL;
+ALTER TABLE aufgaben ADD COLUMN IF NOT EXISTS vorlage_schluessel text;
+ALTER TABLE aufgaben ADD COLUMN IF NOT EXISTS ausnahme_grund text;
+ALTER TABLE aufgaben ADD COLUMN IF NOT EXISTS ausnahme_von text;
+ALTER TABLE aufgaben ADD COLUMN IF NOT EXISTS ausnahme_am timestamptz;
+-- Bestand: Schlüssel aus dem bisherigen auto_schluessel 'lv:<buchung>:<schluessel>[:<monat>]' nachtragen
+UPDATE aufgaben SET vorlage_schluessel = split_part(auto_schluessel, ':', 3) WHERE auto_schluessel LIKE 'lv:%' AND vorlage_schluessel IS NULL;

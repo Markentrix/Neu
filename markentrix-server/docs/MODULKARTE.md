@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 65 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 292 weitere |
+| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 293 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -28,7 +28,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 13 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closerablauf` und 50 weitere |
-| `security` | 1 | 282 | `angebotserinnerung`, `angebotsfluss`, `angebotsgrund`, `auftragsakte` und 165 weitere |
+| `security` | 1 | 282 | `abhaengigkeiten`, `angebotserinnerung`, `angebotsfluss`, `angebotsgrund` und 166 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
@@ -253,11 +253,12 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
+| `abhaengigkeiten` | 2 | 82 | `auftragsakte`, `main`, `routes_aufgaben` |
 | `ablaeufe` | 2 | 31 | `routes_ablaeufe` |
 | `abnahme` | 2 | 69 | `routes_abnahme` |
 | `anleitung_pdf` | 2 | 72 | `routes_hilfe`, `zugang` |
 | `aufgabendetail` | 2 | 68 | `jobs`, `t96.py` |
-| `auftragsakte` | 2 | 216 | `main` |
+| `auftragsakte` | 2 | 219 | `main` |
 | `auftragsumfang` | 2 | 586 | `auftragsakte`, `jobs`, `main` |
 | `bankverbindung` | 2 | 121 | `main` |
 | `berechtigungen` | 2 | 75 | `main` |
@@ -276,7 +277,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `onboarding` | 2 | 190 | `aufgabendetail`, `demo`, `jobs`, `routes_admin` und 7 weitere |
 | `partnersatz` | 2 | 67 | `main` |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
-| `qualitaet` | 2 | 208 | `main` |
+| `qualitaet` | 2 | 208 | `abhaengigkeiten`, `main` |
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |
@@ -287,7 +288,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `zugaenge` | 2 | 182 | `main` |
 | `routes_ablaeufe` | 3 | 111 | `jobs`, `main` |
 | `routes_abnahme` | 3 | 221 | `main` |
-| `routes_aufgaben` | 3 | 278 | `main`, `routes_admin` |
+| `routes_aufgaben` | 3 | 282 | `main`, `routes_admin` |
 | `routes_briefing` | 3 | 181 | `main` |
 | `routes_datenpanne` | 3 | 159 | `main` |
 | `routes_diagramme` | 3 | 131 | `main` |
@@ -338,5 +339,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | `jobs` | 4 | 1219 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 11 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 221 | `jobs` |
-| `main` | 4 | 433 | `restore-test.sh`, `smoke.py`, `t16.py`, `t28.py` und 3 weitere |
+| `main` | 4 | 434 | `restore-test.sh`, `smoke.py`, `t16.py`, `t28.py` und 3 weitere |
 

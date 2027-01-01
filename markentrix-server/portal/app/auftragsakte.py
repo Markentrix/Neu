@@ -131,6 +131,9 @@ def blockaden_ermitteln(cur) -> list[dict]:
                         OR EXISTS (SELECT 1 FROM umsetzungsuebergaben u WHERE u.kunden_id=k.id AND u.status<>'abgeschlossen' AND u.verantwortlich_id IS NULL AND coalesce(u.verantwortlich_name,'')=''))""")
     for r in cur.fetchall():
         add(r["id"], r["firma"], "kein_verantwortlicher", "Aktive Leistung ohne Projektverantwortlichen.", None, "Projektverantwortlichen festlegen (Umsetzung → übernehmen oder zuweisen).", "hoch")
+    from .abhaengigkeiten import entfallen
+    for e in entfallen(cur):
+        add(e["kunden_id"], e["firma"], "voraussetzung_entfallen", f"Aufgabe „{e['titel']}“ ist erledigt, aber: " + " ".join(f["text"] for f in e["fehlt"]), None, "Voraussetzung wiederherstellen oder Aufgabe wieder öffnen.", "hoch")
     from .umsetzung import verwaist
     for v in verwaist(cur):
         add(v["kunden_id"], v["firma"], "verantwortlicher_verwaist", f"Verantwortlicher ({v['verantwortlich_name']}) von Auftrag {v['auftrag_nr']} ist nicht mehr aktiv oder nicht mehr voll berechtigt.", None, "Neuen Projektverantwortlichen festlegen (Umsetzung → zuweisen, nur Volladmins).", "hoch")

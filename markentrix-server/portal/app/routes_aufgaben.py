@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import aufgabenrecht, mailer
+from . import abhaengigkeiten, aufgabenrecht, mailer
 from . import onboarding as onb_modul
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger, nicht_gefunden, ticket_anlegen
@@ -32,6 +32,7 @@ class AufgabeAendernIn(BaseModel):
     faellig_am: date | None = None
     faellig_loeschen: bool = False
     status: str | None = Field(default=None, pattern="^(offen|erledigt)$")
+    ausnahme_grund: str | None = Field(default=None, max_length=1000)     # B07: nur nötig, wenn Voraussetzungen fehlen
 
 
 @router.get("/aufgaben")
@@ -69,9 +70,12 @@ def aufgabe_aendern(aid: str, data: AufgabeAendernIn, user: dict = Depends(requi
     sicht, sp = aufgabenrecht.sichtbar(user)
     try:
         with tx("admin") as cur:
-            cur.execute("SELECT 1 FROM aufgaben a WHERE a.id=%(aid)s AND " + sicht, {"aid": aid, **sp})
-            if not cur.fetchone():
+            cur.execute("SELECT a.* FROM aufgaben a WHERE a.id=%(aid)s AND " + sicht + " FOR UPDATE OF a", {"aid": aid, **sp})
+            alt = cur.fetchone()
+            if not alt:
                 raise nicht_gefunden()
+            if data.status == "erledigt" and alt["status"] != "erledigt":
+                abhaengigkeiten.vor_abschluss(cur, alt, data.ausnahme_grund, user)
             cur.execute("""UPDATE aufgaben SET titel=coalesce(%s,titel), beschreibung=coalesce(%s,beschreibung), zustaendig=coalesce(%s,zustaendig),
                            faellig_am=CASE WHEN %s::boolean THEN NULL ELSE coalesce(%s,faellig_am) END, status=coalesce(%s,status),
                            erledigt_am=CASE WHEN %s='erledigt' THEN now() WHEN %s='offen' THEN NULL ELSE erledigt_am END,

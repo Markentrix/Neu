@@ -402,7 +402,7 @@ def aufgaben_erzeugen(cur, b: dict) -> dict:
         schluessel = f"lv:{b['id']}:{v['schluessel']}" + (f":{heute:%Y-%m}" if v["art"] == "laufend" else "")
         beschr = [f"Leistung: {b['produkt_name']}"]
         if v["voraussetzung"]:
-            beschr.append("Voraussetzung: " + v["voraussetzung"])
+            beschr.append("Voraussetzung: " + v["voraussetzung"] + (" (wird beim Abschließen geprüft)" if v.get("vorgaenger") or v.get("braucht") else ""))
         if v["freigabe"]:
             beschr.append("Braucht Kundenfreigabe des geprüften Stands.")
         if v["abschluss"]:
@@ -410,9 +410,9 @@ def aufgaben_erzeugen(cur, b: dict) -> dict:
         if v["status"] != "bestaetigt":
             beschr.append("Vorlage ungeprüft (Entwurf): Bitte Ablauf fachlich prüfen.")
         basis = b["beginn"] if b["beginn"] and b["beginn"] > heute else heute
-        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id, vorlage_status)
-                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
-                    (b["kunden_id"], f"{v['titel']} ({b['produkt_name']})"[:200], "\n".join(beschr), zust, basis + timedelta(days=v["tage"]), schluessel, b["id"], v["status"]))
+        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id, vorlage_status, vorlage_schluessel)
+                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s,%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
+                    (b["kunden_id"], f"{v['titel']} ({b['produkt_name']})"[:200], "\n".join(beschr), zust, basis + timedelta(days=v["tage"]), schluessel, b["id"], v["status"], v["schluessel"]))
         if cur.fetchone():
             erzeugt += 1
     return {"erzeugt": erzeugt, "vorlagen": len(vorlagen)}
