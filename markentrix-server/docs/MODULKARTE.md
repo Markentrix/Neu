@@ -236,12 +236,12 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 |---|---|---|---|
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv`, `verzeichnis` |
-| `offboarding` | 2 | 234 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
+| `offboarding` | 2 | 283 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
 | `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 22 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_braucht_mich` und 2 weitere |
 | `routes_dsgvo` | 3 | 230 | `main` |
-| `routes_offboarding` | 3 | 187 | `main` |
+| `routes_offboarding` | 3 | 190 | `main` |
 | `routes_public` | 3 | 13 | `main` |
 | `routes_uav` | 3 | 129 | `main` |
 | `routes_vertraege` | 3 | 369 | `main`, `routes_signatur`, `routes_vertragportal` |
@@ -285,7 +285,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `verpflichtung` | 2 | 116 | `main`, `routes_eignung`, `routes_pruefung`, `routes_vertragportal` und 2 weitere |
 | `verzeichnis` | 2 | 136 | `main` |
 | `wartung` | 2 | 72 | `main` |
-| `zugaenge` | 2 | 182 | `main` |
+| `zugaenge` | 2 | 200 | `main` |
 | `routes_ablaeufe` | 3 | 111 | `jobs`, `main` |
 | `routes_abnahme` | 3 | 221 | `main` |
 | `routes_aufgaben` | 3 | 282 | `main`, `routes_admin` |
