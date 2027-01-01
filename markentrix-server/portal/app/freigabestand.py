@@ -21,7 +21,7 @@ def demo_stand(name: str) -> dict | None:
     h, n, gesamt = hashlib.sha256(), 0, 0
     for pfad in sorted(wurzel.rglob("*")):
         if pfad.is_symlink():
-            raise HTTPException(409, "Die Demo enthält einen Verweis (Symlink) und kann nicht festgehalten werden.")
+            raise HTTPException(400, "Die Demo enthält einen Verweis (Symlink) und kann nicht festgehalten werden.")
         if not pfad.is_file():
             continue
         n += 1
