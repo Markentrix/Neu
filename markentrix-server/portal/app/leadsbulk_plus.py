@@ -50,10 +50,11 @@ def bulk_plus(d: PlusIn, user: dict = Depends(require_admin)):
                 if probleme:
                     raise HTTPException(409, "Nicht zugeteilt, weil der Closer Gespräche nicht übernehmen kann: " + "; ".join(probleme[:5]) + (" …" if len(probleme) > 5 else "") + ". Bitte einzeln zuteilen.")
             cur.execute(f"UPDATE leads SET closer_id=%s WHERE id = ANY(%s::uuid[]) AND {OFFEN}", (d.wert or None, d.ids))
+            anzahl = cur.rowcount
             if d.wert:
                 from . import closerablauf
                 for lid in d.ids:
                     closerablauf.termin_zuordnen(cur, lid)
-        n = cur.rowcount
+        n = anzahl if d.aktion == "closer" else cur.rowcount
         audit(cur, user, "leads_bulk_plus", None, {"aktion": d.aktion, "wert": d.wert, "anzahl": n})
     return {"geaendert": n}

@@ -8,7 +8,8 @@ def chk(n, c, i=""): print("OK  " if c else "FAIL", n, "" if c else str(i)[:400]
 db.open_pool()
 sfx = str(int(time.time()))
 with db.tx("system") as cur:
-    cur.execute("INSERT INTO vertriebspartner (name, email) VALUES (%s,%s) RETURNING id", (f"Closer F12 {sfx}", f"c{sfx}@v.de")); cid = cur.fetchone()["id"]
+    cur.execute("INSERT INTO vertriebspartner (name, email, status, unterrolle) VALUES (%s,%s,'aktiv','closer') RETURNING id", (f"Closer F12 {sfx}", f"c{sfx}@v.de")); cid = cur.fetchone()["id"]
+    cur.execute("INSERT INTO benutzer (email, name, rolle, vertriebspartner_id, aktiv, passwort_hash) VALUES (%s,%s,'vertrieb',%s,true,'x')", (f"cb{sfx}@v.de", "Closer F12", cid))
     cur.execute("INSERT INTO leads (firma, closer_id, status) VALUES (%s,%s,'neu') RETURNING id", (f"Lead F12 {sfx}", cid)); lid = cur.fetchone()["id"]
     cur.execute("INSERT INTO belege (art, status, nummer, lead_id, brutto_cent, netto_cent, positionen) VALUES ('angebot','versendet',%s,%s,1000,840,'[]') RETURNING id", (f"AF12-{sfx}", lid)); bid = cur.fetchone()["id"]
 tag = datetime.now(timezone.utc) + timedelta(days=9)

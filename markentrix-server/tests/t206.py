@@ -11,7 +11,7 @@ mail=sql(f"select email from benutzer where vertriebspartner_id='{pid}'")
 tok=a.post(f"/api/admin/vertrieb/partner/{pid}/einladung",json={"email":mail,"per_mail":False}).json()["einladungslink"].split("token=")[1]
 httpx.post(B+"/api/einladung",headers=H,json={"token":tok,"password":"ProvKopf2026Passwort"})
 for m,(st,b) in enumerate([("berechnet",20000),("ausgezahlt",10000)]):
-    sql(f"insert into provisionen (vertriebspartner_id,kunden_id,monat,vertragsmonat,basis_cent,prozent,betrag_cent,status) values ('{pid}','{kid}',date_trunc('month',current_date)-interval '{m} month',{m+1},{b},10,{b//10},'{st}')")
+    sql(f"insert into provisionen (vertriebspartner_id,kunden_id,monat,vertragsmonat,basis_cent,prozent,betrag_cent,status) values ('{pid}','{kid}',date_trunc('month',current_date),{m+1},{b},10,{b//10},'{st}')")
 async def ui():
     async with async_playwright() as pw:
         br=await pw.chromium.launch()

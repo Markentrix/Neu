@@ -151,6 +151,9 @@ def ausfuehren(bid: str, benutzer: dict | None, text: str | None = None, betreff
     if ok and vorgemerkt:
         # Wartet nur auf Freigabe: kein Kundenkontakt, Zähler und Wiedervorlage bleiben unverändert (sie ziehen nach, sobald die Mail wirklich rausgeht)
         with tx("admin") as cur:
+            if b["lead_id"]:
+                cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,%s,%s,%s)",
+                            (b["lead_id"], "notiz", f"Angebot {b['nummer']}: Erinnerung {p['stufe']} zur Freigabe vorgemerkt (noch nicht gesendet)", benutzer["email"] if benutzer else "automatisch"))
             audit(cur, benutzer, "angebot_erinnerung_vorgemerkt", b["kunden_id"], {"nummer": b["nummer"], "stufe": p["stufe"], "automatisch": benutzer is None})
     elif ok:
         with tx("admin") as cur:

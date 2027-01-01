@@ -124,7 +124,7 @@ Leads, Zuweisung, Sperrliste, Gesprächsleitfaden, Anruf-Modus, Erstgespräche, 
 | `leadeingang` | 2 | 24 | `routes_buchung`, `routes_funnel`, `routes_websitecheck` |
 | `leadkontakt` | 2 | 87 | `jobs`, `jobs_vertrieb`, `routes_vertrieb`, `routes_vertriebsplus` und 4 weitere |
 | `leadpruefung` | 2 | 51 | `routes_vertrieb`, `routes_verwaltung` |
-| `leadsbulk_plus` | 2 | 59 | `main` |
+| `leadsbulk_plus` | 2 | 60 | `main` |
 | `leadschritt` | 2 | 60 | `routes_leadmerge`, `routes_vertrieb` |
 | `leitfaden` | 2 | 173 | `routes_vertriebwerkzeuge` |
 | `mailtest` | 2 | 47 | `main` |
@@ -185,7 +185,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 |---|---|---|---|
 | `abo` | 2 | 144 | `geldblick`, `jobs`, `planvertrag`, `routes_betriebplus` und 2 weitere |
 | `angebotpdf` | 2 | 175 | `belege` |
-| `angebotserinnerung` | 2 | 259 | `jobs`, `main`, `routes_belege`, `routes_leadangebot` |
+| `angebotserinnerung` | 2 | 262 | `jobs`, `main`, `routes_belege`, `routes_leadangebot` |
 | `angebotsfluss` | 2 | 38 | `routes_belege`, `routes_leadangebot` |
 | `angebotsgrund` | 2 | 51 | `main`, `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |

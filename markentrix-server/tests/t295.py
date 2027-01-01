@@ -20,7 +20,8 @@ r=verschieben(g1,sperre+timedelta(minutes=15)); chk("F13: Verschieben in Kalende
 r=verschieben(g1,sperre+timedelta(minutes=15),True); chk("F13: ausdrücklich übersteuert geht",r.status_code==200,r.text)
 chk("F13: Übersteuerung steht im Protokoll",int(sql("select count(*) from audit_log where aktion='gespraech_verschoben' and details::text like '%blockiert%'"))>=1)
 # F13b: Closer abwesend
-pid=sql(f"insert into vertriebspartner (name,email,abwesend_von,abwesend_bis) values ('Closer F13 {sfx}','c13{sfx}@v.de',current_date+30,current_date+40) returning id").splitlines()[0]
+pid=sql(f"insert into vertriebspartner (name,email,status,unterrolle,abwesend_von,abwesend_bis) values ('Closer F13 {sfx}','c13{sfx}@v.de','aktiv','closer',current_date+30,current_date+40) returning id").splitlines()[0]
+sql(f"insert into benutzer (email,name,rolle,vertriebspartner_id,aktiv,passwort_hash) values ('cb13{sfx}@v.de','Closer F13','vertrieb','{pid}',true,'x')")
 g2=termin(z(25,8),closer=pid,n="b")
 r=verschieben(g2,z(33,8)); chk("F13: Closer abwesend → 409",r.status_code==409 and "Closer" in r.json()["detail"],r.text)
 r=verschieben(g2,z(26,8)); chk("F13: Closer anwesend → normal verschiebbar",r.status_code==200,r.text)
