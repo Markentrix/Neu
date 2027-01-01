@@ -3,11 +3,11 @@ import json
 import re
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from psycopg import errors, sql
 from pydantic import BaseModel, Field
 
-from . import anrufzeiten, config, rollen, uebergabe, umsetzung, leadkontakt, leadpruefung, onboarding, push, staffel, zugang
+from . import anrufzeiten, config, rollen, uebergabe, umsetzung, leadkontakt, vorgang, leadpruefung, onboarding, push, staffel, zugang
 from .db import tx
 from .security import EMAIL_RE, audit, require_admin
 
@@ -443,11 +443,16 @@ class KontaktIn(BaseModel):
 
 
 @router.post("/leads/{lid}/kontakt")
-def lead_kontakt(lid: str, data: KontaktIn, user: dict = Depends(require_admin)):
+def lead_kontakt(lid: str, data: KontaktIn, request: Request, user: dict = Depends(require_admin)):
+    vk = vorgang.kennung(request)
     try:
         with tx("admin") as cur:
+            schon, alt = vorgang.gespeichert(cur, user, vk, request.url.path)
+            if schon:
+                return alt
             r = leadkontakt.erfassen(cur, lid, data.ergebnis, data.notiz, data.wiedervorlage, user["email"], verlust_grund=data.verlust_grund, zeit=data.wiedervorlage_zeit)
             audit(cur, user, "lead_kontakt", None, {"id": lid, "ergebnis": data.ergebnis})
+            vorgang.merken(cur, user, vk, request.url.path, r)
     except errors.InvalidTextRepresentation:
         raise HTTPException(404, "Lead nicht gefunden.")
     return r
@@ -471,13 +476,18 @@ def lead_loeschen(lid: str, user: dict = Depends(require_admin)):
 
 
 @router.post("/leads/{lid}/aktivitaet")
-def lead_aktivitaet(lid: str, data: AktIn, user: dict = Depends(require_admin)):
+def lead_aktivitaet(lid: str, data: AktIn, request: Request, user: dict = Depends(require_admin)):
     if data.art not in AKT_ART:
         raise HTTPException(400, "Unbekannte Art.")
+    vk = vorgang.kennung(request)
     try:
         with tx("admin") as cur:
+            schon, alt = vorgang.gespeichert(cur, user, vk, request.url.path)
+            if schon:
+                return alt
             cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,%s,%s,%s) RETURNING id", (lid, data.art, data.inhalt, user["email"]))
             r = cur.fetchone()
+            vorgang.merken(cur, user, vk, request.url.path, r)
     except DB_FEHLER as e:
         raise fehler_db(e)
     return r

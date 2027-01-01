@@ -25,7 +25,10 @@ export const formular = (f) => Object.fromEntries(new FormData(f));
 // Gelesene Seiten (Heute, Leads) werden nur zwischengespeichert, wenn der Admin die Offline-Ansicht erlaubt hat; beim Abmelden wird alles gelöscht.
 const OFFLINE_LESEN = /^\/api\/(vertrieb\/(heute|leadsuche|leads\/[\w-]+)|kunde\/heute|admin\/(heute|leads\/[\w-]+))(\?.*)?$/;
 const WARTEND = /^\/api\/(vertrieb|admin)\/leads\/[\w-]+\/(kontakt|aktivitaet)$/;
-const OC = 'mk-oc:', QK = 'mk-queue';
+const OC = 'mk-oc:', QK = 'mk-queue', KL = 'mk-queue-klaer', OWN = 'mk-owner';
+/** Benutzer, dem Zwischenspeicher und Warteschlange auf diesem Gerät gehören (E01). Nur nach erfolgreichem /api/me bekannt. */
+const besitzer = () => lsLesen(OWN);
+const neueKennung = () => { try { return crypto.randomUUID().replace(/-/g, ''); } catch (e) { return (Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)).padEnd(16, '0').slice(0, 40); } };
 /** Zahl am App-Symbol (Android/iPhone, nur bei installierter App): was Aufmerksamkeit braucht. */
 export async function badgeAktualisieren() {
   const nav = /** @type {any} */ (navigator);
@@ -40,22 +43,40 @@ export async function badgeAktualisieren() {
 let offlineErlaubt = false, offline = false, sendet = false;
 const lsLesen = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSchreiben = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
-function cacheLesen(path) { try { return JSON.parse(lsLesen(OC + path) || 'null'); } catch (e) { return null; } }
-function cacheSchreiben(path, d) { lsSchreiben(OC + path, JSON.stringify({ t: Date.now(), d })); }
+function cacheLesen(path) { try { const c = JSON.parse(lsLesen(OC + path) || 'null'); return c && c.u && c.u === besitzer() ? c : null; } catch (e) { return null; } }
+function cacheSchreiben(path, d) { if (besitzer()) lsSchreiben(OC + path, JSON.stringify({ t: Date.now(), u: besitzer(), d })); }
 export function offlineLoeschen() { try { Object.keys(localStorage).filter(k => k.startsWith(OC)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* egal */ } }
-const queueLesen = () => { try { return JSON.parse(lsLesen(QK) || '[]'); } catch (e) { return []; } };
-const queueSchreiben = (q) => { if (q.length) lsSchreiben(QK, JSON.stringify(q)); else { try { localStorage.removeItem(QK); } catch (e) { /* egal */ } } };
+const queueAlle = () => { try { return JSON.parse(lsLesen(QK) || '[]'); } catch (e) { return []; } };
+const queueSchreibenAlle = (q) => { if (q.length) lsSchreiben(QK, JSON.stringify(q)); else { try { localStorage.removeItem(QK); } catch (e) { /* egal */ } } };
+/** Nur die Einträge des angemeldeten Benutzers; Einträge anderer Konten bleiben unberührt und werden nie in einer fremden Sitzung gesendet (E01). */
+const queueLesen = () => queueAlle().filter(e => e.u && e.u === besitzer());
+const queueSchreiben = (q) => queueSchreibenAlle(queueAlle().filter(e => !(e.u && e.u === besitzer())).concat(q));
+const klaerAlle = () => { try { return JSON.parse(lsLesen(KL) || '[]'); } catch (e) { return []; } };
+/** Einträge, die der Server dauerhaft abgelehnt hat: sichtbar, bis der Benutzer sie erledigt (E02). */
+export const klaerliste = () => klaerAlle().filter(e => e.u && e.u === besitzer());
+const klaerSchreiben = (l) => { if (l.length) lsSchreiben(KL, JSON.stringify(l)); else { try { localStorage.removeItem(KL); } catch (e) { /* egal */ } } };
 export const wartendeEintraege = () => queueLesen().length;
-function warteschlangeAnlegen(path, body) { const q = queueLesen(); q.push({ path, body, t: Date.now() }); queueSchreiben(q); offline = true; statusLeiste(); }
+/** @returns {boolean} false, wenn kein Benutzer bekannt ist (dann wird nichts gespeichert). */
+function warteschlangeAnlegen(path, body, vid) { if (!besitzer()) return false; const q = queueLesen(); q.push({ path, body, t: Date.now(), u: besitzer(), vid: vid || neueKennung(), n: 0 }); queueSchreiben(q); offline = true; statusLeiste(); return true; }
 /** Schmale Leiste oben: kein Netz und/oder wartende Einträge. */
 export function statusLeiste(stand) {
   if (typeof document === 'undefined') return;
   let b = document.getElementById('offlineleiste');
-  const n = wartendeEintraege(), aus = offline || (typeof navigator !== 'undefined' && navigator.onLine === false);
-  if (!aus && !n) { if (b) b.remove(); return; }
+  const n = wartendeEintraege(), kl = klaerliste().length, aus = offline || (typeof navigator !== 'undefined' && navigator.onLine === false);
+  if (!aus && !n && !kl) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'offlineleiste'; b.setAttribute('role', 'status'); document.body.prepend(b); }
-  b.textContent = (aus ? 'Kein Netz.' + (stand ? ' Stand von ' + new Date(stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.' : '') : 'Verbunden.') + (n ? ' ' + n + (n === 1 ? ' Eintrag wartet' : ' Einträge warten') + ' auf das Senden.' : '');
+  b.textContent = (aus ? 'Kein Netz.' + (stand ? ' Stand von ' + new Date(stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.' : '') : 'Verbunden.') + (n ? ' ' + n + (n === 1 ? ' Eintrag wartet' : ' Einträge warten') + ' auf das Senden.' : '') + (kl ? ' ' + kl + (kl === 1 ? ' Eintrag braucht' : ' Einträge brauchen') + ' Ihre Klärung.' : '');
+  if (kl && !b.querySelector('button')) { const k = document.createElement('button'); k.type = 'button'; k.className = 'btn small'; k.textContent = 'Anzeigen'; k.addEventListener('click', klaerDialog); b.append(' ', k); }
 }
+/** Liste der dauerhaft abgelehnten Einträge mit Möglichkeit zum Verwerfen. */
+function klaerDialog() {
+  const l = klaerliste();
+  const box = h('div', {}, h('p', {}, 'Diese Einträge wurden vom Server abgelehnt und nicht gespeichert. Bitte im Vorgang selbst neu erfassen oder verwerfen.'),
+    ...l.map((e, i) => h('div', { class: 'card', style: 'margin:8px 0' }, h('div', {}, e.grund || 'Abgelehnt'), h('div', { class: 'muted' }, zeit(new Date(e.t).toISOString()) + ' · ' + (e.body && (e.body.inhalt || e.body.notiz || e.body.ergebnis) || '')),
+      h('button', { class: 'btn small', type: 'button', onclick: () => { klaerSchreiben(klaerAlle().filter(x => x.vid !== e.vid)); statusLeiste(); dialogSchliessen(); } }, 'Verwerfen'))));
+  dialog('Nicht gesendete Einträge', box);
+}
+const dialogSchliessen = () => { const x = document.querySelector('.dlgoverlay .dlgkopf button'); if (x instanceof HTMLElement) x.click(); };
 /** Wartende Einträge der Reihe nach senden. Bei Netzfehler wird später weiter versucht, bei einem Fehler des Servers wird der Eintrag gemeldet und entfernt. */
 export async function warteschlangeSenden() {
   if (sendet || !queueLesen().length) return;
@@ -63,11 +84,15 @@ export async function warteschlangeSenden() {
   try {
     for (let q = queueLesen(); q.length; q = queueLesen()) {
       const e = q[0]; let r;
-      try { r = await fetch(e.path, { method: 'POST', headers: { 'X-MK': '1', 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(e.body) }); } catch (x) { offline = true; break; }
-      if (r.status === 401) break;
-      q.shift(); queueSchreiben(q);
-      if (r.ok) ok++;
-      else { let t = 'Fehler ' + r.status; try { const d = await r.json(); if (typeof d.detail === 'string') t = d.detail; } catch (x) { /* leer */ } toast('Ein gespeicherter Eintrag konnte nicht gesendet werden: ' + t); }
+      if (e.u !== besitzer()) break;
+      try { r = await fetch(e.path, { method: 'POST', headers: { 'X-MK': '1', 'Content-Type': 'application/json', 'X-MK-Vorgang': e.vid || '' }, credentials: 'same-origin', body: JSON.stringify(e.body) }); } catch (x) { offline = true; break; }
+      if (r.status === 401) break;                                  // Sitzung abgelaufen: Eintrag bleibt für diesen Benutzer erhalten
+      if (r.ok) { queueSchreiben(q.slice(1)); ok++; continue; }
+      let t = 'Fehler ' + r.status; try { const d = await r.json(); if (typeof d.detail === 'string') t = d.detail; } catch (x) { /* leer */ }
+      // Vorübergehende Fehler (Server/Netz/Rate-Limit/Wartung): Eintrag bleibt, später erneut versuchen. Dauerhafte Ablehnung: in die sichtbare Klärliste.
+      if (r.status >= 500 || r.status === 429 || r.status === 408) { q[0] = { ...e, n: (e.n || 0) + 1, letzter: t }; queueSchreiben(q); break; }
+      queueSchreiben(q.slice(1)); klaerSchreiben(klaerAlle().concat([{ ...e, grund: t, status: r.status }]));
+      toast('Ein gespeicherter Eintrag wurde abgelehnt und liegt zur Klärung bereit: ' + t);
     }
   } finally { sendet = false; if (!queueLesen().length && ok) offline = false; statusLeiste(); }
   if (ok) toast(ok + (ok === 1 ? ' Eintrag wurde nachgesendet.' : ' Einträge wurden nachgesendet.'), 'ok');
@@ -80,7 +105,8 @@ if (typeof window !== 'undefined') {
   setInterval(() => { if (document.visibilityState === 'visible' && /^\/(app|vertrieb|admin)/.test(location.pathname)) badgeAktualisieren(); }, 300000);
   if (/^\/(app|vertrieb|admin)/.test(location.pathname)) {
     fetch('/api/me', { headers: { 'X-MK': '1' }, credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(m => {
-      if (m && m.ansicht) import('./ansichtbalken.js').then(x => x.ansichtBalken(m)); offlineErlaubt = !!(m && m.offline_daten); if (m && !offlineErlaubt) offlineLoeschen();
+      if (m && m.ansicht) import('./ansichtbalken.js').then(x => x.ansichtBalken(m)); if (m && m.id) { if (besitzer() && besitzer() !== m.id) offlineLoeschen(); lsSchreiben(OWN, m.id); }
+      offlineErlaubt = !!(m && m.offline_daten); if (m && !offlineErlaubt) offlineLoeschen();
       statusLeiste(); setTimeout(warteschlangeSenden, 2500); badgeAktualisieren();
     }).catch(() => { statusLeiste(); });
   }
@@ -99,11 +125,11 @@ export async function api(path, opt = {}) {
   if (opt.body instanceof FormData) o.body = opt.body;
   else if (opt.body instanceof Blob) { o.headers['Content-Type'] = opt.body.type || 'application/octet-stream'; o.body = opt.body; }
   else if (opt.body !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opt.body); }
-  let r;
+  let r; const vid = o.method === 'POST' && WARTEND.test(path) ? neueKennung() : null; if (vid) o.headers['X-MK-Vorgang'] = vid;
   const lang = o.method === 'GET' && !opt.leise; if (lang) ladeBalken(true);
   try { r = await fetch(path, o); } catch (e) {
     if (o.method === 'GET' && offlineErlaubt && OFFLINE_LESEN.test(path)) { const c = cacheLesen(path); if (c) { offline = true; statusLeiste(c.t); return c.d; } }
-    if (o.method === 'POST' && WARTEND.test(path) && opt.body !== undefined && !(opt.body instanceof FormData) && !(opt.body instanceof Blob)) { warteschlangeAnlegen(path, opt.body); return { queued: true }; }
+    if (o.method === 'POST' && WARTEND.test(path) && opt.body !== undefined && !(opt.body instanceof FormData) && !(opt.body instanceof Blob)) { if (warteschlangeAnlegen(path, opt.body, vid)) return { queued: true }; }
     offline = true; statusLeiste();
     throw new Error('Keine Verbindung zum Server.');
   } finally { if (lang) ladeBalken(false); }
@@ -129,7 +155,7 @@ export function melde(box, text, art = 'err') {
 }
 export async function abmelden() {
   try { await api('/api/logout', { method: 'POST' }); } catch (e) { /* egal */ }
-  offlineLoeschen(); try { localStorage.removeItem(QK); } catch (e) { /* egal */ }
+  offlineLoeschen();
   try { const nav = /** @type {any} */ (navigator); if (nav.clearAppBadge) nav.clearAppBadge(); } catch (e) { /* egal */ }
   location.href = '/';
 }

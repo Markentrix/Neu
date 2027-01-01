@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from datetime import date
 
-from . import anrufzeiten, closerablauf, leadkontakt, leadpruefung, leadschritt, push, rollen, startfreigabe
+from . import anrufzeiten, closerablauf, vorgang, leadkontakt, leadpruefung, leadschritt, push, rollen, startfreigabe
 from .db import tx
 from .security import audit, check_password_rules, hash_password, require_vertrieb, verify_password
 
@@ -200,12 +200,17 @@ class AktIn(BaseModel):
 
 
 @router.post("/leads/{lid}/aktivitaet")
-def lead_aktivitaet(lid: str, data: AktIn, user: dict = Depends(startfreigabe.frei)):
+def lead_aktivitaet(lid: str, data: AktIn, request: Request, user: dict = Depends(startfreigabe.frei)):
     if data.art not in AKT_ART:
         raise HTTPException(400, "Unbekannte Art.")
+    vk = vorgang.kennung(request)
     with tx("system") as cur:
+        schon, alt = vorgang.gespeichert(cur, user, vk, request.url.path)
+        if schon:
+            return alt
         eigener_lead(cur, lid, user["vertriebspartner_id"])
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,%s,%s,%s)", (lid, data.art, data.inhalt, user["email"]))
+        vorgang.merken(cur, user, vk, request.url.path, {"ok": True})
     return {"ok": True}
 
 
@@ -218,14 +223,19 @@ class KontaktIn(BaseModel):
 
 
 @router.post("/leads/{lid}/kontakt")
-def lead_kontakt(lid: str, data: KontaktIn, user: dict = Depends(startfreigabe.frei)):
+def lead_kontakt(lid: str, data: KontaktIn, request: Request, user: dict = Depends(startfreigabe.frei)):
     meld = None
+    vk = vorgang.kennung(request)
     with tx("system") as cur:
+        schon, alt = vorgang.gespeichert(cur, user, vk, request.url.path)
+        if schon:
+            return alt
         l = eigener_lead(cur, lid, user["vertriebspartner_id"])
         r = leadkontakt.erfassen(cur, lid, data.ergebnis, data.notiz, data.wiedervorlage, user["email"], darf_status=l["status"] not in leadkontakt.GESPERRT, verlust_grund=data.verlust_grund, zeit=data.wiedervorlage_zeit)
         audit(cur, user, "lead_kontakt_vertrieb", None, {"id": lid, "ergebnis": data.ergebnis})
         text = next((o["text"] for o in leadkontakt.optionen_fuer_oberflaeche() if o["code"] == data.ergebnis), data.ergebnis)
         meld = closerablauf.rueckmeldung(cur, l, user, text + (f" – {data.notiz.strip()[:120]}" if data.notiz and data.notiz.strip() else ""))
+        vorgang.merken(cur, user, vk, request.url.path, r)
     if meld:
         push.senden(*meld)
     return r
