@@ -6,7 +6,7 @@ Stand 2027-01-01, Branch `korrektur-agentursystem` (Ausgang `agentursystem` 0bb8
 V = implementiert und im Test verifiziert (Testumgebung) · O = implementiert, Prüfung offen · F = fachliche Entscheidung erforderlich
 
 ## Korrektur B01–B17
-Umsetzung in Migration 239, Nutzerentscheidungen: B07 blockieren, Ausnahme mit Begründung; B09 eine Umsetzung je Auftrag; B10 nur Volladmins Projektverantwortliche; B11 alles sichtbar; B13/B14 alte Freigabe/Prüfung ungültig; B15 Vereinbartes an Kunden, Internes intern. Einzelheiten und Tests je Befund: `docs/AGENTURSYSTEM.md` (Tests t312–t326). Zustand: V.
+Umsetzung in Migration 239, Nutzerentscheidungen: B07 blockieren, Ausnahme mit Begründung; B09 eine Umsetzung je Auftrag; B10 nur Volladmins Projektverantwortliche; B11 alles sichtbar; B13/B14 alte Freigabe/Prüfung ungültig; B15 Vereinbartes an Kunden, Internes intern. Entscheidungen, Bestandsaufnahme der acht Bereiche und Tests (t314–t326): `docs/AGENTURSYSTEM.md`, Abschnitt „Korrekturen B01–B17“. Zustand: V. Offen aus B11: Ob der Kunden-Export (`export.zip`, enthält Beleg-PDFs) für Admins mit Bereich „kunden“ so bleiben soll (F).
 
 ## Einsatzbereitschaft E01–E13 (Migration 240)
 Tabelle mit Umsetzung, Test und Zustand je Befund: `docs/AGENTURSYSTEM.md`, Abschnitt „Einsatzbereitschaft E01–E13“. Neue Tests: t327–t332.
