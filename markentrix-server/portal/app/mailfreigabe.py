@@ -148,6 +148,19 @@ def folge_anwenden(cur, m: dict, user: dict | None) -> None:
     """Setzt die fachlichen Folgen genau einmal – erst nach tatsächlichem Versand."""
     f = m.get("folge") or {}
     typ, bid = f.get("typ"), f.get("beleg_id")
+    if typ == "bericht" and f.get("id"):
+        cur.execute("UPDATE berichte SET versendet_am=now() WHERE id=%s", (f["id"],))
+        return
+    if typ == "avv_erinnerung" and f.get("id"):
+        cur.execute("UPDATE avv SET erinnert_am=now(), erinnerungen=erinnerungen+1 WHERE id=%s", (f["id"],))
+        return
+    if typ == "vertrag_erinnerung" and f.get("id"):
+        cur.execute("UPDATE vertragsdokumente SET erinnert_am=now(), erinnerungen=erinnerungen+1 WHERE id=%s", (f["id"],))
+        return
+    if typ == "lead_aktivitaet" and f.get("lead_id"):
+        cur.execute("UPDATE leads SET letzter_kontakt_am=now() WHERE id=%s", (f["lead_id"],))
+        cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,%s)", (f["lead_id"], (f.get("text") or "Mail") + " (nach Freigabe gesendet)", (user or {}).get("email") or "System"))
+        return
     if not bid:
         return
     if typ == "beleg_versendet":

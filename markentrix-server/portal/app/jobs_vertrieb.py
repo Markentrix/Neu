@@ -1,6 +1,7 @@
 """Hintergrundaufgaben rund um Vertrieb und Leads (Folge-Mails, Provisionsvorschau, Push, Erinnerungen). Aus jobs.py ausgelagert; jobs.py importiert sie, Namen und Aufrufe bleiben gleich."""
 from datetime import datetime, timedelta, timezone
 
+from . import mailfreigabe
 from . import config, mailer, push
 from .db import tx
 from .routes_zusammenarbeit import admin_empfaenger
@@ -27,10 +28,14 @@ def lead_folgemails(cfg):
         for l in faellig:
             auftraege.append((l, token_fuer(cur, l["id"])))
             cur.execute("UPDATE leads SET folge_stufe=folge_stufe+1, folge_gesendet_am=now() WHERE id=%s", (l["id"],))
-            cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,'automatisch')", (l["id"], f"Automatische Folgemail {l['folge_stufe'] + 1}"))
     for l, tok in auftraege:
         n = l["folge_stufe"] + 1
-        mailer.lead_folge(l["email"], l["ansprechpartner"], l["firma"], f["betreff_%d" % n], f["text_%d" % n], tok)
+        txt = f"Automatische Folgemail {n}"
+        with mailfreigabe.mit_folge({"typ": "lead_aktivitaet", "lead_id": str(l["id"]), "text": txt}):
+            res = mailer.lead_folge(l["email"], l["ansprechpartner"], l["firma"], f["betreff_%d" % n], f["text_%d" % n], tok)
+        with tx("system") as cur:
+            vm = bool(getattr(res, "vorgemerkt", False))
+            cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,%s,%s,'automatisch')", (l["id"], "notiz" if vm else "mail_gesendet", txt + (" zur Freigabe vorgemerkt (noch nicht gesendet)" if vm else "")))
 
 
 def funnel_folgemails(cfg, stunde: int | None = None):
@@ -65,10 +70,17 @@ def funnel_folgemails(cfg, stunde: int | None = None):
                     if sperre.treffer(cur, email=l["email"]):
                         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,'automatisch')", (l["id"], f"Nachfass-Mail {stufe} nicht verschickt: Adresse steht auf der Sperrliste"))
                         continue
-                    cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,'automatisch')", (l["id"], f"Nachfass-Mail {stufe} der Kampagne"))
                     auftraege.append((l["id"], stufe, l["email"], funnelcheck.fuellen(k["folge_betreffe"][stufe - 1], werte), funnelcheck.fuellen(k["folge_texte"][stufe - 1], werte), token_fuer(cur, l["id"])))
     for lid, stufe, an, betreff, text, tok in auftraege:
-        ok, grund = mailer.funnel_mail(an, betreff, text, tok)
+        with mailfreigabe.mit_folge({"typ": "lead_aktivitaet", "lead_id": str(lid), "text": f"Nachfass-Mail {stufe} der Kampagne"}):
+            res = mailer.funnel_mail(an, betreff, text, tok)
+        ok, grund = res
+        if ok and getattr(res, "vorgemerkt", False):
+            with tx("system") as cur:
+                cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,'automatisch')", (lid, f"Nachfass-Mail {stufe} zur Freigabe vorgemerkt (noch nicht gesendet)"))
+        elif ok:
+            with tx("system") as cur:
+                cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'mail_gesendet',%s,'automatisch')", (lid, f"Nachfass-Mail {stufe} der Kampagne"))
         if not ok:
             with tx("system") as cur:
                 cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'notiz',%s,'automatisch')", (lid, f"Nachfass-Mail {stufe} nicht zugestellt: {grund[:200]}"))
@@ -163,7 +175,10 @@ def vertrag_erinnern(cfg=None):
     for r in todo:
         try:
             if (r["gesendet_an"] or "").strip():
-                mailer.vertrag_erinnerung(r["gesendet_an"].strip(), r["anrede"], r["art"])
+                with mailfreigabe.mit_folge({"typ": "vertrag_erinnerung", "id": str(r["id"])}):
+                    res = mailer.vertrag_erinnerung(r["gesendet_an"].strip(), r["anrede"], r["art"])
+                if getattr(res, "vorgemerkt", False):
+                    continue        # wartet auf Freigabe: Zähler zieht die Freigabe nach (N03)
             with tx("system") as cur:
                 cur.execute("UPDATE vertragsdokumente SET erinnert_am=now(), erinnerungen=erinnerungen+1 WHERE id=%s", (r["id"],))
             erledigt.append(r)

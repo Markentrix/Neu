@@ -111,11 +111,13 @@ def bericht_senden(kid, monat: date, mail: bool = True) -> dict:
         return {"id": bid, "gesendet": False, "grund": ""}
     if not an:
         return {"id": bid, "gesendet": False, "grund": "Der Kunde hat keine E-Mail-Adresse hinterlegt."}
-    ok, fehler = mailer.monatsbericht(an, k["firma"], pdf.monat_name(monat), daten, name, tipp)
-    if ok:
+    with mailfreigabe.mit_folge({"typ": "bericht", "id": str(bid)}):
+        res = mailer.monatsbericht(an, k["firma"], pdf.monat_name(monat), daten, name, tipp)
+    ok, fehler = res
+    if getattr(res, "versendet", ok):        # nur bei echtem Versand; vorgemerkt: versendet_am setzt die Freigabe
         with tx("system") as cur:
             cur.execute("UPDATE berichte SET versendet_am=now() WHERE id=%s", (bid,))
-    return {"id": bid, "gesendet": ok, "grund": fehler}
+    return {"id": bid, "gesendet": ok and getattr(res, "versendet", ok), "vorgemerkt": bool(getattr(res, "vorgemerkt", False)), "grund": fehler}
 
 
 def funnel_plaetze_monat(cfg):
@@ -356,7 +358,8 @@ def avv_kunde_erinnern():
     for r in todo:
         try:
             if (r["email"] or "").strip():
-                res = mailer.avv_erinnerung_kunde(r["email"].strip(), r["ansprechpartner"])
+                with mailfreigabe.mit_folge({"typ": "avv_erinnerung", "id": str(r["id"])}):
+                    res = mailer.avv_erinnerung_kunde(r["email"].strip(), r["ansprechpartner"])
                 if getattr(res, "vorgemerkt", False):
                     continue        # wartet auf Freigabe: noch kein Kundenkontakt, Zähler unverändert (N03)
             with tx("system") as cur:

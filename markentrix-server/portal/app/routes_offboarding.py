@@ -135,3 +135,53 @@ def loeschen(kid: str, data: LoeschIn, user: dict = Depends(require_admin)):
             teile.append("der Auftrag für " + ", ".join(rest["websites_wartet"]) + " liegt beim Server vor, der Ordner ist aber noch nicht entfernt (meist nach etwa einer Minute)")
         antwort["hinweis"] = ("Noch nicht vollständig: Die Datenbank ist bereinigt, aber " + "; ".join(teile) + ". Bitte „Inhalte endgültig löschen“ später erneut ausführen: Erst wenn alles nachgewiesen entfernt ist, gilt die Löschung als abgeschlossen.")
     return antwort
+
+
+def _pruefung_ermitteln(cur) -> dict:
+    """N05: Bestandsprüfung. Findet Löschreste, auch bei Fällen aus der Zeit vor dem gespeicherten Löschauftrag (nur lesend)."""
+    import re
+    from . import config
+    cur.execute("SELECT id, kundennummer, firma, loeschung_rest, geloescht_am, loeschauftrag FROM kunden WHERE geloescht_am IS NOT NULL OR loeschung_rest IS NOT NULL ORDER BY geloescht_am")
+    offen, altfaelle = [], []
+    for k in cur.fetchall():
+        hat_uploads = (offboarding._upload_dir(k["id"])).exists()
+        eintrag = {"id": str(k["id"]), "kundennummer": k["kundennummer"], "firma": k["firma"], "loeschung_rest": k["loeschung_rest"], "uploads_vorhanden": hat_uploads}
+        if k["loeschung_rest"]:
+            offen.append(eintrag)
+        if k["geloescht_am"] and not k["loeschauftrag"]:
+            altfaelle.append(eintrag)     # vor dem gespeicherten Löschauftrag gelöscht: Website-Ziele sind nicht mehr bekannt
+    cur.execute("SELECT id FROM kunden WHERE geloescht_am IS NULL")
+    aktiv = {str(r["id"]) for r in cur.fetchall()}
+    waisen_uploads = []
+    if config.UPLOAD_DIR.is_dir():
+        for p in sorted(config.UPLOAD_DIR.iterdir()):
+            if p.is_dir() and re.fullmatch(r"[0-9a-f-]{36}", p.name) and p.name not in aktiv:
+                waisen_uploads.append(p.name)
+    cur.execute("SELECT domain FROM websites WHERE art='live'")
+    bekannt = {r["domain"] for r in cur.fetchall()}
+    live = routes_websites.SITES / "live"
+    waisen_sites = [p.name for p in sorted(live.iterdir()) if p.is_dir() and not p.is_symlink() and p.name not in bekannt] if live.is_dir() else []
+    return {"offen": offen, "altfaelle": altfaelle, "waisen_uploads": waisen_uploads, "waisen_websites": waisen_sites,
+            "sauber": not (offen or waisen_uploads or waisen_sites) and not any(a["uploads_vorhanden"] for a in altfaelle)}
+
+
+@router.get("/loeschpruefung")
+def loeschpruefung(user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        return _pruefung_ermitteln(cur)
+
+
+@router.post("/loeschpruefung/uploads-bereinigen")
+def loeschpruefung_bereinigen(user: dict = Depends(require_admin)):
+    """Entfernt Upload-Ordner, die zu keinem aktiven Kunden gehören (gelöschte Kunden, Altfälle). Website-Ordner werden nie automatisch entfernt: dafür gibt es „Website löschen“ mit Namensbestätigung."""
+    with tx("admin") as cur:
+        p = _pruefung_ermitteln(cur)
+    entfernt, fehl = [], []
+    for name in p["waisen_uploads"]:
+        (entfernt if offboarding.dateien_entfernen(name) else fehl).append(name)
+    with tx("admin") as cur:
+        audit(cur, user, "loeschpruefung_uploads_bereinigt", None, {"entfernt": len(entfernt), "fehlgeschlagen": len(fehl)})
+        for k in p["altfaelle"]:
+            if k["id"] in entfernt or not offboarding._upload_dir(k["id"]).exists():
+                cur.execute("UPDATE kunden SET loeschung_rest = NULL WHERE id=%s AND loeschung_rest IS NOT NULL AND NOT (loeschung_rest ? 'websites' OR loeschung_rest ? 'websites_wartet')", (k["id"],))
+    return {"ok": not fehl, "entfernt": len(entfernt), "fehlgeschlagen": fehl, "waisen_websites": p["waisen_websites"]}
