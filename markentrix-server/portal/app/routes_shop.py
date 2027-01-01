@@ -312,6 +312,9 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
 
     kid, firma = z["kunden_id"], z["_firma"]
     err: dict = {}
+    vorgang = _t(d.get("vorgang"), 64)         # E10: feste Kennung je Bestellversuch (von der Website); dieselbe Kennung ergibt dieselbe Bestellung
+    if vorgang and not re.match(r"^[A-Za-z0-9_-]{8,64}$", vorgang):
+        err["vorgang"] = "Ungültige Vorgangskennung."
     name, mail, tel = _t(d.get("name"), 120), _t(d.get("email"), 200).lower(), _t(d.get("telefon"), 40)
     if not 2 <= len(name) <= 120:
         err["name"] = "Bitte den Namen angeben."
@@ -352,6 +355,17 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
         e = _einstellungen(cur, kid)
         if not e:
             return _nein()
+        if vorgang:
+            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", ("shopvorgang:" + str(kid) + vorgang,))
+            cur.execute("SELECT ref, email, zahlungsart, summe_cent, gutschein_cent, status FROM shop_bestellungen WHERE kunden_id=%s AND vorgang=%s", (kid, vorgang))
+            alt = cur.fetchone()
+            if alt:
+                if alt["email"] != mail:
+                    return fehler({"vorgang": "Diese Vorgangskennung gehört zu einer anderen Bestellung."}, 409)
+                zz = alt["summe_cent"] - alt["gutschein_cent"]
+                me = _paypal_me(z)
+                url = f"{me}/{zz / 100:.2f}{z.get('pp_waehrung') or 'EUR'}" if alt["zahlungsart"] == "paypal" and me and zz > 0 and alt["status"] != "bezahlt" else ""
+                return _json({"ok": True, "ref": alt["ref"], "status": "neu", "wiederholt": True, **({"paypalUrl": url} if url else {})})
         if lieferart == "abholung" and not e["abholung"]:
             return fehler({"lieferart": "Abholung ist nicht möglich."})
         farbname = {f["key"]: f["name"] for f in _farben_liste(cur, kid)}
@@ -437,11 +451,11 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
         ref = f"{e['ref_praefix']}-{jahr}-{nr:04d}"
         zuzahlen = summe - abzug
         cur.execute("""INSERT INTO shop_bestellungen (kunden_id, ref, nr, name, email, telefon, lieferart, adresse, zahlungsart, zwischensumme_cent, versand_cent, summe_cent, anmerkung,
-                                                      gutschein_id, gutschein_code, gutschein_cent, rabatt_id, rabatt_code, rabatt_cent, status, bezahlt_am)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, CASE WHEN %s THEN 'bezahlt' ELSE 'eingegangen' END, CASE WHEN %s THEN now() END) RETURNING *""",
+                                                      gutschein_id, gutschein_code, gutschein_cent, rabatt_id, rabatt_code, rabatt_cent, status, bezahlt_am, vorgang)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, CASE WHEN %s THEN 'bezahlt' ELSE 'eingegangen' END, CASE WHEN %s THEN now() END, %s) RETURNING *""",
                     (kid, ref, nr, name, mail, tel or None, lieferart, json.dumps(adresse) if adresse else None, zahlungsart, zwischen, versand, summe, _t(d.get("anmerkung"), 1000) or None,
                      gut["id"] if gut else None, gut["code"] if gut else None, abzug, rab["id"] if rab else None, rab["code"] if rab else None, rabatt,
-                     bool(gut) and zuzahlen == 0, bool(gut) and zuzahlen == 0))
+                     bool(gut) and zuzahlen == 0, bool(gut) and zuzahlen == 0, vorgang or None))
         b = cur.fetchone()
         if rab:
             cur.execute("UPDATE shop_rabattcodes SET eingeloest = eingeloest + 1 WHERE id=%s", (rab["id"],))
@@ -994,8 +1008,8 @@ def autostorno_lauf() -> int:
             neu = cur.fetchone()
             if not neu:
                 continue
+            _storno_zurueck(b["kunden_id"], b, cur)      # E09: Rückbuchung in derselben Transaktion wie der Statuswechsel
             ids = push.kunde(cur, b["kunden_id"])
-        _storno_zurueck(b["kunden_id"], b)
         push.senden(ids, "Bestellung automatisch storniert", f"{b['ref']} ({b['name']}): keine Zahlung eingegangen.", "/app#shop", "bestellung")
         m = shop.status_mail("storniert", dict(neu), b["firma"])
         if m and EMAIL_RE.match(b["email"] or ""):
@@ -1092,17 +1106,20 @@ def bild_weg(bid: str, user: dict = Depends(require_inhaber)):
     return {"ok": True}
 
 
-def _storno_zurueck(kid, alt: dict):
-    """Gibt bei einer Stornierung zurück: Gutschein-Guthaben, Bestand (Artikel und Varianten) und die Einlösung des Rabattcodes."""
-    with tx("system") as cur:
-        if alt["gutschein_id"] and alt["gutschein_cent"]:
-            cur.execute("UPDATE website_gutscheine SET eingeloest = greatest(0, eingeloest - %s) WHERE id=%s AND kunden_id=%s", (alt["gutschein_cent"] / 100, alt["gutschein_id"], kid))
-        cur.execute("""UPDATE shop_produkte p SET bestand = p.bestand + x.n FROM (SELECT produkt_schluessel, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s AND variante_id IS NULL GROUP BY produkt_schluessel) x
-                       WHERE p.kunden_id=%s AND p.schluessel=x.produkt_schluessel AND p.bestand IS NOT NULL""", (alt["id"], kid))
-        cur.execute("""UPDATE shop_varianten v SET bestand = v.bestand + x.n FROM (SELECT variante_id, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s AND variante_id IS NOT NULL GROUP BY variante_id) x
-                       WHERE v.kunden_id=%s AND v.id=x.variante_id AND v.bestand IS NOT NULL""", (alt["id"], kid))
-        if alt["rabatt_id"]:
-            cur.execute("UPDATE shop_rabattcodes SET eingeloest = greatest(0, eingeloest - 1) WHERE id=%s AND kunden_id=%s", (alt["rabatt_id"], kid))
+def _storno_zurueck(kid, alt: dict, cur=None):
+    """Gibt bei einer Stornierung zurück: Gutschein-Guthaben, Bestand (Artikel und Varianten) und die Einlösung des Rabattcodes.
+    Mit `cur` läuft die Rückbuchung in derselben Transaktion wie der Statuswechsel (E09): entweder beides oder nichts."""
+    if cur is None:
+        with tx("system") as c2:
+            return _storno_zurueck(kid, alt, c2)
+    if alt["gutschein_id"] and alt["gutschein_cent"]:
+        cur.execute("UPDATE website_gutscheine SET eingeloest = greatest(0, eingeloest - %s) WHERE id=%s AND kunden_id=%s", (alt["gutschein_cent"] / 100, alt["gutschein_id"], kid))
+    cur.execute("""UPDATE shop_produkte p SET bestand = p.bestand + x.n FROM (SELECT produkt_schluessel, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s AND variante_id IS NULL GROUP BY produkt_schluessel) x
+                   WHERE p.kunden_id=%s AND p.schluessel=x.produkt_schluessel AND p.bestand IS NOT NULL""", (alt["id"], kid))
+    cur.execute("""UPDATE shop_varianten v SET bestand = v.bestand + x.n FROM (SELECT variante_id, sum(menge) AS n FROM shop_positionen WHERE bestellung_id=%s AND variante_id IS NOT NULL GROUP BY variante_id) x
+                   WHERE v.kunden_id=%s AND v.id=x.variante_id AND v.bestand IS NOT NULL""", (alt["id"], kid))
+    if alt["rabatt_id"]:
+        cur.execute("UPDATE shop_rabattcodes SET eingeloest = greatest(0, eingeloest - 1) WHERE id=%s AND kunden_id=%s", (alt["rabatt_id"], kid))
 
 
 @kunde.put("/bestellungen/{bid}")
@@ -1110,9 +1127,9 @@ def bestellung_aendern(bid: str, data: BestellungIn, bg: BackgroundTasks, user: 
     kid = user["kunden_id"]
     if data.status not in shop.STATI:
         raise HTTPException(422, "Unbekannter Status.")
-    with tx("kunde", kid) as cur:
+    with tx("system") as cur:      # eine Transaktion für Statuswechsel und Rückbuchung (E09); Mandant über kunden_id erzwungen
         _gate(cur, user)
-        cur.execute("SELECT * FROM shop_bestellungen WHERE id=%s FOR UPDATE", (_uuid(bid),))
+        cur.execute("SELECT * FROM shop_bestellungen WHERE id=%s AND kunden_id=%s FOR UPDATE", (_uuid(bid), kid))
         alt = cur.fetchone()
         if not alt:
             raise HTTPException(404, "Diese Bestellung gibt es nicht.")
@@ -1129,8 +1146,8 @@ def bestellung_aendern(bid: str, data: BestellungIn, bg: BackgroundTasks, user: 
         cur.execute("SELECT firma FROM kunden WHERE id=%s", (kid,))
         firma = cur.fetchone()["firma"]
         audit(cur, user, "shop_bestellung", kid, {"ref": alt["ref"], "status": data.status})
-    if data.status == "storniert" and alt["status"] != "storniert":
-        _storno_zurueck(kid, alt)
+        if data.status == "storniert" and alt["status"] != "storniert":
+            _storno_zurueck(kid, alt, cur)
     gesendet = False
     if data.mail and data.status != alt["status"]:
         m = shop.status_mail(data.status, dict(neu), firma)

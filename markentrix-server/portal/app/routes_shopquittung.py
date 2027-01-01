@@ -52,6 +52,10 @@ def _daten(user: dict, bid: str):
             raise HTTPException(404, "Bestellung nicht gefunden.")
         if b["status"] not in BEZAHLT:
             raise HTTPException(409, "Eine Quittung gibt es erst, wenn die Bestellung als bezahlt vermerkt ist.")
+        # E08: Erfüllungsstatus (im Druck, versendet, abholbereit …) ist kein Zahlungsnachweis. Nötig ist ein vermerkter Zahlungseingang,
+        # eine vollständig gedeckte Summe (Gutschein) oder bei Zahlung bei Abholung der Status „abgeholt“.
+        if not (b["bezahlt_am"] or b["summe_cent"] - b["gutschein_cent"] <= 0 or (b["zahlungsart"] == "abholung" and b["status"] == "abgeholt")):
+            raise HTTPException(409, "Für diese Bestellung ist noch kein Zahlungseingang vermerkt. Bitte zuerst den Status „Bezahlt“ setzen.")
         cur.execute("SELECT name, farbe_name, wunschtext, menge, einzelpreis_cent FROM shop_positionen WHERE bestellung_id=%s ORDER BY name", (b["id"],))
         pos = cur.fetchall()
         cur.execute("SELECT firma, strasse, plz, ort FROM kunden WHERE id=%s", (user["kunden_id"],))

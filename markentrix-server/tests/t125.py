@@ -370,7 +370,10 @@ t=pdft(r.content)
 chk("PDF enthält Nummer, Steuernummer und Mehrwertsteuer",f"RE-{jahr}-0001" in t and "12/345/67890" in t and "Umsatzsteuer 19" in t,t[-500:])
 cA.put(S+"/rechnung-einstellungen",json={"re_aktiv":True,"re_steuernr":"12/345/67890","re_kleinunternehmer":True})
 r=cA.get(S+f"/bestellungen/{bid_r}/rechnung.pdf"); t=pdft(r.content)
-chk("Kleinunternehmer: Hinweis nach § 19, keine Umsatzsteuer",("19 UStG" in t) and "Umsatzsteuer 19" not in t,t[:300])
+chk("E07: bereits ausgestellte Rechnung bleibt wie ausgestellt (keine nachträgliche Änderung durch neue Einstellungen)","Umsatzsteuer 19" in t and "19 UStG" not in t,t[:300])
+_bn=[b for b in cA.get(S).json()["bestellungen"] if b["id"]!=bid_r and b["status"]!="storniert" and not b.get("rechnung_nummer")][0]["id"]
+cA.post(S+f"/bestellungen/{_bn}/rechnung"); t=pdft(cA.get(S+f"/bestellungen/{_bn}/rechnung.pdf").content)
+chk("Kleinunternehmer (neue Rechnung): Hinweis nach § 19, keine Umsatzsteuer",("19 UStG" in t) and "Umsatzsteuer 19" not in t,t[:300])
 n0=len(mails()); r=cA.post(S+f"/bestellungen/{bid_r}/rechnung-senden"); time.sleep(2); chk("Rechnung senden",r.status_code==200 and any("Rechnung RE-" in str(m.get("Subject","")) for m in mails()[n0:]),r.text)
 bl=[b for b in cA.get(S).json()["bestellungen"] if b["status"]=="storniert"][0]
 chk("Storniert: keine Rechnung",cA.post(S+f"/bestellungen/{bl['id']}/rechnung").status_code==409)

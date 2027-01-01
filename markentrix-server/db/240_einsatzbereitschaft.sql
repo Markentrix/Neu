@@ -12,3 +12,9 @@ CREATE TABLE IF NOT EXISTS vorgangskennungen (
   PRIMARY KEY (benutzer_id, kennung)
 );
 SELECT rls_intern('vorgangskennungen');
+
+-- E07: Rechnungsinhalt als Stand sichern (Betriebsangaben und Rechnungseinstellungen zum Ausstellungszeitpunkt).
+ALTER TABLE shop_bestellungen ADD COLUMN IF NOT EXISTS rechnung_stand jsonb;
+-- E10: Wiederholungskennung der Bestellannahme (von der Website mitgeschickt).
+ALTER TABLE shop_bestellungen ADD COLUMN IF NOT EXISTS vorgang text;
+CREATE UNIQUE INDEX IF NOT EXISTS shop_bestellungen_vorgang ON shop_bestellungen (kunden_id, vorgang) WHERE vorgang IS NOT NULL;

@@ -1,3 +1,4 @@
+import json
 """Shop: Rechnung, die der Betrieb (Shop-Kunde) selbst erstellt und an seine Käuferin bzw. seinen Käufer schickt.
 Standardmäßig aus. Der Betrieb trägt seine Angaben ein (Steuernummer oder USt-IdNr, Kleinunternehmer ja/nein, Steuersatz); Markentrix prüft sie nicht.
 Fortlaufende Nummer je Betrieb und Jahr. Die steuerliche und rechtliche Richtigkeit liegt beim Betrieb bzw. seiner Steuerberatung."""
@@ -122,7 +123,7 @@ def _bereit(cur, user: dict, bid: str, erzeugen: bool):
     b = cur.fetchone()
     if not b:
         raise HTTPException(404, "Bestellung nicht gefunden.")
-    if b["status"] == "storniert":
+    if b["status"] == "storniert" and not b["rechnung_nummer"]:
         raise HTTPException(409, "Zu einer stornierten Bestellung gibt es keine Rechnung.")
     if not b["rechnung_nummer"]:
         if not erzeugen:
@@ -131,12 +132,17 @@ def _bereit(cur, user: dict, bid: str, erzeugen: bool):
         cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", ("shoprechnung:" + str(kid),))
         cur.execute("SELECT coalesce(max(rechnung_nr),0)+1 AS n FROM shop_bestellungen WHERE kunden_id=%s AND rechnung_nummer LIKE %s", (kid, f"{e['re_praefix']}-{jahr}-%"))
         nr = cur.fetchone()["n"]
-        cur.execute("UPDATE shop_bestellungen SET rechnung_nr=%s, rechnung_nummer=%s, rechnung_am=%s WHERE id=%s RETURNING *",
-                    (nr, f"{e['re_praefix']}-{jahr}-{nr:04d}", datetime.now(sd.TZ).date(), b["id"]))
+        cur.execute("SELECT firma, strasse, plz, ort FROM kunden WHERE id=%s", (kid,))
+        stand = {"betrieb": dict(cur.fetchone()), "einstellungen": {k: v for k, v in e.items() if k.startswith("re_")}}   # E07: Inhalt zum Ausstellungszeitpunkt
+        cur.execute("UPDATE shop_bestellungen SET rechnung_nr=%s, rechnung_nummer=%s, rechnung_am=%s, rechnung_stand=%s::jsonb WHERE id=%s RETURNING *",
+                    (nr, f"{e['re_praefix']}-{jahr}-{nr:04d}", datetime.now(sd.TZ).date(), json.dumps(stand), b["id"]))
         b = cur.fetchone()
         audit(cur, user, "shop_rechnung_erstellt", kid, {"ref": b["ref"], "nummer": b["rechnung_nummer"]})
     cur.execute("SELECT name, variante_name, farbe_name, wunschtext, menge, einzelpreis_cent FROM shop_positionen WHERE bestellung_id=%s ORDER BY name", (b["id"],))
     pos = cur.fetchall()
+    st = b.get("rechnung_stand")
+    if st:      # ausgestellte Rechnung: gespeicherter Stand, spätere Änderungen an Betrieb oder Einstellungen wirken nicht zurück
+        return b, pos, dict(st["betrieb"]), {**e, **st["einstellungen"]}
     cur.execute("SELECT firma, strasse, plz, ort FROM kunden WHERE id=%s", (kid,))
     return b, pos, cur.fetchone(), e
 
@@ -165,6 +171,8 @@ def rechnung_senden(bid: str, bg: BackgroundTasks, user: dict = Depends(require_
     with tx("system") as cur:
         _gate(cur, user)
         b, pos, betrieb, e = _bereit(cur, user, bid, True)
+        if b["status"] == "storniert":
+            raise HTTPException(409, "Die Bestellung ist storniert. Die Rechnung wird nicht mehr versendet.")
         if not EMAIL_RE.match(b["email"] or ""):
             raise HTTPException(409, "Zu dieser Bestellung gibt es keine gültige E-Mail-Adresse.")
         audit(cur, user, "shop_rechnung_gesendet", kid, {"ref": b["ref"], "nummer": b["rechnung_nummer"]})
