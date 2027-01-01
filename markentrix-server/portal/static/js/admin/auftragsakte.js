@@ -37,8 +37,9 @@ function rueckfrage(kid, neu) {
 }
 
 export async function umfangKarte(kid) {
-  const m = h('div'), box = h('div');
+  const m = h('div'), box = h('div'), aend = h('div');
   const laden = async () => {
+    await aenderungsliste(kid, aend, m, laden);
     const z = await api(K(kid) + '/umfang'), liste = z.buchungen.map(x => ({ ...(x.umfang || {}), ...x.buchung, umfang: x.umfang ? x.umfang.umfang : null, umfang_da: !!x.umfang, produkt_name: x.buchung.produkt, offene_aufgaben: x.offene_aufgaben }));
     box.replaceChildren(liste.length ? h('ul', { class: 'prio' }, liste.map(b => zeile((b.produkt_name || b.produkt_code) + ' · ' + b.status,
       b.umfang_da ? ((b.bestaetigt_am ? 'Umfang bestätigt (Version ' + b.version + ')' : 'Entwurf, noch nicht bestätigt') + (b.pruefbeduerftig ? ' · prüfbedürftig' : '') + (b.pruefhinweis ? ' · ' + b.pruefhinweis : '')) : 'Kein Umfang erfasst (Bestand: bitte prüfen)',
@@ -47,7 +48,32 @@ export async function umfangKarte(kid) {
   };
   await laden();
   return h('div', { class: 'card' }, h('h2', {}, 'Leistungsumfang und Änderungen'),
-    h('p', { class: 'small muted' }, 'Der bestätigte Umfang ist die Grundlage. Spätere Änderungen laufen nur über eine bestätigte Änderung; Preise ändert dieser Bereich nie. Aufgaben aus Vorlagen sind ungeprüfte Entwürfe, bis die Vorlage bestätigt ist.'), m, box);
+    h('p', { class: 'small muted' }, 'Der bestätigte Umfang ist die Grundlage. Spätere Änderungen laufen nur über eine bestätigte Änderung; Preise ändert dieser Bereich nie. Aufgaben aus Vorlagen sind ungeprüfte Entwürfe, bis die Vorlage bestätigt ist.'), m, box, aend);
+}
+
+const STATUS = { entwurf: 'Entwurf', zur_bestaetigung: 'Beim Kunden', bestaetigt: 'Bestätigt', angewendet: 'Angewendet', verworfen: 'Verworfen' };
+
+// B04: alle Änderungen mit Status, Kundenentscheidung, Umsetzungsfortschritt und der je Zustand passenden Aktion. Ein Entwurf bleibt hier erhalten, auch wenn ein Dialog geschlossen wird.
+async function aenderungsliste(kid, box, m, neu) {
+  let l = [];
+  try { l = await api(K(kid) + '/aenderungen'); } catch (x) { box.replaceChildren(h('p', { class: 'msg err' }, 'Änderungen konnten nicht geladen werden.')); return; }
+  const tun = (pfad, body, text) => async () => { try { await api(K(kid) + '/aenderungen/' + pfad, { method: 'POST', ...(body ? { body } : {}) }); melde(m, text, 'ok'); await neu(); } catch (x) { fehler(m, x); } };
+  const aktionen = (a) => {
+    const fertig = a.status === 'angewendet' || a.status === 'verworfen', v = knopf('Verwerfen', tun(a.id + '/verwerfen', null, 'Verworfen.'), 'sec');
+    if (fertig) return [];
+    if (a.status === 'entwurf') return [knopf('Zur Kundenbestätigung senden', tun(a.id + '/zur-bestaetigung', null, 'Dem Kunden als Freigabe gesendet.'), 'sec'), knopf('Schriftlich bestätigt …', () => nachweisDialog(kid, a, neu), 'sec'), v];
+    if (a.status === 'zur_bestaetigung') return a.freigabe_status === 'freigegeben' ? [knopf('Anwenden', tun(a.id + '/anwenden', null, 'Angewendet.'), 'btn'), v] : [v];
+    return [knopf('Anwenden', tun(a.id + '/anwenden', null, 'Angewendet.'), 'btn'), v];
+  };
+  const info = (a) => [STATUS[a.status] || a.status, a.produkt, a.freigabe_status ? 'Kunde: ' + a.freigabe_status + (a.freigabe_von ? ' (' + a.freigabe_von + ')' : '') : '', a.wirksam_ab ? 'wirksam ab ' + datum(a.wirksam_ab) : '',
+    a.umsetzung ? 'Folgeschritte: ' + a.umsetzung.erledigt + ' von ' + (a.umsetzung.erledigt + a.umsetzung.offen) + ' erledigt' : '', 'Nächste Aktion: ' + a.naechste_aktion].filter(Boolean).join(' · ');
+  box.replaceChildren(h('h3', {}, 'Änderungen'), l.length ? h('ul', { class: 'prio' }, l.map(a => zeile((a.art === 'zusatz' ? 'Zusatz: ' : a.art === 'beendigung' ? 'Beendigung: ' : 'Änderung: ') + a.beschreibung.slice(0, 120), info(a), ...aktionen(a)))) : h('p', { class: 'muted' }, 'Noch keine Änderungen.'));
+}
+
+function nachweisDialog(kid, a, neu) {
+  const n = h('input', { maxlength: 1000, 'aria-label': 'Nachweis', placeholder: 'Nachweis, z. B. Mail vom …' }), mm = h('div');
+  dialog('Schriftlich bestätigt', h('div', {}, mm, h('p', { class: 'small muted' }, 'Die Bestätigung des Kunden liegt außerhalb des Portals vor. Der Nachweis wird festgehalten.'), feld('Nachweis', n),
+    h('p', {}, knopf('Bestätigen und anwenden', async () => { try { await api(K(kid) + '/aenderungen/' + a.id + '/bestaetigen', { method: 'POST', body: { nachweis: n.value } }); await api(K(kid) + '/aenderungen/' + a.id + '/anwenden', { method: 'POST' }); document.querySelector('.dlgoverlay')?.remove(); await neu(); } catch (x) { fehler(mm, x); } }, 'btn'))), true);
 }
 
 function editor(kid, b, neu) {
@@ -71,15 +97,16 @@ function aenderung(kid, b, neu) {
   const zu = () => { document.querySelector('.dlgoverlay')?.remove(); neu(); };
   let aid = null;
   const anlegen = async () => {
+    if (aid) return;     // B04: nie zweimal anlegen; der Entwurf steht außerdem in der Liste unter „Änderungen“
     const r = await api(K(kid) + '/buchungen/' + b.id + '/aenderungen', { method: 'POST', body: { art: art.value, beschreibung: text.value, neue_werte: { umfang: umfang.value }, preis_einmalig_cent: einmal.value === '' ? null : +einmal.value, preis_monatlich_cent: monat.value === '' ? null : +monat.value } });
-    aid = r.aenderung.id; const w = r.auswirkung || {};
+    aid = r.aenderung.id; neu(); const w = r.auswirkung || {};
     erg.replaceChildren(h('div', { class: 'msg info' }, 'Auswirkung (noch nichts angewendet): ' + Object.entries(w).filter(([, v]) => typeof v === 'string').map(([k, v]) => k + ': ' + v).join(' · ')));
   };
   dialog('Änderung erfassen', h('div', {}, mm, feld('Art', art), feld('Beschreibung', text), feld('Neuer Wortlaut des Umfangs', umfang),
     h('div', { class: 'form2' }, feld('Einmalpreis (Cent, nur Vermerk)', einmal), feld('Monatspreis (Cent, nur Vermerk)', monat)), erg,
     h('p', { class: 'small muted' }, 'Die Preise werden hier nur festgehalten und nicht in die Buchung übernommen. Preisänderungen laufen über das Angebot.'),
     h('p', { class: 'row' }, knopf('Erfassen und Auswirkung zeigen', async () => { try { await anlegen(); } catch (x) { fehler(mm, x); } }, 'sec'),
-      knopf('Zur Kundenbestätigung senden', async () => { try { if (!aid) await anlegen(); await api(K(kid) + '/aenderungen/' + aid + '/zur-bestaetigung', { method: 'POST' }); melde(mm, 'Dem Kunden als Freigabe gesendet. Anwenden, sobald freigegeben.', 'ok'); } catch (x) { fehler(mm, x); } }, 'sec')),
+      knopf('Zur Kundenbestätigung senden', async () => { try { if (!aid) await anlegen(); await api(K(kid) + '/aenderungen/' + aid + '/zur-bestaetigung', { method: 'POST' }); melde(mm, 'Dem Kunden als Freigabe gesendet. Anwenden, sobald freigegeben (unter „Änderungen“).', 'ok'); neu(); } catch (x) { fehler(mm, x); } }, 'sec')),
     feld('Oder: schriftlich außerhalb bestätigt', nachweis),
     h('p', { class: 'row' }, knopf('Bestätigen und anwenden', async () => { try { if (!aid) await anlegen(); await api(K(kid) + '/aenderungen/' + aid + '/bestaetigen', { method: 'POST', body: { nachweis: nachweis.value } }); await api(K(kid) + '/aenderungen/' + aid + '/anwenden', { method: 'POST' }); zu(); } catch (x) { fehler(mm, x); } }, 'btn'))), true);
 }
