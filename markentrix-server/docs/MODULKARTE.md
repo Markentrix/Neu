@@ -310,7 +310,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_wert` | 3 | 56 | `main` |
 | `routes_wissen` | 3 | 329 | `main` |
 | `routes_zeitleiste` | 3 | 157 | `main`, `t176.py` |
-| `routes_zusammenarbeit` | 3 | 720 | `angebotsfluss`, `auftragsumfang`, `bankverbindung`, `closerausfall` und 31 weitere |
+| `routes_zusammenarbeit` | 3 | 725 | `angebotsfluss`, `auftragsumfang`, `bankverbindung`, `closerausfall` und 31 weitere |
 
 ## Admin und Betrieb (`admin`)
 

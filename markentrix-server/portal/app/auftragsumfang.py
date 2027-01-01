@@ -389,7 +389,7 @@ def aufgaben_erzeugen(cur, b: dict) -> dict:
     Vorlagen im Status „entwurf“ liefern Aufgaben mit dem Hinweis „Vorlage ungeprüft“."""
     if b["status"] not in AKTIV_STATUS:
         return {"erzeugt": 0, "grund": "Die Leistung ist nicht aktiv."}
-    cur.execute("SELECT * FROM leistung_vorlagen WHERE kategorie=%s AND aktiv ORDER BY sortierung", (b["kategorie"],))
+    cur.execute("SELECT * FROM leistung_vorlagen WHERE kategorie=%s AND aktiv AND (produkt_code IS NULL OR produkt_code=%s) ORDER BY sortierung", (b["kategorie"], b.get("produkt_code")))
     vorlagen = cur.fetchall()
     from .umsetzung import fuer_buchung   # verzögert (Zuordnung je Auftrag)
     ue = fuer_buchung(cur, b)

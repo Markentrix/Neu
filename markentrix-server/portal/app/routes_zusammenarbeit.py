@@ -553,6 +553,7 @@ class FreigabeIn(BaseModel):
     art: str = Field(default="sonstiges", pattern="^(social|text|angebot|design|website|sonstiges)$")
     inhalt: str | None = Field(default=None, max_length=20000)
     veroeffentlichung_am: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    buchung_id: str | None = Field(default=None, max_length=40)      # Leistung, auf die sich die Freigabe bezieht (Voraussetzungen je Leistung)
 
 
 @router.get("/freigabe-kalender")
@@ -596,8 +597,12 @@ def a_freigabe_neu(kid: str, data: FreigabeIn, bg: BackgroundTasks, user: dict =
             k = cur.fetchone()
             if not k:
                 raise nicht_gefunden()
-            cur.execute("INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, veroeffentlichung_am) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
-                        (kid, data.titel.strip(), data.art, (data.inhalt or "").strip() or None, team_name(user), data.veroeffentlichung_am))
+            if data.buchung_id:
+                cur.execute("SELECT 1 FROM buchungen WHERE id=%s AND kunden_id=%s", (data.buchung_id, kid))
+                if not cur.fetchone():
+                    raise HTTPException(400, "Diese Leistung gehört nicht zu diesem Kunden.")
+            cur.execute("INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, veroeffentlichung_am, buchung_id) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                        (kid, data.titel.strip(), data.art, (data.inhalt or "").strip() or None, team_name(user), data.veroeffentlichung_am, data.buchung_id))
             fid = cur.fetchone()["id"]
             link = _link_erzeugen(cur, fid)
             ziele = kunden_empfaenger(cur, kid)
@@ -628,7 +633,7 @@ def a_freigabe_version(fid: str, data: NeueVersionIn, bg: BackgroundTasks, user:
     """Nach „Änderung gewünscht“: überarbeitete Fassung als neue Version derselben Freigabe an den Kunden schicken."""
     try:
         with tx("admin") as cur:
-            cur.execute("SELECT kunden_id, titel, art, inhalt, status, version, veroeffentlichung_am FROM kundenfreigaben WHERE id=%s", (fid,))
+            cur.execute("SELECT kunden_id, titel, art, inhalt, status, version, veroeffentlichung_am, buchung_id FROM kundenfreigaben WHERE id=%s", (fid,))
             alt = cur.fetchone()
             if not alt:
                 raise nicht_gefunden()
@@ -639,8 +644,8 @@ def a_freigabe_version(fid: str, data: NeueVersionIn, bg: BackgroundTasks, user:
                 raise HTTPException(400, "Dazu gibt es schon eine neue Version.")
             titel = (data.titel or alt["titel"]).strip()
             inhalt = (data.inhalt if data.inhalt is not None else alt["inhalt"]) or None
-            cur.execute("""INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, version, vorgaenger_id, veroeffentlichung_am) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-                        (alt["kunden_id"], titel, alt["art"], inhalt, team_name(user), alt["version"] + 1, fid, alt["veroeffentlichung_am"]))
+            cur.execute("""INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, version, vorgaenger_id, veroeffentlichung_am, buchung_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                        (alt["kunden_id"], titel, alt["art"], inhalt, team_name(user), alt["version"] + 1, fid, alt["veroeffentlichung_am"], alt["buchung_id"]))
             nid = cur.fetchone()["id"]
             link = _link_erzeugen(cur, nid)
             cur.execute("SELECT ansprechpartner FROM kunden WHERE id=%s", (alt["kunden_id"],))
