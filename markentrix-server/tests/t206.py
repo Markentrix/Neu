@@ -21,7 +21,7 @@ async def ui():
             await pg.evaluate("fetch('/api/me/ansicht',{method:'PUT',headers:{'Content-Type':'application/json','X-MK':'1'},body:JSON.stringify({tour_gesehen:true})})")
             await pg.goto(B+"/vertrieb#provisionen"); await pg.reload(); await pg.wait_for_selector(".stat",timeout=10000); await pg.wait_for_timeout(500)
             t=[await x.inner_text() for x in await pg.locator(".stat").all()]
-            chk(f"Provisionskopf zeigt drei Summen ({w}px)",len(t)==3 and "20,00" in t[1] and "10,00" in t[2] and "20,00" in t[0],t)
+            chk(f"Provisionskopf zeigt drei Summen ({w}px)",len(t)==3 and "20,00" in t[1] and "10,00" in t[2] and "30,00" in t[0],t)
             ueber=await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2")
             chk(f"Kein seitliches Überlaufen ({w}px)",not ueber)
             if w==390:
