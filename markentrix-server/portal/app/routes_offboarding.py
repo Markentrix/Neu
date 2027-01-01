@@ -95,6 +95,9 @@ def loeschen(kid: str, data: LoeschIn, user: dict = Depends(require_admin)):
             if not data.export_uebergeben:
                 raise HTTPException(400, "Bitte bestätigen, dass der Datenexport an den Kunden übergeben wurde.")
             if not k["geloescht_am"]:
+                offen_z = offboarding.zugaenge_offen(cur, kid)
+                if offen_z:       # B15: die Zugangsdokumentation darf erst verschwinden, wenn Übergabe bzw. Entzug erledigt ist
+                    raise HTTPException(400, "Bei diesen Zugängen ist die Übergabe bzw. der Entzug noch offen: " + ", ".join(offen_z[:10]) + ". Bitte erst in der Auftragsakte (Zugänge) erledigen, danach löschen.")
                 cur.execute("""SELECT nummer FROM belege WHERE kunden_id=%s AND art='rechnung' AND storno_von IS NULL AND status IN ('gestellt','versendet')
                                AND brutto_cent - coalesce(bezahlt_cent,0) > 0 ORDER BY nummer""", (kid,))
                 offen = [r["nummer"] or "Entwurf" for r in cur.fetchall()]

@@ -74,6 +74,54 @@ def _upload_dir(kid) -> Path:
     return (config.UPLOAD_DIR / str(kid)).resolve()
 
 
+# B15: Auftragsdaten im Export. Entscheidung des Inhabers: Vereinbartes geht an den Kunden, Internes bleibt intern, Nachweise werden aufbewahrt (Fristen legt der Anwalt fest),
+# Zugangsdokumentation wird erst gelöscht, wenn alle Übergaben/Entzüge erledigt sind.
+_UMFANG_KUNDE = ("buchung_id", "version", "umfang", "grenzen", "zuarbeit", "zusagen", "bestaetigt_am", "bestaetigt_von", "geaendert_am")
+_AENDERUNG_KUNDE = ("id", "buchung_id", "art", "beschreibung", "neue_werte", "preis_einmalig_cent", "preis_monatlich_cent", "termin_wirkung", "wirksam_ab", "status",
+                    "bestaetigung_art", "bestaetigung_nachweis", "bestaetigt_am", "angewendet_am", "erstellt_am")
+_ZUGANG_KUNDE = ("art", "bezeichnung", "anbieter", "eigentuemer", "berechtigung", "kostentraeger", "erneuerung_am", "bei_vertragsende", "uebergabe_status", "erledigt_am", "erledigt_art")
+
+
+def _auftragsdaten_dazu(z, cur, kid, fuer_kunde: bool) -> None:
+    def nur(zeilen, felder):
+        return [{k: r.get(k) for k in felder} for r in zeilen]
+    manifest = []
+
+    def ablegen(name, zeilen, art, kunde_sieht, nach_vertragsende, anmerkung=""):
+        im_export = (not fuer_kunde) or kunde_sieht
+        if im_export:
+            z.writestr(f"daten/{name}.json", json.dumps(zeilen, default=_json, ensure_ascii=False, indent=1))
+        manifest.append({"datei": f"daten/{name}.json", "inhalt": art, "anzahl": len(zeilen), "im_export": im_export, "fuer_kunden_sichtbar": kunde_sieht,
+                         "nach_vertragsende": nach_vertragsende, "anmerkung": anmerkung})
+    cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id IN (SELECT id FROM buchungen WHERE kunden_id=%s) AND bestaetigt_am IS NOT NULL ORDER BY geaendert_am", (kid,))
+    u = cur.fetchall()
+    ablegen("leistungsumfang", nur(u, _UMFANG_KUNDE) if fuer_kunde else u, "Vereinbarter Leistungsumfang (bestätigte Stände)", True, "aufbewahrt (Vertragsgrundlage; Frist vom Anwalt festzulegen)")
+    cur.execute("SELECT * FROM buchung_umfang_staende WHERE buchung_id IN (SELECT id FROM buchungen WHERE kunden_id=%s) ORDER BY 1", (kid,))
+    ablegen("leistungsumfang_staende", cur.fetchall(), "Frühere Umfangsstände", True, "aufbewahrt (Nachweis; Frist offen)")
+    cur.execute("SELECT * FROM buchung_aenderungen WHERE kunden_id=%s" + (" AND status IN ('bestaetigt','angewendet')" if fuer_kunde else "") + " ORDER BY erstellt_am", (kid,))
+    a = cur.fetchall()
+    ablegen("leistungsaenderungen", nur(a, _AENDERUNG_KUNDE) if fuer_kunde else a, "Vereinbarte Änderungen am Umfang mit Bestätigungsnachweis", True, "aufbewahrt (Nachweis; Frist offen)",
+            "Im Kundenexport nur bestätigte/angewendete Änderungen ohne interne Umsetzungsnotizen.")
+    cur.execute("SELECT * FROM kunden_zugaenge WHERE kunden_id=%s ORDER BY art, bezeichnung", (kid,))
+    zg = cur.fetchall()
+    ablegen("zugangsdokumentation", nur(zg, _ZUGANG_KUNDE) if fuer_kunde else zg, "Zugänge, Domains, Konten: Eigentum, Berechtigung, Übergabestand (keine Zugangsdaten)", True,
+            "wird gelöscht, aber erst nach erledigter Übergabe/Entzug", "Interne Notizen, Verantwortliche und Ablageverweise nur im internen Export.")
+    cur.execute("SELECT * FROM qualitaetspruefungen WHERE kunden_id=%s ORDER BY erstellt_am", (kid,))
+    ablegen("qualitaetspruefungen", cur.fetchall(), "Qualitätsprüfungen inkl. Ausnahmen (intern)", False, "aufbewahrt (interner Nachweis; Frist offen)", "Nicht im Kundenexport: interne Arbeitsunterlage.")
+    cur.execute("SELECT * FROM umsetzungsuebergaben WHERE kunden_id=%s ORDER BY auftrag_nr", (kid,))
+    ablegen("umsetzungsuebergaben", cur.fetchall(), "Umsetzungsübergaben je Auftrag (intern)", False, "wird gelöscht", "Nicht im Kundenexport: interne Risiken und Sonderabsprachen.")
+    cur.execute("SELECT * FROM umsetzung_rueckfragen WHERE kunden_id=%s ORDER BY gestellt_am", (kid,))
+    ablegen("umsetzung_rueckfragen", cur.fetchall(), "Rückfragen zur Umsetzung (intern)", False, "wird gelöscht", "Nicht im Kundenexport: interne Abstimmung.")
+    z.writestr("daten/AUFTRAGSDATEN_MANIFEST.json", json.dumps({"hinweis": "Welche Auftragsdaten im Export enthalten sind und was nach Vertragsende mit ihnen geschieht. Aufbewahrungsfristen sind nicht festgelegt und vom Anwalt zu bestätigen.",
+                                                                "fuer_kunden_export": fuer_kunde, "eintraege": manifest}, ensure_ascii=False, indent=1))
+
+
+def zugaenge_offen(cur, kid) -> list[str]:
+    """Zugänge, deren Übergabe/Entzug bei Vertragsende festgelegt, aber noch nicht erledigt ist (die Dokumentation darf vorher nicht gelöscht werden)."""
+    cur.execute("SELECT bezeichnung FROM kunden_zugaenge WHERE kunden_id=%s AND bei_vertragsende IN ('uebergeben','entziehen') AND uebergabe_status='offen' ORDER BY bezeichnung", (kid,))
+    return [r["bezeichnung"] for r in cur.fetchall()]
+
+
 def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
     """Mit fuer_kunde=True (Selbstbedienung im Kundenportal) fehlen interne Team-Notizen."""
     cur.execute("SELECT * FROM kunden WHERE id=%s", (kid,))
@@ -88,7 +136,7 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
     f = rechtstexte.firma(cur)
     with zipfile.ZipFile(puffer, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("LIESMICH.txt", f"Datenexport für {k['firma']} ({k['kundennummer']}), erstellt am {datetime.now():%d.%m.%Y %H:%M}.\n\n"
-                   "daten/    alle gespeicherten Daten als JSON-Dateien (eine Datei je Bereich)\n"
+                   "daten/    alle gespeicherten Daten als JSON-Dateien (eine Datei je Bereich); daten/AUFTRAGSDATEN_MANIFEST.json nennt Umfang, Änderungen und Zugänge und was damit nach Vertragsende geschieht\n"
                    "belege/   Angebote und Rechnungen als PDF\n"
                    "berichte/ Monatsberichte als PDF\n"
                    "avv/      Auftragsverarbeitungsvertrag (unterschrieben)\n"
@@ -109,6 +157,7 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
                     for feld in KUNDE_OHNE_FELDER.get(t, ()):
                         zeile.pop(feld, None)
             z.writestr(f"daten/{t}.json", json.dumps(zeilen, default=_json, ensure_ascii=False, indent=1))
+        _auftragsdaten_dazu(z, cur, kid, fuer_kunde)
         cur.execute("SELECT id, nummer, art FROM belege WHERE kunden_id=%s AND status<>'entwurf' AND nummer IS NOT NULL", (kid,))
         for b in cur.fetchall():
             try:
