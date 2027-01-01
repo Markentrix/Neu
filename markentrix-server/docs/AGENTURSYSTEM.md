@@ -67,3 +67,42 @@ Keine dieser Lücken wurde ergänzt: für keine gab es einen bestätigten Befund
 
 ## Tests der Korrekturen
 `t316` (B01/B02/B06/B08), `t317` (B03), `t318` (B09/B10), `t319` (B07), `t320` (B05/B13/B14), `t321` (B12), `t322` (B16), `t323` (B15), `t324` (B04, Browser), `t325` (Gesamtablauf, Rechte über direkte API), `t326` (Mobil/Desktop, Tastatur, 200 % Text). Zusätzlich: `t314`/`t315` ohne Scheinprüfungen.
+
+## Einsatzbereitschaft E01–E13 und Leistungsabläufe (Migration 240)
+
+Grundlage: „Markentrix_Einsatzbereitschaft_2027-01-01.md“. Stand Commits auf Branch `korrektur-agentursystem`. Zustände: **V** = implementiert und durch eigenen Test verifiziert (Testumgebung, keine Produktion) · **O** = implementiert, Prüfung noch offen · **F** = fachliche Entscheidung erforderlich.
+
+| Nr. | Befund | Umsetzung | Test | Zustand |
+|---|---|---|---|---|
+| E01 | Offline-Speicher/Warteschlange nicht an Benutzer gebunden | Besitzerkennung `mk-owner` (aus `/api/me`); Zwischenspeicher und Einträge tragen den Besitzer; Einträge anderer Konten werden nie gesendet und nicht angezeigt; Wechsel löscht den Zwischenspeicher; Abmelden löscht Warteschlange nicht mehr (kein stiller Verlust) | t328 (Browser: A legt Eintrag an, Sitzung abgelaufen, B meldet sich an, A meldet sich wieder an) | V (Chromium-Emulation, keine echten Geräte) |
+| E02 | Einträge gingen nach jeder Antwort ≠ 401 verloren | 5xx/429/408 bleiben wartend und werden wiederholt; dauerhafte Ablehnung (4xx) kommt in die sichtbare Klärliste (Leiste „Anzeigen“, „Verwerfen“); feste Vorgangskennung je Eintrag (`X-MK-Vorgang`), serverseitig `vorgangskennungen` für Lead-Kontakt/Notiz (Vertrieb und Admin) | t328 (503, 422, verlorene Antwort ohne Dublette; Serverprüfung gleiche/fremde/ungültige Kennung) | V für die vier Lead-Routen; andere Routen nutzen die Warteschlange nicht |
+| E03 | Freigabe/Prüfung galt kundenweit | `kundenfreigaben.buchung_id`; Voraussetzung „Freigabe“ und „Prüfung“ gelten je Leistung; unverknüpfte Freigaben zählen nur, wenn der Kunde in der Kategorie genau eine laufende Leistung hat; Qualitätsprüfung mit Freigabe einer anderen Leistung wird abgewiesen | t327, t332 | V |
+| E04 | Fehlender Vorgänger blockierte nicht | fehlende/abgebrochene Vorgängeraufgabe = Voraussetzung nicht erfüllt; begründete Ausnahme (mind. 10 Zeichen) bleibt möglich und wird protokolliert | t327 | V |
+| E05 | Ankündigung ≠ Anwendung bei festem Rabatt | Entscheidung des Inhabers: Prozent auf den tatsächlich gezahlten Betrag (Listenpreis − Rabatt); Rabatt bleibt, Listenpreis steigt; neuer Betrag = genau der angekündigte (Rundungsrest auf letzte Buchung); haben sich die Beträge seit der Ankündigung geändert, wird nicht angewendet, sondern eine Klärung gesetzt. **Offen:** feste Positionen in Wartungsplänen (`abrechnungsplaene`) werden weiter um den Prozentsatz erhöht, sie sind nicht Teil der Ankündigungssumme | t331, t61 | V für Buchungen; Wartungsplan-Positionen: F |
+| E06 | Nicht erreichte Kunden wurden nicht offen gehalten | Entscheidung des Inhabers: offen bleiben, bis zugestellt. Änderung bleibt „angekündigt“, solange ein aktiver Empfänger weder angewendet noch widersprochen noch begründet ausgenommen ist; spätere Zustellung bekommt eigenen Stichtag (mind. 30 Tage); Klärliste im Admin; Ausnahme nur mit Begründung (`…/kunden/{id}/ausnehmen`, protokolliert) | t331 | V |
+| E07 | Shop-Rechnung wurde bei Abruf neu erzeugt | Rechnungsstand (Betriebsangaben, Steuer-/Bankangaben) wird bei der Ausstellung gesichert; Abruf nutzt den Stand; ausgestellte Rechnung einer stornierten Bestellung bleibt abrufbar, Versand wird gesperrt. **Offen F:** Stornorechnung/Gutschrift bei Storno nach Rechnung (Steuerberater) | t329, t125 | V (Stand); Storno-Beleg: F |
+| E08 | Quittung ohne Zahlungseingang | Quittung nur mit vermerktem Zahlungseingang, vollständiger Gutscheindeckung oder „abgeholt“ bei Zahlung bei Abholung | t329 | V |
+| E09 | Storno und Rückabwicklung in getrennten Transaktionen | Statuswechsel und Rückbuchung (Bestand, Gutschein, Rabattcode) in einer Transaktion, ebenso im Autostorno | t329, t125 | V |
+| E10 | Keine Wiederholungskennung bei Bestellannahme | optionales Feld `vorgang` in `POST /api/anfrage` (typ=bestellung), eindeutig je Kunde; Wiederholung liefert dieselbe Bestellnummer; **die Kundenwebsite muss `vorgang` mitsenden** (siehe `docs/WEBSITE-API.md`); ohne Kennung kein Schutz | t329 | V serverseitig; Websites senden das Feld noch nicht: O |
+| E11 | Website „live“ vor Rückmeldung des Server-Dienstes | `websites.veroeffentlichung_status` beauftragt → erfolgreich/fehlgeschlagen (mit Text und Bestätigungszeitpunkt) aus der Rückmeldung des Workers, im Admin sichtbar. Der bisherige Status `live` und `letzte_veroeffentlichung` bleiben als „Beauftragt“-Zeitpunkt bestehen, weil Überwachungen darauf aufbauen. Ein eigener Zustand „läuft“ ist nicht möglich, der Worker meldet keinen Start | t330, t73, t48 | V (beauftragt/erfolgreich/fehlgeschlagen); „läuft“: O |
+| E12 | Preise in Umfangsliste/Auftragsakte für eingeschränkte Admins | Entscheidung B11 des Inhabers: alles sichtbar lassen; dokumentiert, nicht geändert | t315 | F entschieden (Widerspruch zur Datei bleibt dokumentiert) |
+| E13 | Parallele Preisanpassung ohne Zeilensperre | je Kunde eigene Transaktion mit Zeilensperre (`FOR UPDATE`) auf Empfängerzeile und Buchungen; `planvertrag.preis_freigeben` sperrte bereits; `preis_anwenden` rechnet nur aus, ohne zu speichern | t331 (sechs parallele Läufe; Mutationsprobe ohne Sperren wurde rot) | V |
+
+### Leistungsabläufe (Grundlage: aktueller Katalog)
+Im Katalog gibt es: KI (ONE/BUSINESS/KOMPLETT/ENTERPRISE), Websites (LANDING START/LANDING/BUSINESS WEB/WEB + FUNNEL), CI, Sichtbarkeit (Social Media, Local Visibility, Bewertungsanfragen, Newsletter, Google-Business-Postings), Personal Branding, Lead (Lead-Agent, Google Ads Agent). **Druckwerbung und Meta Ads sind kein Katalogprodukt** (Visitenkarte nur als Bestandteil von CI Business): dafür wurde nichts gebaut (F: Aufnahme in den Katalog entscheidet der Inhaber).
+
+| Leistung | Ablauf vorhanden | Nachweis | Zustand |
+|---|---|---|---|
+| Websites | Unterlagen → Entwurf → versionsgebundene Freigabe → Qualitätsprüfung → Veröffentlichung → Betreuung (Vorlagen 238/239; Bindung an die Leistung E03; Veröffentlichung erst nach Server-Rückmeldung E11) | t312, t313, t319, t320, t327, t330 | V |
+| Google Ads | neu (Vorlagen `ads_*` nur für GOOGLE_ADS_AGENT, Status „entwurf“ = ungeprüfte Vorlage): Zugänge → Ziel und vereinbartes Werbebudget → Einrichtung (pausiert) → Freigabe Texte/Motive je Leistung → Start → Überwachung → Bericht; Änderung/Beendigung über Änderungsanträge, Teilkündigung, Vertragsende und Zugangsübergabe (B04/B15/B16) | t332 | V für die Aufgabenkette und die Freigabe je Leistung. Keine Anbindung an Google Ads, keine Budget- oder Kostenverfolgung: F/O |
+| Meta Ads | nicht im Katalog | – | F |
+| Social Media | neu (Vorlagen `social_*` nur für SOCIAL_MEDIA): Redaktionsplan → Beiträge → Freigabe je Leistung → Veröffentlichung (mit Fehlerbehandlung als Aufgabenziel) → Auswertung | t332 | V für Aufgabenkette; keine Anbindung an Netzwerke/Metricool, kein Redaktionskalender, Fehlerbehandlung nur als dokumentierte Aufgabe: O |
+| KI-Automatisierung | Einrichtung/Zugänge → Umsetzung → Abnahme → Betreuung (Vorlagen 238); Funktionstest inkl. Fehlerfälle ist nur als Abschlusskriterium der Umsetzungsaufgabe formuliert | t325 (Gesamtablauf) | teilweise V; Testprotokoll-Vorlage: O |
+| Druckwerbung | nicht im Katalog | – | F |
+
+Die neuen Vorlagen tragen den Status „entwurf“ (ungeprüft), bis ein Volladmin sie unter den Leistungsvorlagen bestätigt. Sie enthalten keine Preise, Fristen gegenüber Kunden oder Leistungsversprechen; die Tage sind interne Sollwerte.
+
+### Nicht ausführbar / offen
+- Echte Geräte (iPhone, Android), echte Integrationen (Google Ads, Metricool/Meta, PayPal, Mailzustellung), Wiederherstellungstest auf fremdem System und Lasttests wurden nicht ausgeführt. Browser-Nachweise sind Chromium-Emulation.
+- Release-Stand/Rollenmatrix/Betriebszustandsseite/Wiederherstellung (betriebliche Ergänzungen der Datei) sind nicht neu gebaut; vorhandene Funktionen (Systemstatus, mkctl selbsttest/restore-test, Rollenprüfungen t325) wurden nicht dupliziert.
+- Anwalt/Steuerberater: Stornobeleg nach Rechnung (E07), Aufbewahrung der Nachweise (B15), Preisänderungs-Regeln zur einseitigen Anpassung.
