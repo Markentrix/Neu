@@ -89,3 +89,17 @@ ts=[threading.Thread(target=lauf) for _ in range(6)]
 [t.start() for t in ts]; [t.join() for t in ts]
 chk("Sechs parallele Läufe: Preis genau einmal erhöht (100,00 € → 110,00 €)",bu(kA)=="11000|0",(bu(kA),erg))
 chk("Genau ein Protokolleintrag je Kunde und Änderung",int(sql(f"select count(*) from audit_log where kunden_id='{kA}' and aktion='preisaenderung_angewendet' and details->>'neu_cent'='11000'"))==1)
+# E05 (Entscheidung Inhaber): feste Positionen in Abrechnungsplänen stehen in der Ankündigung und werden genau so angewendet
+sql(f"insert into abrechnungsplaene (kunden_id, titel, intervall_monate, positionen, naechste_am) values ('{kA}','Wartung',1,jsonb_build_array(jsonb_build_object('text','Hosting','menge',1,'einheit','Monat','preis_cent',2000)), current_date+30)")
+def plan_preis(): return sql(f"select positionen->0->>'preis_cent' from abrechnungsplaene where kunden_id='{kA}' and titel='Wartung'")
+r=a.post(P,json={**body,"titel":"E05 Plan","prozent":10}); pid4=r.json()["id"]; a.post(f"{P}/{pid4}/ankuendigen")
+m=mail_an(mA,"festen Positionen"); chk("Ankündigung nennt die feste Plan-Position (Hosting 20,00 € auf 22,00 €)",bool(m) and "Hosting" in text(m[-1]) and "22,00" in text(m[-1]),[text(x)[:200] for x in m])
+tok=sql(f"select token from preisaenderung_kunden where preisaenderung_id='{pid4}' and kunden_id='{kA}'")
+chk("Kundenseite zeigt die Position",b"Hosting" in httpx.get(f"{B}/preis/{tok}").content)
+sql(f"update preisaenderungen set wirksam_ab=current_date where id='{pid4}'"); preisaenderung.anwenden()
+chk("Plan-Position wie angekündigt angewendet (2000 → 2200)",plan_preis()=="2200",plan_preis())
+# Plan nach der Ankündigung geändert -> Klärung, nichts angewendet
+r=a.post(P,json={**body,"titel":"E05 Plan Abweichung","prozent":10}); pid5=r.json()["id"]; a.post(f"{P}/{pid5}/ankuendigen")
+sql(f"update abrechnungsplaene set positionen=jsonb_set(positionen,'{{0,preis_cent}}','3000') where kunden_id='{kA}' and titel='Wartung'")
+vorher=bu(kA); sql(f"update preisaenderungen set wirksam_ab=current_date where id='{pid5}'"); preisaenderung.anwenden()
+chk("Plan nach Ankündigung geändert: nicht angewendet, Klärung sichtbar",bu(kA)==vorher and plan_preis()=="3000" and "Abrechnungspläne" in sql(f"select coalesce(klaerung,'') from preisaenderung_kunden where preisaenderung_id='{pid5}' and kunden_id='{kA}'"),(bu(kA),plan_preis()))

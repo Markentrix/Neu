@@ -22,6 +22,22 @@ def neu_preis(alt: int, prozent) -> int:
     return int((Decimal(alt) * (Decimal(100) + Decimal(str(prozent))) / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
+def plan_stand(cur, kid, prozent) -> list:
+    """Feste Positionen aktiver Abrechnungspläne (nicht aus Buchungen): alt und neu je Position, für Ankündigung und spätere Prüfung."""
+    cur.execute("SELECT id, titel, positionen FROM abrechnungsplaene WHERE kunden_id=%s AND NOT aus_buchungen AND aktiv ORDER BY id", (kid,))
+    return [{"id": str(pl["id"]), "titel": pl["titel"],
+             "positionen": [{"text": str(x.get("text", "")), "alt_cent": int(x["preis_cent"]), "neu_cent": neu_preis(int(x["preis_cent"]), prozent)} for x in pl["positionen"]]}
+            for pl in cur.fetchall() if pl["positionen"]]
+
+
+def plan_zeilen(stand) -> str:
+    z = []
+    for pl in stand or []:
+        for x in pl["positionen"]:
+            z.append(f"- {pl['titel']}: {x['text']}: {euro(x['alt_cent'])} auf {euro(x['neu_cent'])}")
+    return "\n".join(z)
+
+
 def euro(c: int) -> str:
     return f"{c / 100:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + " €"
 
@@ -110,6 +126,7 @@ def _mailtext(p: dict, k: dict, link: str) -> str:
     return (f"Guten Tag {k['ansprechpartner'] or ''},\n\n".replace("Guten Tag ,", "Guten Tag,") +
             f"wir informieren Sie über eine Anpassung unserer Preise zum {p['wirksam_ab']:%d.%m.%Y}.\n\n"
             f"Ihr monatlicher Betrag ändert sich von {euro(k['alt_cent'])} auf {euro(k['neu_cent'])} (Anpassung um {str(p['prozent']).replace('.', ',')} %; Beträge wie auf Ihren Rechnungen).\n\n"
+            + (f"Zusätzlich ändern sich diese festen Positionen Ihrer wiederkehrenden Abrechnung:\n{plan_zeilen(k.get('plan_stand'))}\n\n" if k.get("plan_stand") else "")
             + (p["text"].strip() + "\n\n" if p["text"].strip() else "") +
             f"Sie können die Ankündigung hier einsehen, bestätigen oder Ihre Einwände mitteilen:\n{link}\n\n"
             f"Wenn Sie mit der Anpassung nicht einverstanden sind, können Sie dem Vertrag nach den vereinbarten Bedingungen widersprechen oder kündigen. Melden Sie sich dazu bitte vor dem {p['wirksam_ab']:%d.%m.%Y}." + mailer.SIGNATUR)
@@ -137,6 +154,8 @@ def ankuendigen(pid: str, user: dict = Depends(require_admin)):
             _frist_pruefen(p["wirksam_ab"])          # die erste Ankündigung muss die Frist einhalten; spätere Zustellungen bekommen einen eigenen Stichtag
     ok_n, fehl = 0, []
     for r in rows:
+        with tx("admin") as cur:
+            r["plan_stand"] = plan_stand(cur, r["kunden_id"], p["prozent"])
         if not r["email"]:
             fehl.append(str(r["kunden_id"]))
             continue
@@ -144,7 +163,7 @@ def ankuendigen(pid: str, user: dict = Depends(require_admin)):
         ok, _ = mailer.senden(r["email"], f"Preisanpassung zum {(eigen or p['wirksam_ab']):%d.%m.%Y}", _mailtext({**p, "wirksam_ab": eigen or p["wirksam_ab"]}, r, f"{config.BASE_URL}/preis/{r['token']}"))
         if ok:
             with tx("admin") as cur:
-                cur.execute("UPDATE preisaenderung_kunden SET benachrichtigt_am=now(), wirksam_ab=%s, klaerung=NULL WHERE preisaenderung_id=%s AND kunden_id=%s", (eigen, pid, r["kunden_id"]))
+                cur.execute("UPDATE preisaenderung_kunden SET benachrichtigt_am=now(), wirksam_ab=%s, klaerung=NULL, plan_stand=%s::jsonb WHERE preisaenderung_id=%s AND kunden_id=%s", (eigen, json.dumps(r["plan_stand"]) if r["plan_stand"] else None, pid, r["kunden_id"]))
             ok_n += 1
         else:
             fehl.append(str(r["kunden_id"]))
@@ -208,6 +227,7 @@ def _ansicht(r: dict, meldung: str = "") -> HTMLResponse:
         return HTMLResponse(SEITE.format(inhalt="<p>Diese Preisanpassung ist nicht (mehr) aktiv.</p>"), 404, KOPF)
     teil = (f"<h1>Preisanpassung zum {r['wirksam_ab']:%d.%m.%Y}</h1><p>{escape(r['firma'])}</p>"
             f"<p>Ihr monatlicher Betrag ändert sich von <b>{euro(r['alt_cent'])}</b> auf <b>{euro(r['neu_cent'])}</b> ({str(float(r['prozent'])).replace('.', ',')} %).</p>"
+            + ("<p>Feste Positionen Ihrer wiederkehrenden Abrechnung:</p><ul>" + "".join(f"<li>{escape(pl['titel'])}: {escape(x['text'])}: {euro(x['alt_cent'])} auf {euro(x['neu_cent'])}</li>" for pl in r["plan_stand"] for x in pl["positionen"]) + "</ul>" if r.get("plan_stand") else "")
             + (f"<p>{escape(r['text'])}</p>" if r["text"].strip() else "") + (f"<p><b>{escape(meldung)}</b></p>" if meldung else ""))
     if r["widerspruch_am"]:
         teil += "<p>Ihr Einwand wurde an uns übermittelt. Wir melden uns bei Ihnen. Bis dahin wird der Preis nicht geändert.</p>"
@@ -279,7 +299,7 @@ def anwenden(cfg=None) -> int:
             kandidaten = [r["kunden_id"] for r in cur.fetchall()]
         for kid in kandidaten:
             with tx("system") as cur:
-                cur.execute("""SELECT k.alt_cent, k.neu_cent FROM preisaenderung_kunden k JOIN preisaenderungen pa ON pa.id = k.preisaenderung_id JOIN kunden f ON f.id = k.kunden_id
+                cur.execute("""SELECT k.alt_cent, k.neu_cent, k.plan_stand FROM preisaenderung_kunden k JOIN preisaenderungen pa ON pa.id = k.preisaenderung_id JOIN kunden f ON f.id = k.kunden_id
                                WHERE k.preisaenderung_id=%s AND k.kunden_id=%s AND k.angewendet_am IS NULL AND k.widerspruch_am IS NULL AND k.ausgenommen_am IS NULL
                                  AND k.benachrichtigt_am IS NOT NULL AND f.status = 'aktiv' AND coalesce(k.wirksam_ab, pa.wirksam_ab) <= current_date
                                FOR UPDATE OF k""", (p["id"], kid))
@@ -293,12 +313,17 @@ def anwenden(cfg=None) -> int:
                     cur.execute("UPDATE preisaenderung_kunden SET klaerung=%s WHERE preisaenderung_id=%s AND kunden_id=%s",
                                 (f"Beträge seit der Ankündigung geändert (angekündigt {euro(int(k['alt_cent']))}, aktuell {euro(heute_netto)}). Bitte neu ankündigen oder begründet ausnehmen.", p["id"], kid))
                     continue
+                aktuell = plan_stand(cur, kid, p["prozent"])
+                if (aktuell or []) != (k["plan_stand"] or []):
+                    cur.execute("UPDATE preisaenderung_kunden SET klaerung=%s WHERE preisaenderung_id=%s AND kunden_id=%s",
+                                ("Feste Positionen der Abrechnungspläne weichen von der Ankündigung ab. Bitte neu ankündigen oder begründet ausnehmen.", p["id"], kid))
+                    continue
                 neu = _verteilen(bs, p["prozent"], int(k["neu_cent"]))
                 for b, nn in zip(bs, neu):
                     alt_m = int(b["monatlich_cent"]); neu_m = alt_m + (nn - (alt_m - int(b["rabatt_cent"])))
                     st = staffel.skaliert(b["staffel"], lambda c, a=alt_m, z=neu_m: int((Decimal(c) * z / a).quantize(Decimal(1), rounding=ROUND_HALF_UP)))
                     cur.execute("UPDATE buchungen SET monatlich_cent=%s, staffel=%s::jsonb WHERE id=%s", (neu_m, json.dumps(st) if st else None, b["id"]))
-                cur.execute("SELECT id, positionen FROM abrechnungsplaene WHERE kunden_id=%s AND NOT aus_buchungen", (kid,))
+                cur.execute("SELECT id, positionen FROM abrechnungsplaene WHERE kunden_id=%s AND NOT aus_buchungen AND aktiv FOR UPDATE", (kid,))
                 for pl in cur.fetchall():
                     pos = [{**x, "preis_cent": neu_preis(int(x["preis_cent"]), p["prozent"])} for x in pl["positionen"]]
                     cur.execute("UPDATE abrechnungsplaene SET positionen=%s::jsonb WHERE id=%s", (json.dumps(pos), pl["id"]))

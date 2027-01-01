@@ -197,7 +197,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `erechnung_lesen` | 2 | 129 | `routes_ausgaben` |
 | `geldblick` | 2 | 86 | `routes_teilrechnung` |
 | `planvertrag` | 2 | 101 | `abo`, `angebotsstart`, `routes_planvertrag` |
-| `preisaenderung` | 2 | 319 | `jobs`, `main` |
+| `preisaenderung` | 2 | 344 | `jobs`, `main` |
 | `quittung` | 2 | 26 | `routes_sitedienste` |
 | `rechnungspruefung` | 2 | 30 | `routes_belege` |
 | `staffel` | 2 | 53 | `abo`, `preisaenderung`, `routes_pakete`, `routes_paketverwaltung` und 1 weitere |
@@ -237,7 +237,7 @@ AVV, Verträge, Datenschutz-Anfragen (DSGVO), Rechtstexte, Unterauftragsverarbei
 |---|---|---|---|
 | `avv` | 2 | 160 | `routes_avv`, `routes_system`, `routes_uav` |
 | `avv_text` | 2 | 192 | `avv`, `verzeichnis` |
-| `offboarding` | 2 | 283 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
+| `offboarding` | 2 | 290 | `routes_betriebplus`, `routes_offboarding`, `t243.py` |
 | `rechtstexte` | 2 | 75 | `abnahme`, `abo`, `angebotserinnerung`, `belege` und 22 weitere |
 | `vertraege` | 2 | 144 | `routes_vertraege`, `routes_vertragportal` |
 | `routes_avv` | 3 | 426 | `main`, `routes_admin`, `routes_aufgaben`, `routes_braucht_mich` und 2 weitere |

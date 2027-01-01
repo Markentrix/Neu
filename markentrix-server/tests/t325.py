@@ -105,7 +105,8 @@ chk("Ohne Anmeldung: alle abgewiesen",all(ruf(httpx.Client(base_url=B,headers=H)
 res={(m,u.split("/")[-1]):ruf(eva,m,u,b) for m,u,b in AUF}
 chk("Eingeschränkter Admin (Bereich kunden): Akte, Umfang, Änderung, Zugang, Qualität erlaubt",all(res[k]==200 for k in (("GET","auftragsakte"),("GET","umfang"),("POST","aenderungen"),("POST","zugaenge"),("POST","qualitaet"))),res)
 chk("Eingeschränkter Admin: Belegliste verweigert; bestätigter Umfang gesperrt (409) wie beim Volladmin",res[("GET","belege")]==403 and res[("PUT","umfang")]==409,res)
-# OFFEN (fachliche Entscheidung): Der Datenexport des Kunden (enthält Beleg-PDFs) ist für Admins mit Bereich 'kunden' abrufbar (export.zip = 200). Wird im Bericht als offen geführt, hier bewusst nicht geändert.
-chk("Dokumentierter Ist-Zustand: Export für Bereich kunden abrufbar (offene Entscheidung)",res[("GET","export.zip")]==200,res)
+# B11 (Entscheidung Inhaber): Der Export enthält Angebote/Rechnungen nur mit Bereich "finanzen"
+ze=zipfile.ZipFile(io.BytesIO(eva.get(Q+"/export.zip").content)); za=zipfile.ZipFile(io.BytesIO(a.get(Q+"/export.zip").content))
+chk("Export: Bereich kunden ohne Belege (Hinweis, keine belege.json), Volladmin mit Belegen",res[("GET","export.zip")]==200 and "belege/HINWEIS.txt" in ze.namelist() and "daten/belege.json" not in ze.namelist() and "daten/angebote.json" not in ze.namelist() and "daten/belege.json" in za.namelist() and "belege/HINWEIS.txt" not in za.namelist(),ze.namelist())
 chk("Eingeschränkter Admin darf nicht Verantwortlicher werden/übernehmen",res[("POST","uebernehmen")] in (400,403),res)
 resv={(m,u.split("/")[-1]):ruf(a,m,u,b) for m,u,b in AUF}; chk("Volladmin: alle Endpunkte erreichbar",all(s in (200,409) for s in resv.values()) and resv[("PUT","umfang")]==409,resv)

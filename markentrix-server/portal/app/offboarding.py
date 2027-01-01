@@ -122,7 +122,10 @@ def zugaenge_offen(cur, kid) -> list[str]:
     return [r["bezeichnung"] for r in cur.fetchall()]
 
 
-def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
+FINANZ_TABELLEN = ("angebote", "belege", "shop_bestellungen", "shop_positionen")   # B11: nur mit Bereich „finanzen“ im Admin-Export
+
+
+def export_zip(cur, kid, fuer_kunde: bool = False, mit_finanzen: bool = True) -> bytes:
     """Mit fuer_kunde=True (Selbstbedienung im Kundenportal) fehlen interne Team-Notizen."""
     cur.execute("SELECT * FROM kunden WHERE id=%s", (kid,))
     k = cur.fetchone()
@@ -150,6 +153,8 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
         cur.execute("SELECT id, email, name, rolle, kunden_rolle, aktiv, letzter_login, erstellt_am FROM benutzer WHERE kunden_id=%s", (kid,))
         z.writestr("daten/zugaenge.json", json.dumps(cur.fetchall(), default=_json, ensure_ascii=False, indent=1))
         for t in EXPORT_TABELLEN:
+            if not mit_finanzen and t in FINANZ_TABELLEN:
+                continue
             cur.execute(f"SELECT * FROM {t} WHERE kunden_id=%s" + (f" AND {KUNDE_SIEHT[t]}" if fuer_kunde and t in KUNDE_SIEHT else ""), (kid,))  # t stammt aus der festen Liste oben
             zeilen = cur.fetchall()
             if fuer_kunde:   # interne Felder gehören dem Team, nicht dem Kunden
@@ -158,7 +163,9 @@ def export_zip(cur, kid, fuer_kunde: bool = False) -> bytes:
                         zeile.pop(feld, None)
             z.writestr(f"daten/{t}.json", json.dumps(zeilen, default=_json, ensure_ascii=False, indent=1))
         _auftragsdaten_dazu(z, cur, kid, fuer_kunde)
-        cur.execute("SELECT id, nummer, art FROM belege WHERE kunden_id=%s AND status<>'entwurf' AND nummer IS NOT NULL", (kid,))
+        if not mit_finanzen:
+            z.writestr("belege/HINWEIS.txt", "Angebote, Rechnungen und Shop-Bestellungen sind in diesem Export nicht enthalten (Bereich Angebote, Rechnungen & Preise erforderlich).")
+        cur.execute("SELECT id, nummer, art FROM belege WHERE kunden_id=%s AND status<>'entwurf' AND nummer IS NOT NULL AND %s", (kid, mit_finanzen))
         for b in cur.fetchall():
             try:
                 daten, name = belege.beleg_pdf(cur, b["id"], f)

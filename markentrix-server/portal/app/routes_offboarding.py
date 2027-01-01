@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from . import offboarding, routes_websites
 from .db import tx
-from .security import audit, require_admin
+from .security import audit, darf_bereich, require_admin
 
 router = APIRouter(prefix="/api/admin")
 
@@ -21,7 +21,7 @@ def export(kid: str, user: dict = Depends(require_admin)):
             k = cur.fetchone()
             if not k:
                 raise HTTPException(404, "Kunde nicht gefunden.")
-            daten = offboarding.export_zip(cur, kid)
+            daten = offboarding.export_zip(cur, kid, mit_finanzen=darf_bereich(user, "finanzen"))
             audit(cur, user, "kunde_export", kid)
     except errors.InvalidTextRepresentation:
         raise HTTPException(404, "Kunde nicht gefunden.")
