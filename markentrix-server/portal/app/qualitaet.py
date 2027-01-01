@@ -39,17 +39,8 @@ def _auto(cur, p: dict, q: dict, punkt: dict) -> tuple[str, str]:
     if punkt["schluessel"] == "freigabe":
         if not q["freigabe_id"]:
             return "nicht_ok", "Keine Kundenfreigabe verknüpft."
-        cur.execute("SELECT status, stand_hash FROM kundenfreigaben WHERE id=%s", (q["freigabe_id"],))
-        f = cur.fetchone()
-        if not f or f["status"] != "freigegeben":
-            return "nicht_ok", "Die verknüpfte Freigabe ist nicht freigegeben."
-        cur.execute("SELECT 1 FROM kundenfreigaben WHERE vorgaenger_id=%s", (q["freigabe_id"],))
-        if cur.fetchone():
-            return "nicht_ok", "Es gibt eine neuere Version; die Freigabe gilt für den alten Stand."
-        _, h = freigabestand.aktuell(cur, q["freigabe_id"])
-        if f["stand_hash"] and f["stand_hash"] != h:
-            return "nicht_ok", "Der Stand hat sich nach der Freigabe geändert. Neue Freigabe erforderlich."
-        return "ok", "Freigabe liegt zum aktuellen Stand vor."
+        ok, grund = freigabestand.gueltig(cur, q["freigabe_id"])
+        return ("ok", grund) if ok else ("nicht_ok", grund)
     if punkt["schluessel"] == "domain":
         cur.execute("SELECT ok FROM domain_pruefung WHERE kunden_id=%s ORDER BY geprueft_am DESC LIMIT 1", (q["kunden_id"],))
         r = cur.fetchone()
@@ -101,12 +92,59 @@ def qualitaet_neu(kid: str, data: NeuIn, user: dict = Depends(require_admin)):
         vorh = cur.fetchone()
         if vorh:
             return {"ok": True, "id": vorh["id"], "vorhanden": True}     # keine zweite offene Prüfung für dieselbe Leistung
+        if any(a and k == "freigabe" for k, _t, a, _pf in PUNKTE[data.art]) and not data.freigabe_id:
+            cur.execute("SELECT count(*) AS n FROM kundenfreigaben WHERE kunden_id=%s AND status='freigegeben'", (kid,))
+            if cur.fetchone()["n"]:
+                raise HTTPException(400, "Bitte die Kundenfreigabe wählen, auf die sich die Prüfung bezieht. Sonst kann der Punkt „Freigabe“ nie erfüllt werden.")
         punkte = [{"schluessel": k, "text": t, "art": "auto" if a else "mensch", "pflicht": pf, "status": "offen", "notiz": ""} for k, t, a, pf in PUNKTE[data.art]]
         cur.execute("""INSERT INTO qualitaetspruefungen (kunden_id, buchung_id, freigabe_id, art, titel, punkte, erstellt_von) VALUES (%s,%s,%s,%s,%s,%s::jsonb,%s) RETURNING id""",
                     (kid, data.buchung_id, data.freigabe_id, data.art, data.titel.strip(), json.dumps(punkte, ensure_ascii=False), user["email"]))
         qid = cur.fetchone()["id"]
         audit(cur, user, "qualitaet_angelegt", kid, {"art": data.art})
     return {"ok": True, "id": qid, "vorhanden": False}
+
+
+class VerknuepfungIn(BaseModel):
+    buchung_id: str | None = None
+    freigabe_id: str | None = None
+
+
+@router.put("/kunden/{kid}/qualitaet/{qid}/verknuepfung")
+def verknuepfen(kid: str, qid: str, data: VerknuepfungIn, user: dict = Depends(require_admin)):
+    """B05 Korrekturweg: Leistung und Freigabe einer noch offenen Prüfung nachträglich setzen oder ändern (nur eigene Kundendaten, Historie im Protokoll)."""
+    kid = _id(kid)
+    with tx("admin") as cur:
+        cur.execute("SELECT * FROM qualitaetspruefungen WHERE id=%s AND kunden_id=%s FOR UPDATE", (_id(qid), kid))
+        q = cur.fetchone()
+        if not q:
+            raise HTTPException(404, "Prüfung nicht gefunden.")
+        if q["status"] != "offen":
+            raise HTTPException(409, "Abgeschlossene Prüfungen bleiben unverändert. Bitte eine neue Prüfung anlegen.")
+        if data.freigabe_id:
+            cur.execute("SELECT 1 FROM kundenfreigaben WHERE id=%s AND kunden_id=%s", (_id(data.freigabe_id), kid))
+            if not cur.fetchone():
+                raise HTTPException(400, "Diese Freigabe gehört nicht zu diesem Kunden.")
+        if data.buchung_id:
+            cur.execute("SELECT 1 FROM buchungen WHERE id=%s AND kunden_id=%s", (_id(data.buchung_id), kid))
+            if not cur.fetchone():
+                raise HTTPException(400, "Diese Leistung gehört nicht zu diesem Kunden.")
+        cur.execute("UPDATE qualitaetspruefungen SET buchung_id=%s, freigabe_id=%s, geaendert_am=now() WHERE id=%s", (data.buchung_id, data.freigabe_id, q["id"]))
+        audit(cur, user, "qualitaet_verknuepft", kid, {"vorher": {"buchung": str(q["buchung_id"]), "freigabe": str(q["freigabe_id"])}, "nachher": {"buchung": data.buchung_id, "freigabe": data.freigabe_id}})
+    return {"ok": True}
+
+
+@router.get("/kunden/{kid}/qualitaet/optionen")
+def optionen(kid: str, user: dict = Depends(require_admin)):
+    """Auswahl für die Oberfläche: Leistungen und Kundenfreigaben (mit Status, Version, Gültigkeit) dieses Kunden."""
+    kid = _id(kid)
+    with tx("admin") as cur:
+        cur.execute("SELECT b.id, p.name, b.status FROM buchungen b JOIN produkte p ON p.code=b.produkt_code WHERE b.kunden_id=%s ORDER BY b.erstellt_am DESC", (kid,))
+        leistungen = cur.fetchall()
+        cur.execute("SELECT id, titel, art, status, version, angefragt_am, entschieden_am FROM kundenfreigaben WHERE kunden_id=%s ORDER BY angefragt_am DESC LIMIT 50", (kid,))
+        fr = cur.fetchall()
+        for f in fr:
+            f["gueltig"] = freigabestand.gueltig(cur, f["id"])[0] if f["status"] == "freigegeben" else False
+        return {"leistungen": leistungen, "freigaben": fr}
 
 
 @router.get("/kunden/{kid}/qualitaet")
@@ -119,6 +157,7 @@ def qualitaet_liste(kid: str, user: dict = Depends(require_admin)):
             if q["status"] == "offen":
                 q["punkte"] = _frisch(cur, q)          # Anzeige: automatische Punkte immer aktuell
             q["offene_punkte"] = offene(q) if q["status"] == "offen" else []
+            q["gueltigkeit"] = gueltigkeit(cur, q)
             q["hinweis"] = HINWEIS
         return zeilen
 
@@ -201,8 +240,53 @@ def ausnahme(kid: str, qid: str, data: AusnahmeIn, user: dict = Depends(require_
     return {"ok": True, "status": "ausnahme", "offene_punkte": fehlt}
 
 
+def gueltigkeit(cur, q: dict) -> dict:
+    """B14: Historischer Abschluss und heutige Verwendbarkeit getrennt. 'bestanden' bleibt in der Historie stehen; verwendbar ist die Prüfung nur, solange die Freigabe, auf der sie beruht,
+    noch für den heutigen Stand gilt. Eine Prüfung mit Ausnahme gilt als bewusste Entscheidung und bleibt verwendbar."""
+    if q["status"] == "offen":
+        return {"verwendbar": False, "grund": "Die Prüfung ist noch nicht abgeschlossen."}
+    if q["status"] == "ausnahme":
+        return {"verwendbar": True, "grund": "Mit begründeter Ausnahme abgeschlossen."}
+    if not q["freigabe_id"]:
+        return {"verwendbar": True, "grund": "Bestanden (ohne verknüpfte Freigabe)."}
+    ok, grund = freigabestand.gueltig(cur, q["freigabe_id"])
+    if not ok:
+        return {"verwendbar": False, "grund": "Überholt: " + grund}
+    if q["freigabe_stand_hash"] and freigabestand.aktuell(cur, q["freigabe_id"])[1] != q["freigabe_stand_hash"] and not _altstand(cur, q):
+        return {"verwendbar": False, "grund": "Der Stand hat sich seit der Prüfung geändert. Neue Prüfung erforderlich."}
+    return {"verwendbar": True, "grund": "Bestanden, Freigabe gilt für den heutigen Stand."}
+
+
+def _altstand(cur, q: dict) -> bool:
+    """Prüfungen aus der Zeit vor der Bindung an die Demo-Dateien: Stand ohne Demo-Anteil vergleichen."""
+    s, _ = freigabestand.aktuell(cur, q["freigabe_id"])
+    s.pop("demo", None)
+    return freigabestand.pruefsumme(s) == q["freigabe_stand_hash"]
+
+
 def pruefstatus(cur, kid, art: str) -> str:
-    """Für Anzeigen: 'bestanden' | 'ausnahme' | 'offen' | 'fehlt' (letzte Prüfung dieser Art)."""
-    cur.execute("SELECT status FROM qualitaetspruefungen WHERE kunden_id=%s AND art=%s ORDER BY erstellt_am DESC LIMIT 1", (str(kid), art))
-    r = cur.fetchone()
-    return r["status"] if r else "fehlt"
+    """Für Anzeigen: 'bestanden' | 'ausnahme' | 'ueberholt' | 'offen' | 'fehlt' (letzte Prüfung dieser Art; 'bestanden' nur, wenn sie heute noch verwendbar ist)."""
+    cur.execute("SELECT * FROM qualitaetspruefungen WHERE kunden_id=%s AND art=%s ORDER BY erstellt_am DESC LIMIT 1", (str(kid), art))
+    q = cur.fetchone()
+    if not q:
+        return "fehlt"
+    if q["status"] == "bestanden" and not gueltigkeit(cur, q)["verwendbar"]:
+        return "ueberholt"
+    return q["status"]
+
+
+def veroeffentlichung_erlaubt(cur, kid) -> tuple[bool, str]:
+    """B14 am Veröffentlichungspunkt: Darf die Website dieses Kunden jetzt live gehen? Sperrt nur, wo der neue Ablauf gilt: es gibt eine Website-Prüfung (dann muss die letzte verwendbar sein)
+    oder einen laufenden, nicht abgeschlossenen Auftrag mit Website-Leistung in Einrichtung (dann muss überhaupt eine Prüfung vorliegen). Normale Aktualisierungen bestehender Kunden bleiben frei."""
+    st = pruefstatus(cur, kid, "website")
+    if st in ("bestanden", "ausnahme"):
+        return True, ""
+    if st == "ueberholt":
+        return False, "Die Qualitätsprüfung ist überholt (Stand nach der Prüfung geändert). Bitte neu prüfen."
+    if st == "offen":
+        return False, "Die Qualitätsprüfung für die Website ist noch offen."
+    cur.execute("""SELECT 1 FROM buchungen b JOIN produkte p ON p.code=b.produkt_code WHERE b.kunden_id=%s AND p.kategorie='website' AND b.status IN ('beauftragt','in_einrichtung')
+                   AND EXISTS (SELECT 1 FROM umsetzungsuebergaben u WHERE u.kunden_id=b.kunden_id AND u.status<>'abgeschlossen') LIMIT 1""", (str(kid),))
+    if cur.fetchone():
+        return False, "Für die Website in Einrichtung liegt noch keine Qualitätsprüfung vor."
+    return True, ""

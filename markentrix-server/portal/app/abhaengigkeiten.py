@@ -3,6 +3,7 @@ Kein eigenes Statusmodell: „blockiert/bereit/erledigt“ wird aus den vorhande
 Wird eine Voraussetzung nachträglich wieder ungültig, bleibt die erledigte Aufgabe erledigt, erscheint aber als „Voraussetzung entfallen“ (Blockaden, Lage)."""
 from fastapi import APIRouter, Depends, HTTPException
 
+from . import freigabestand
 from .db import tx
 from .qualitaet import pruefstatus
 from .security import audit, require_admin
@@ -31,9 +32,8 @@ def offene_voraussetzungen(cur, a: dict) -> list[dict]:
         if r and r["status"] != "erledigt":
             fehlt.append({"art": "vorgaenger", "text": f"Vorgängeraufgabe „{r['titel']}“ ist noch nicht erledigt."})
     if v["braucht"] == "freigabe":
-        cur.execute("""SELECT 1 FROM kundenfreigaben f WHERE f.kunden_id=%s AND f.status='freigegeben'
-                       AND NOT EXISTS (SELECT 1 FROM kundenfreigaben n WHERE n.vorgaenger_id=f.id) LIMIT 1""", (a["kunden_id"],))
-        if not cur.fetchone():
+        cur.execute("SELECT id FROM kundenfreigaben WHERE kunden_id=%s AND status='freigegeben' ORDER BY angefragt_am DESC LIMIT 20", (a["kunden_id"],))
+        if not any(freigabestand.gueltig(cur, f["id"])[0] for f in cur.fetchall()):
             fehlt.append({"art": "freigabe", "text": "Es liegt keine gültige (nicht überholte) Kundenfreigabe vor."})
     elif v["braucht"] == "pruefung":
         art = ART_QUALITAET.get(v["kategorie"], "website")

@@ -94,22 +94,28 @@ function beenden(kid, b, neu) {
 
 export async function qualitaetKarte(kid) {
   const m = h('div'), box = h('div');
+  const opt = await api(K(kid) + '/qualitaet/optionen').catch(() => ({ leistungen: [], freigaben: [] }));
+  const frText = (f) => f.titel + ' · v' + f.version + ' · ' + ({ freigegeben: f.gueltig ? 'freigegeben, gilt' : 'freigegeben, überholt', wartet: 'wartet', abgelehnt: 'abgelehnt', zurueckgezogen: 'zurückgezogen' }[f.status] || f.status) + ' · ' + datum(f.angefragt_am);
   const laden = async () => {
     const z = await api(K(kid) + '/qualitaet');
-    box.replaceChildren(z.length ? h('ul', { class: 'prio' }, z.map(q => h('li', {}, h('span', { class: 'pill ' + (q.status === 'bestanden' ? 'ok' : q.status === 'ausnahme' ? 'warn' : '') }, q.status === 'bestanden' ? 'Bestanden' : q.status === 'ausnahme' ? 'Ausnahme' : 'Offen'),
-      h('div', { class: 'pt' }, h('b', {}, q.titel + ' (' + q.art + ')'), h('span', { class: 'small muted' }, q.status === 'ausnahme' ? 'Ausnahme: ' + q.ausnahme_grund : q.status === 'offen' ? 'Offen: ' + (q.offene_punkte.join('; ') || 'alles erfüllt') : 'abgeschlossen ' + datum(q.abgeschlossen_am))),
-      q.status === 'offen' ? knopf('Prüfen', () => pruefen(kid, q, laden), 'sec') : ''))) : h('p', { class: 'muted' }, 'Noch keine Qualitätsprüfung.'));
+    box.replaceChildren(z.length ? h('ul', { class: 'prio' }, z.map(q => h('li', {}, h('span', { class: 'pill ' + (q.status === 'bestanden' && q.gueltigkeit?.verwendbar ? 'ok' : q.status === 'offen' ? '' : 'warn') }, q.status === 'bestanden' ? (q.gueltigkeit?.verwendbar ? 'Bestanden' : 'Überholt') : q.status === 'ausnahme' ? 'Ausnahme' : 'Offen'),
+      h('div', { class: 'pt' }, h('b', {}, q.titel + ' (' + q.art + ')'), h('span', { class: 'small muted' }, q.status === 'ausnahme' ? 'Ausnahme: ' + q.ausnahme_grund : q.status === 'offen' ? 'Offen: ' + (q.offene_punkte.join('; ') || 'alles erfüllt') : 'abgeschlossen ' + datum(q.abgeschlossen_am) + ' · ' + (q.gueltigkeit?.grund || '')),
+        h('span', { class: 'small muted' }, 'Leistung: ' + (opt.leistungen.find(l => l.id === q.buchung_id)?.name || 'keine') + ' · Freigabe: ' + (opt.freigaben.find(f => f.id === q.freigabe_id) ? frText(opt.freigaben.find(f => f.id === q.freigabe_id)) : 'keine'))),
+      q.status === 'offen' ? knopf('Prüfen', () => pruefen(kid, q, laden, opt, frText), 'sec') : ''))) : h('p', { class: 'muted' }, 'Noch keine Qualitätsprüfung.'));
   };
   const art = h('select', { 'aria-label': 'Art' }, [['website', 'Website'], ['anzeigen', 'Anzeigen'], ['druck', 'Druck'], ['betreuung', 'Betreuung'], ['sonstiges', 'Sonstiges']].map(([w, t]) => h('option', { value: w }, t))), titel = h('input', { maxlength: 200, value: 'Prüfung vor Veröffentlichung', 'aria-label': 'Titel' });
+  const leist = h('select', { 'aria-label': 'Leistung' }, [h('option', { value: '' }, 'Keine Leistung')].concat(opt.leistungen.map(l => h('option', { value: l.id }, l.name + ' (' + l.status + ')'))));
+  const frei = h('select', { 'aria-label': 'Kundenfreigabe' }, [h('option', { value: '' }, 'Keine Freigabe')].concat(opt.freigaben.map(f => h('option', { value: f.id }, frText(f)))));
   await laden();
-  return h('div', { class: 'card' }, h('h2', {}, 'Qualitätsprüfung'), h('p', { class: 'small muted' }, 'Automatische Punkte sind Hinweise aus vorhandenen Daten, keine rechtliche oder fachliche Zertifizierung. Menschliche Punkte bestätigt ein Mitarbeiter.'), m, box,
-    h('div', { class: 'form2' }, feld('Art', art), feld('Titel', titel)), h('p', {}, knopf('Prüfung anlegen', async () => { try { await api(K(kid) + '/qualitaet', { method: 'POST', body: { art: art.value, titel: titel.value } }); await laden(); } catch (x) { fehler(m, x); } }, 'btn')));
+  return h('div', { class: 'card' }, h('h2', {}, 'Qualitätsprüfung'), h('p', { class: 'small muted' }, 'Automatische Punkte sind Hinweise aus vorhandenen Daten, keine rechtliche oder fachliche Zertifizierung. Menschliche Punkte bestätigt ein Mitarbeiter. Eine bestandene Prüfung gilt nur, solange die Freigabe für den heutigen Stand gilt.'), m, box,
+    h('div', { class: 'form2' }, feld('Art', art), feld('Titel', titel), feld('Leistung', leist), feld('Kundenfreigabe', frei)), h('p', {}, knopf('Prüfung anlegen', async () => { try { await api(K(kid) + '/qualitaet', { method: 'POST', body: { art: art.value, titel: titel.value, buchung_id: leist.value || null, freigabe_id: frei.value || null } }); await laden(); } catch (x) { fehler(m, x); } }, 'btn')));
 }
 
-function pruefen(kid, q, neu) {
+function pruefen(kid, q, neu, opt, frText) {
   const mm = h('div'), P = K(kid) + '/qualitaet/' + q.id, zu = () => { document.querySelector('.dlgoverlay')?.remove(); neu(); };
   const grund = h('input', { maxlength: 1000, placeholder: 'Begründung für eine Ausnahme (mind. 10 Zeichen)', 'aria-label': 'Begründung' });
-  dialog('Qualitätsprüfung', h('div', {}, mm, h('ul', { class: 'prio' }, q.punkte.map(p => h('li', {}, h('div', { class: 'pt' }, h('b', {}, p.text), h('span', { class: 'small muted' }, (p.art === 'auto' ? 'automatisch: ' : 'manuell: ') + p.status + (p.notiz ? ' · ' + p.notiz : ''))),
+  const lsel = h('select', { 'aria-label': 'Leistung' }, [h('option', { value: '' }, 'Keine Leistung')].concat(opt.leistungen.map(l => h('option', { value: l.id, selected: l.id === q.buchung_id }, l.name)))), fsel = h('select', { 'aria-label': 'Kundenfreigabe' }, [h('option', { value: '' }, 'Keine Freigabe')].concat(opt.freigaben.map(f => h('option', { value: f.id, selected: f.id === q.freigabe_id }, frText(f)))));
+  dialog('Qualitätsprüfung', h('div', {}, mm, h('div', { class: 'form2' }, feld('Leistung', lsel), feld('Kundenfreigabe', fsel)), h('p', {}, knopf('Verknüpfung speichern', async () => { try { await api(P + '/verknuepfung', { method: 'PUT', body: { buchung_id: lsel.value || null, freigabe_id: fsel.value || null } }); zu(); } catch (x) { fehler(mm, x); } }, 'sec')), h('ul', { class: 'prio' }, q.punkte.map(p => h('li', {}, h('div', { class: 'pt' }, h('b', {}, p.text), h('span', { class: 'small muted' }, (p.art === 'auto' ? 'automatisch: ' : 'manuell: ') + p.status + (p.notiz ? ' · ' + p.notiz : ''))),
     p.art === 'mensch' ? h('select', { 'aria-label': p.text, onchange: async (e) => { try { await api(P + '/punkt', { method: 'PUT', body: { schluessel: p.schluessel, status: e.target.value, notiz: e.target.value === 'entfaellt' ? 'entfällt laut Auftrag' : null } }); } catch (x) { fehler(mm, x); } } },
       [['offen', 'offen'], ['ok', 'geprüft'], ['nicht_ok', 'nicht in Ordnung'], ['entfaellt', 'entfällt']].map(([w, t]) => h('option', { value: w, selected: p.status === w }, t))) : ''))),
     h('p', { class: 'row' }, knopf('Prüfung abschließen', async () => { try { await api(P + '/abschliessen', { method: 'POST' }); zu(); } catch (x) { fehler(mm, x); } }, 'btn')),

@@ -13,7 +13,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `agb` | 1 | 35 | `angebotsseiten`, `belege`, `mailer`, `routes_agb` und 2 weitere |
 | `alarme` | 1 | 24 | `cli`, `fehlerhilfe`, `jobs` |
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
-| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 65 weitere |
+| `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 66 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
 | `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 293 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
@@ -84,7 +84,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `routes_sitedienste` | 3 | 2218 | `main`, `routes_buchungsvorlagen`, `routes_gutscheinmanuell`, `routes_leistungsfreigabe` und 3 weitere |
 | `routes_status` | 3 | 127 | `main`, `routes_plattformstatus` |
 | `routes_websites` | 3 | 269 | `main`, `routes_betriebplus`, `routes_offboarding`, `routes_webupload` |
-| `routes_webupload` | 3 | 499 | `main` |
+| `routes_webupload` | 3 | 522 | `main` |
 
 ## Lead-Funnel und Website-Check (`funnel`)
 
@@ -269,7 +269,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `einarbeitung_auswertung` | 2 | 60 | `einarbeitung_stillstand`, `main` |
 | `einarbeitung_stillstand` | 2 | 56 | `jobs`, `main` |
 | `ersteswoche` | 2 | 47 | `main` |
-| `freigabestand` | 2 | 39 | `qualitaet`, `routes_freigabelink`, `routes_zusammenarbeit` |
+| `freigabestand` | 2 | 95 | `abhaengigkeiten`, `qualitaet`, `routes_freigabelink`, `routes_webupload` und 1 weitere |
 | `geldarten` | 2 | 58 | `main` |
 | `gobd` | 2 | 96 | `routes_gobd` |
 | `kundenstimmen` | 2 | 128 | `main` |
@@ -277,7 +277,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `onboarding` | 2 | 190 | `aufgabendetail`, `demo`, `jobs`, `routes_admin` und 7 weitere |
 | `partnersatz` | 2 | 67 | `main` |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
-| `qualitaet` | 2 | 208 | `abhaengigkeiten`, `main` |
+| `qualitaet` | 2 | 292 | `abhaengigkeiten`, `main`, `routes_webupload` |
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |

@@ -12,7 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
-from . import config, livecheck
+from . import config, freigabestand, livecheck, qualitaet
 from . import sitedienste as sd
 from .db import tx
 from .routes_websites import NAME, auftrag, normalisiere
@@ -305,6 +305,8 @@ def hochladen(datei: list[UploadFile] = File(...), art: str = Form("live"), name
     if not config.SITES_LIVE.is_dir():
         raise HTTPException(500, "Der Website-Ordner ist im Portal nicht verfügbar.")
     kid, firma, nr = _kunde_aufloesen(art, name, kunden_id)
+    if art == "live":
+        _qualitaet_pruefen(kid)
     uid = secrets.token_hex(8)
     stage = config.SITES_LIVE / f".upload-{uid}"
     try:
@@ -380,6 +382,16 @@ def demo_kopieren(quelle: Path, ziel: Path) -> tuple:
     return n, gesamt
 
 
+def _qualitaet_pruefen(kid) -> None:
+    """B14 am Veröffentlichungspunkt: ohne verwendbare Qualitätsprüfung (wo der Ablauf sie verlangt) geht die Website nicht live."""
+    if not kid:
+        return
+    with tx("admin") as cur:
+        ok, grund = qualitaet.veroeffentlichung_erlaubt(cur, kid)
+    if not ok:
+        raise HTTPException(409, grund)
+
+
 class DemoLiveIn(BaseModel):
     demo: str
     domain: str
@@ -404,17 +416,28 @@ def demo_zu_live(data: DemoLiveIn, user: dict = Depends(require_admin)):
         cur.execute("SELECT status FROM kundenfreigaben WHERE demo_name=%s ORDER BY angefragt_am DESC LIMIT 1", (demo,))
         f = cur.fetchone()
     freigabe = f["status"] if f else None
+    with tx("admin") as cur:
+        cur.execute("SELECT id FROM kundenfreigaben WHERE demo_name=%s AND status='freigegeben' ORDER BY angefragt_am DESC LIMIT 1", (demo,))
+        fg = cur.fetchone()
+        if fg:       # B13: die Freigabe gilt für genau den Stand, den der Kunde gesehen hat. Ist die Demo seitdem geändert, ist eine neue Freigabe nötig (nicht übergehbar).
+            ok, grund = freigabestand.gueltig(cur, fg["id"])
+            if not ok:
+                raise HTTPException(409, grund + " Bitte die Vorschau erneut zur Freigabe senden.")
     if freigabe and freigabe != "freigegeben" and not data.trotzdem:
         raise HTTPException(409, {"wartet": "Der Kunde hat diese Vorschau noch nicht freigegeben", "abgelehnt": "Der Kunde hat diese Vorschau abgelehnt",
                                   "zurueckgezogen": "Die Freigabe-Anfrage wurde zurückgezogen"}.get(freigabe, "Die Vorschau ist nicht freigegeben")
                             + ". Wirklich trotzdem live schalten?")
     kid, firma, nr = _kunde_aufloesen("live", name, data.kunden_id)
+    _qualitaet_pruefen(kid)
+    vorher = freigabestand.demo_stand(demo)
     uid = secrets.token_hex(8)
     stage = config.SITES_LIVE / f".upload-{uid}"
     try:
         stage.mkdir(mode=0o755)
         inhalt = stage / "inhalt"
         n, _ = demo_kopieren(quelle, inhalt)
+        if freigabestand.demo_stand(demo) != vorher:
+            raise HTTPException(409, "Die Demo wurde während des Veröffentlichens geändert. Bitte erneut versuchen.")
         eingefuegt, check = _abschliessen(user, "live", name, kid, firma, nr, stage, inhalt, n, "Demo " + demo, True,
                                           {"aus_demo": demo, "freigabe": freigabe or "keine Anfrage"}, melden=data.kunde_informieren, hinweis=data.aenderung)
     except HTTPException:
