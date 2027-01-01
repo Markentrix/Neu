@@ -259,6 +259,18 @@ def anfragen_eskalation(cfg):
         push.senden(ids, "Anfrage wartet seit über %d Std." % stunden, f"{l['firma']}: bitte jetzt melden.", "/admin#lead/" + str(l["id"]), "check")
 
 
+def _veroeffentlichung_festhalten(e: dict) -> None:
+    """Überträgt die Rückmeldung des Server-Dienstes auf die Website: erfolgreich (mit Zeitpunkt der Bestätigung) oder fehlgeschlagen (mit Text). Wiederholbar."""
+    ok = e.get("ok") is True
+    try:
+        with tx("system") as cur:
+            cur.execute("""UPDATE websites SET veroeffentlichung_status=%s, veroeffentlichung_am=CASE WHEN %s THEN now() ELSE veroeffentlichung_am END, veroeffentlichung_text=%s
+                           WHERE domain=%s AND veroeffentlichung_upload=%s AND veroeffentlichung_status='beauftragt'""",
+                        ("erfolgreich" if ok else "fehlgeschlagen", ok, None if ok else str(e.get("text") or "")[:300], str(e["name"]), str(e["id"])))
+    except Exception:  # noqa: BLE001
+        log.exception("Veröffentlichungsstand konnte nicht gespeichert werden")
+
+
 def veroeffentlichung_wacht(cfg):
     """Jede Minute: meldet dem Team, wenn eine Veröffentlichung fehlgeschlagen ist oder Aufträge liegen bleiben (Worker steht)."""
     q = config.QUEUE_DIR
@@ -272,6 +284,8 @@ def veroeffentlichung_wacht(cfg):
             e = json.loads(f.read_text())
         except Exception:  # noqa: BLE001
             continue
+        if e.get("aktion") == "veroeffentlichen" and e.get("art") == "live" and e.get("id") and e.get("name"):
+            _veroeffentlichung_festhalten(e)      # E11: Zustand der Website erst mit der Rückmeldung des Server-Dienstes
         if e.get("ok") is False and e.get("aktion") in ("veroeffentlichen", "zurueck", "sicherung") and _marker("pubfehler-" + f.name):
             meldungen.append(f"Veröffentlichung fehlgeschlagen: {e.get('name') or '?'} – {str(e.get('text') or '')[:200]}")
     for f in q.glob("auftrag-*.json"):

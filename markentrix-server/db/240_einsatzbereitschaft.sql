@@ -18,3 +18,9 @@ ALTER TABLE shop_bestellungen ADD COLUMN IF NOT EXISTS rechnung_stand jsonb;
 -- E10: Wiederholungskennung der Bestellannahme (von der Website mitgeschickt).
 ALTER TABLE shop_bestellungen ADD COLUMN IF NOT EXISTS vorgang text;
 CREATE UNIQUE INDEX IF NOT EXISTS shop_bestellungen_vorgang ON shop_bestellungen (kunden_id, vorgang) WHERE vorgang IS NOT NULL;
+
+-- E11: Veröffentlichungszustand einer Website getrennt von „live“: beauftragt → erfolgreich | fehlgeschlagen (Rückmeldung des Server-Dienstes).
+ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_status text CHECK (veroeffentlichung_status IN ('beauftragt','erfolgreich','fehlgeschlagen'));
+ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_upload text;
+ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_am timestamptz;   -- Zeitpunkt der bestätigten Veröffentlichung durch den Server-Dienst
+ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_text text;

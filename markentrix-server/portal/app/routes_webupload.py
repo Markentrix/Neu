@@ -276,8 +276,10 @@ def _abschliessen(user: dict, art: str, name: str, kid, firma: str, nr: str, sta
             site_id = r["site_id"] if r else None
         entfernt = fremde_kennung_entfernen(inhalt, site_id)   # nie die Kennung eines anderen Kunden mitveröffentlichen
         if art == "live":
-            cur.execute("""INSERT INTO websites (kunden_id, domain, art, status, letzte_veroeffentlichung) VALUES (%s,%s,'live','live',now())
-                           ON CONFLICT (domain) DO UPDATE SET status='live', letzte_veroeffentlichung=now()""", (kid, name))
+            cur.execute("""INSERT INTO websites (kunden_id, domain, art, status, letzte_veroeffentlichung, veroeffentlichung_status, veroeffentlichung_upload)
+                           VALUES (%s,%s,'live','live',now(),'beauftragt',%s)
+                           ON CONFLICT (domain) DO UPDATE SET status='live', letzte_veroeffentlichung=now(), veroeffentlichung_status='beauftragt', veroeffentlichung_upload=EXCLUDED.veroeffentlichung_upload,
+                                                              veroeffentlichung_text=NULL""", (kid, name, stage.name.removeprefix(".upload-")))
         audit(cur, user, "website_hochgeladen", kid, {"art": art, "name": name, "dateien": n, "ordner": verwendet, "kunde_informiert": bool(melden and art == "live" and kid), "fremde_kennung_entfernt": entfernt, **(zusatz or {})})
         if melden and art == "live" and kid:
             cur.execute("INSERT INTO website_meldungen (kunden_id, domain, upload_id, hinweis) VALUES (%s,%s,%s,%s)", (kid, name, stage.name.removeprefix(".upload-"), hinweis.strip()[:1000]))

@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 66 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 295 weitere |
+| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 296 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -84,7 +84,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `routes_sitedienste` | 3 | 2218 | `main`, `routes_buchungsvorlagen`, `routes_gutscheinmanuell`, `routes_leistungsfreigabe` und 3 weitere |
 | `routes_status` | 3 | 127 | `main`, `routes_plattformstatus` |
 | `routes_websites` | 3 | 271 | `main`, `routes_betriebplus`, `routes_offboarding`, `routes_webupload` |
-| `routes_webupload` | 3 | 522 | `main` |
+| `routes_webupload` | 3 | 524 | `main` |
 
 ## Lead-Funnel und Website-Check (`funnel`)
 
@@ -337,7 +337,7 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1219 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 11 weitere |
+| `jobs` | 4 | 1233 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 11 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 221 | `jobs` |
 | `main` | 4 | 434 | `restore-test.sh`, `smoke.py`, `t16.py`, `t28.py` und 3 weitere |
