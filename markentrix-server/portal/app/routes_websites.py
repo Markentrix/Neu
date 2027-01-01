@@ -10,7 +10,7 @@ from psycopg import errors
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import config, mailer, webbetrieb
+from . import freigabestand, config, mailer, webbetrieb
 from .db import tx
 from .security import audit, rate_limit, require_admin
 
@@ -238,6 +238,7 @@ class VorschauIn(BaseModel):
     kunden_id: str
     demo_name: str
     hinweis: str = Field(default="", max_length=1000)
+    buchung_id: str | None = None      # E03: Leistung, für die die Vorschau gilt (leer = die einzige laufende Website-Leistung)
 
 
 @router.post("/vorschau-freigabe")
@@ -257,8 +258,9 @@ def vorschau_freigabe(data: VorschauIn, bg: BackgroundTasks, user: dict = Depend
             k = cur.fetchone()
             if not k:
                 raise nicht_gefunden()
-            cur.execute("""INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, demo_name) VALUES (%s,%s,'website',%s,%s,%s) RETURNING id""",
-                        (data.kunden_id, "Vorschau Ihrer neuen Website", inhalt, team_name(user), data.demo_name))
+            bid = freigabestand.leistung_bestimmen(cur, data.kunden_id, data.buchung_id)
+            cur.execute("""INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, demo_name, buchung_id) VALUES (%s,%s,'website',%s,%s,%s,%s) RETURNING id""",
+                        (data.kunden_id, "Vorschau Ihrer neuen Website", inhalt, team_name(user), data.demo_name, bid))
             fid = cur.fetchone()["id"]
             link = _link_erzeugen(cur, fid)
             ziele = kunden_empfaenger(cur, data.kunden_id)

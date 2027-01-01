@@ -83,7 +83,7 @@ Website-API, Terminbuchung, Online-Shop, Gutscheine, Upload, Domains, Statusseit
 | `routes_siteapi` | 3 | 587 | `main`, `routes_aktuelles`, `routes_galerie`, `routes_shop` und 1 weitere |
 | `routes_sitedienste` | 3 | 2218 | `main`, `routes_buchungsvorlagen`, `routes_gutscheinmanuell`, `routes_leistungsfreigabe` und 3 weitere |
 | `routes_status` | 3 | 127 | `main`, `routes_plattformstatus` |
-| `routes_websites` | 3 | 269 | `main`, `routes_betriebplus`, `routes_offboarding`, `routes_webupload` |
+| `routes_websites` | 3 | 271 | `main`, `routes_betriebplus`, `routes_offboarding`, `routes_webupload` |
 | `routes_webupload` | 3 | 522 | `main` |
 
 ## Lead-Funnel und Website-Check (`funnel`)
@@ -253,7 +253,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
-| `abhaengigkeiten` | 2 | 82 | `auftragsakte`, `main`, `routes_aufgaben` |
+| `abhaengigkeiten` | 2 | 83 | `auftragsakte`, `main`, `routes_aufgaben` |
 | `ablaeufe` | 2 | 31 | `routes_ablaeufe` |
 | `abnahme` | 2 | 69 | `routes_abnahme` |
 | `anleitung_pdf` | 2 | 72 | `routes_hilfe`, `zugang` |
@@ -269,7 +269,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `einarbeitung_auswertung` | 2 | 60 | `einarbeitung_stillstand`, `main` |
 | `einarbeitung_stillstand` | 2 | 56 | `jobs`, `main` |
 | `ersteswoche` | 2 | 47 | `main` |
-| `freigabestand` | 2 | 95 | `abhaengigkeiten`, `qualitaet`, `routes_freigabelink`, `routes_webupload` und 1 weitere |
+| `freigabestand` | 2 | 118 | `abhaengigkeiten`, `qualitaet`, `routes_freigabelink`, `routes_websites` und 2 weitere |
 | `geldarten` | 2 | 62 | `main` |
 | `gobd` | 2 | 96 | `routes_gobd` |
 | `kundenstimmen` | 2 | 128 | `main` |
@@ -277,7 +277,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `onboarding` | 2 | 190 | `aufgabendetail`, `demo`, `jobs`, `routes_admin` und 7 weitere |
 | `partnersatz` | 2 | 67 | `main` |
 | `projektumfrage` | 2 | 48 | `jobs`, `routes_umfrage`, `t224.py` |
-| `qualitaet` | 2 | 292 | `abhaengigkeiten`, `main`, `routes_webupload` |
+| `qualitaet` | 2 | 309 | `abhaengigkeiten`, `main`, `routes_webupload` |
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |

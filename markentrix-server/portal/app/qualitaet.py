@@ -88,6 +88,11 @@ def qualitaet_neu(kid: str, data: NeuIn, user: dict = Depends(require_admin)):
             cur.execute("SELECT 1 FROM buchungen WHERE id=%s AND kunden_id=%s", (_id(data.buchung_id), kid))
             if not cur.fetchone():
                 raise HTTPException(400, "Diese Leistung gehört nicht zu diesem Kunden.")
+        if data.freigabe_id and data.buchung_id:       # E03: Freigabe und Leistung müssen zusammenpassen
+            cur.execute("SELECT buchung_id FROM kundenfreigaben WHERE id=%s", (_id(data.freigabe_id),))
+            fb = cur.fetchone()["buchung_id"]
+            if fb and str(fb) != str(data.buchung_id):
+                raise HTTPException(400, "Diese Freigabe gehört zu einer anderen Leistung des Kunden.")
         cur.execute("SELECT id FROM qualitaetspruefungen WHERE kunden_id=%s AND art=%s AND status='offen' AND coalesce(buchung_id::text,'')=coalesce(%s,'')", (kid, data.art, data.buchung_id))
         vorh = cur.fetchone()
         if vorh:
@@ -128,6 +133,11 @@ def verknuepfen(kid: str, qid: str, data: VerknuepfungIn, user: dict = Depends(r
             cur.execute("SELECT 1 FROM buchungen WHERE id=%s AND kunden_id=%s", (_id(data.buchung_id), kid))
             if not cur.fetchone():
                 raise HTTPException(400, "Diese Leistung gehört nicht zu diesem Kunden.")
+        if data.freigabe_id and data.buchung_id:       # E03: Freigabe und Leistung müssen zusammenpassen
+            cur.execute("SELECT buchung_id FROM kundenfreigaben WHERE id=%s", (_id(data.freigabe_id),))
+            fb = cur.fetchone()["buchung_id"]
+            if fb and str(fb) != str(data.buchung_id):
+                raise HTTPException(400, "Diese Freigabe gehört zu einer anderen Leistung des Kunden.")
         cur.execute("UPDATE qualitaetspruefungen SET buchung_id=%s, freigabe_id=%s, geaendert_am=now() WHERE id=%s", (data.buchung_id, data.freigabe_id, q["id"]))
         audit(cur, user, "qualitaet_verknuepft", kid, {"vorher": {"buchung": str(q["buchung_id"]), "freigabe": str(q["freigabe_id"])}, "nachher": {"buchung": data.buchung_id, "freigabe": data.freigabe_id}})
     return {"ok": True}
@@ -264,9 +274,16 @@ def _altstand(cur, q: dict) -> bool:
     return freigabestand.pruefsumme(s) == q["freigabe_stand_hash"]
 
 
-def pruefstatus(cur, kid, art: str) -> str:
-    """Für Anzeigen: 'bestanden' | 'ausnahme' | 'ueberholt' | 'offen' | 'fehlt' (letzte Prüfung dieser Art; 'bestanden' nur, wenn sie heute noch verwendbar ist)."""
-    cur.execute("SELECT * FROM qualitaetspruefungen WHERE kunden_id=%s AND art=%s ORDER BY erstellt_am DESC LIMIT 1", (str(kid), art))
+def pruefstatus(cur, kid, art: str, bid=None) -> str:
+    """Für Anzeigen: 'bestanden' | 'ausnahme' | 'ueberholt' | 'offen' | 'fehlt' (letzte Prüfung dieser Art; 'bestanden' nur, wenn sie heute noch verwendbar ist).
+    Mit `bid` (E03) zählen nur Prüfungen dieser Leistung; eine Prüfung ohne Leistung nur, wenn der Kunde in der Kategorie genau eine laufende Leistung hat."""
+    if bid:
+        cur.execute("""SELECT * FROM qualitaetspruefungen q WHERE kunden_id=%s AND art=%s AND (buchung_id=%s OR (buchung_id IS NULL AND (
+                         SELECT count(*) FROM buchungen b2 JOIN produkte p2 ON p2.code=b2.produkt_code WHERE b2.kunden_id=q.kunden_id AND b2.status NOT IN ('gekuendigt','beendet')
+                           AND p2.kategorie=(SELECT p1.kategorie FROM buchungen b1 JOIN produkte p1 ON p1.code=b1.produkt_code WHERE b1.id=%s))=1))
+                       ORDER BY erstellt_am DESC LIMIT 1""", (str(kid), art, str(bid), str(bid)))
+    else:
+        cur.execute("SELECT * FROM qualitaetspruefungen WHERE kunden_id=%s AND art=%s ORDER BY erstellt_am DESC LIMIT 1", (str(kid), art))
     q = cur.fetchone()
     if not q:
         return "fehlt"

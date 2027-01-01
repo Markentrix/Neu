@@ -29,15 +29,16 @@ def offene_voraussetzungen(cur, a: dict) -> list[dict]:
     if v["vorgaenger"]:
         cur.execute("SELECT titel, status FROM aufgaben WHERE buchung_id=%s AND vorlage_schluessel=%s AND status<>'abgebrochen' ORDER BY erstellt_am LIMIT 1", (a["buchung_id"], v["vorgaenger"]))
         r = cur.fetchone()
-        if r and r["status"] != "erledigt":
+        if not r:      # E04: ein verlangter, aber nicht vorhandener (oder abgebrochener) Vorgänger gilt nie als erfüllt
+            fehlt.append({"art": "vorgaenger", "text": "Die verlangte Vorgängeraufgabe fehlt oder wurde abgebrochen. Erst klären oder mit Begründung eine Ausnahme festhalten."})
+        elif r["status"] != "erledigt":
             fehlt.append({"art": "vorgaenger", "text": f"Vorgängeraufgabe „{r['titel']}“ ist noch nicht erledigt."})
     if v["braucht"] == "freigabe":
-        cur.execute("SELECT id FROM kundenfreigaben WHERE kunden_id=%s AND status='freigegeben' ORDER BY angefragt_am DESC LIMIT 20", (a["kunden_id"],))
-        if not any(freigabestand.gueltig(cur, f["id"])[0] for f in cur.fetchall()):
-            fehlt.append({"art": "freigabe", "text": "Es liegt keine gültige (nicht überholte) Kundenfreigabe vor."})
+        if not any(freigabestand.gueltig(cur, fid)[0] for fid in freigabestand.fuer_leistung(cur, a["kunden_id"], a["buchung_id"])):
+            fehlt.append({"art": "freigabe", "text": "Für diese Leistung liegt keine gültige (nicht überholte) Kundenfreigabe vor."})
     elif v["braucht"] == "pruefung":
         art = ART_QUALITAET.get(v["kategorie"], "website")
-        if pruefstatus(cur, a["kunden_id"], art) not in ("bestanden", "ausnahme"):
+        if pruefstatus(cur, a["kunden_id"], art, a["buchung_id"]) not in ("bestanden", "ausnahme"):
             fehlt.append({"art": "pruefung", "text": "Die Qualitätsprüfung ist nicht bestanden."})
     return fehlt
 
