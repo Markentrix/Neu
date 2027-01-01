@@ -1,4 +1,4 @@
-import httpx, time, re, email, subprocess, io, sys, json, datetime, base64
+import httpx, time, re, email, subprocess, base64
 B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:300])
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()

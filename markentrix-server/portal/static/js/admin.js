@@ -67,7 +67,7 @@ anrufNachfrage({ leadApi: '/api/admin/leads/', leadHash: '#lead/' });
       return;
     }
     setzeIch(me);
-    setzePakete((await katP).produkte);
+    setzePakete((await katP.catch(() => ({ produkte: [] }))).produkte);   // Admins ohne Bereich „Finanzen“ dürfen den Katalog nicht laden: Portal startet trotzdem
     try { const z = (await api('/api/admin/uebersicht')).zusammenarbeit; zaehlerAdmin.postfach = z.tickets_ungelesen; zaehlerAdmin.freigaben = z.freigaben_wartend; zaehlerAdmin.aufgaben = z.aufgaben_ueberfaellig; } catch (e) { /* Zähler sind optional */ }
     try { zaehlerAdmin.mailfreigabe = (await api('/api/admin/mail-ausgang/anzahl', { leise: true })).n; } catch (e) { /* Zähler sind optional */ }
     try {

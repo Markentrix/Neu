@@ -3,6 +3,7 @@ import { listenKnopf, bestaetige, h, api, csvLaden, datum, dialog, zeit, euro, m
 import { belegeKarte } from './belege.js';
 import { planVertragKnoepfe, vertragText } from './planvertrag.js';
 import { abnahmeKarte } from './abnahme.js';
+import { auftragsakteKarte, umfangKarte, qualitaetKarte, zugaengeKarte, vertragsendeKarte } from './auftragsakte.js';
 import { V, abschnitte, auswahl, fehler, feld, filterKarte, fmtEuro, knopf, kopf, leerzu, mailHinweis, paketListe, pill, select, sicher, tabelle, zeige } from './kern.js';
 import { mitSymbol } from '../symbole.js';
 import { erklaerungBox } from './fehlerhilfe.js';
@@ -629,7 +630,7 @@ export async function kundeDetail(kid) {
     zu('zusammenarbeit', await sicher(() => terminvorschlagKarte({ kunden_id: kid }, k.email))),
     zu('verwaltung', h('div', { class: 'card' }, h('h2', {}, 'Stammdaten'), mk, stamm)),
     zu('uebersicht', await onboardingKarte(kid)),
-    zu('finanzen', await avvKarte(kid)),
+    zu('finanzen', await sicher(() => avvKarte(kid))),
     zu('finanzen', await sicher(() => signaturKarteAvv(kid))),
     zu('verwaltung', await referenzKarte(kid, k)),
     zu('verwaltung', h('div', { class: 'card' }, h('h2', {}, 'Vertriebler'), mv, h('div', { class: 'row' }, h('div', { class: 'grow' }, h('select', { id: 'vsel' }, h('option', { value: '' }, '– kein Vertriebler –'), partnerListe.map(p => h('option', { value: p.id, selected: p.id === k.vertriebspartner_id }, p.name + (p.status !== 'aktiv' ? ' (' + p.status + ')' : ''))))),
@@ -649,10 +650,15 @@ export async function kundeDetail(kid) {
     zu('leistungen', await domainKarte(kid)),
     zu('leistungen', await diensteKarte(kid)),
     zu('verwaltung', await qrKarte('kunde', (k.ansprechpartner || '').split(' ')[0])),
-    zu('finanzen', await kostenKarte(kid)),
+    zu('finanzen', await sicher(() => kostenKarte(kid))),
     zu('verwaltung', brandingKarte(kid, k)),
-    zu('finanzen', await abrechnungKarte(kid)),
+    zu('finanzen', await sicher(() => abrechnungKarte(kid))),
+    zu('uebersicht', await auftragsakteKarte(kid)),
+    zu('leistungen', await umfangKarte(kid)),
     zu('uebersicht', await abnahmeKarte(kid)),
+    zu('uebersicht', await qualitaetKarte(kid)),
+    zu('leistungen', await zugaengeKarte(kid)),
+    zu('verwaltung', await vertragsendeKarte(kid)),
     zu('verwaltung', await auszugKarte(kid)),
     zu('verwaltung', offboardingKarte(kid, k, await api('/api/admin/kunden/' + kid + '/domains'))),
     zu('verlauf', await historieKarte(kid)),
