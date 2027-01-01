@@ -83,7 +83,10 @@ def liste(user: dict = Depends(require_admin)):
         cur.execute("""SELECT p.id, p.titel, p.prozent, p.wirksam_ab, p.status, p.angekuendigt_am, p.angewendet_am,
                               (SELECT count(*) FROM preisaenderung_kunden k WHERE k.preisaenderung_id = p.id) AS kunden,
                               (SELECT count(*) FROM preisaenderung_kunden k WHERE k.preisaenderung_id = p.id AND k.widerspruch_am IS NOT NULL) AS widersprueche,
-                              (SELECT count(*) FROM preisaenderung_kunden k WHERE k.preisaenderung_id = p.id AND k.gelesen_am IS NOT NULL) AS gelesen
+                              (SELECT count(*) FROM preisaenderung_kunden k WHERE k.preisaenderung_id = p.id AND k.gelesen_am IS NOT NULL) AS gelesen,
+                              (SELECT count(*) FROM preisaenderung_kunden k JOIN kunden f ON f.id = k.kunden_id WHERE k.preisaenderung_id = p.id AND k.angewendet_am IS NULL AND k.widerspruch_am IS NULL
+                                  AND k.ausgenommen_am IS NULL AND f.status = 'aktiv') AS offen,
+                              (SELECT count(*) FROM preisaenderung_kunden k WHERE k.preisaenderung_id = p.id AND k.benachrichtigt_am IS NULL AND k.ausgenommen_am IS NULL) AS nicht_zugestellt
                        FROM preisaenderungen p ORDER BY p.erstellt_am DESC LIMIT 50""")
         return {"liste": [{**r, "id": str(r["id"]), "prozent": float(r["prozent"])} for r in cur.fetchall()]}
 
@@ -98,7 +101,7 @@ def detail(pid: str, user: dict = Depends(require_admin)):
         p = cur.fetchone()
         if not p:
             raise HTTPException(404, "Nicht gefunden.")
-        cur.execute("""SELECT k.kunden_id, f.firma, k.alt_cent, k.neu_cent, k.benachrichtigt_am, k.gelesen_am, k.widerspruch_am, k.widerspruch_text, k.angewendet_am
+        cur.execute("""SELECT k.kunden_id, f.firma, k.alt_cent, k.neu_cent, k.benachrichtigt_am, k.gelesen_am, k.widerspruch_am, k.widerspruch_text, k.angewendet_am, k.wirksam_ab, k.klaerung, k.ausgenommen_am, k.ausnahme_grund
                        FROM preisaenderung_kunden k JOIN kunden f ON f.id = k.kunden_id WHERE k.preisaenderung_id=%s ORDER BY f.firma""", (pid,))
         return {"aenderung": {**p, "id": str(p["id"]), "prozent": float(p["prozent"])}, "kunden": [{**r, "kunden_id": str(r["kunden_id"])} for r in cur.fetchall()]}
 
@@ -125,27 +128,52 @@ def ankuendigen(pid: str, user: dict = Depends(require_admin)):
             raise HTTPException(404, "Nicht gefunden.")
         if p["status"] not in ("entwurf", "angekuendigt"):
             raise HTTPException(400, "Diese Preisänderung ist schon angewendet oder abgebrochen.")
-        _frist_pruefen(p["wirksam_ab"])
+        # E06: Wer die Ankündigung erst nach Ablauf des Vorlaufs bekommt, erhält einen eigenen Stichtag (mindestens MIN_TAGE nach der Zustellung).
+        frueheste = date.today() + timedelta(days=MIN_TAGE)
         cur.execute("""SELECT k.kunden_id, k.token, k.alt_cent, k.neu_cent, f.email, f.ansprechpartner FROM preisaenderung_kunden k JOIN kunden f ON f.id = k.kunden_id
-                       WHERE k.preisaenderung_id=%s AND k.benachrichtigt_am IS NULL""", (pid,))
+                       WHERE k.preisaenderung_id=%s AND k.benachrichtigt_am IS NULL AND k.ausgenommen_am IS NULL""", (pid,))
         rows = cur.fetchall()
+        if p["status"] == "entwurf" or not rows:
+            _frist_pruefen(p["wirksam_ab"])          # die erste Ankündigung muss die Frist einhalten; spätere Zustellungen bekommen einen eigenen Stichtag
     ok_n, fehl = 0, []
     for r in rows:
         if not r["email"]:
             fehl.append(str(r["kunden_id"]))
             continue
-        ok, _ = mailer.senden(r["email"], f"Preisanpassung zum {p['wirksam_ab']:%d.%m.%Y}", _mailtext(p, r, f"{config.BASE_URL}/preis/{r['token']}"))
+        eigen = frueheste if p["wirksam_ab"] < frueheste else None
+        ok, _ = mailer.senden(r["email"], f"Preisanpassung zum {(eigen or p['wirksam_ab']):%d.%m.%Y}", _mailtext({**p, "wirksam_ab": eigen or p["wirksam_ab"]}, r, f"{config.BASE_URL}/preis/{r['token']}"))
         if ok:
             with tx("admin") as cur:
-                cur.execute("UPDATE preisaenderung_kunden SET benachrichtigt_am=now() WHERE preisaenderung_id=%s AND kunden_id=%s", (pid, r["kunden_id"]))
+                cur.execute("UPDATE preisaenderung_kunden SET benachrichtigt_am=now(), wirksam_ab=%s, klaerung=NULL WHERE preisaenderung_id=%s AND kunden_id=%s", (eigen, pid, r["kunden_id"]))
             ok_n += 1
         else:
             fehl.append(str(r["kunden_id"]))
     with tx("admin") as cur:
+        for kid in fehl:
+            cur.execute("UPDATE preisaenderung_kunden SET klaerung='Ankündigung nicht zugestellt (keine E-Mail-Adresse oder Mailfehler)' WHERE preisaenderung_id=%s AND kunden_id=%s", (pid, kid))
         if ok_n:
             cur.execute("UPDATE preisaenderungen SET status='angekuendigt', angekuendigt_am=coalesce(angekuendigt_am, now()) WHERE id=%s", (pid,))
         audit(cur, user, "preisaenderung_angekuendigt", None, {"gesendet": ok_n, "fehlgeschlagen": len(fehl)})
     return {"gesendet": ok_n, "fehlgeschlagen": len(fehl), "kunden_ohne_zustellung": fehl}
+
+
+class AusnahmeIn(BaseModel):
+    grund: str = Field(min_length=5, max_length=500)
+
+
+@admin.post("/{pid}/kunden/{kid}/ausnehmen")
+def ausnehmen(pid: str, kid: str, data: AusnahmeIn, user: dict = Depends(require_admin)):
+    """Begründete Ausnahme (E06): für diesen Kunden wird die Preisänderung nicht angewendet; sie zählt für den Abschluss als erledigt."""
+    with tx("admin") as cur:
+        try:
+            cur.execute("""UPDATE preisaenderung_kunden SET ausgenommen_am=now(), ausgenommen_von=%s, ausnahme_grund=%s, klaerung=NULL
+                           WHERE preisaenderung_id=%s AND kunden_id=%s AND angewendet_am IS NULL AND ausgenommen_am IS NULL RETURNING kunden_id""", (user["email"], data.grund.strip(), pid, kid))
+        except Exception:
+            raise HTTPException(404, "Nicht gefunden.")
+        if not cur.fetchone():
+            raise HTTPException(400, "Für diesen Kunden ist keine offene Anwendung vorhanden.")
+        audit(cur, user, "preisaenderung_kunde_ausgenommen", kid, {"grund": data.grund.strip()[:200]})
+    return {"ok": True}
 
 
 @admin.post("/{pid}/abbrechen")
@@ -169,7 +197,7 @@ KOPF = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Refer
 
 
 def _lade(cur, token: str):
-    cur.execute("""SELECT k.*, p.prozent, p.wirksam_ab, p.text, p.status, f.firma FROM preisaenderung_kunden k JOIN preisaenderungen p ON p.id = k.preisaenderung_id
+    cur.execute("""SELECT k.*, p.prozent, coalesce(k.wirksam_ab, p.wirksam_ab) AS wirksam_ab, p.text, p.status, f.firma FROM preisaenderung_kunden k JOIN preisaenderungen p ON p.id = k.preisaenderung_id
                    JOIN kunden f ON f.id = k.kunden_id WHERE k.token=%s""", (token,))
     return cur.fetchone()
 
@@ -225,34 +253,67 @@ def preis_antwort(token: str, request: Request, aktion: str = Form(""), text: st
 
 
 # ---------------------------------------------------------------- Job
+def _verteilen(bs: list, prozent, ziel_neu: int) -> list:
+    """Verteilt die angekündigte Erhöhung (Prozent auf den gezahlten Betrag, E05) auf die Buchungen: Rabatt bleibt, der Listenpreis steigt um die Erhöhung.
+    Die Summe der neuen Beträge entspricht genau dem angekündigten Betrag (Rundungsrest auf die letzte Buchung)."""
+    netto = [int(b["monatlich_cent"]) - int(b["rabatt_cent"]) for b in bs]
+    neu = [neu_preis(n, prozent) for n in netto]
+    if neu:
+        neu[-1] += ziel_neu - sum(neu)
+    return neu
+
+
 def anwenden(cfg=None) -> int:
-    """Täglich: Preisänderungen, deren Stichtag erreicht ist, für alle Kunden ohne Einwand anwenden (Buchungen und feste Positionen in Wartungsplänen)."""
+    """Täglich: Preisänderungen anwenden, deren Stichtag für den jeweiligen Kunden erreicht ist.
+    Regel (E05): Prozent auf den tatsächlich gezahlten Betrag (Listenpreis minus Rabatt); der Rabatt bleibt, der neue Betrag ist genau der angekündigte.
+    Je Kunde eine Transaktion mit Zeilensperre (E13): parallele Läufe wenden nie doppelt an. Kunden ohne zugestellte Ankündigung bleiben offen (E06)."""
     n = 0
     with tx("system") as cur:
-        cur.execute("SELECT id, prozent FROM preisaenderungen WHERE status='angekuendigt' AND wirksam_ab <= current_date")
-        faellig = cur.fetchall()
-    for p in faellig:
+        cur.execute("SELECT id, prozent FROM preisaenderungen WHERE status='angekuendigt'")
+        offen = cur.fetchall()
+    for p in offen:
         with tx("system") as cur:
-            cur.execute("""SELECT k.kunden_id FROM preisaenderung_kunden k JOIN kunden f ON f.id = k.kunden_id
-                           WHERE k.preisaenderung_id=%s AND k.angewendet_am IS NULL AND k.widerspruch_am IS NULL AND k.benachrichtigt_am IS NOT NULL AND f.status = 'aktiv'""", (p["id"],))
-            for r in cur.fetchall():
-                kid = r["kunden_id"]
-                cur.execute("SELECT id, monatlich_cent, staffel FROM buchungen WHERE kunden_id=%s AND status='aktiv' AND monatlich_cent > 0", (kid,))
-                for b in cur.fetchall():
-                    st = staffel.skaliert(b["staffel"], lambda c: neu_preis(c, p["prozent"]))   # alle Stufen um denselben Prozentsatz
-                    cur.execute("UPDATE buchungen SET monatlich_cent=%s, staffel=%s::jsonb WHERE id=%s", (neu_preis(int(b["monatlich_cent"]), p["prozent"]), json.dumps(st) if st else None, b["id"]))
+            cur.execute("""SELECT k.kunden_id FROM preisaenderung_kunden k JOIN preisaenderungen pa ON pa.id = k.preisaenderung_id JOIN kunden f ON f.id = k.kunden_id
+                           WHERE k.preisaenderung_id=%s AND k.angewendet_am IS NULL AND k.widerspruch_am IS NULL AND k.ausgenommen_am IS NULL AND k.benachrichtigt_am IS NOT NULL
+                             AND f.status = 'aktiv' AND coalesce(k.wirksam_ab, pa.wirksam_ab) <= current_date""", (p["id"],))
+            kandidaten = [r["kunden_id"] for r in cur.fetchall()]
+        for kid in kandidaten:
+            with tx("system") as cur:
+                cur.execute("""SELECT k.alt_cent, k.neu_cent FROM preisaenderung_kunden k JOIN preisaenderungen pa ON pa.id = k.preisaenderung_id JOIN kunden f ON f.id = k.kunden_id
+                               WHERE k.preisaenderung_id=%s AND k.kunden_id=%s AND k.angewendet_am IS NULL AND k.widerspruch_am IS NULL AND k.ausgenommen_am IS NULL
+                                 AND k.benachrichtigt_am IS NOT NULL AND f.status = 'aktiv' AND coalesce(k.wirksam_ab, pa.wirksam_ab) <= current_date
+                               FOR UPDATE OF k""", (p["id"], kid))
+                k = cur.fetchone()
+                if not k:
+                    continue                    # ein paralleler Lauf war schneller oder die Voraussetzung ist entfallen
+                cur.execute("SELECT id, monatlich_cent, rabatt_cent, staffel FROM buchungen WHERE kunden_id=%s AND status='aktiv' AND monatlich_cent > 0 ORDER BY id FOR UPDATE", (kid,))
+                bs = cur.fetchall()
+                heute_netto = sum(int(b["monatlich_cent"]) - int(b["rabatt_cent"]) for b in bs)
+                if heute_netto != int(k["alt_cent"]):
+                    cur.execute("UPDATE preisaenderung_kunden SET klaerung=%s WHERE preisaenderung_id=%s AND kunden_id=%s",
+                                (f"Beträge seit der Ankündigung geändert (angekündigt {euro(int(k['alt_cent']))}, aktuell {euro(heute_netto)}). Bitte neu ankündigen oder begründet ausnehmen.", p["id"], kid))
+                    continue
+                neu = _verteilen(bs, p["prozent"], int(k["neu_cent"]))
+                for b, nn in zip(bs, neu):
+                    alt_m = int(b["monatlich_cent"]); neu_m = alt_m + (nn - (alt_m - int(b["rabatt_cent"])))
+                    st = staffel.skaliert(b["staffel"], lambda c, a=alt_m, z=neu_m: int((Decimal(c) * z / a).quantize(Decimal(1), rounding=ROUND_HALF_UP)))
+                    cur.execute("UPDATE buchungen SET monatlich_cent=%s, staffel=%s::jsonb WHERE id=%s", (neu_m, json.dumps(st) if st else None, b["id"]))
                 cur.execute("SELECT id, positionen FROM abrechnungsplaene WHERE kunden_id=%s AND NOT aus_buchungen", (kid,))
                 for pl in cur.fetchall():
                     pos = [{**x, "preis_cent": neu_preis(int(x["preis_cent"]), p["prozent"])} for x in pl["positionen"]]
                     cur.execute("UPDATE abrechnungsplaene SET positionen=%s::jsonb WHERE id=%s", (json.dumps(pos), pl["id"]))
-                cur.execute("UPDATE preisaenderung_kunden SET angewendet_am=now() WHERE preisaenderung_id=%s AND kunden_id=%s", (p["id"], kid))
-                cur.execute("INSERT INTO audit_log (kunden_id, aktion, details) VALUES (%s,'preisaenderung_angewendet',%s::jsonb)", (kid, json.dumps({"prozent": float(p["prozent"])})))
+                cur.execute("UPDATE preisaenderung_kunden SET angewendet_am=now(), klaerung=NULL WHERE preisaenderung_id=%s AND kunden_id=%s", (p["id"], kid))
+                cur.execute("INSERT INTO audit_log (kunden_id, aktion, details) VALUES (%s,'preisaenderung_angewendet',%s::jsonb)", (kid, json.dumps({"prozent": float(p["prozent"]), "alt_cent": int(k["alt_cent"]), "neu_cent": int(k["neu_cent"])})))
                 n += 1
-            cur.execute("""SELECT count(*) AS offen FROM preisaenderung_kunden WHERE preisaenderung_id=%s AND angewendet_am IS NULL AND widerspruch_am IS NULL AND benachrichtigt_am IS NOT NULL""", (p["id"],))
+        with tx("system") as cur:
+            # E06: abgeschlossen ist die Änderung erst, wenn jeder aktive Empfänger angewendet, widersprochen hat oder begründet ausgenommen ist
+            cur.execute("""SELECT count(*) AS offen FROM preisaenderung_kunden k JOIN kunden f ON f.id = k.kunden_id
+                           WHERE k.preisaenderung_id=%s AND k.angewendet_am IS NULL AND k.widerspruch_am IS NULL AND k.ausgenommen_am IS NULL AND f.status = 'aktiv'""", (p["id"],))
             if cur.fetchone()["offen"] == 0:
-                cur.execute("UPDATE preisaenderungen SET status='angewendet', angewendet_am=now() WHERE id=%s", (p["id"],))
-                cur.execute("SELECT count(*) AS n FROM preisaenderung_kunden WHERE preisaenderung_id=%s AND widerspruch_am IS NOT NULL AND angewendet_am IS NULL", (p["id"],))
-                w = cur.fetchone()["n"]
-                ids = push.admins(cur)
-                push.senden(ids, "Preisanpassung angewendet", "Die Preise wurden angepasst" + (f"; {w} Kunde(n) mit Einwand blieben unverändert." if w else "."), "/admin#preise", "preis")
+                cur.execute("UPDATE preisaenderungen SET status='angewendet', angewendet_am=now() WHERE id=%s AND status='angekuendigt' RETURNING id", (p["id"],))
+                if cur.fetchone():
+                    cur.execute("SELECT count(*) AS n FROM preisaenderung_kunden WHERE preisaenderung_id=%s AND widerspruch_am IS NOT NULL AND angewendet_am IS NULL", (p["id"],))
+                    w = cur.fetchone()["n"]
+                    ids = push.admins(cur)
+                    push.senden(ids, "Preisanpassung angewendet", "Die Preise wurden angepasst" + (f"; {w} Kunde(n) mit Einwand blieben unverändert." if w else "."), "/admin#preise", "preis")
     return n

@@ -24,3 +24,10 @@ ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_status text CHEC
 ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_upload text;
 ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_am timestamptz;   -- Zeitpunkt der bestätigten Veröffentlichung durch den Server-Dienst
 ALTER TABLE websites ADD COLUMN IF NOT EXISTS veroeffentlichung_text text;
+
+-- E05/E06/E13: Zustand je Empfänger einer Preisänderung (eigener Stichtag bei später zugestellter Ankündigung, Klärung, begründete Ausnahme).
+ALTER TABLE preisaenderung_kunden ADD COLUMN IF NOT EXISTS wirksam_ab date;          -- gesetzt, wenn die Ankündigung erst nach dem allgemeinen Stichtag-Vorlauf zugestellt wurde
+ALTER TABLE preisaenderung_kunden ADD COLUMN IF NOT EXISTS klaerung text;            -- Grund, warum die Anwendung für diesen Kunden angehalten ist
+ALTER TABLE preisaenderung_kunden ADD COLUMN IF NOT EXISTS ausgenommen_am timestamptz;
+ALTER TABLE preisaenderung_kunden ADD COLUMN IF NOT EXISTS ausgenommen_von text;
+ALTER TABLE preisaenderung_kunden ADD COLUMN IF NOT EXISTS ausnahme_grund text;

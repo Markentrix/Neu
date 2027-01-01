@@ -66,10 +66,10 @@ chk("Admin sieht Einwand mit Text",b["widerspruch_am"] and b["widerspruch_text"]
 chk("Liste zählt Einwände",any(x["id"]==pid and x["widersprueche"]==1 for x in a.get(P).json()["liste"]))
 preisaenderung.anwenden(); chk("Vor dem Stichtag ändert sich nichts",sql(f"select monatlich_cent from buchungen where kunden_id='{kA}'")=="4900")
 sql(f"update preisaenderungen set wirksam_ab=current_date where id='{pid}'")
-n=preisaenderung.anwenden(); chk("Am Stichtag: Kunde ohne Einwand bekommt neuen Preis (Rabatt bleibt)",sql(f"select monatlich_cent||'|'||rabatt_cent from buchungen where kunden_id='{kA}'")=="5145|900",sql(f"select monatlich_cent from buchungen where kunden_id='{kA}'"))
+n=preisaenderung.anwenden(); chk("Am Stichtag: Kunde ohne Einwand bekommt neuen Preis (Rabatt bleibt)",sql(f"select monatlich_cent||'|'||rabatt_cent from buchungen where kunden_id='{kA}'")=="5100|900",sql(f"select monatlich_cent from buchungen where kunden_id='{kA}'"))
 chk("Kunde mit Einwand bleibt unverändert",sql(f"select monatlich_cent from buchungen where kunden_id='{kB}'")=="2000")
 chk("Status angewendet, Audit-Eintrag",sql(f"select status from preisaenderungen where id='{pid}'")=="angewendet" and sql(f"select count(*) from audit_log where kunden_id='{kA}' and aktion='preisaenderung_angewendet'")=="1")
-preisaenderung.anwenden(); chk("Nicht doppelt angewendet",sql(f"select monatlich_cent from buchungen where kunden_id='{kA}'")=="5145")
+preisaenderung.anwenden(); chk("Nicht doppelt angewendet",sql(f"select monatlich_cent from buchungen where kunden_id='{kA}'")=="5100")
 chk("Angewendet: Seite zeigt Hinweis statt Buttons",httpx.get(B+"/preis/"+tokA).status_code==200)
 r=a.post(f"{P}/{pid}/abbrechen"); chk("Angewendetes nicht mehr abbrechbar",r.status_code==400)
 # feste Positionen im Wartungsplan
