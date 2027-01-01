@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 65 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 291 weitere |
+| `db` | 1 | 34 | `abo`, `agb`, `angebotserinnerung`, `angebotsgrund` und 292 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -257,8 +257,8 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `abnahme` | 2 | 69 | `routes_abnahme` |
 | `anleitung_pdf` | 2 | 72 | `routes_hilfe`, `zugang` |
 | `aufgabendetail` | 2 | 68 | `jobs`, `t96.py` |
-| `auftragsakte` | 2 | 198 | `main` |
-| `auftragsumfang` | 2 | 430 | `jobs`, `main` |
+| `auftragsakte` | 2 | 210 | `main` |
+| `auftragsumfang` | 2 | 586 | `auftragsakte`, `jobs`, `main` |
 | `bankverbindung` | 2 | 121 | `main` |
 | `berechtigungen` | 2 | 75 | `main` |
 | `berichte` | 2 | 232 | `jobs`, `offboarding`, `routes_admin`, `routes_briefing` und 2 weitere |
@@ -335,7 +335,7 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
 | `cli` | 4 | 174 | `install.sh`, `mkctl`, `selbsttest.sh`, `t142.py` und 4 weitere |
-| `jobs` | 4 | 1209 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 10 weitere |
+| `jobs` | 4 | 1219 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 11 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 221 | `jobs` |
 | `main` | 4 | 433 | `restore-test.sh`, `smoke.py`, `t16.py`, `t28.py` und 3 weitere |
