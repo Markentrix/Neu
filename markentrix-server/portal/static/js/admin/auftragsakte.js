@@ -85,11 +85,11 @@ function aenderung(kid, b, neu) {
 }
 
 function beenden(kid, b, neu) {
-  const grund = h('input', { maxlength: 500, 'aria-label': 'Grund', placeholder: 'Grund der Beendigung' }), mm = h('div'), vor = h('div');
+  const grund = h('input', { maxlength: 500, 'aria-label': 'Grund', placeholder: 'Grund der Beendigung' }), ende = h('input', { type: 'date', 'aria-label': 'Enddatum (leer = sofort)' }), mm = h('div'), vor = h('div');
   const P = K(kid) + '/buchungen/' + b.id + '/beenden', zu = () => { document.querySelector('.dlgoverlay')?.remove(); neu(); };
-  dialog('Leistung beenden', h('div', {}, mm, h('p', { class: 'small muted' }, 'Beendet nur diese Leistung. Andere Leistungen laufen weiter. Es wird nichts gelöscht; offene Aufgaben dieser Leistung werden mit Vermerk geschlossen.'), feld('Grund', grund), vor,
-    h('p', { class: 'row' }, knopf('Vorschau', async () => { try { const r = await api(P, { method: 'POST', body: { grund: grund.value } }); const v = r.vorschau; vor.replaceChildren(h('div', { class: 'msg info' }, v.leistung + ': ' + v.offene_aufgaben_werden_abgeschlossen + ' offene Aufgabe(n) werden geschlossen. Andere Leistungen bleiben: ' + v.andere_leistungen_bleiben + '. ' + v.monatliche_abrechnung + ' ' + v.daten)); } catch (x) { fehler(mm, x); } }, 'sec'),
-      knopf('Jetzt beenden', async () => { try { await api(P, { method: 'POST', body: { grund: grund.value, bestaetigt: true } }); zu(); } catch (x) { fehler(mm, x); } }, 'btn'))));
+  dialog('Leistung beenden', h('div', {}, mm, h('p', { class: 'small muted' }, 'Beendet nur diese Leistung. Andere Leistungen laufen weiter. Es wird nichts gelöscht; offene Aufgaben dieser Leistung werden mit Vermerk geschlossen.'), feld('Grund', grund), feld('Enddatum (leer = sofort; in der Zukunft läuft die Leistung bis dahin weiter)', ende), vor,
+    h('p', { class: 'row' }, knopf('Vorschau', async () => { try { const r = await api(P, { method: 'POST', body: { grund: grund.value, ende: ende.value || null } }); const v = r.vorschau; vor.replaceChildren(h('div', { class: 'msg info' }, v.leistung + ': ' + v.offene_aufgaben_werden_abgeschlossen + ' offene Aufgabe(n) werden geschlossen. Andere Leistungen bleiben: ' + v.andere_leistungen_bleiben + '. ' + v.monatliche_abrechnung + ' ' + v.daten)); } catch (x) { fehler(mm, x); } }, 'sec'),
+      knopf('Jetzt beenden', async () => { try { await api(P, { method: 'POST', body: { grund: grund.value, ende: ende.value || null, bestaetigt: true } }); zu(); } catch (x) { fehler(mm, x); } }, 'btn'))));
 }
 
 export async function qualitaetKarte(kid) {

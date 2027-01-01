@@ -63,7 +63,7 @@ def akte(cur, kid: str, user: dict) -> dict:
 
     cur.execute("SELECT id, nummer, status, datum, netto_cent, angebot_inhalt FROM belege WHERE kunden_id=%s AND art='angebot' ORDER BY datum DESC", (kid,))
     angebote = cur.fetchall()
-    cur.execute("""SELECT b.id, b.produkt_code, b.status, b.beginn, b.ende, b.beendet_grund, b.beendet_am, u.version AS umfang_version, u.bestaetigt_am, u.pruefbeduerftig, u.pruefhinweis
+    cur.execute("""SELECT b.id, b.produkt_code, b.status, b.beginn, b.ende, b.ende_geplant, b.kuendigung_erklaert_am, b.wirksam_am, b.beendet_grund, b.beendet_am, u.version AS umfang_version, u.bestaetigt_am, u.pruefbeduerftig, u.pruefhinweis
                    FROM buchungen b LEFT JOIN buchung_umfang u ON u.buchung_id=b.id WHERE b.kunden_id=%s ORDER BY b.beginn NULLS LAST""", (kid,))
     buchungen = cur.fetchall()
     aktive = [b for b in buchungen if b["status"] in ("beauftragt", "in_einrichtung", "aktiv", "pausiert")]
@@ -74,6 +74,12 @@ def akte(cur, kid: str, user: dict) -> dict:
             hinweis("umfang_unbestaetigt", f"Der Umfang für „{b['produkt_code']}“ ist noch nicht bestätigt.")
     if aktive and not any(a["status"] == "angenommen" for a in angebote):
         hinweis("kein_angenommenes_angebot", "Aktive Leistungen, aber kein angenommenes Angebot hinterlegt (Altbestand oder mündlich beauftragt?).")
+    from .auftragsumfang import abrechnung_status
+    for b in buchungen:
+        if b["ende_geplant"] and not b["wirksam_am"] and b["status"] in ("beauftragt", "in_einrichtung", "aktiv", "pausiert"):
+            ab = abrechnung_status(cur, b["id"])
+            b["abrechnung_folge"] = ab
+            hinweis("kuendigung_geplant", f"„{b['produkt_code']}“ ist zum {b['ende_geplant']:%d.%m.%Y} gekündigt und läuft bis dahin weiter." + (f" Abrechnung: {ab['offen']} Folgeschritt(e) noch offen." if ab["offen"] else ""), "hinweis")
     cur.execute("SELECT * FROM buchung_aenderungen WHERE kunden_id=%s ORDER BY erstellt_am DESC LIMIT 50", (kid,))
     aenderungen = cur.fetchall()
     cur.execute("SELECT id, titel, zustaendig, faellig_am, status, quelle, buchung_id, vorlage_status FROM aufgaben WHERE kunden_id=%s ORDER BY status, faellig_am NULLS LAST LIMIT 200", (kid,))
@@ -167,8 +173,11 @@ def vertragsende(kid: str, user: dict = Depends(require_admin)):
         cur.execute("SELECT firma FROM kunden WHERE id=%s", (kid,))
         if not cur.fetchone():
             raise HTTPException(404, "Kunde nicht gefunden.")
-        cur.execute("SELECT id, produkt_code, status, ende FROM buchungen WHERE kunden_id=%s AND status NOT IN ('gekuendigt','beendet')", (kid,))
+        cur.execute("SELECT id, produkt_code, status, ende, ende_geplant FROM buchungen WHERE kunden_id=%s AND status NOT IN ('gekuendigt','beendet')", (kid,))
         laufend = cur.fetchall()
+        from .auftragsumfang import abrechnung_status
+        for b in laufend:
+            b["abrechnung_folge"] = abrechnung_status(cur, b["id"]) if b["ende_geplant"] else None
         cur.execute("SELECT count(*) AS n FROM aufgaben WHERE kunden_id=%s AND status='offen'", (kid,))
         aufg = cur.fetchone()["n"]
         cur.execute("SELECT count(*) AS n FROM kundenfreigaben WHERE kunden_id=%s AND status='wartet'", (kid,))
@@ -184,6 +193,9 @@ def vertragsende(kid: str, user: dict = Depends(require_admin)):
     schritte = []
     if laufend:
         schritte.append(f"{len(laufend)} laufende Leistung(en): je Leistung beenden (nur die betroffene wird gestoppt).")
+    offene_abr = sum(b["abrechnung_folge"]["offen"] for b in laufend if b["abrechnung_folge"])
+    if offene_abr:
+        schritte.append(f"{offene_abr} Abrechnungsschritt(e) sind noch offen: Rechnungspläne mit festen Positionen passen sich nicht automatisch an.")
     if aufg:
         schritte.append(f"{aufg} offene Aufgabe(n) der beendeten Leistung werden mit Vermerk geschlossen, die anderen bleiben.")
     if frei:

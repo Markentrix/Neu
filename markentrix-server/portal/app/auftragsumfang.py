@@ -3,7 +3,8 @@ Der Umfang wird aus Angebot bzw. Katalog nur VORGESCHLAGEN (nichts erfunden) und
 Preise, Provisionen und Rechnungspläne ändert dieses Modul nie: Preiswirkungen einer Änderung sind Information für den Menschen, der sie im vorhandenen Preis- und Rechnungsablauf umsetzt."""
 import json
 import uuid
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -326,7 +327,7 @@ def aufgaben_erzeugen(cur, b: dict) -> dict:
     cur.execute("SELECT verantwortlich_name FROM umsetzungsuebergaben WHERE kunden_id=%s", (b["kunden_id"],))
     ue = cur.fetchone()
     zust = ue and ue["verantwortlich_name"]
-    heute = date.today()
+    heute = heute_berlin()
     erzeugt = 0
     for v in vorlagen:
         if v["art"] == "laufend" and b["status"] != "aktiv":
@@ -360,13 +361,27 @@ def aufgaben_route(kid: str, bid: str, user: dict = Depends(require_admin)):
     return {"ok": True, **r}
 
 
-def lauf(cfg=None):
-    """Hintergrundlauf: erzeugt fehlende Leistungsaufgaben (idempotent, auch bei parallelem Aufruf)."""
+STAPEL = 200
+
+
+def lauf(cfg=None, limit: int = STAPEL) -> dict:
+    """Hintergrundlauf (eigener Job, unabhängig von SMTP und Umfragen): erzeugt fehlende Leistungsaufgaben in begrenzten Stapeln mit Fortsetzung.
+    Jede Buchung wird höchstens einmal je Berliner Tag verarbeitet (`aufgaben_lauf_am`); die nächsten Läufe setzen dort fort, bis alle dran waren. Parallelsicher (SKIP LOCKED) und wiederholbar (Dedupe über auto_schluessel).
+    Neue Aufträge erhalten ihre Aufgaben spätestens mit dem nächsten Takt (1 Minute), bei mehr als einem Stapel offener Buchungen in den folgenden Takten."""
+    heute = heute_berlin()
     with tx("system") as cur:
         cur.execute("""SELECT b.*, p.name AS produkt_name, p.kategorie FROM buchungen b JOIN produkte p ON p.code=b.produkt_code JOIN kunden k ON k.id=b.kunden_id
-                       WHERE b.status = ANY(%s) AND k.status IN ('onboarding','aktiv') AND k.geloescht_am IS NULL LIMIT 500""", (list(AKTIV_STATUS),))
-        for b in cur.fetchall():
-            aufgaben_erzeugen(cur, b)
+                       WHERE b.status = ANY(%s) AND k.status IN ('onboarding','aktiv') AND k.geloescht_am IS NULL AND (b.aufgaben_lauf_am IS NULL OR b.aufgaben_lauf_am < %s)
+                       ORDER BY b.aufgaben_lauf_am NULLS FIRST, b.id LIMIT %s FOR UPDATE OF b SKIP LOCKED""", (list(AKTIV_STATUS), heute, limit))
+        zeilen = cur.fetchall()
+        erzeugt = 0
+        for b in zeilen:
+            erzeugt += aufgaben_erzeugen(cur, b)["erzeugt"]
+            cur.execute("UPDATE buchungen SET aufgaben_lauf_am=%s WHERE id=%s", (heute, b["id"]))
+        cur.execute("""SELECT count(*) AS n FROM buchungen b JOIN kunden k ON k.id=b.kunden_id
+                       WHERE b.status = ANY(%s) AND k.status IN ('onboarding','aktiv') AND k.geloescht_am IS NULL AND (b.aufgaben_lauf_am IS NULL OR b.aufgaben_lauf_am < %s)""", (list(AKTIV_STATUS), heute))
+        rest = cur.fetchone()["n"]
+    return {"verarbeitet": len(zeilen), "aufgaben_neu": erzeugt, "noch_offen": rest}
 
 
 @router.get("/leistungsvorlagen")
@@ -392,19 +407,90 @@ def vorlage_status(kategorie: str, schluessel: str, data: VorlageStatusIn, user:
 
 
 # ------------------------------------------------------------------ A10: einzelne Leistung beenden
-def _beenden(cur, b: dict, grund: str, ende: date | None, user: dict) -> dict:
-    """Beendet genau diese Buchung: offene Aufgaben DIESER Leistung werden abgeschlossen (mit Vermerk, nicht gelöscht), andere Leistungen und ihre Aufgaben bleiben."""
-    if b["status"] in ("gekuendigt", "beendet"):
+BERLIN = ZoneInfo("Europe/Berlin")
+
+
+def heute_berlin() -> date:
+    """Tagesgrenze in der Zeitzone des Betriebs (nicht des Servers): eine Kündigung „zum 31.03.“ gilt bis zum Ende dieses Berliner Tages."""
+    return datetime.now(BERLIN).date()
+
+
+def _abrechnung_folge(cur, b: dict, ende: date, user_name: str | None) -> dict:
+    """B02: Was bedeutet das Ende dieser Leistung für die Abrechnung? Aus Buchungen erzeugte Pläne passen sich von selbst an (die Leistung entfällt ab Wirksamkeit).
+    Unabhängige Pläne mit festen Positionen kennt keine Zuordnung zur Leistung: dafür entsteht eine verbindliche Aufgabe mit Verantwortlichem. Positionen werden nie verändert."""
+    cur.execute("SELECT id, titel, aus_buchungen, positionen FROM abrechnungsplaene WHERE kunden_id=%s AND aktiv", (b["kunden_id"],))
+    plaene = cur.fetchall()
+    automatisch = [p["titel"] for p in plaene if p["aus_buchungen"]]
+    manuell = [p for p in plaene if not p["aus_buchungen"] and p["positionen"]]
+    cur.execute("SELECT verantwortlich_name FROM umsetzungsuebergaben WHERE kunden_id=%s", (b["kunden_id"],))
+    ue = cur.fetchone()
+    zust = (ue and ue["verantwortlich_name"]) or user_name
+    aufgaben = []
+    for p in manuell:
+        schl = f"planende:{b['id']}:{p['id']}"
+        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id)
+                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
+                    (b["kunden_id"], f"Rechnungsplan prüfen: {p['titel']}"[:200],
+                     f"Die Leistung „{b['produkt_name']}“ endet am {ende:%d.%m.%Y}. Der Rechnungsplan „{p['titel']}“ enthält feste Positionen und wird NICHT automatisch angepasst. "
+                     "Bitte prüfen, ob Positionen entfallen oder der Plan endet, und die Aufgabe erst danach erledigen.", zust, ende, schl, b["id"]))
+        r = cur.fetchone()
+        if r:
+            aufgaben.append(str(r["id"]))
+    return {"automatisch_angepasst": automatisch, "manuell_zu_pruefen": [p["titel"] for p in manuell], "neue_aufgaben": aufgaben}
+
+
+def abrechnung_status(cur, buchung_id) -> dict:
+    """Live-Zustand der Abrechnungs-Folgeschritte einer Leistung: offen (Aufgabe offen) oder geklärt."""
+    cur.execute("SELECT status FROM aufgaben WHERE buchung_id=%s AND auto_schluessel LIKE 'planende:%%'", (buchung_id,))
+    z = [r["status"] for r in cur.fetchall()]
+    return {"offen": sum(1 for s in z if s == "offen"), "geklaert": sum(1 for s in z if s == "erledigt"), "vollstaendig": bool(z) and all(s == "erledigt" for s in z) or not z}
+
+
+def _wirksam(cur, b: dict, ende: date, grund: str, user: dict | None, status: str = "beendet") -> dict:
+    """Die Beendigung wird wirksam: Status, Ende, Aufgaben dieser Leistung schließen (mit Vermerk, nicht gelöscht). Idempotent."""
+    neu_status = status
+    cur.execute("""UPDATE buchungen SET status=%s, ende=%s, wirksam_am=now(), beendet_grund=coalesce(beendet_grund,%s), beendet_am=coalesce(beendet_am, now())
+                   WHERE id=%s AND status NOT IN ('gekuendigt','beendet') RETURNING id""", (neu_status, ende, grund.strip()[:500], b["id"]))
+    if not cur.fetchone():
         return {"schon_beendet": True, "status": b["status"]}
-    heute = date.today()
-    ende = ende or heute
-    neu_status = "beendet" if ende <= heute else "gekuendigt"
-    cur.execute("UPDATE buchungen SET status=%s, ende=%s, beendet_grund=%s, beendet_am=now() WHERE id=%s", (neu_status, ende, grund.strip()[:500], b["id"]))
     cur.execute("""UPDATE aufgaben SET status='erledigt', erledigt_am=now(), erledigt_von='System (Leistung beendet)', abgebrochen_grund=%s
-                   WHERE buchung_id=%s AND status='offen' RETURNING id""", ("Leistung beendet: " + grund.strip()[:300], b["id"]))
+                   WHERE buchung_id=%s AND status='offen' AND coalesce(auto_schluessel,'') NOT LIKE 'planende:%%' RETURNING id""", ("Leistung beendet: " + grund.strip()[:300], b["id"]))
     abgeschlossen = len(cur.fetchall())
     audit(cur, user, "leistung_beendet", str(b["kunden_id"]), {"buchung": str(b["id"]), "ende": str(ende), "aufgaben_abgeschlossen": abgeschlossen})
     return {"status": neu_status, "ende": str(ende), "aufgaben_abgeschlossen": abgeschlossen}
+
+
+def _beenden(cur, b: dict, grund: str, ende: date | None, user: dict) -> dict:
+    """Kündigungserklärung → geplantes Ende → wirksame Beendigung. Liegt das Ende in der Zukunft, läuft die Leistung (Aufgaben, Abrechnung) unverändert bis dahin;
+    der tägliche Lauf `enden_vollziehen` setzt sie am Tag nach dem Ende auf „gekündigt“. Wiederholung ist unschädlich."""
+    if b["status"] in ("gekuendigt", "beendet"):
+        return {"schon_beendet": True, "status": b["status"]}
+    heute = heute_berlin()
+    ende = ende or heute
+    if ende > heute:
+        cur.execute("""UPDATE buchungen SET ende_geplant=%s, kuendigung_erklaert_am=coalesce(kuendigung_erklaert_am, now()), beendet_grund=%s
+                       WHERE id=%s AND status NOT IN ('gekuendigt','beendet')""", (ende, grund.strip()[:500], b["id"]))
+        abr = _abrechnung_folge(cur, b, ende, user.get("name") or user["email"])
+        audit(cur, user, "leistung_kuendigung_erklaert", str(b["kunden_id"]), {"buchung": str(b["id"]), "ende_geplant": str(ende)})
+        return {"status": b["status"], "geplant_zum": str(ende), "wirksam": False, "hinweis": "Die Leistung läuft bis zum Enddatum unverändert weiter; danach endet sie automatisch.", "abrechnung": abr}
+    cur.execute("UPDATE buchungen SET kuendigung_erklaert_am=coalesce(kuendigung_erklaert_am, now()), ende_geplant=%s WHERE id=%s", (ende, b["id"]))
+    r = _wirksam(cur, b, ende, grund, user)
+    r["wirksam"] = True
+    r["abrechnung"] = _abrechnung_folge(cur, b, ende, user.get("name") or user["email"])
+    return r
+
+
+def enden_vollziehen(cfg=None) -> int:
+    """Täglich/bei jedem Takt: Leistungen, deren geplantes Ende vorbei ist (Berliner Datum: am Tag NACH dem Ende), werden wirksam beendet. Parallel- und wiederholungssicher."""
+    n = 0
+    with tx("system") as cur:
+        cur.execute("""SELECT b.*, p.name AS produkt_name FROM buchungen b JOIN produkte p ON p.code=b.produkt_code
+                       WHERE b.ende_geplant < %s AND b.wirksam_am IS NULL AND b.status NOT IN ('gekuendigt','beendet') ORDER BY b.ende_geplant LIMIT 200 FOR UPDATE OF b SKIP LOCKED""", (heute_berlin(),))
+        for b in cur.fetchall():
+            r = _wirksam(cur, b, b["ende_geplant"], b["beendet_grund"] or "Geplantes Ende erreicht", None, "gekuendigt")
+            if not r.get("schon_beendet"):
+                n += 1
+    return n
 
 
 class BeendenIn(BaseModel):
@@ -422,9 +508,12 @@ def leistung_beenden(kid: str, bid: str, data: BeendenIn, user: dict = Depends(r
         offen = cur.fetchone()["n"]
         cur.execute("SELECT count(*) AS n, string_agg(p.name, ', ') AS namen FROM buchungen x JOIN produkte p ON p.code=x.produkt_code WHERE x.kunden_id=%s AND x.id<>%s AND x.status = ANY(%s)", (b["kunden_id"], b["id"], list(AKTIV_STATUS) + ["pausiert"]))
         rest = cur.fetchone()
-        vorschau = {"leistung": b["produkt_name"], "offene_aufgaben_werden_abgeschlossen": offen, "andere_leistungen_bleiben": rest["namen"] or "keine",
+        zukunft = bool(data.ende and data.ende > heute_berlin())
+        vorschau = {"leistung": b["produkt_name"], "offene_aufgaben_werden_abgeschlossen": 0 if zukunft else offen,
+                    "zeitpunkt": (f"Die Leistung läuft bis {data.ende:%d.%m.%Y} unverändert weiter und endet danach automatisch." if zukunft else "Die Beendigung wird sofort wirksam."), "andere_leistungen_bleiben": rest["namen"] or "keine",
                     "monatliche_abrechnung": "Die Leistung entfällt aus künftigen Wartungsrechnungen, die aus Buchungen erzeugt werden. Bereits gestellte Rechnungen bleiben.",
                     "daten": "Es werden keine Daten gelöscht."}
         if not data.bestaetigt:
             return {"ok": True, "vorschau": vorschau, "beendet": False}
-        return {"ok": True, "vorschau": vorschau, "beendet": True, **_beenden(cur, b, data.grund, data.ende, user)}
+        res = _beenden(cur, b, data.grund, data.ende, user)
+        return {"ok": True, "vorschau": vorschau, "beendet": bool(res.get("wirksam") or res.get("schon_beendet")), **res}

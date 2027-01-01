@@ -156,7 +156,6 @@ def umfragen_anlegen(cfg):
         return
     projektumfrage.lauf()
     umfragen_erzeugen()
-    auftragsumfang.lauf(cfg)
 
 
 def umfragen_erzeugen():
@@ -964,6 +963,17 @@ def gutschein_erinnerungen(cfg):
     webbetrieb.gutschein_erinnerung(cfg)
 
 
+def leistungsaufgaben(cfg):
+    """Eigener überwachter Job (ohne SMTP, ohne Umfragen): erzeugt die Aufgaben gebuchter Leistungen in Stapeln."""
+    r = auftragsumfang.lauf(cfg)
+    betrieb.notieren("leistungsaufgaben", {"am": betrieb.jetzt(), "verarbeitet": r["verarbeitet"], "noch_offen": r["noch_offen"]})
+
+
+def leistungsenden(cfg):
+    """Eigener überwachter Job: setzt Leistungen mit erreichtem geplantem Ende wirksam auf „gekündigt“."""
+    auftragsumfang.enden_vollziehen(cfg)
+
+
 def kuendigungen_vollziehen(cfg):
     """Am Vertragsende: Kunde auf „gekündigt“, laufende Buchungen beenden, Team informieren (Übergabe der Domains, Export, Löschung)."""
     with tx("system") as cur:
@@ -1181,7 +1191,7 @@ def tick():
     for job in (sla.lauf, vertretung.lauf, datenpanne.lauf, push_spaeter_senden, wochenuebersicht.wochenuebersicht, erinnerungsautomat.lauf, tag_pushes, anruf_pushes, gespraechsnachlauf.gespraech_nachlauf, anfragen_eskalation, veroeffentlichung_wacht, anrufe_aufraeumen, fotos_aufraeumen, rate_aufraeumen, fristen_loeschen, dsgvo_fristen, betriebs_alarm, monatsabschluss, postfach_abruf, signatur_pflege, kalender_erinnerung, wochenrueckblick, website_wacht, website_qualitaet, funnel_checks_nachholen, funnel_plaetze_monat, domain_pruefen, zustellung_pruefen, kuendigungen_vollziehen, zahlungsverzug, preisaenderung_anwenden, abrechnungslauf):
         _lauf(job, cfg)
     # Fachliche Zustandsarbeit (Closer-Verteilung, Shop-Stornierung) hängt nicht am Mailversand und läuft auch ohne SMTP-Einrichtung
-    for job in (closer_neu_verteilen, closer_ausfall, shop_autostorno):
+    for job in (closer_neu_verteilen, closer_ausfall, shop_autostorno, leistungsaufgaben, leistungsenden):
         _lauf(job, cfg)
     if not mailer.konfiguriert():
         betrieb.notieren("mail", {"fehler_am": betrieb.jetzt(), "fehler": "E-Mail-Versand ist noch nicht eingerichtet."})
