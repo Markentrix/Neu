@@ -29,7 +29,7 @@ Stand: Branch `agentursystem`, Migration `238_agentursystem.sql`. Alles baut auf
 1. `git pull origin agentursystem` (nach Freigabe in `server-paket` mergen), dann wie üblich `sudo bash install.sh`, `sudo mkctl selbsttest`. Die Migration 238 läuft mit `mkctl migrate`/`install.sh`; sie ändert keine vorhandenen Daten.
 2. Aufgabenvorlagen unter Einstellungen prüfen und bestätigen (`PUT /api/admin/leistungsvorlagen/{kategorie}/{schluessel}`), sonst bleiben erzeugte Aufgaben als „Vorlage ungeprüft“ markiert.
 3. Für Bestandskunden: in der Kundenakte pro Leistung „Umfang“ öffnen → „Aus Angebot/Katalog vorschlagen“ → prüfen → bestätigen.
-4. Der Tagesjob `auftragsumfang.lauf` erzeugt Leistungsaufgaben für aktive Leistungen (idempotent); er läuft mit dem täglichen Umfragejob.
+4. Der Tagesjob `auftragsumfang.lauf` erzeugt Leistungsaufgaben für aktive Leistungen (idempotent). Seit den Korrekturen läuft er als eigener Job (`leistungsaufgaben`) und unabhängig von SMTP und Umfragejob; Stapel je Lauf begrenzt.
 
 ## Prüfungen vor/nach dem Deployment (nur Lesen)
 ```
@@ -39,3 +39,31 @@ select count(*) from aufgaben where vorlage_status='entwurf' and status='offen';
 select count(*) from kunden_zugaenge where bei_vertragsende='unklar';
 ```
 Tests: `t312` (Hauptablauf), `t313` (Freigabestand, Rechte, Parallelität mit echter PostgreSQL), `t314` (Unterbrechung, Vertretung, Lead→Kunde, Bestandsschutz), `t315` (Browser-Emulation 320–1440 px, Volladmin und eingeschränkter Admin).
+
+
+# Korrekturen B01–B17 (Branch `korrektur-agentursystem`)
+Migration `239_korrektur_agentursystem.sql` (additiv, ohne Datenänderung außer Rückfüllung: vorhandene Umsetzungsübergabe wird „Auftrag 1“, vorhandene Aufgaben bekommen `vorlage_schluessel`). Einführung wie oben: `git pull`, `sudo bash install.sh`, `sudo mkctl selbsttest`.
+
+## Entscheidungen des Inhabers (01.01.2027)
+- **B09** Eine Umsetzung je Auftrag (eigener Verantwortlicher, eigene Aufgaben und Abschluss); die Betreuung bleibt am Kunden.
+- **B10** Nur Volladmins (`admin_rechte IS NULL`) können Projektverantwortliche sein. Wird ein Verantwortlicher eingeschränkt oder deaktiviert, erscheint die Blockade „verantwortlicher_verwaist“, bis ein Volladmin übernimmt.
+- **B11** Alles bleibt sichtbar: Auftragsakte, Umfang und Änderungen zeigen Preisvermerke auch Admins ohne Bereich „finanzen“ (keine serverseitige Filterung). Geschützt bleiben Aktionen und Listen des Bereichs „finanzen“ (Belege, Rechnung, Zahlung). Offene Frage dazu: Der Datenexport eines Kunden (`export.zip`, enthält Beleg-PDFs) ist für Admins mit Bereich „kunden“ abrufbar. Ob das so bleiben soll, ist zu entscheiden; im Test als Ist-Zustand festgehalten (`t325`).
+- **B13/B14** Eine alte Freigabe oder Qualitätsprüfung wird ungültig, wenn sich der freigegebene Stand (inkl. Demo-Dateien) ändert. Veröffentlichung ist bis zur neuen Freigabe und Prüfung gesperrt (auch mit „trotzdem“). Die Historie bleibt; der Rückweg auf einen freigegebenen Stand läuft über `/api/admin/websites/zurueck`.
+- **B07** Eine Aufgabe mit offener Voraussetzung lässt sich nicht erledigen. Ausnahme nur mit Begründung (mind. 10 Zeichen), wird protokolliert (`aufgabe_ausnahme`) und ist sichtbar, wenn die Voraussetzung später entfällt.
+- **B15** Der Kunden-Export enthält Vereinbartes (bestätigter Umfang, Umfangsstände, bestätigte/angewendete Änderungen mit Nachweis, Zugangsdokumentation ohne interne Notizen). Interne Prüfungen, Rückfragen, Übergaben und Notizen bleiben intern. `daten/AUFTRAGSDATEN_MANIFEST.json` nennt je Datei Export, Sichtbarkeit und Schicksal nach Vertragsende. Umfang, Änderungen und Prüfungen werden aufbewahrt (Frist legt der Anwalt fest, keine Frist hinterlegt). Die Zugangsdokumentation wird erst gelöscht, wenn Übergabe/Entzug erledigt ist; vorher verweigert die Löschung mit Nennung der Zugänge.
+
+## Bestandsaufnahme der acht Bereiche (Quellcodesuche, keine Behauptung ohne Fundstelle)
+| Bereich | Einstufung | Fundstelle / Begründung |
+|---|---|---|
+| Kapazität | teilweise | Closer-Gesprächskapazität vorhanden und in früheren Tests geprüft (`kapazitaet.py`). Keine Auslastung der Umsetzung je Mitarbeiter gefunden. Später, wenn konkret gebraucht. |
+| Projektbudget/Nachkalkulation | teilweise | Zeiterfassung und Rentabilität je Kunde (`routes_zeit.py`, Tabelle `zeiteintraege`). Kein Soll-Budget je Auftrag; benötigt fachliche Vorgaben (Stundensatz/Budget). Später. |
+| Kundenreporting | vorhanden (Bestand, in diesem Lauf nicht neu geprüft) | Monatsbericht mit PDF (`berichte.py`), Kennzahlen (`kennzahlen_extern`), Test t10. |
+| Kampagnen-/Werbebudget | teilweise | Geldart „werbebudget“ je Rechnungsposition (B12) und Ausgabenkategorie „werbung“. Kein Werbebudgetkonto und keine Kampagnenverfolgung. Später. |
+| Redaktionskalender | teilweise | Tabellen `content_plaene`/`content_beitraege`, Entwürfe aus Vorlagen (`routes_vorlagen.py`). Keine Planungsansicht gefunden. Später. |
+| Betreuungsgespräche/Verlängerung | teilweise | Geplante Vertragsenden und Vertragsende-Prüfung vorhanden (B01, `auftragsakte.py`). Kein eigener Gesprächs-/Wiedervorlageprozess gefunden. Später. |
+| Externe Dienstleister | teilweise | Ausgaben mit Lieferant und Kategorie (`routes_ausgaben.py`, Tabelle `ausgaben`). Keine Zuordnung Dienstleister ↔ Auftrag/AVV gefunden. Später. |
+| Veröffentlichung/Rücksetzung | vorhanden und verifiziert | Freigabestand, Qualitätsgate, Vorversionen und `zurueck` (t320, t48). |
+Keine dieser Lücken wurde ergänzt: für keine gab es einen bestätigten Befund, der einen Ablauf unterbricht. Sie sind Produktentscheidungen.
+
+## Tests der Korrekturen
+`t316` (B01/B02/B06/B08), `t317` (B03), `t318` (B09/B10), `t319` (B07), `t320` (B05/B13/B14), `t321` (B12), `t322` (B16), `t323` (B15), `t324` (B04, Browser), `t325` (Gesamtablauf, Rechte über direkte API), `t326` (Mobil/Desktop, Tastatur, 200 % Text). Zusätzlich: `t314`/`t315` ohne Scheinprüfungen.
