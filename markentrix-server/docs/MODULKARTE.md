@@ -257,7 +257,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `abnahme` | 2 | 69 | `routes_abnahme` |
 | `anleitung_pdf` | 2 | 72 | `routes_hilfe`, `zugang` |
 | `aufgabendetail` | 2 | 68 | `jobs`, `t96.py` |
-| `auftragsakte` | 2 | 210 | `main` |
+| `auftragsakte` | 2 | 216 | `main` |
 | `auftragsumfang` | 2 | 586 | `auftragsakte`, `jobs`, `main` |
 | `bankverbindung` | 2 | 121 | `main` |
 | `berechtigungen` | 2 | 75 | `main` |
@@ -280,7 +280,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |
-| `umsetzung` | 2 | 250 | `main`, `routes_verwaltung` |
+| `umsetzung` | 2 | 338 | `auftragsakte`, `auftragsumfang`, `main`, `routes_verwaltung` |
 | `verpflichtung` | 2 | 116 | `main`, `routes_eignung`, `routes_pruefung`, `routes_vertragportal` und 2 weitere |
 | `verzeichnis` | 2 | 136 | `main` |
 | `wartung` | 2 | 72 | `main` |

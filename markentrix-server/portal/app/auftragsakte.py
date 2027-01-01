@@ -50,8 +50,10 @@ def akte(cur, kid: str, user: dict) -> dict:
     if not k["vertriebspartner_id"] and not k["closer_id"]:
         hinweis("kein_vertrieb", "Weder Setter noch Closer zugeordnet.")
 
-    cur.execute("SELECT * FROM umsetzungsuebergaben WHERE kunden_id=%s", (kid,))
-    uebergabe = cur.fetchone()
+    from .umsetzung import aktueller, verwaist
+    uebergabe = aktueller(cur, kid)
+    for v in [x for x in verwaist(cur) if str(x["kunden_id"]) == str(kid)]:
+        hinweis("verantwortlicher_verwaist", f"Verantwortlicher von Auftrag {v['auftrag_nr']} ({v['verantwortlich_name']}) ist nicht mehr aktiv oder nicht mehr voll berechtigt.", "blockiert")
     cur.execute("SELECT 1 FROM kunden_uebergabe WHERE kunden_id=%s", (kid,))
     alte_uebergabe = cur.fetchone() is not None
     if not uebergabe:
@@ -125,9 +127,13 @@ def blockaden_ermitteln(cur) -> list[dict]:
 
     cur.execute("""SELECT k.id, k.firma FROM kunden k WHERE k.status IN ('onboarding','aktiv','pausiert')
                    AND EXISTS (SELECT 1 FROM buchungen b WHERE b.kunden_id=k.id AND b.status IN ('beauftragt','in_einrichtung','aktiv'))
-                   AND NOT EXISTS (SELECT 1 FROM umsetzungsuebergaben u WHERE u.kunden_id=k.id AND (u.verantwortlich_id IS NOT NULL OR coalesce(u.verantwortlich_name,'')<>''))""")
+                   AND (NOT EXISTS (SELECT 1 FROM umsetzungsuebergaben u WHERE u.kunden_id=k.id)
+                        OR EXISTS (SELECT 1 FROM umsetzungsuebergaben u WHERE u.kunden_id=k.id AND u.status<>'abgeschlossen' AND u.verantwortlich_id IS NULL AND coalesce(u.verantwortlich_name,'')=''))""")
     for r in cur.fetchall():
         add(r["id"], r["firma"], "kein_verantwortlicher", "Aktive Leistung ohne Projektverantwortlichen.", None, "Projektverantwortlichen festlegen (Umsetzung → übernehmen oder zuweisen).", "hoch")
+    from .umsetzung import verwaist
+    for v in verwaist(cur):
+        add(v["kunden_id"], v["firma"], "verantwortlicher_verwaist", f"Verantwortlicher ({v['verantwortlich_name']}) von Auftrag {v['auftrag_nr']} ist nicht mehr aktiv oder nicht mehr voll berechtigt.", None, "Neuen Projektverantwortlichen festlegen (Umsetzung → zuweisen, nur Volladmins).", "hoch")
     cur.execute("""SELECT q.kunden_id, k.firma, q.an_name, q.an_typ, q.gestellt_am FROM umsetzung_rueckfragen q JOIN kunden k ON k.id=q.kunden_id WHERE q.status='offen'""")
     for r in cur.fetchall():
         alter = (heute - r["gestellt_am"].date()).days

@@ -284,8 +284,8 @@ SCHRITTE = {
 def _schritte_anlegen(cur, a: dict, b: dict) -> list[str]:
     """B03: Die Änderung ist bestätigt und im Umfang übernommen. Was darüber hinaus umgesetzt werden muss, wird als verbindliche Aufgabe mit Verantwortlichem angelegt (keine automatische Preis-, Vertrags- oder Provisionsänderung).
     Eine Aufgabe je Auswirkung, Wiederholung erzeugt nichts doppelt (auto_schluessel)."""
-    cur.execute("SELECT verantwortlich_name FROM umsetzungsuebergaben WHERE kunden_id=%s", (b["kunden_id"],))
-    ue = cur.fetchone()
+    from .umsetzung import fuer_buchung   # verzögert (Zuordnung je Auftrag)
+    ue = fuer_buchung(cur, b)
     zust = ue and ue["verantwortlich_name"]
     heute = heute_berlin()
     soll = []
@@ -391,8 +391,8 @@ def aufgaben_erzeugen(cur, b: dict) -> dict:
         return {"erzeugt": 0, "grund": "Die Leistung ist nicht aktiv."}
     cur.execute("SELECT * FROM leistung_vorlagen WHERE kategorie=%s AND aktiv ORDER BY sortierung", (b["kategorie"],))
     vorlagen = cur.fetchall()
-    cur.execute("SELECT verantwortlich_name FROM umsetzungsuebergaben WHERE kunden_id=%s", (b["kunden_id"],))
-    ue = cur.fetchone()
+    from .umsetzung import fuer_buchung   # verzögert (Zuordnung je Auftrag)
+    ue = fuer_buchung(cur, b)
     zust = ue and ue["verantwortlich_name"]
     heute = heute_berlin()
     erzeugt = 0
@@ -489,8 +489,8 @@ def _abrechnung_folge(cur, b: dict, ende: date, user_name: str | None) -> dict:
     plaene = cur.fetchall()
     automatisch = [p["titel"] for p in plaene if p["aus_buchungen"]]
     manuell = [p for p in plaene if not p["aus_buchungen"] and p["positionen"]]
-    cur.execute("SELECT verantwortlich_name FROM umsetzungsuebergaben WHERE kunden_id=%s", (b["kunden_id"],))
-    ue = cur.fetchone()
+    from .umsetzung import fuer_buchung   # verzögert (Zuordnung je Auftrag)
+    ue = fuer_buchung(cur, b)
     zust = (ue and ue["verantwortlich_name"]) or user_name
     aufgaben = []
     for p in manuell:
