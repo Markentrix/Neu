@@ -7,3 +7,6 @@ CREATE INDEX IF NOT EXISTS buchungen_ende_geplant_idx ON buchungen (ende_geplant
 
 -- B06/B08: Fortsetzung des Aufgabenlaufs in Stapeln (höchstens einmal je Berliner Tag und Buchung).
 ALTER TABLE buchungen ADD COLUMN IF NOT EXISTS aufgaben_lauf_am date;
+
+-- B03: gewünschtes Ende bei einer Beendigungs-Änderung
+ALTER TABLE buchung_aenderungen ADD COLUMN IF NOT EXISTS wirksam_ab date;

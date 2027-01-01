@@ -171,6 +171,7 @@ class AenderungIn(BaseModel):
     preis_monatlich_cent: int | None = Field(default=None, ge=0)
     aufgaben_wirkung: str | None = Field(default=None, max_length=1000)
     termin_wirkung: str | None = Field(default=None, max_length=1000)
+    wirksam_ab: date | None = None          # nur bei Beendigung: gewünschtes Ende (leer = sofort)
 
 
 def auswirkung(cur, b: dict, a: dict) -> dict:
@@ -198,10 +199,10 @@ def aenderung_neu(kid: str, bid: str, data: AenderungIn, user: dict = Depends(re
             raise HTTPException(400, "Unbekannte Felder: " + ", ".join(unbekannt))
         if data.art in ("zusatz", "aenderung") and not any((v or "").strip() for v in data.neue_werte.values()):
             raise HTTPException(400, "Bitte den neuen Wortlaut für mindestens ein Feld angeben (Umfang, Grenzen, Zuarbeit oder Zusagen).")
-        cur.execute("""INSERT INTO buchung_aenderungen (kunden_id, buchung_id, art, beschreibung, neue_werte, preis_einmalig_cent, preis_monatlich_cent, aufgaben_wirkung, termin_wirkung, erstellt_von)
-                       VALUES (%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s) RETURNING *""",
+        cur.execute("""INSERT INTO buchung_aenderungen (kunden_id, buchung_id, art, beschreibung, neue_werte, preis_einmalig_cent, preis_monatlich_cent, aufgaben_wirkung, termin_wirkung, wirksam_ab, erstellt_von)
+                       VALUES (%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s) RETURNING *""",
                     (b["kunden_id"], b["id"], data.art, data.beschreibung.strip(), json.dumps({k: v.strip() for k, v in data.neue_werte.items() if (v or "").strip()}, ensure_ascii=False),
-                     data.preis_einmalig_cent, data.preis_monatlich_cent, data.aufgaben_wirkung, data.termin_wirkung, user["email"]))
+                     data.preis_einmalig_cent, data.preis_monatlich_cent, data.aufgaben_wirkung, data.termin_wirkung, data.wirksam_ab, user["email"]))
         a = cur.fetchone()
         audit(cur, user, "umfang_aenderung_erfasst", str(b["kunden_id"]), {"aenderung": str(a["id"]), "art": data.art})
         return {"ok": True, "aenderung": a, "auswirkung": auswirkung(cur, b, a)}
@@ -273,6 +274,70 @@ def aenderung_verwerfen(kid: str, aid: str, user: dict = Depends(require_admin))
     return {"ok": True}
 
 
+SCHRITTE = {
+    "preis": "Preis abbilden",
+    "aufgaben": "Aufgaben anpassen",
+    "termin": "Liefertermin anpassen",
+}
+
+
+def _schritte_anlegen(cur, a: dict, b: dict) -> list[str]:
+    """B03: Die Änderung ist bestätigt und im Umfang übernommen. Was darüber hinaus umgesetzt werden muss, wird als verbindliche Aufgabe mit Verantwortlichem angelegt (keine automatische Preis-, Vertrags- oder Provisionsänderung).
+    Eine Aufgabe je Auswirkung, Wiederholung erzeugt nichts doppelt (auto_schluessel)."""
+    cur.execute("SELECT verantwortlich_name FROM umsetzungsuebergaben WHERE kunden_id=%s", (b["kunden_id"],))
+    ue = cur.fetchone()
+    zust = ue and ue["verantwortlich_name"]
+    heute = heute_berlin()
+    soll = []
+    if a["preis_einmalig_cent"] is not None or a["preis_monatlich_cent"] is not None:
+        e = "" if a["preis_einmalig_cent"] is None else f"einmalig {a['preis_einmalig_cent'] / 100:.2f} € netto".replace(".", ",")
+        m = "" if a["preis_monatlich_cent"] is None else f"monatlich {a['preis_monatlich_cent'] / 100:.2f} € netto".replace(".", ",")
+        soll.append(("preis", "Preis der Änderung abbilden: " + ", ".join(x for x in (e, m) if x),
+                     "Den Preis im vorhandenen Weg umsetzen: zusätzliches Angebot bzw. Buchung/Rechnungsplan. Erst erledigen, wenn der Beleg bzw. die Buchung existiert (Nummer in die Aufgabenbeschreibung). "
+                     "Das Provisionsmodell bleibt unverändert; Provisionen entstehen nur nach den bestehenden Regeln aus Buchungen."))
+    if a["aufgaben_wirkung"]:
+        soll.append(("aufgaben", "Aufgaben anpassen: " + a["aufgaben_wirkung"][:120], a["aufgaben_wirkung"]))
+    if a["termin_wirkung"]:
+        soll.append(("termin", "Liefertermin anpassen: " + a["termin_wirkung"][:120], a["termin_wirkung"] + "\nTermin beim Kunden bestätigen und im Projekt eintragen."))
+    neu = []
+    for art, titel, text in soll:
+        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id)
+                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
+                    (b["kunden_id"], f"{titel} ({b['produkt_name']})"[:200], f"Änderung: {a['beschreibung'][:300]}\n\n{text}", zust, heute + timedelta(days=3), f"aend:{a['id']}:{art}", b["id"]))
+        r = cur.fetchone()
+        if r:
+            neu.append(art)
+    return neu
+
+
+def umsetzung_fortschritt(cur, aenderung_id) -> dict:
+    """Live: wie weit ist die operative Umsetzung einer angewendeten Änderung? Quelle sind die Folgeaufgaben."""
+    cur.execute("SELECT id, titel, status, zustaendig, faellig_am, erledigt_von, erledigt_am, auto_schluessel FROM aufgaben WHERE auto_schluessel LIKE %s ORDER BY auto_schluessel", (f"aend:{aenderung_id}:%",))
+    z = cur.fetchall()
+    offen = [x for x in z if x["status"] == "offen"]
+    return {"schritte": z, "offen": len(offen), "erledigt": len(z) - len(offen), "vollstaendig": not offen}
+
+
+@router.get("/kunden/{kid}/aenderungen")
+def aenderungen_liste(kid: str, user: dict = Depends(require_admin)):
+    """Alle Änderungen des Kunden mit Status, Inhalt, Kundenentscheidung und Umsetzungsfortschritt."""
+    kid = _id(kid)
+    with tx("admin") as cur:
+        cur.execute("""SELECT a.*, p.name AS produkt, f.status AS freigabe_status, f.entschieden_am AS freigabe_am, f.entschieden_name AS freigabe_von, f.kommentar AS freigabe_kommentar
+                       FROM buchung_aenderungen a JOIN buchungen b ON b.id=a.buchung_id JOIN produkte p ON p.code=b.produkt_code LEFT JOIN kundenfreigaben f ON f.id=a.freigabe_id
+                       WHERE a.kunden_id=%s ORDER BY a.erstellt_am DESC LIMIT 100""", (kid,))
+        z = cur.fetchall()
+        for a in z:
+            a["umsetzung"] = umsetzung_fortschritt(cur, a["id"]) if a["status"] == "angewendet" else None
+            a["naechste_aktion"] = {"entwurf": "Zur Kundenbestätigung senden oder schriftlichen Nachweis erfassen", "zur_bestaetigung": "Auf Kundenentscheidung warten; bei Freigabe anwenden",
+                                    "bestaetigt": "Anwenden", "angewendet": "Folgeschritte abarbeiten" if a["umsetzung"] and not a["umsetzung"]["vollstaendig"] else "Abgeschlossen", "verworfen": "–"}[a["status"]]
+            if a["status"] == "zur_bestaetigung" and a["freigabe_status"] == "freigegeben":
+                a["naechste_aktion"] = "Kunde hat bestätigt: jetzt anwenden"
+            if a["status"] == "zur_bestaetigung" and a["freigabe_status"] in ("abgelehnt", "zurueckgezogen"):
+                a["naechste_aktion"] = "Kunde hat abgelehnt: verwerfen oder überarbeiten"
+        return z
+
+
 @router.post("/kunden/{kid}/aenderungen/{aid}/anwenden")
 def aenderung_anwenden(kid: str, aid: str, user: dict = Depends(require_admin)):
     """Übernimmt eine bestätigte Änderung in den gültigen Umfang (neue Version, alter Stand bleibt erhalten). Genau einmal."""
@@ -296,7 +361,7 @@ def aenderung_anwenden(kid: str, aid: str, user: dict = Depends(require_admin)):
         cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id=%s FOR UPDATE", (b["id"],))
         u = cur.fetchone()
         if a["art"] == "beendigung":
-            stand = _beenden(cur, b, a["beschreibung"], None, user)
+            stand = _beenden(cur, b, a["beschreibung"], a["wirksam_ab"], user)
             cur.execute("UPDATE buchung_aenderungen SET status='angewendet', angewendet_am=now(), angewendet_von=%s WHERE id=%s", (user["email"], a["id"]))
             audit(cur, user, "umfang_aenderung_angewendet", kid, {"aenderung": str(a["id"]), "art": "beendigung"})
             return {"ok": True, "beendet": stand}
@@ -312,8 +377,10 @@ def aenderung_anwenden(kid: str, aid: str, user: dict = Depends(require_admin)):
         cur.execute("SELECT set_config('mk.umfang_erlaubt', '', true)")
         _stand_schreiben(cur, u, user["email"], a["id"])
         cur.execute("UPDATE buchung_aenderungen SET status='angewendet', angewendet_am=now(), angewendet_von=%s WHERE id=%s", (user["email"], a["id"]))
-        audit(cur, user, "umfang_aenderung_angewendet", kid, {"aenderung": str(a["id"]), "version": u["version"]})
-    return {"ok": True, "umfang": u}
+        neu_schritte = _schritte_anlegen(cur, a, b)
+        audit(cur, user, "umfang_aenderung_angewendet", kid, {"aenderung": str(a["id"]), "version": u["version"], "folgeschritte": neu_schritte})
+        fort = umsetzung_fortschritt(cur, a["id"])
+    return {"ok": True, "umfang": u, "umsetzung": fort, "hinweis": ("Umfang übernommen. Noch offen: " + ", ".join(SCHRITTE[x["auto_schluessel"].split(":")[2]] for x in fort["schritte"] if x["status"] == "offen")) if fort["offen"] else "Umfang übernommen, keine weiteren Schritte nötig."}
 
 
 # ------------------------------------------------------------------ A03: Aufgaben je gebuchter Leistung
