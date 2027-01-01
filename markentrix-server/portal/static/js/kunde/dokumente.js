@@ -8,7 +8,7 @@ V.freigaben = async () => {
   const wartend = liste.filter(f => f.status === 'wartet'), erledigt = liste.filter(f => f.status !== 'wartet');
   const karte = (f) => {
     const m = h('div'), kom = h('textarea', { rows: 2, maxlength: 2000, placeholder: 'Kommentar (bei „Änderung wünschen“ bitte kurz beschreiben, was angepasst werden soll)' });
-    const los = async (entscheidung) => { try { await api('/api/kunde/freigaben/' + f.id + '/entscheiden', { method: 'POST', body: { entscheidung, kommentar: kom.value } }); zeige(); } catch (x) { melde(m, x.message); } };
+    const los = async (entscheidung) => { try { await api('/api/kunde/freigaben/' + f.id + '/entscheiden', { method: 'POST', body: { entscheidung, kommentar: kom.value, stand_hash: f.stand_hash } }); zeige(); } catch (x) { melde(m, x.message); } };
     return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', { style: 'margin:0' }, f.titel + (f.version > 1 ? ' (Version ' + f.version + ')' : '')), h('span', { class: 'pill' }, FART[f.art] || f.art), h('span', { class: 'grow' }),
       h('span', { class: 'pill ' + (f.status === 'freigegeben' ? 'ok' : f.status === 'abgelehnt' ? 'bad' : f.status === 'wartet' ? 'warn' : '') }, f.status === 'wartet' ? 'wartet auf Sie' : f.status === 'freigegeben' ? 'freigegeben' : f.status === 'abgelehnt' ? 'Änderung gewünscht' : 'zurückgezogen')),
       h('p', { class: 'small muted' }, 'Angefragt am ' + zeit(f.angefragt_am) + (f.veroeffentlichung_am ? ' · geplante Veröffentlichung: ' + datum(f.veroeffentlichung_am) : '')), f.vorgaenger_kommentar ? h('div', { class: 'msg info' }, 'Ihr Änderungswunsch zur vorherigen Version: „' + f.vorgaenger_kommentar + '“') : '', f.inhalt ? h('div', { class: 'freitext' }, f.inhalt) : '',

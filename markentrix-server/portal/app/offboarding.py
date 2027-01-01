@@ -20,7 +20,7 @@ EXPORT_TABELLEN = ["aktuelles", "galerie_alben", "galerie_einstellungen", "anfra
 KUNDE_SIEHT = {"ticket_nachrichten": "NOT intern", "belege": "status<>'entwurf'"}
 KUNDE_OHNE_FELDER = {"belege": ("notiz",)}
 # Inhalte, die bei der Löschung entfernt werden (Reihenfolge ist egal, es gibt keine Abhängigkeiten untereinander außer SET NULL / CASCADE)
-LOESCH_TABELLEN = ["galerie_alben", "galerie_eintraege", "galerie_einstellungen", "kunden_uebergabe", "aktuelles", "mail_ausgang", "kalender_eintraege", "postfach_eingang", "kunden_kontakte", "zeiteintraege", "login_protokoll", "mail_verlauf", "terminvorschlaege", "gespraechstermine", "empfehlungs_praemien", "kunden_tipps", "ticket_nachrichten", "website_termine", "website_warteliste", "website_gutscheine", "shop_positionen", "shop_bestellungen", "shop_bilder", "shop_produkte", "shop_varianten", "shop_kategorien", "shop_farben", "shop_einstellungen", "shop_rabattcodes", "kunden_betroffene", "website_meldungen", "website_ereignisse", "website_stat", "website_wacht", "website_qualitaet",
+LOESCH_TABELLEN = ["umsetzungsuebergaben", "umsetzung_rueckfragen", "kunden_zugaenge", "galerie_alben", "galerie_eintraege", "galerie_einstellungen", "kunden_uebergabe", "aktuelles", "mail_ausgang", "kalender_eintraege", "postfach_eingang", "kunden_kontakte", "zeiteintraege", "login_protokoll", "mail_verlauf", "terminvorschlaege", "gespraechstermine", "empfehlungs_praemien", "kunden_tipps", "ticket_nachrichten", "website_termine", "website_warteliste", "website_gutscheine", "shop_positionen", "shop_bestellungen", "shop_bilder", "shop_produkte", "shop_varianten", "shop_kategorien", "shop_farben", "shop_einstellungen", "shop_rabattcodes", "kunden_betroffene", "website_meldungen", "website_ereignisse", "website_stat", "website_wacht", "website_qualitaet",
                    "website_leistung_aenderungen", "website_bewertung_sperre", "website_sperrtage", "website_stamm_notizen", "website_leistungen", "website_mitarbeiter", "website_dienste",
                    "domain_pruefung", "statusseiten", "kunden_umfragen", "kundenstimmen", "wissen_vorschlaege", "hilfe_rueckmeldungen", "onboarding_punkte", "workflow_fehler", "kosten_log",
                    "anfragen", "termine", "kontakte", "nachrichten", "anrufe", "chat_verlauf", "wissensbasis", "berichte", "bewertungsanfragen",
@@ -30,6 +30,10 @@ LOESCH_TABELLEN = ["galerie_alben", "galerie_eintraege", "galerie_einstellungen"
 # Bewusst behalten (gesetzliche Aufbewahrung, Nachweis oder keine Kundeninhalte). Ein Prüftest (t105) verlangt, dass JEDE Tabelle mit kunden_id entweder in LOESCH_TABELLEN
 # oder hier steht, damit neue Tabellen beim Vertragsende nicht vergessen werden. Neue Tabelle: hier mit Begründung eintragen oder in LOESCH_TABELLEN aufnehmen.
 AUFBEWAHREN = {
+    "buchung_umfang": "Vereinbarter Leistungsumfang: Vertragsgrundlage (Aufbewahrungsfrist vom Anwalt bestätigen lassen, bis dahin offen)",
+    "buchung_umfang_staende": "Frühere Umfangsstände: Nachweis, was wann vereinbart war (Frist offen)",
+    "buchung_aenderungen": "Vereinbarte Änderungen am Leistungsumfang: Nachweis (Frist offen)",
+    "qualitaetspruefungen": "Qualitätsprüfung vor Veröffentlichung inkl. Ausnahmen: Nachweis (Frist offen)",
     "agb_zustimmungen": "Nachweis der Bestätigung der AGB (Rechenschaftspflicht, Frist vom Anwalt bestätigen lassen)",
     "abnahmen": "Abnahmeprotokolle: Nachweis der Abnahme (Gewährleistung, Fälligkeit der Schlussrechnung)",
     "beleg_zahlungen": "Zahlungseingänge zu Rechnungen: gesetzliche Aufbewahrung (mit den Rechnungen)",

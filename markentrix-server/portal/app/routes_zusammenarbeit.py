@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPExcepti
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import config, dateien, einstellungen, mailer, push
+from . import config, dateien, einstellungen, freigabestand, mailer, push
 from .db import tx
 from .security import audit, client_ip, new_token, require_admin, require_kunde, token_hash
 
@@ -281,6 +281,7 @@ def k_unterlage_weg(fid: str, user: dict = Depends(require_kunde)):
 class EntscheidungIn(BaseModel):
     entscheidung: str = Field(pattern="^(freigegeben|abgelehnt)$")
     kommentar: str | None = Field(default=None, max_length=2000)
+    stand_hash: str | None = Field(default=None, max_length=64)        # Prüfsumme des angezeigten Stands (A06)
 
 
 @kunde_router.get("/freigaben")
@@ -291,7 +292,11 @@ def k_freigaben(user: dict = Depends(require_kunde)):
                               (SELECT coalesce(json_agg(json_build_object('id', d.id, 'name', d.name, 'mime', d.mime, 'groesse', d.groesse) ORDER BY d.erstellt_am), '[]'::json)
                                FROM dateien d WHERE d.freigabe_id = f.id) AS dateien
                        FROM kundenfreigaben f ORDER BY (f.status = 'wartet') DESC, f.angefragt_am DESC LIMIT 200""")
-        return cur.fetchall()
+        zeilen = cur.fetchall()
+        for z in zeilen:
+            if z["status"] == "wartet":
+                z["stand_hash"] = freigabestand.aktuell(cur, z["id"])[1]
+        return zeilen
 
 
 @kunde_router.post("/freigaben/{fid}/entscheiden")
@@ -307,8 +312,10 @@ def k_entscheiden(fid: str, data: EntscheidungIn, request: Request, bg: Backgrou
                 raise nicht_gefunden()
             if f["status"] != "wartet":
                 raise HTTPException(400, "Darüber wurde schon entschieden.")
+            stand_j, stand_h = freigabestand.vor_entscheidung(cur, fid, data.stand_hash)
             cur.execute("""UPDATE kundenfreigaben SET status=%s, kommentar=%s, entschieden_am=now(), entschieden_von=%s, entschieden_name=%s, entschieden_ip=%s WHERE id=%s""",
                         (data.entscheidung, (data.kommentar or "").strip() or None, user["id"], _name(user), client_ip(request), fid))
+            freigabestand.festhalten(cur, fid, stand_j, stand_h)
             cur.execute("SELECT firma FROM kunden WHERE id=%s", (kid,))
             firma = cur.fetchone()["firma"]
             audit(cur, user, "kundenfreigabe_" + data.entscheidung, kid, {"titel": f["titel"]})
@@ -686,10 +693,12 @@ def a_freigabe_datei(fid: str, datei: UploadFile = File(...), user: dict = Depen
     name, mime, daten = dateien.lesen(datei)
     try:
         with tx("admin") as cur:
-            cur.execute("SELECT kunden_id FROM kundenfreigaben WHERE id=%s", (fid,))
+            cur.execute("SELECT kunden_id, status FROM kundenfreigaben WHERE id=%s FOR UPDATE", (fid,))
             f = cur.fetchone()
             if not f:
                 raise nicht_gefunden()
+            if f["status"] != "wartet":
+                raise HTTPException(409, "Nach der Entscheidung bleibt der Stand unverändert. Für Änderungen bitte eine neue Version anlegen.")
             cur.execute("""INSERT INTO dateien (kunden_id, freigabe_id, bereich, name, mime, groesse, daten, von, hochgeladen_von) VALUES (%s,%s,'anhang',%s,%s,%s,%s,'team',%s) RETURNING id""",
                         (f["kunden_id"], fid, name, mime, len(daten), daten, user["id"]))
             return {"id": cur.fetchone()["id"]}

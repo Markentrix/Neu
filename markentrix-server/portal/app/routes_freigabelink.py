@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import dateien, mailer
+from . import dateien, freigabestand, mailer
 from .db import tx
 from .routes_zusammenarbeit import _mails, admin_empfaenger
 from .security import audit, client_ip, rate_limit, token_hash
@@ -30,10 +30,13 @@ def ansehen(token: str, request: Request):
         f = _holen(cur, token)
         cur.execute("SELECT id, name, mime, groesse FROM dateien WHERE freigabe_id=%s ORDER BY erstellt_am", (f["id"],))
         d = cur.fetchall()
+        _, stand_h = freigabestand.aktuell(cur, f["id"])
+        cur.execute("SELECT 1 FROM kundenfreigaben WHERE vorgaenger_id=%s", (f["id"],))
+        neuer = bool(cur.fetchone())
     abgelaufen = f["link_ablauf"] is not None and f["link_ablauf"] < datetime.now(timezone.utc)
     return {"titel": f["titel"], "art": f["art"], "inhalt": f["inhalt"], "status": f["status"], "version": f["version"], "firma": f["firma"], "angefragt_am": f["angefragt_am"],
             "entschieden_am": f["entschieden_am"], "entschieden_name": f["entschieden_name"], "kommentar": f["kommentar"], "vorgaenger_kommentar": f["vorgaenger_kommentar"],
-            "abgelaufen": abgelaufen and f["status"] == "wartet", "dateien": d}
+            "abgelaufen": abgelaufen and f["status"] == "wartet", "dateien": d, "stand_hash": stand_h, "neuere_version": neuer}
 
 
 @router.get("/{token}/datei/{did}")
@@ -55,6 +58,7 @@ class EntscheidungLinkIn(BaseModel):
     entscheidung: str = Field(pattern="^(freigegeben|abgelehnt)$")
     name: str = Field(min_length=3, max_length=200)
     kommentar: str | None = Field(default=None, max_length=2000)
+    stand_hash: str | None = Field(default=None, max_length=64)        # Prüfsumme des angezeigten Stands (A06)
 
 
 @router.post("/{token}/entscheiden")
@@ -70,8 +74,13 @@ def entscheiden(token: str, data: EntscheidungLinkIn, request: Request, bg: Back
             raise HTTPException(400, "Darüber wurde schon entschieden.")
         if f["link_ablauf"] is not None and f["link_ablauf"] < datetime.now(timezone.utc):
             raise HTTPException(400, "Der Link ist abgelaufen. Bitte melden Sie sich im Portal an oder fragen Sie bei uns nach einem neuen Link.")
+        cur.execute("SELECT status FROM kundenfreigaben WHERE id=%s FOR UPDATE", (f["id"],))
+        if cur.fetchone()["status"] != "wartet":
+            raise HTTPException(400, "Darüber wurde schon entschieden.")
+        stand_j, stand_h = freigabestand.vor_entscheidung(cur, f["id"], data.stand_hash)
         cur.execute("""UPDATE kundenfreigaben SET status=%s, kommentar=%s, entschieden_am=now(), entschieden_name=%s, entschieden_ip=%s, ueber_link=true WHERE id=%s AND status='wartet'""",
                     (data.entscheidung, kommentar, name, client_ip(request), f["id"]))
+        freigabestand.festhalten(cur, f["id"], stand_j, stand_h)
         audit(cur, None, "kundenfreigabe_" + data.entscheidung + "_link", f["kunden_id"], {"titel": f["titel"], "name": name})
         an = admin_empfaenger(cur)
     _mails(bg, an, mailer.freigabe_entschieden_team, f["firma"], f["titel"], data.entscheidung, kommentar, name + " (per Mail-Link)")

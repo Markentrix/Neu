@@ -1,0 +1,430 @@
+"""A02/A03/A10: Verbindlicher Leistungsumfang je Buchung, Änderungsprozess, Aufgaben je gebuchter Leistung, Beendigung einzelner Leistungen.
+Der Umfang wird aus Angebot bzw. Katalog nur VORGESCHLAGEN (nichts erfunden) und gilt erst nach ausdrücklicher Bestätigung. Danach ändert er sich nur über eine bestätigte Änderung.
+Preise, Provisionen und Rechnungspläne ändert dieses Modul nie: Preiswirkungen einer Änderung sind Information für den Menschen, der sie im vorhandenen Preis- und Rechnungsablauf umsetzt."""
+import json
+import uuid
+from datetime import date, timedelta
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from .db import tx
+from .security import audit, require_admin
+
+router = APIRouter(prefix="/api/admin")
+FELDER = ("umfang", "grenzen", "zuarbeit", "zusagen")
+AKTIV_STATUS = ("beauftragt", "in_einrichtung", "aktiv")
+
+
+def _id(x) -> str:
+    try:
+        return str(uuid.UUID(str(x)))
+    except ValueError:
+        raise HTTPException(404, "Nicht gefunden.")
+
+
+def _buchung(cur, kid: str, bid: str) -> dict:
+    cur.execute("""SELECT b.*, p.name AS produkt_name, p.kategorie, p.abrechnung, p.leistungen AS katalog_leistungen
+                   FROM buchungen b JOIN produkte p ON p.code = b.produkt_code WHERE b.id=%s AND b.kunden_id=%s""", (_id(bid), _id(kid)))
+    b = cur.fetchone()
+    if not b:
+        raise HTTPException(404, "Diese Buchung gehört nicht zu diesem Kunden.")
+    return b
+
+
+def _inhalt(u: dict) -> dict:
+    return {f: u.get(f) for f in FELDER}
+
+
+# ------------------------------------------------------------------ A02: Vorschlag, Bestätigung, Historie
+def _vorschlag(cur, kid: str, b: dict) -> dict:
+    """Gültigen Umfang aus vorhandenen Quellen vorschlagen. Es wird nur übernommen, was dort steht."""
+    cur.execute("""SELECT id, nummer, positionen, leistungen, angebot_inhalt FROM belege WHERE kunden_id=%s AND art='angebot' AND status='angenommen'
+                   ORDER BY angenommen_am DESC NULLS LAST""", (kid,))
+    passend = None
+    for a in cur.fetchall():
+        if (b["produkt_name"] or "").lower() in json.dumps(a["positionen"], ensure_ascii=False).lower():
+            passend = a
+            break
+    umfang = grenzen = zusagen = None
+    quelle, beleg = "buchung", None
+    if passend:
+        quelle, beleg = "angebot", passend["id"]
+        zeilen = [z for z in (passend["leistungen"] or []) if isinstance(z, str) and z.strip() and not z.startswith("## ")]
+        umfang = "\n".join(zeilen) or None
+        ai = passend["angebot_inhalt"] or {}
+        grenzen = (ai.get("nicht_enthalten") or "").strip() or None
+        zusagen = (ai.get("zusage") or "").strip() or None
+    if not umfang and b.get("katalog_leistungen"):
+        kl = b["katalog_leistungen"]
+        umfang = "\n".join(str(x) for x in kl if str(x).strip() and not str(x).startswith("## ")) if isinstance(kl, list) else None
+        umfang = umfang or None
+        quelle = "buchung"
+    if b.get("notiz") and not zusagen:
+        zusagen = None      # Buchungsnotizen sind keine bestätigten Zusagen: nicht übernehmen
+    fehlt = [n for n, w in (("Leistungsumfang", umfang), ("Mengen/Grenzen", grenzen), ("Zuarbeit des Kunden", None), ("Zusätzliche Zusagen", zusagen)) if not w]
+    return {"umfang": umfang, "grenzen": grenzen, "zuarbeit": None, "zusagen": zusagen, "quelle": quelle, "angebot_beleg_id": beleg,
+            "pruefhinweis": "Bitte prüfen und ergänzen: " + ", ".join(fehlt) + "." if fehlt else None}
+
+
+def _stand_schreiben(cur, u: dict, von: str, aenderung_id=None) -> None:
+    cur.execute("UPDATE buchung_umfang_staende SET gueltig_bis=now() WHERE buchung_id=%s AND gueltig_bis IS NULL", (u["buchung_id"],))
+    cur.execute("""INSERT INTO buchung_umfang_staende (buchung_id, kunden_id, version, inhalt, aenderung_id, erstellt_von) VALUES (%s,%s,%s,%s::jsonb,%s,%s)
+                   ON CONFLICT (buchung_id, version) DO NOTHING""", (u["buchung_id"], u["kunden_id"], u["version"], json.dumps(_inhalt(u), ensure_ascii=False), aenderung_id, von))
+
+
+@router.get("/kunden/{kid}/umfang")
+def umfang_liste(kid: str, user: dict = Depends(require_admin)):
+    kid = _id(kid)
+    with tx("admin") as cur:
+        cur.execute("""SELECT b.id, b.status, b.beginn, b.ende, b.beendet_grund, b.monatlich_cent, b.projekt_cent, b.einrichtung_cent, p.name AS produkt, p.kategorie, p.abrechnung
+                       FROM buchungen b JOIN produkte p ON p.code=b.produkt_code WHERE b.kunden_id=%s ORDER BY b.erstellt_am""", (kid,))
+        buchungen = cur.fetchall()
+        aus = []
+        for b in buchungen:
+            cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id=%s", (b["id"],))
+            u = cur.fetchone()
+            cur.execute("SELECT version, inhalt, gueltig_von, gueltig_bis, aenderung_id, erstellt_von FROM buchung_umfang_staende WHERE buchung_id=%s ORDER BY version DESC", (b["id"],))
+            staende = cur.fetchall()
+            cur.execute("SELECT * FROM buchung_aenderungen WHERE buchung_id=%s ORDER BY erstellt_am DESC", (b["id"],))
+            aend = cur.fetchall()
+            cur.execute("SELECT count(*) AS n FROM aufgaben WHERE buchung_id=%s AND status='offen'", (b["id"],))
+            offen = cur.fetchone()["n"]
+            zustand = "fehlt" if not u else ("bestaetigt" if u["bestaetigt_am"] else ("pruefbeduerftig" if u["pruefbeduerftig"] else "entwurf"))
+            aus.append({"buchung": b, "umfang": u, "zustand": zustand, "staende": staende, "aenderungen": aend, "offene_aufgaben": offen})
+    return {"buchungen": aus}
+
+
+@router.post("/kunden/{kid}/buchungen/{bid}/umfang/uebernehmen")
+def umfang_uebernehmen(kid: str, bid: str, user: dict = Depends(require_admin)):
+    """Legt den Umfang als Vorschlag (prüfbedürftig, nicht bestätigt) an. Wiederholung ändert nichts."""
+    with tx("admin") as cur:
+        b = _buchung(cur, kid, bid)
+        cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id=%s FOR UPDATE", (b["id"],))
+        u = cur.fetchone()
+        if u:
+            return {"ok": True, "vorhanden": True, "umfang": u}
+        v = _vorschlag(cur, str(b["kunden_id"]), b)
+        cur.execute("""INSERT INTO buchung_umfang (buchung_id, kunden_id, umfang, grenzen, zuarbeit, zusagen, angebot_beleg_id, quelle, pruefbeduerftig, pruefhinweis)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,true,%s) ON CONFLICT (buchung_id) DO NOTHING RETURNING *""",
+                    (b["id"], b["kunden_id"], v["umfang"], v["grenzen"], v["zuarbeit"], v["zusagen"], v["angebot_beleg_id"], v["quelle"], v["pruefhinweis"]))
+        u = cur.fetchone()
+        if not u:
+            cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id=%s", (b["id"],))
+            return {"ok": True, "vorhanden": True, "umfang": cur.fetchone()}
+        audit(cur, user, "umfang_vorgeschlagen", str(b["kunden_id"]), {"buchung": str(b["id"]), "quelle": v["quelle"]})
+    return {"ok": True, "vorhanden": False, "umfang": u}
+
+
+class UmfangIn(BaseModel):
+    umfang: str | None = Field(default=None, max_length=4000)
+    grenzen: str | None = Field(default=None, max_length=2000)
+    zuarbeit: str | None = Field(default=None, max_length=2000)
+    zusagen: str | None = Field(default=None, max_length=2000)
+
+
+@router.put("/kunden/{kid}/buchungen/{bid}/umfang")
+def umfang_entwurf(kid: str, bid: str, data: UmfangIn, user: dict = Depends(require_admin)):
+    """Vorschlag bearbeiten. Ein bestätigter Umfang ist gesperrt (auch in der Datenbank): dafür gibt es Änderungen."""
+    with tx("admin") as cur:
+        b = _buchung(cur, kid, bid)
+        cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id=%s FOR UPDATE", (b["id"],))
+        u = cur.fetchone()
+        if not u:
+            raise HTTPException(404, "Zuerst den Umfang übernehmen.")
+        if u["bestaetigt_am"]:
+            raise HTTPException(409, "Der Umfang ist bestätigt. Änderungen laufen über „Änderung erfassen“, damit nichts unbemerkt wechselt.")
+        neu = {f: (getattr(data, f) or "").strip() or None for f in FELDER}
+        cur.execute("UPDATE buchung_umfang SET umfang=%s, grenzen=%s, zuarbeit=%s, zusagen=%s, quelle='manuell', geaendert_am=now() WHERE buchung_id=%s RETURNING *",
+                    (neu["umfang"], neu["grenzen"], neu["zuarbeit"], neu["zusagen"], b["id"]))
+        u = cur.fetchone()
+        audit(cur, user, "umfang_bearbeitet", str(b["kunden_id"]), {"buchung": str(b["id"])})
+    return {"ok": True, "umfang": u}
+
+
+@router.post("/kunden/{kid}/buchungen/{bid}/umfang/bestaetigen")
+def umfang_bestaetigen(kid: str, bid: str, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        b = _buchung(cur, kid, bid)
+        cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id=%s FOR UPDATE", (b["id"],))
+        u = cur.fetchone()
+        if not u:
+            raise HTTPException(404, "Zuerst den Umfang übernehmen.")
+        if u["bestaetigt_am"]:
+            return {"ok": True, "schon_bestaetigt": True, "umfang": u}
+        if not (u["umfang"] or "").strip():
+            raise HTTPException(400, "Ohne beschriebene Leistungen kann der Umfang nicht bestätigt werden.")
+        cur.execute("UPDATE buchung_umfang SET bestaetigt_am=now(), bestaetigt_von=%s, pruefbeduerftig=false, pruefhinweis=NULL WHERE buchung_id=%s RETURNING *", (user["email"], b["id"]))
+        u = cur.fetchone()
+        _stand_schreiben(cur, u, user["email"])
+        audit(cur, user, "umfang_bestaetigt", str(b["kunden_id"]), {"buchung": str(b["id"]), "version": u["version"]})
+    return {"ok": True, "umfang": u}
+
+
+# ------------------------------------------------------------------ A02: Änderungen
+class AenderungIn(BaseModel):
+    art: str = Field(pattern="^(zusatz|aenderung|beendigung)$")
+    beschreibung: str = Field(min_length=3, max_length=4000)
+    neue_werte: dict[str, str] = Field(default_factory=dict)
+    preis_einmalig_cent: int | None = Field(default=None, ge=0)
+    preis_monatlich_cent: int | None = Field(default=None, ge=0)
+    aufgaben_wirkung: str | None = Field(default=None, max_length=1000)
+    termin_wirkung: str | None = Field(default=None, max_length=1000)
+
+
+def auswirkung(cur, b: dict, a: dict) -> dict:
+    """Was die Änderung für Preis, Aufgaben und Termin bedeutet: nur vorhandene Daten und die Angaben des Bearbeiters."""
+    cur.execute("SELECT count(*) AS n FROM aufgaben WHERE buchung_id=%s AND status='offen'", (b["id"],))
+    offen = cur.fetchone()["n"]
+    return {
+        "preis": {"bisher_monatlich_cent": b["monatlich_cent"], "bisher_projekt_cent": b["projekt_cent"], "neu_einmalig_cent": a.get("preis_einmalig_cent"),
+                  "neu_monatlich_cent": a.get("preis_monatlich_cent"), "hinweis": "Preise werden hier nicht geändert. Zusatzpreise bitte über Angebot bzw. Buchung abbilden."},
+        "aufgaben": {"offen_bei_dieser_leistung": offen, "angabe": a.get("aufgaben_wirkung") or "nicht angegeben"},
+        "termin": {"beginn": b["beginn"], "ende": b["ende"], "angabe": a.get("termin_wirkung") or "nicht angegeben"},
+    }
+
+
+@router.post("/kunden/{kid}/buchungen/{bid}/aenderungen")
+def aenderung_neu(kid: str, bid: str, data: AenderungIn, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        b = _buchung(cur, kid, bid)
+        cur.execute("SELECT bestaetigt_am FROM buchung_umfang WHERE buchung_id=%s", (b["id"],))
+        u = cur.fetchone()
+        if data.art in ("zusatz", "aenderung") and not (u and u["bestaetigt_am"]):
+            raise HTTPException(409, "Zuerst den ursprünglichen Umfang bestätigen. Erst dann kann eine Änderung darauf aufbauen.")
+        unbekannt = [k for k in data.neue_werte if k not in FELDER]
+        if unbekannt:
+            raise HTTPException(400, "Unbekannte Felder: " + ", ".join(unbekannt))
+        if data.art in ("zusatz", "aenderung") and not any((v or "").strip() for v in data.neue_werte.values()):
+            raise HTTPException(400, "Bitte den neuen Wortlaut für mindestens ein Feld angeben (Umfang, Grenzen, Zuarbeit oder Zusagen).")
+        cur.execute("""INSERT INTO buchung_aenderungen (kunden_id, buchung_id, art, beschreibung, neue_werte, preis_einmalig_cent, preis_monatlich_cent, aufgaben_wirkung, termin_wirkung, erstellt_von)
+                       VALUES (%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s) RETURNING *""",
+                    (b["kunden_id"], b["id"], data.art, data.beschreibung.strip(), json.dumps({k: v.strip() for k, v in data.neue_werte.items() if (v or "").strip()}, ensure_ascii=False),
+                     data.preis_einmalig_cent, data.preis_monatlich_cent, data.aufgaben_wirkung, data.termin_wirkung, user["email"]))
+        a = cur.fetchone()
+        audit(cur, user, "umfang_aenderung_erfasst", str(b["kunden_id"]), {"aenderung": str(a["id"]), "art": data.art})
+        return {"ok": True, "aenderung": a, "auswirkung": auswirkung(cur, b, a)}
+
+
+def _aenderung(cur, kid: str, aid: str) -> dict:
+    cur.execute("SELECT * FROM buchung_aenderungen WHERE id=%s AND kunden_id=%s FOR UPDATE", (_id(aid), _id(kid)))
+    a = cur.fetchone()
+    if not a:
+        raise HTTPException(404, "Änderung nicht gefunden.")
+    return a
+
+
+@router.post("/kunden/{kid}/aenderungen/{aid}/zur-bestaetigung")
+def aenderung_zur_bestaetigung(kid: str, aid: str, bg: BackgroundTasks, user: dict = Depends(require_admin)):
+    """Schickt die Änderung als Freigabe an den Kunden (vorhandene Freigabefunktion mit Version, Link und Nachweis)."""
+    with tx("admin") as cur:
+        a = _aenderung(cur, kid, aid)
+        b = _buchung(cur, kid, str(a["buchung_id"]))
+        if a["status"] != "entwurf":
+            raise HTTPException(409, "Diese Änderung wurde schon weitergegeben oder abgeschlossen.")
+        text = [f"Leistung: {b['produkt_name']}", f"Art: {a['art']}", "", a["beschreibung"]]
+        for f, w in (a["neue_werte"] or {}).items():
+            text.append(f"\nNeu ({f}):\n{w}")
+        if a["preis_einmalig_cent"] is not None:
+            text.append(f"\nEinmalig: {a['preis_einmalig_cent'] / 100:.2f} € netto".replace(".", ","))
+        if a["preis_monatlich_cent"] is not None:
+            text.append(f"Monatlich: {a['preis_monatlich_cent'] / 100:.2f} € netto".replace(".", ","))
+        if a["termin_wirkung"]:
+            text.append("\nTermin: " + a["termin_wirkung"])
+    from . import routes_zusammenarbeit    # verzögert: Schichtregel (kein routes_* auf Modulebene)
+    f = routes_zusammenarbeit.a_freigabe_neu(kid, routes_zusammenarbeit.FreigabeIn(titel=f"Änderung: {b['produkt_name']}"[:200], art="sonstiges", inhalt="\n".join(text)), bg, user)
+    with tx("admin") as cur:
+        a = _aenderung(cur, kid, aid)
+        cur.execute("UPDATE buchung_aenderungen SET status='zur_bestaetigung', freigabe_id=%s WHERE id=%s AND status='entwurf' RETURNING id", (f["id"], a["id"]))
+        if not cur.fetchone():
+            raise HTTPException(409, "Die Änderung wurde inzwischen anderweitig bearbeitet.")
+        audit(cur, user, "umfang_aenderung_zur_bestaetigung", kid, {"aenderung": str(a["id"]), "freigabe": str(f["id"])})
+    return {"ok": True, "freigabe_id": f["id"]}
+
+
+class BestaetigungIn(BaseModel):
+    nachweis: str = Field(min_length=10, max_length=1000)
+
+
+@router.post("/kunden/{kid}/aenderungen/{aid}/bestaetigen")
+def aenderung_bestaetigen(kid: str, aid: str, data: BestaetigungIn, user: dict = Depends(require_admin)):
+    """Für Vereinbarungen außerhalb des Portals (z. B. schriftlich per Mail): der Nachweis wird festgehalten."""
+    with tx("admin") as cur:
+        a = _aenderung(cur, kid, aid)
+        if a["status"] not in ("entwurf", "zur_bestaetigung"):
+            raise HTTPException(409, "Diese Änderung ist schon bestätigt, angewendet oder verworfen.")
+        cur.execute("UPDATE buchung_aenderungen SET status='bestaetigt', bestaetigung_art='schriftlich_extern', bestaetigung_nachweis=%s, bestaetigt_von=%s, bestaetigt_am=now() WHERE id=%s",
+                    (data.nachweis.strip(), user["email"], a["id"]))
+        audit(cur, user, "umfang_aenderung_bestaetigt", kid, {"aenderung": str(a["id"]), "art": "schriftlich_extern"})
+    return {"ok": True}
+
+
+@router.post("/kunden/{kid}/aenderungen/{aid}/verwerfen")
+def aenderung_verwerfen(kid: str, aid: str, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        a = _aenderung(cur, kid, aid)
+        if a["status"] in ("angewendet", "verworfen"):
+            raise HTTPException(409, "Diese Änderung ist schon abgeschlossen.")
+        cur.execute("UPDATE buchung_aenderungen SET status='verworfen' WHERE id=%s", (a["id"],))
+        if a["freigabe_id"]:
+            cur.execute("UPDATE kundenfreigaben SET status='zurueckgezogen' WHERE id=%s AND status='wartet'", (a["freigabe_id"],))
+        audit(cur, user, "umfang_aenderung_verworfen", kid, {"aenderung": str(a["id"])})
+    return {"ok": True}
+
+
+@router.post("/kunden/{kid}/aenderungen/{aid}/anwenden")
+def aenderung_anwenden(kid: str, aid: str, user: dict = Depends(require_admin)):
+    """Übernimmt eine bestätigte Änderung in den gültigen Umfang (neue Version, alter Stand bleibt erhalten). Genau einmal."""
+    with tx("admin") as cur:
+        a = _aenderung(cur, kid, aid)
+        if a["status"] == "angewendet":
+            raise HTTPException(409, "Diese Änderung wurde schon angewendet.")
+        if a["status"] == "verworfen":
+            raise HTTPException(409, "Diese Änderung wurde verworfen.")
+        art = a["bestaetigung_art"]
+        if a["status"] != "bestaetigt":
+            if a["freigabe_id"]:
+                cur.execute("SELECT status, entschieden_name FROM kundenfreigaben WHERE id=%s", (a["freigabe_id"],))
+                f = cur.fetchone()
+                if f and f["status"] == "freigegeben":
+                    art = "kundenfreigabe"
+                    cur.execute("UPDATE buchung_aenderungen SET status='bestaetigt', bestaetigung_art='kundenfreigabe', bestaetigt_von=%s, bestaetigt_am=now() WHERE id=%s", (f["entschieden_name"] or "Kunde", a["id"]))
+            if art != "kundenfreigabe":
+                raise HTTPException(409, "Die Änderung ist noch nicht bestätigt (Kundenfreigabe oder schriftlicher Nachweis fehlt).")
+        b = _buchung(cur, kid, str(a["buchung_id"]))
+        cur.execute("SELECT * FROM buchung_umfang WHERE buchung_id=%s FOR UPDATE", (b["id"],))
+        u = cur.fetchone()
+        if a["art"] == "beendigung":
+            stand = _beenden(cur, b, a["beschreibung"], None, user)
+            cur.execute("UPDATE buchung_aenderungen SET status='angewendet', angewendet_am=now(), angewendet_von=%s WHERE id=%s", (user["email"], a["id"]))
+            audit(cur, user, "umfang_aenderung_angewendet", kid, {"aenderung": str(a["id"]), "art": "beendigung"})
+            return {"ok": True, "beendet": stand}
+        if not u or not u["bestaetigt_am"]:
+            raise HTTPException(409, "Der ursprüngliche Umfang ist nicht bestätigt.")
+        neu = {f: (a["neue_werte"] or {}).get(f, u[f]) for f in FELDER}
+        if a["art"] == "zusatz":       # Zusatz ergänzt, ersetzt nicht
+            neu = {f: ((u[f] + "\n" if u[f] else "") + (a["neue_werte"] or {}).get(f, "")).strip() if (a["neue_werte"] or {}).get(f) else u[f] for f in FELDER}
+        cur.execute("SELECT set_config('mk.umfang_erlaubt', 'ja', true)")
+        cur.execute("UPDATE buchung_umfang SET umfang=%s, grenzen=%s, zuarbeit=%s, zusagen=%s, version=version+1, geaendert_am=now() WHERE buchung_id=%s RETURNING *",
+                    (neu["umfang"], neu["grenzen"], neu["zuarbeit"], neu["zusagen"], b["id"]))
+        u = cur.fetchone()
+        cur.execute("SELECT set_config('mk.umfang_erlaubt', '', true)")
+        _stand_schreiben(cur, u, user["email"], a["id"])
+        cur.execute("UPDATE buchung_aenderungen SET status='angewendet', angewendet_am=now(), angewendet_von=%s WHERE id=%s", (user["email"], a["id"]))
+        audit(cur, user, "umfang_aenderung_angewendet", kid, {"aenderung": str(a["id"]), "version": u["version"]})
+    return {"ok": True, "umfang": u}
+
+
+# ------------------------------------------------------------------ A03: Aufgaben je gebuchter Leistung
+def aufgaben_erzeugen(cur, b: dict) -> dict:
+    """Erzeugt die Aufgaben der Vorlagen passend zur Kategorie der Leistung. Jede Aufgabe entsteht je Buchung genau einmal (Laufende je Monat).
+    Vorlagen im Status „entwurf“ liefern Aufgaben mit dem Hinweis „Vorlage ungeprüft“."""
+    if b["status"] not in AKTIV_STATUS:
+        return {"erzeugt": 0, "grund": "Die Leistung ist nicht aktiv."}
+    cur.execute("SELECT * FROM leistung_vorlagen WHERE kategorie=%s AND aktiv ORDER BY sortierung", (b["kategorie"],))
+    vorlagen = cur.fetchall()
+    cur.execute("SELECT verantwortlich_name FROM umsetzungsuebergaben WHERE kunden_id=%s", (b["kunden_id"],))
+    ue = cur.fetchone()
+    zust = ue and ue["verantwortlich_name"]
+    heute = date.today()
+    erzeugt = 0
+    for v in vorlagen:
+        if v["art"] == "laufend" and b["status"] != "aktiv":
+            continue
+        schluessel = f"lv:{b['id']}:{v['schluessel']}" + (f":{heute:%Y-%m}" if v["art"] == "laufend" else "")
+        beschr = [f"Leistung: {b['produkt_name']}"]
+        if v["voraussetzung"]:
+            beschr.append("Voraussetzung: " + v["voraussetzung"])
+        if v["freigabe"]:
+            beschr.append("Braucht Kundenfreigabe des geprüften Stands.")
+        if v["abschluss"]:
+            beschr.append("Abschlusskriterium: " + v["abschluss"])
+        if v["status"] != "bestaetigt":
+            beschr.append("Vorlage ungeprüft (Entwurf): Bitte Ablauf fachlich prüfen.")
+        basis = b["beginn"] if b["beginn"] and b["beginn"] > heute else heute
+        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id, vorlage_status)
+                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
+                    (b["kunden_id"], f"{v['titel']} ({b['produkt_name']})"[:200], "\n".join(beschr), zust, basis + timedelta(days=v["tage"]), schluessel, b["id"], v["status"]))
+        if cur.fetchone():
+            erzeugt += 1
+    return {"erzeugt": erzeugt, "vorlagen": len(vorlagen)}
+
+
+@router.post("/kunden/{kid}/buchungen/{bid}/aufgaben-erzeugen")
+def aufgaben_route(kid: str, bid: str, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        b = _buchung(cur, kid, bid)
+        r = aufgaben_erzeugen(cur, b)
+        if r["erzeugt"]:
+            audit(cur, user, "leistungsaufgaben_erzeugt", kid, {"buchung": str(b["id"]), "anzahl": r["erzeugt"]})
+    return {"ok": True, **r}
+
+
+def lauf(cfg=None):
+    """Hintergrundlauf: erzeugt fehlende Leistungsaufgaben (idempotent, auch bei parallelem Aufruf)."""
+    with tx("system") as cur:
+        cur.execute("""SELECT b.*, p.name AS produkt_name, p.kategorie FROM buchungen b JOIN produkte p ON p.code=b.produkt_code JOIN kunden k ON k.id=b.kunden_id
+                       WHERE b.status = ANY(%s) AND k.status IN ('onboarding','aktiv') AND k.geloescht_am IS NULL LIMIT 500""", (list(AKTIV_STATUS),))
+        for b in cur.fetchall():
+            aufgaben_erzeugen(cur, b)
+
+
+@router.get("/leistungsvorlagen")
+def vorlagen_liste(user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        cur.execute("SELECT * FROM leistung_vorlagen ORDER BY kategorie, sortierung")
+        return cur.fetchall()
+
+
+class VorlageStatusIn(BaseModel):
+    status: str = Field(pattern="^(entwurf|bestaetigt)$")
+    aktiv: bool = True
+
+
+@router.put("/leistungsvorlagen/{kategorie}/{schluessel}")
+def vorlage_status(kategorie: str, schluessel: str, data: VorlageStatusIn, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        cur.execute("UPDATE leistung_vorlagen SET status=%s, aktiv=%s WHERE kategorie=%s AND schluessel=%s RETURNING kategorie", (data.status, data.aktiv, kategorie, schluessel))
+        if not cur.fetchone():
+            raise HTTPException(404, "Vorlage nicht gefunden.")
+        audit(cur, user, "leistungsvorlage_status", None, {"kategorie": kategorie, "schluessel": schluessel, "status": data.status})
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------ A10: einzelne Leistung beenden
+def _beenden(cur, b: dict, grund: str, ende: date | None, user: dict) -> dict:
+    """Beendet genau diese Buchung: offene Aufgaben DIESER Leistung werden abgeschlossen (mit Vermerk, nicht gelöscht), andere Leistungen und ihre Aufgaben bleiben."""
+    if b["status"] in ("gekuendigt", "beendet"):
+        return {"schon_beendet": True, "status": b["status"]}
+    heute = date.today()
+    ende = ende or heute
+    neu_status = "beendet" if ende <= heute else "gekuendigt"
+    cur.execute("UPDATE buchungen SET status=%s, ende=%s, beendet_grund=%s, beendet_am=now() WHERE id=%s", (neu_status, ende, grund.strip()[:500], b["id"]))
+    cur.execute("""UPDATE aufgaben SET status='erledigt', erledigt_am=now(), erledigt_von='System (Leistung beendet)', abgebrochen_grund=%s
+                   WHERE buchung_id=%s AND status='offen' RETURNING id""", ("Leistung beendet: " + grund.strip()[:300], b["id"]))
+    abgeschlossen = len(cur.fetchall())
+    audit(cur, user, "leistung_beendet", str(b["kunden_id"]), {"buchung": str(b["id"]), "ende": str(ende), "aufgaben_abgeschlossen": abgeschlossen})
+    return {"status": neu_status, "ende": str(ende), "aufgaben_abgeschlossen": abgeschlossen}
+
+
+class BeendenIn(BaseModel):
+    grund: str = Field(min_length=5, max_length=500)
+    ende: date | None = None
+    bestaetigt: bool = False
+
+
+@router.post("/kunden/{kid}/buchungen/{bid}/beenden")
+def leistung_beenden(kid: str, bid: str, data: BeendenIn, user: dict = Depends(require_admin)):
+    """Beendet eine einzelne Leistung. Ohne ausdrückliche Bestätigung passiert nichts außer der Vorschau. Löscht keine Daten."""
+    with tx("admin") as cur:
+        b = _buchung(cur, kid, bid)
+        cur.execute("SELECT count(*) AS n FROM aufgaben WHERE buchung_id=%s AND status='offen'", (b["id"],))
+        offen = cur.fetchone()["n"]
+        cur.execute("SELECT count(*) AS n, string_agg(p.name, ', ') AS namen FROM buchungen x JOIN produkte p ON p.code=x.produkt_code WHERE x.kunden_id=%s AND x.id<>%s AND x.status = ANY(%s)", (b["kunden_id"], b["id"], list(AKTIV_STATUS) + ["pausiert"]))
+        rest = cur.fetchone()
+        vorschau = {"leistung": b["produkt_name"], "offene_aufgaben_werden_abgeschlossen": offen, "andere_leistungen_bleiben": rest["namen"] or "keine",
+                    "monatliche_abrechnung": "Die Leistung entfällt aus künftigen Wartungsrechnungen, die aus Buchungen erzeugt werden. Bereits gestellte Rechnungen bleiben.",
+                    "daten": "Es werden keine Daten gelöscht."}
+        if not data.bestaetigt:
+            return {"ok": True, "vorschau": vorschau, "beendet": False}
+        return {"ok": True, "vorschau": vorschau, "beendet": True, **_beenden(cur, b, data.grund, data.ende, user)}

@@ -5,7 +5,7 @@ import threading
 import time
 from datetime import date, datetime, timezone
 
-from . import onboarding, abo, alarme, datenpanne, vertretung, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
+from . import auftragsumfang, onboarding, abo, alarme, datenpanne, vertretung, projektumfrage, sla, gespraechsnachlauf, tagesbericht, wochenuebersicht, erinnerungsautomat, aufgabendetail, berichte, config, betrieb, domaincheck, preisaenderung, webbetrieb, zustellung, einstellungen, mailer, mailfreigabe, pdf, push, security
 from .db import tx
 from .jobs_basis import _lauf_lokal, _marker, log
 from .jobs_vertrieb import anruf_pushes, funnel_folgemails, lead_folgemails, provisionsvorschau, vertrag_erinnern, vertrieb_erinnern
@@ -156,6 +156,7 @@ def umfragen_anlegen(cfg):
         return
     projektumfrage.lauf()
     umfragen_erzeugen()
+    auftragsumfang.lauf(cfg)
 
 
 def umfragen_erzeugen():

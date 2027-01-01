@@ -15,7 +15,7 @@ function anhaenge(d) {
 function entscheidung(d) {
   const name = h('input', { placeholder: 'Ihr Vor- und Nachname', maxlength: 200, autocomplete: 'name', 'aria-label': 'Ihr Name' });
   const kom = h('textarea', { rows: 3, maxlength: 2000, placeholder: 'Kommentar (bei „Änderung wünschen“ bitte kurz beschreiben, was angepasst werden soll)', 'aria-label': 'Kommentar' });
-  const los = async (e) => { try { await api('/api/freigabe-link/' + encodeURIComponent(token) + '/entscheiden', { method: 'POST', body: { entscheidung: e, name: name.value, kommentar: kom.value } }); laden(); } catch (x) { melde(m, x.message); } };
+  const los = async (e) => { try { await api('/api/freigabe-link/' + encodeURIComponent(token) + '/entscheiden', { method: 'POST', body: { entscheidung: e, name: name.value, kommentar: kom.value, stand_hash: d.stand_hash } }); laden(); } catch (x) { melde(m, x.message); } };
   return h('div', { class: 'stack' }, h('label', {}, 'Ihr Name (wird als Nachweis festgehalten)'), name, kom,
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => los('freigegeben') }, 'Freigeben'), h('button', { class: 'btn sec', onclick: () => los('abgelehnt') }, 'Änderung wünschen')));
 }

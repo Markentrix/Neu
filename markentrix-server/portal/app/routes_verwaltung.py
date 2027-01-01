@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg import errors, sql
 from pydantic import BaseModel, Field
 
-from . import anrufzeiten, config, rollen, uebergabe, leadkontakt, leadpruefung, onboarding, push, staffel, zugang
+from . import anrufzeiten, config, rollen, uebergabe, umsetzung, leadkontakt, leadpruefung, onboarding, push, staffel, zugang
 from .db import tx
 from .security import EMAIL_RE, audit, require_admin
 
@@ -542,6 +542,7 @@ def lead_zu_kunde(lid: str, data: ZuKundeIn | None = None, user: dict = Depends(
                     (l["firma"], l["ansprechpartner"], l["email"], l["telefon"], l["branche"], l["plz"], l["ort"], l["vertriebspartner_id"], l.get("closer_id"), data.paket_code or None))
         k = cur.fetchone()
         uebergabe.in_kundenakte(cur, l, k["id"])
+        umsetzung.anlegen(cur, k["id"], lid)
         cur.execute("UPDATE leads SET kunden_id=%s, status='gewonnen', wiedervorlage_am=NULL WHERE id=%s", (k["id"], lid))
         cur.execute("UPDATE belege SET kunden_id=%s WHERE lead_id=%s AND kunden_id IS NULL", (k["id"], lid))   # Angebote an den Lead wandern zum Kunden
         cur.execute("INSERT INTO lead_aktivitaeten (lead_id, art, inhalt, von) VALUES (%s,'statuswechsel',%s,%s)", (lid, "Zum Kunden gemacht: " + k["kundennummer"], user["email"]))
