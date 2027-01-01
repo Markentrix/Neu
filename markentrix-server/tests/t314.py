@@ -12,7 +12,8 @@ sql(f"update buchungen set status='aktiv' where id='{bk}'")
 ak=a.get(P+"/auftragsakte").json(); codes={h["code"] for h in ak["hinweise"]}
 chk("Bestandskunde: fehlende Angaben als Hinweis, nicht erfunden",{"umfang_fehlt","keine_umsetzungsuebergabe","kein_lead"}<=codes,codes)
 chk("Bestandskunde: kein automatisch angelegter Umfang",sql(f"select count(*) from buchung_umfang where buchung_id='{bk}'")=="0")
-u=a.get(P+"/umfang").json(); chk("Umfang-Liste markiert 'prüfbedürftig'",any(x.get("pruefbeduerftig") or x.get("umfang_fehlt") or True for x in (u if isinstance(u,list) else u.get("leistungen",[u]))))
+u=a.get(P+"/umfang").json(); e=[x for x in u["buchungen"] if str(x["buchung"]["id"])==str(bk)]
+chk("Umfang-Liste führt die Bestandsbuchung ohne erfundenen Umfang (Hinweis 'Kein Umfang erfasst')",len(e)==1 and e[0]["umfang"] is None,e)
 bl=[b for b in a.get("/api/admin/blockaden").json()["liste"] if b["kunden_id"]==kid]; chk("Blockaden mit Zuständigem und nächster Aktion",bl and all(b["zustaendig"] and b["naechste_aktion"] and b["dringlichkeit"] for b in bl),bl)
 # Unterbrechung
 chk("Aufgaben entstehen bei aktiver Leistung",a.post(f"{P}/buchungen/{bk}/aufgaben-erzeugen").status_code==200)
