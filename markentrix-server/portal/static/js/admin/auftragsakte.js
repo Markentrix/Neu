@@ -126,7 +126,7 @@ export async function zugaengeKarte(kid) {
   const m = h('div'), box = h('div');
   const laden = async () => {
     const z = await api(K(kid) + '/zugaenge');
-    box.replaceChildren(z.zugaenge.length ? h('ul', { class: 'prio' }, z.zugaenge.map(x => zeile(x.bezeichnung + ' (' + x.art + ')', 'Eigentümer: ' + x.eigentuemer + ' · Berechtigung: ' + x.berechtigung + ' · Kosten: ' + x.kostentraeger + ' · Vertragsende: ' + x.uebergabeschritt + (x.luecken.length ? ' · offen: ' + x.luecken.join(', ') : ''),
+    box.replaceChildren(z.zugaenge.length ? h('ul', { class: 'prio' }, z.zugaenge.map(x => zeile(x.bezeichnung + ' (' + x.art + ')', 'Eigentümer: ' + x.eigentuemer + ' · Berechtigung: ' + x.berechtigung + ' · Kosten: ' + x.kostentraeger + ' · Vertragsende: ' + x.uebergabeschritt + (x.uebergabe_status === 'erledigt' ? ' · erledigt (' + (x.erledigt_art === 'technisch_bestaetigt' ? 'Entzug/Übertragung bestätigt' : 'dokumentiert') + ')' : '') + (x.wieder_geoeffnet_am ? ' · wieder geöffnet wegen Änderung (' + datum(x.wieder_geoeffnet_am) + ')' : '') + (x.luecken.length ? ' · offen: ' + x.luecken.join(', ') : ''),
       x.bei_vertragsende !== 'unklar' && x.uebergabe_status === 'offen' ? knopf('Übergabe erledigt', async () => { try { await api(K(kid) + '/zugaenge/' + x.id + '/erledigt', { method: 'POST' }); await laden(); } catch (e) { fehler(m, e); } }, 'sec') : ''))) : h('p', { class: 'muted' }, 'Noch keine Zugänge erfasst.'));
   };
   const art = h('select', { 'aria-label': 'Art' }, [['domain', 'Domain'], ['hosting', 'Hosting'], ['werbekonto', 'Werbekonto'], ['unternehmensprofil', 'Unternehmensprofil'], ['social_konto', 'Social-Konto'], ['sonstiges', 'Sonstiges']].map(([w, t]) => h('option', { value: w }, t)));

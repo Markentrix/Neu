@@ -1,6 +1,7 @@
 """A09: Zugänge, Domains, Werbekonten und Profile: wem gehören sie, wer darf was, wer trägt die Kosten, was passiert bei Vertragsende.
 Gespeichert werden NUR Metadaten und ein Verweis auf eine vorhandene sichere Ablage. Passwörter, Schlüssel und Tokens gehören nicht hierher: Eingaben, die danach aussehen, werden abgewiesen.
 Für Bestandskunden bleiben Eigentum, Berechtigung und Kosten „unbekannt“, bis jemand sie bestätigt: nichts wird geraten."""
+import json
 import re
 import uuid
 from datetime import date
@@ -14,6 +15,7 @@ from .security import audit, require_admin
 router = APIRouter(prefix="/api/admin")
 _GEHEIM = re.compile(r"(passwort|password|kennwort|passwd|pwd|pin|token|api[-_ ]?key|apikey|secret|zugangscode|schl(ü|ue)ssel)\s*[:=]\s*\S+", re.I)
 _LANG = re.compile(r"\b[A-Za-z0-9_\-]{32,}\b")
+WESENTLICH = ("eigentuemer", "berechtigung", "bei_vertragsende")      # B16: ändern den Sachstand, auf den sich eine erledigte Übergabe bezog
 ARTEN = "domain|hosting|werbekonto|unternehmensprofil|social_konto|sonstiges"
 
 
@@ -130,13 +132,28 @@ def zugang_aendern(kid: str, zid: str, data: ZugangPatch, user: dict = Depends(r
             raise HTTPException(404, "Eintrag nicht gefunden.")
         for f, w in gesetzt.items():
             cur.execute(f"UPDATE kunden_zugaenge SET {f}=%s, geaendert_am=now() WHERE id=%s", (w, alt["id"]))
+        wesentlich = sorted(f for f in WESENTLICH if f in gesetzt and gesetzt[f] != alt[f])
+        if wesentlich and alt["uebergabe_status"] == "erledigt":       # B16: die frühere Erledigung galt für den früheren Sachstand
+            nachweis = {"status": "erledigt", "bei_vertragsende": alt["bei_vertragsende"], "eigentuemer": alt["eigentuemer"], "berechtigung": alt["berechtigung"], "art": alt["erledigt_art"],
+                        "nachweis": alt["erledigt_nachweis"], "erledigt_am": str(alt["erledigt_am"]), "erledigt_von": alt["erledigt_von"], "ersetzt_durch_aenderung_von": user["email"], "geaenderte_felder": wesentlich}
+            cur.execute("""UPDATE kunden_zugaenge SET uebergabe_status='offen', erledigt_am=NULL, erledigt_von=NULL, erledigt_art=NULL, erledigt_nachweis=NULL, wieder_geoeffnet_am=now(),
+                           uebergabe_nachweise = uebergabe_nachweise || %s::jsonb WHERE id=%s""", (json.dumps([nachweis], ensure_ascii=False), alt["id"]))
+            audit(cur, user, "zugang_uebergabe_wieder_geoeffnet", kid, {"id": str(alt["id"]), "felder": wesentlich})
         audit(cur, user, "zugang_geaendert", kid, {"id": str(alt["id"]), "felder": sorted(gesetzt), "vorher": {k: str(alt[k]) for k in gesetzt if k in ("eigentuemer", "berechtigung", "kostentraeger", "bei_vertragsende")}})
     return {"ok": True}
 
 
+class ErledigtIn(BaseModel):
+    art: str = Field(default="dokumentiert", pattern="^(dokumentiert|technisch_bestaetigt)$")
+    nachweis: str | None = Field(default=None, max_length=500)
+
+
 @router.post("/kunden/{kid}/zugaenge/{zid}/erledigt")
-def zugang_erledigt(kid: str, zid: str, user: dict = Depends(require_admin)):
-    """Übergabe bzw. Entzug ist durchgeführt (Nachweis mit Person und Zeit)."""
+def zugang_erledigt(kid: str, zid: str, data: ErledigtIn | None = None, user: dict = Depends(require_admin)):
+    """Übergabe bzw. Entzug ist durchgeführt (Nachweis mit Person und Zeit). `dokumentiert` = Übergabe ist dokumentiert/mit dem Kunden bestätigt; `technisch_bestaetigt` = ein Mitarbeiter bestätigt,
+    dass der Zugriff tatsächlich entzogen bzw. übertragen wurde. Das System prüft den technischen Entzug nicht selbst."""
+    data = data or ErledigtIn()
+    _sauber(data.nachweis)
     kid = _id(kid)
     with tx("admin") as cur:
         cur.execute("SELECT bei_vertragsende, uebergabe_status FROM kunden_zugaenge WHERE id=%s AND kunden_id=%s FOR UPDATE", (_id(zid), kid))
@@ -147,8 +164,9 @@ def zugang_erledigt(kid: str, zid: str, user: dict = Depends(require_admin)):
             raise HTTPException(409, "Zuerst festlegen, was bei Vertragsende mit diesem Zugang passiert.")
         if z["uebergabe_status"] == "erledigt":
             return {"ok": True, "schon_erledigt": True}
-        cur.execute("UPDATE kunden_zugaenge SET uebergabe_status='erledigt', erledigt_am=now(), erledigt_von=%s, geaendert_am=now() WHERE id=%s", (user["email"], _id(zid)))
-        audit(cur, user, "zugang_uebergeben", kid, {"id": zid})
+        cur.execute("UPDATE kunden_zugaenge SET uebergabe_status='erledigt', erledigt_am=now(), erledigt_von=%s, erledigt_art=%s, erledigt_nachweis=%s, geaendert_am=now() WHERE id=%s",
+                    (user["email"], data.art, (data.nachweis or "").strip() or None, _id(zid)))
+        audit(cur, user, "zugang_uebergeben", kid, {"id": zid, "art": data.art})
     return {"ok": True}
 
 

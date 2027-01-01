@@ -50,3 +50,9 @@ ALTER TABLE aufgaben ADD COLUMN IF NOT EXISTS ausnahme_von text;
 ALTER TABLE aufgaben ADD COLUMN IF NOT EXISTS ausnahme_am timestamptz;
 -- Bestand: Schlüssel aus dem bisherigen auto_schluessel 'lv:<buchung>:<schluessel>[:<monat>]' nachtragen
 UPDATE aufgaben SET vorlage_schluessel = split_part(auto_schluessel, ':', 3) WHERE auto_schluessel LIKE 'lv:%' AND vorlage_schluessel IS NULL;
+
+-- B16: Zugangsübergabe: Nachweise bleiben, wesentliche Änderung öffnet den Vorgang erneut
+ALTER TABLE kunden_zugaenge ADD COLUMN IF NOT EXISTS uebergabe_nachweise jsonb NOT NULL DEFAULT '[]';
+ALTER TABLE kunden_zugaenge ADD COLUMN IF NOT EXISTS erledigt_art text CHECK (erledigt_art IN ('dokumentiert','technisch_bestaetigt'));
+ALTER TABLE kunden_zugaenge ADD COLUMN IF NOT EXISTS erledigt_nachweis text;
+ALTER TABLE kunden_zugaenge ADD COLUMN IF NOT EXISTS wieder_geoeffnet_am timestamptz;
