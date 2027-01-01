@@ -53,11 +53,11 @@ export async function angebotDialog(lid, danach) {
   const an = h('input', { type: 'email', value: v.lead.email || '', placeholder: 'E-Mail des Empfängers', 'aria-label': 'E-Mail des Empfängers' });
   const ergebnis = h('div');
   const termine = terminFelder({ vorhanden: (v.entwurf && v.entwurf.terminvorschlaege) || [] });
-  const alsZeile = (p) => ({ text: p.text, menge: p.menge, einheit: p.einheit || '', cent: p.preis_cent, beschreibung: p.beschreibung || '', monatlich: !!p.monatlich });
+  const alsZeile = (p) => ({ text: p.text, menge: p.menge, einheit: p.einheit || '', cent: p.preis_cent, beschreibung: p.beschreibung || '', monatlich: !!p.monatlich, geldart: p.geldart || '' });
   const seitenKarte = angebotSeitenKarte({ seiten: v.entwurf && v.entwurf.angebot_inhalt, frei: true, ansprechpartner: v.lead.ansprechpartner || '', positionen: () => zeilen, betreff: () => betreff.value, extraTexte: () => [betreff.value, einl.value, schluss.value, ...zeilen.map(z => z.text + ' ' + (z.beschreibung || ''))],
     onVorlage: (x) => { zeilen = x.positionen.map(alsZeile); betreff.value = x.betreff || ''; einl.value = x.einleitung || ''; schluss.value = x.schluss || ''; zeichnen(); } });
   const speichern = async () => {
-    const pos = zeilen.filter(z => z.text.trim()).map(z => ({ text: z.text.trim(), menge: z.menge || 1, einheit: z.einheit || '', preis_cent: z.cent || 0, beschreibung: z.beschreibung || '', monatlich: !!z.monatlich }));
+    const pos = zeilen.filter(z => z.text.trim()).map(z => ({ text: z.text.trim(), menge: z.menge || 1, einheit: z.einheit || '', preis_cent: z.cent || 0, beschreibung: z.beschreibung || '', monatlich: !!z.monatlich, geldart: z.geldart || '' }));
     const r = await api('/api/admin/leads/' + lid + '/angebote', { method: 'POST', body: { beleg_id: beleg, seiten: seitenKarte.werte(), betreff: betreff.value, einleitung: einl.value, schluss: schluss.value, positionen: pos, leistungen: leist.value.split('\n').map(x => x.trim()).filter(Boolean) } });
     beleg = r.id; await termine.speichern(beleg); return r;
   };

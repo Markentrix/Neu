@@ -248,6 +248,8 @@ export async function belegEditor(id, kid, art) {
       h('div', { class: 'grow' }, h('input', { value: z.text, placeholder: 'Beschreibung', disabled: !frei, oninput: (e) => { z.text = e.target.value; } })),
       h('div', { style: 'width:80px' }, h('input', { value: String(z.menge).replace('.', ','), disabled: !frei, oninput: (e) => { z.menge = parseFloat(e.target.value.replace(',', '.')) || 0; rechne(); } })),
       h('div', { style: 'width:80px' }, h('input', { value: z.einheit || '', placeholder: 'Einheit', disabled: !frei, oninput: (e) => { z.einheit = e.target.value; } })),
+      h('div', { style: 'width:130px' }, h('select', { 'aria-label': 'Geldart', disabled: !frei, onchange: (e) => { if (e.target.value) z.geldart = e.target.value; else delete z.geldart; } },
+        [['', 'Geldart offen'], ['honorar', 'Honorar'], ['werbebudget', 'Werbebudget'], ['fremdkosten', 'Fremdkosten']].map(([w, t]) => h('option', { value: w, selected: (z.geldart || '') === w }, t)))),
       h('div', { style: 'width:110px' }, h('input', { value: eurOut(z.preis_cent), disabled: !frei, oninput: (e) => { z.preis_cent = eurIn(e.target.value); rechne(); } })),
       frei ? knopf('✕', () => { zeilen.splice(i, 1); zeichne(); }, 'sec') : ''), istAngebot ? positionsZusatz(z, frei) : ''))); rechne();
   };

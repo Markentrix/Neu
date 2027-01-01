@@ -6,11 +6,11 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from .belege import GELDARTEN
 from .db import tx
 from .security import darf_bereich, require_admin
 
 router = APIRouter(prefix="/api/admin")
-GELDARTEN = ("honorar", "werbebudget", "fremdkosten")
 
 
 @router.get("/geldarten")
@@ -29,7 +29,8 @@ def geldarten(von: date | None = None, bis: date | None = None, user: dict = Dep
         # Positionen nach Geldart; ohne Kennzeichnung: nicht zuordenbar
         cur.execute("""SELECT coalesce(p->>'geldart','') AS art, coalesce(sum(round((coalesce((p->>'menge')::numeric,1) * coalesce((p->>'preis_cent')::numeric,0)))),0)::bigint AS cent
                        FROM belege b, jsonb_array_elements(b.positionen) p
-                       WHERE b.art='rechnung' AND b.storno_von IS NULL AND b.status IN ('gestellt','versendet','bezahlt') AND b.datum BETWEEN %s AND %s GROUP BY 1""", (von, bis))
+                       WHERE b.art='rechnung' AND b.storno_von IS NULL AND b.status IN ('gestellt','versendet','bezahlt') AND b.datum BETWEEN %s AND %s
+                         AND coalesce(p->>'monatlich','') <> 'true' GROUP BY 1""", (von, bis))
         nach = {r["art"]: r["cent"] for r in cur.fetchall()}
         cur.execute("SELECT coalesce(sum(betrag_cent),0) AS c, count(*) AS n FROM beleg_zahlungen WHERE datum BETWEEN %s AND %s", (von, bis))
         zahl = cur.fetchone()
@@ -44,10 +45,13 @@ def geldarten(von: date | None = None, bis: date | None = None, user: dict = Dep
                        FROM provisionen WHERE monat BETWEEN date_trunc('month', %s::date)::date AND %s""", (von, bis))
         prov = cur.fetchone()
     gekennz = sum(nach.get(a, 0) for a in GELDARTEN)
+    ohne = int(nach.get("", 0))
+    positionssumme = gekennz + ohne
+    abweichung = int(rech["netto"]) - positionssumme     # Rabatte/Rundung o. Ä.: sichtbar statt versteckt
     return {
         "zeitraum": {"von": von, "bis": bis},
         "rechnungsbetrag_netto": {"cent": int(rech["netto"]), "anzahl": rech["n"], "quelle": "Rechnungen (gestellt/versendet/bezahlt, ohne Stornos)"},
-        "davon_nach_geldart": {**{a: int(nach.get(a, 0)) for a in GELDARTEN}, "nicht_zuordenbar": int(int(rech["netto"]) - gekennz) if gekennz else int(rech["netto"]),
+        "davon_nach_geldart": {**{a: int(nach.get(a, 0)) for a in GELDARTEN}, "nicht_zuordenbar": ohne, "abweichung_zum_rechnungsbetrag": abweichung,
                                "hinweis": "Honorar, Werbebudget und Fremdkosten lassen sich nur ausweisen, wo die Rechnungsposition entsprechend gekennzeichnet ist. Der Rest ist nicht zuordenbar (Brutto/Netto-Unterschiede durch Rundung möglich)."},
         "zahlungseingang": {"cent": int(zahl["c"]), "anzahl": zahl["n"], "quelle": "erfasste Zahlungen; Zahlungen ohne Erfassung fehlen"},
         "offene_forderung_brutto": {"cent": int(offen["c"]), "anzahl": offen["n"], "stichtag": "heute, unabhängig vom Zeitraum"},

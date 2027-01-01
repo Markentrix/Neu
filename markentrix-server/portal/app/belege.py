@@ -17,6 +17,9 @@ def runden(x) -> int:
     return int(Decimal(str(x)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
+GELDARTEN = ("honorar", "werbebudget", "fremdkosten")     # B12: Geldart einer Rechnungsposition; leer = nicht zugeordnet (wird nie geschätzt)
+
+
 def positionen_pruefen(pos) -> list:
     if not isinstance(pos, list) or len(pos) > 60:
         raise HTTPException(400, "Bitte höchstens 60 Positionen angeben.")
@@ -35,6 +38,11 @@ def positionen_pruefen(pos) -> list:
         pos = {"text": text, "menge": float(menge), "einheit": str(p.get("einheit", ""))[:20], "preis_cent": preis}
         if str(p.get("beschreibung", "")).strip():
             pos["beschreibung"] = str(p["beschreibung"]).strip()[:900]
+        geldart = str(p.get("geldart") or "").strip().lower()
+        if geldart:
+            if geldart not in GELDARTEN:
+                raise HTTPException(400, "Unbekannte Geldart. Erlaubt: Honorar, Werbebudget, Fremdkosten oder keine Angabe.")
+            pos["geldart"] = geldart     # bleibt beim Speichern, Bearbeiten, Kopieren, Umwandeln und wiederkehrenden Rechnungen erhalten
         if p.get("monatlich"):
             pos["monatlich"] = True      # wiederkehrend: zählt nicht zur Einmalsumme
         out.append(pos)

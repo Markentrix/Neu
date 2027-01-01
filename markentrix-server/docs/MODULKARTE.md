@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 66 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 293 weitere |
+| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 294 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -191,7 +191,7 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsstart` | 2 | 52 | `routes_teilrechnung` |
 | `angebotsvorlagen` | 2 | 98 | `routes_belege` |
-| `belege` | 2 | 277 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 10 weitere |
+| `belege` | 2 | 285 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 11 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
 | `erechnung_lesen` | 2 | 129 | `routes_ausgaben` |
 | `geldblick` | 2 | 86 | `routes_teilrechnung` |
@@ -270,7 +270,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `einarbeitung_stillstand` | 2 | 56 | `jobs`, `main` |
 | `ersteswoche` | 2 | 47 | `main` |
 | `freigabestand` | 2 | 95 | `abhaengigkeiten`, `qualitaet`, `routes_freigabelink`, `routes_webupload` und 1 weitere |
-| `geldarten` | 2 | 58 | `main` |
+| `geldarten` | 2 | 62 | `main` |
 | `gobd` | 2 | 96 | `routes_gobd` |
 | `kundenstimmen` | 2 | 128 | `main` |
 | `kundenwerkzeuge` | 2 | 32 | `routes_kundenwerkzeuge` |
