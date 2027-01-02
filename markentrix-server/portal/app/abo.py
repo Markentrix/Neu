@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from fastapi import HTTPException
 
-from . import belege, mailer, planvertrag, push, rechtstexte, staffel
+from . import abrechnungsklaerung, belege, mailer, planvertrag, push, rechtstexte, staffel
 
 log = logging.getLogger("abo")
 
@@ -23,30 +23,53 @@ def zeitraum(start: date, monate: int) -> str:
 
 
 def _positionen(cur, plan: dict) -> list:
+    """Positionen des Plans. Aus Buchungen: je Abrechnungsmonat des Zeitraums zählt eine Leistung nur, wenn sie in diesem Monat (Beginn bis Ende bzw. geplantes Ende) läuft.
+    Es gilt weiterhin der volle Monatspreis je angefangenem Leistungsmonat; eine tagesgenaue anteilige Berechnung ist NICHT festgelegt (offene Entscheidung, docs/AGENTURSYSTEM.md)."""
     if not plan["aus_buchungen"]:
         return belege.positionen_pruefen(plan["positionen"])
-    cur.execute("""SELECT p.name, b.monatlich_cent, b.rabatt_cent, b.staffel, COALESCE(b.beginn, b.erstellt_am::date) AS beginn
+    cur.execute("""SELECT p.name, b.monatlich_cent, b.rabatt_cent, b.staffel, COALESCE(b.beginn, b.erstellt_am::date) AS beginn,
+                          CASE WHEN b.ende IS NOT NULL AND b.ende_geplant IS NOT NULL THEN least(b.ende, b.ende_geplant) ELSE coalesce(b.ende, b.ende_geplant) END AS ende
                    FROM buchungen b JOIN produkte p ON p.code = b.produkt_code
-                   WHERE b.kunden_id = %s AND b.status IN ('aktiv') AND b.monatlich_cent > 0 ORDER BY b.erstellt_am""", (plan["kunden_id"],))
+                   WHERE b.kunden_id = %s AND b.monatlich_cent > 0
+                     AND (b.status = 'aktiv' OR (b.status IN ('gekuendigt','beendet') AND b.ende IS NOT NULL AND b.wirksam_am IS NOT NULL)) ORDER BY b.erstellt_am""", (plan["kunden_id"],))
     pos = []
+    n = plan["intervall_monate"]
     for r in cur.fetchall():
         rabatt = int(r["rabatt_cent"] or 0)
-        if not r["staffel"]:
-            pos.append({"text": f"{r['name']} – monatlich", "menge": plan["intervall_monate"], "einheit": "Monate", "preis_cent": int(r["monatlich_cent"]) - rabatt})
-            continue
-        # Staffelpreis: je Monat des Zeitraums den Preis des Vertragsmonats, gleiche Preise hintereinander zu einer Position
-        gruppen: list[list] = []
-        for i in range(plan["intervall_monate"]):
-            vm = staffel.monat_nr(r["beginn"], monate_addieren(plan["naechste_am"], i))
-            preis = staffel.preis_im_monat(r["staffel"], int(r["monatlich_cent"]), vm) - rabatt
+        gruppen: list[list] = []     # [preis, anzahl, vertragsmonat, erster_tag, letzter_tag]
+        for i in range(n):
+            m_start = monate_addieren(plan["naechste_am"], i)
+            m_ende = monate_addieren(plan["naechste_am"], i + 1) - timedelta(days=1)
+            if r["beginn"] > m_ende or (r["ende"] and r["ende"] < m_start):
+                continue                                   # Leistung läuft in diesem Monat nicht
+            if r["staffel"]:
+                vm = staffel.monat_nr(r["beginn"], m_start)
+                preis = staffel.preis_im_monat(r["staffel"], int(r["monatlich_cent"]), vm) - rabatt
+            else:
+                vm, preis = None, int(r["monatlich_cent"]) - rabatt
             if gruppen and gruppen[-1][0] == preis:
                 gruppen[-1][1] += 1
+                gruppen[-1][4] = m_ende
             else:
-                gruppen.append([preis, 1, vm])
-        for preis, n, vm in gruppen:
-            if preis > 0:
-                pos.append({"text": f"{r['name']} – monatlich (Vertragsmonat {vm}" + (f"–{vm + n - 1}" if n > 1 else "") + ")", "menge": n, "einheit": "Monate", "preis_cent": preis})
+                gruppen.append([preis, 1, vm, m_start, m_ende])
+        lueckenlos = sum(g[1] for g in gruppen) == n
+        for preis, anz, vm, von, bis in gruppen:
+            if preis <= 0:
+                continue
+            if r["staffel"]:
+                text = f"{r['name']} – monatlich (Vertragsmonat {vm}" + (f"–{vm + anz - 1}" if anz > 1 else "") + ")"
+            else:
+                text = f"{r['name']} – monatlich"
+            if not lueckenlos:
+                text += f" ({max(von, r['beginn']):%d.%m.%Y}–{min(bis, r['ende']) if r['ende'] else bis:%d.%m.%Y})"
+            pos.append({"text": text, "menge": anz, "einheit": "Monate", "preis_cent": preis})
     return pos
+
+
+def _kommt_noch(cur, plan: dict, periode_ende: date) -> bool:
+    """Gibt es aktive Leistungen, die erst nach diesem Zeitraum beginnen?"""
+    cur.execute("SELECT 1 FROM buchungen WHERE kunden_id=%s AND status='aktiv' AND monatlich_cent>0 AND beginn > %s LIMIT 1", (plan["kunden_id"], periode_ende))
+    return cur.fetchone() is not None
 
 
 def erzeugen(cur, plan: dict, jetzt: bool = False) -> dict | None:
@@ -65,9 +88,26 @@ def erzeugen(cur, plan: dict, jetzt: bool = False) -> dict | None:
     if cur.fetchone():          # dieser Zeitraum wurde schon abgerechnet (z. B. Datum von Hand zurückgesetzt): nur weiterrücken
         cur.execute("UPDATE abrechnungsplaene SET naechste_am=%s WHERE id=%s", (monate_addieren(start, plan["intervall_monate"]), plan["id"]))
         return None
+    periode_ende = monate_addieren(start, plan["intervall_monate"]) - timedelta(days=1)
     pos = planvertrag.preis_anwenden(plan, _positionen(cur, plan))
     if not pos:
+        if plan["aus_buchungen"] and periode_ende >= date.today() and _kommt_noch(cur, plan, periode_ende):
+            cur.execute("UPDATE abrechnungsplaene SET naechste_am=%s WHERE id=%s", (monate_addieren(start, plan["intervall_monate"]), plan["id"]))   # Leistung beginnt erst später: Zeitraum ohne Rechnung
         return None
+    grund = abrechnungsklaerung.sperre_planende(cur, plan["id"], periode_ende)
+    if grund:
+        if jetzt:
+            raise HTTPException(409, "Gesperrt bis zur Klärung: " + grund)
+        return None
+    if periode_ende < date.today():
+        kl = abrechnungsklaerung.nachberechnung_stand(cur, plan, start)
+        if kl["status"] != "geklaert":
+            if jetzt:
+                raise HTTPException(409, "Nachberechnung zuerst klären (Admin → Abrechnung klären).")
+            return None
+        if kl["entscheidung"] == "uebersprungen":
+            cur.execute("UPDATE abrechnungsplaene SET naechste_am=%s WHERE id=%s", (monate_addieren(start, plan["intervall_monate"]), plan["id"]))
+            return None
     f = rechtstexte.firma(cur)
     belege.firmendaten_pruefen(f)
     s = belege.summen(pos, f["mwst_satz"], f["kleinunternehmer"])

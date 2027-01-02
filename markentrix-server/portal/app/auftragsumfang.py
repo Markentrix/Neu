@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from . import abrechnungsklaerung
 from .db import tx
 from .security import audit, require_admin
 
@@ -486,7 +487,7 @@ def heute_berlin() -> date:
 def _abrechnung_folge(cur, b: dict, ende: date, user_name: str | None) -> dict:
     """B02: Was bedeutet das Ende dieser Leistung für die Abrechnung? Aus Buchungen erzeugte Pläne passen sich von selbst an (die Leistung entfällt ab Wirksamkeit).
     Unabhängige Pläne mit festen Positionen kennt keine Zuordnung zur Leistung: dafür entsteht eine verbindliche Aufgabe mit Verantwortlichem. Positionen werden nie verändert."""
-    cur.execute("SELECT id, titel, aus_buchungen, positionen FROM abrechnungsplaene WHERE kunden_id=%s AND aktiv", (b["kunden_id"],))
+    cur.execute("SELECT id, titel, aus_buchungen, positionen, enddatum, aktiv, intervall_monate FROM abrechnungsplaene WHERE kunden_id=%s AND aktiv", (b["kunden_id"],))
     plaene = cur.fetchall()
     automatisch = [p["titel"] for p in plaene if p["aus_buchungen"]]
     manuell = [p for p in plaene if not p["aus_buchungen"] and p["positionen"]]
@@ -504,11 +505,16 @@ def _abrechnung_folge(cur, b: dict, ende: date, user_name: str | None) -> dict:
         r = cur.fetchone()
         if r:
             aufgaben.append(str(r["id"]))
+        abrechnungsklaerung.planende_anlegen(cur, b, p, ende, zust)     # sperrt den Plan ab Leistungsende, bis eine überprüfbare Entscheidung vorliegt
     return {"automatisch_angepasst": automatisch, "manuell_zu_pruefen": [p["titel"] for p in manuell], "neue_aufgaben": aufgaben}
 
 
 def abrechnung_status(cur, buchung_id) -> dict:
-    """Live-Zustand der Abrechnungs-Folgeschritte einer Leistung: offen (Aufgabe offen) oder geklärt."""
+    """Live-Zustand der Abrechnungs-Folgeschritte einer Leistung. Maßgeblich ist die Klärung des Plans (überprüfbare Entscheidung), nicht das Abhaken der allgemeinen Aufgabe."""
+    cur.execute("SELECT status FROM abrechnung_klaerungen WHERE buchung_id=%s AND art='planende'", (buchung_id,))
+    k = [r["status"] for r in cur.fetchall()]
+    if k:
+        return {"offen": sum(1 for x in k if x == "offen"), "geklaert": sum(1 for x in k if x == "geklaert"), "vollstaendig": all(x == "geklaert" for x in k)}
     cur.execute("SELECT status FROM aufgaben WHERE buchung_id=%s AND auto_schluessel LIKE 'planende:%%'", (buchung_id,))
     z = [r["status"] for r in cur.fetchall()]
     return {"offen": sum(1 for s in z if s == "offen"), "geklaert": sum(1 for s in z if s == "erledigt"), "vollstaendig": bool(z) and all(s == "erledigt" for s in z) or not z}

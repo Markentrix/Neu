@@ -56,7 +56,7 @@ from .ersteswoche import router as ersteswoche_router
 from .routes_zahlung import router as zahlung_router
 from .routes_fruehwarnung import router as fruehwarnung_router
 from . import abhaengigkeiten, auftragsumfang, umsetzung, qualitaet, zugaenge, geldarten, auftragsakte, routes_abnahme, routes_sla, routes_datenpanne, routes_gobd, routes_mailqualitaet, routes_kundenrechnung, routes_planvertrag, routes_teilrechnung
-from . import bankverbindung, closerablauf, rollenfuehrung, partnersatz, routes_closerverteilung, kundenstimmen, verpflichtung, demo, ki_wissen, mailtest, spielregeln, tagesbericht, startcheck, textbausteine, vertriebsfeedback, wochenuebersicht, erinnerungsautomat, routes_vertriebsteam, routes_braucht_mich, routes_monatsabschluss, leadsbulk_plus, naechsterschritt, closeruebergabe, routes_shopquittung, routes_shoprechnung, routes_gutscheinmanuell, funneldoi, routes_betroffene, routes_partnerrechnung, vertretung, routes_bewerbung, routes_pruefung, routes_ansicht, routes_partnerloeschen, routes_eignung, videolink, preisaenderung, routes_aktuelles, routes_gespraechsbogen, routes_leitfaeden, routes_rollen, routes_zusammenfassung, routes_betriebplus, routes_shop, routes_galerie, routes_plattformstatus, routes_status, routes_leadsteuerung, routes_leadtermin, routes_rangliste, routes_referenzseite, routes_umfrage, routes_vertragportal, routes_vertraege
+from . import bankverbindung, closerablauf, rollenfuehrung, partnersatz, routes_closerverteilung, kundenstimmen, verpflichtung, demo, ki_wissen, mailtest, spielregeln, tagesbericht, startcheck, textbausteine, vertriebsfeedback, wochenuebersicht, erinnerungsautomat, routes_vertriebsteam, routes_braucht_mich, routes_monatsabschluss, leadsbulk_plus, naechsterschritt, closeruebergabe, routes_shopquittung, routes_shoprechnung, routes_gutscheinmanuell, funneldoi, routes_betroffene, routes_partnerrechnung, vertretung, routes_bewerbung, routes_pruefung, routes_ansicht, routes_partnerloeschen, routes_eignung, videolink, preisaenderung, routes_aktuelles, routes_gespraechsbogen, routes_leitfaeden, routes_rollen, routes_zusammenfassung, routes_betriebplus, routes_abrechnungsklaerung, routes_shop, routes_galerie, routes_plattformstatus, routes_status, routes_leadsteuerung, routes_leadtermin, routes_rangliste, routes_referenzseite, routes_umfrage, routes_vertragportal, routes_vertraege
 from .routes_push import router as push_router
 from .routes_dashboard import router as dashboard_router
 from .routes_telefon import router as telefon_router
@@ -230,6 +230,7 @@ app.include_router(ersteswoche_router)
 app.include_router(zahlung_router)
 app.include_router(fruehwarnung_router)
 app.include_router(routes_betriebplus.admin)
+app.include_router(routes_abrechnungsklaerung.router)
 app.include_router(routes_betriebplus.kunde)
 app.include_router(routes_status.kunde)
 app.include_router(routes_status.public)

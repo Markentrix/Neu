@@ -175,6 +175,8 @@
    "grundlage": false,
    "module": [
     "abo",
+    "abrechnungsklaerung",
+    "routes_abrechnungsklaerung",
     "planvertrag",
     "routes_kundenrechnung",
     "routes_planvertrag",
