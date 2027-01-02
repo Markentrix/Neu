@@ -77,8 +77,16 @@ function klaerDialog() {
   dialog('Nicht gesendete Einträge', box);
 }
 const dialogSchliessen = () => { const x = document.querySelector('.dlgoverlay .dlgkopf button'); if (x instanceof HTMLElement) x.click(); };
+/** Entfernt genau diesen Eintrag aus der aktuellen Warteschlange (nicht aus einer veralteten Kopie, damit ein zweiter Tab nichts zurückschreibt). */
+function entfernen(e) { queueSchreiben(queueLesen().filter((x) => x.vid !== e.vid)); }
+
 /** Wartende Einträge der Reihe nach senden. Bei Netzfehler wird später weiter versucht, bei einem Fehler des Servers wird der Eintrag gemeldet und entfernt. */
-export async function warteschlangeSenden() {
+export function warteschlangeSenden() {
+  // Mehrere Tabs: nur ein Tab sendet zur selben Zeit (Web Locks); ohne Unterstützung bleibt es beim Schutz per Vorgangskennung auf dem Server
+  try { if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request('mk-warteschlange', { ifAvailable: true }, (l) => (l ? senden() : undefined)); } catch (x) { /* ohne Sperre weiter */ }
+  return senden();
+}
+async function senden() {
   if (sendet || !queueLesen().length) return;
   sendet = true; let ok = 0;
   try {
@@ -87,11 +95,11 @@ export async function warteschlangeSenden() {
       if (e.u !== besitzer()) break;
       try { r = await fetch(e.path, { method: 'POST', headers: { 'X-MK': '1', 'Content-Type': 'application/json', 'X-MK-Vorgang': e.vid || '' }, credentials: 'same-origin', body: JSON.stringify(e.body) }); } catch (x) { offline = true; break; }
       if (r.status === 401) break;                                  // Sitzung abgelaufen: Eintrag bleibt für diesen Benutzer erhalten
-      if (r.ok) { queueSchreiben(q.slice(1)); ok++; continue; }
+      if (r.ok) { entfernen(e); ok++; continue; }
       let t = 'Fehler ' + r.status; try { const d = await r.json(); if (typeof d.detail === 'string') t = d.detail; } catch (x) { /* leer */ }
       // Vorübergehende Fehler (Server/Netz/Rate-Limit/Wartung): Eintrag bleibt, später erneut versuchen. Dauerhafte Ablehnung: in die sichtbare Klärliste.
-      if (r.status >= 500 || r.status === 429 || r.status === 408) { q[0] = { ...e, n: (e.n || 0) + 1, letzter: t }; queueSchreiben(q); break; }
-      queueSchreiben(q.slice(1)); klaerSchreiben(klaerAlle().concat([{ ...e, grund: t, status: r.status }]));
+      if (r.status >= 500 || r.status === 429 || r.status === 408) { queueSchreiben(queueLesen().map((x) => (x.vid === e.vid ? { ...e, n: (e.n || 0) + 1, letzter: t } : x))); break; }
+      entfernen(e); klaerSchreiben(klaerAlle().concat([{ ...e, grund: t, status: r.status }]));
       toast('Ein gespeicherter Eintrag wurde abgelehnt und liegt zur Klärung bereit: ' + t);
     }
   } finally { sendet = false; if (!queueLesen().length && ok) offline = false; statusLeiste(); }
