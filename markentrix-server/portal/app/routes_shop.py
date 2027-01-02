@@ -351,17 +351,23 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
     if err:
         return fehler(err)
     abweichung = False
+    # Fingerabdruck des Bestellinhalts (ohne Preise: die rechnet das Portal): gleiche Kennung + anderer Inhalt = Konflikt
+    fp = hashlib.sha256(json.dumps({
+        "m": mail, "n": name, "t": tel, "l": lieferart, "a": adresse, "z": zahlungsart, "an": _t(d.get("anmerkung"), 1000),
+        "g": _t(d.get("gutscheincode"), 40).upper(), "r": _t(d.get("rabattcode"), 40).upper(),
+        "p": sorted([[_t(p.get("id"), 80), _t(p.get("variante"), 60), _t(p.get("farbe"), 60), _t(p.get("text"), 300), str(p.get("menge"))] for p in roh if isinstance(p, dict)]),
+    }, sort_keys=True, ensure_ascii=False).encode()).hexdigest() if vorgang else None
     with tx("system") as cur:
         e = _einstellungen(cur, kid)
         if not e:
             return _nein()
         if vorgang:
             cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", ("shopvorgang:" + str(kid) + vorgang,))
-            cur.execute("SELECT ref, email, zahlungsart, summe_cent, gutschein_cent, status FROM shop_bestellungen WHERE kunden_id=%s AND vorgang=%s", (kid, vorgang))
+            cur.execute("SELECT ref, email, zahlungsart, summe_cent, gutschein_cent, status, vorgang_fp FROM shop_bestellungen WHERE kunden_id=%s AND vorgang=%s", (kid, vorgang))
             alt = cur.fetchone()
             if alt:
-                if alt["email"] != mail:
-                    return fehler({"vorgang": "Diese Vorgangskennung gehört zu einer anderen Bestellung."}, 409)
+                if alt["email"] != mail or (alt["vorgang_fp"] and alt["vorgang_fp"] != fp):
+                    return fehler({"vorgang": "Diese Vorgangskennung gehört zu einer anderen Bestellung. Bitte für eine neue Bestellung eine neue Kennung verwenden."}, 409)
                 zz = alt["summe_cent"] - alt["gutschein_cent"]
                 me = _paypal_me(z)
                 url = f"{me}/{zz / 100:.2f}{z.get('pp_waehrung') or 'EUR'}" if alt["zahlungsart"] == "paypal" and me and zz > 0 and alt["status"] != "bezahlt" else ""
@@ -451,11 +457,11 @@ def bestellung_annehmen(request: Request, bg: BackgroundTasks, d: dict, z: dict)
         ref = f"{e['ref_praefix']}-{jahr}-{nr:04d}"
         zuzahlen = summe - abzug
         cur.execute("""INSERT INTO shop_bestellungen (kunden_id, ref, nr, name, email, telefon, lieferart, adresse, zahlungsart, zwischensumme_cent, versand_cent, summe_cent, anmerkung,
-                                                      gutschein_id, gutschein_code, gutschein_cent, rabatt_id, rabatt_code, rabatt_cent, status, bezahlt_am, vorgang)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, CASE WHEN %s THEN 'bezahlt' ELSE 'eingegangen' END, CASE WHEN %s THEN now() END, %s) RETURNING *""",
+                                                      gutschein_id, gutschein_code, gutschein_cent, rabatt_id, rabatt_code, rabatt_cent, status, bezahlt_am, vorgang, vorgang_fp)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, CASE WHEN %s THEN 'bezahlt' ELSE 'eingegangen' END, CASE WHEN %s THEN now() END, %s, %s) RETURNING *""",
                     (kid, ref, nr, name, mail, tel or None, lieferart, json.dumps(adresse) if adresse else None, zahlungsart, zwischen, versand, summe, _t(d.get("anmerkung"), 1000) or None,
                      gut["id"] if gut else None, gut["code"] if gut else None, abzug, rab["id"] if rab else None, rab["code"] if rab else None, rabatt,
-                     bool(gut) and zuzahlen == 0, bool(gut) and zuzahlen == 0, vorgang or None))
+                     bool(gut) and zuzahlen == 0, bool(gut) and zuzahlen == 0, vorgang or None, fp))
         b = cur.fetchone()
         if rab:
             cur.execute("UPDATE shop_rabattcodes SET eingeloest = eingeloest + 1 WHERE id=%s", (rab["id"],))
