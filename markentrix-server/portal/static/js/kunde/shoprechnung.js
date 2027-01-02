@@ -6,12 +6,18 @@ const haken = (an, text) => { const c = h('input', { type: 'checkbox', checked: 
 /** Knöpfe „Rechnung erstellen“, „Rechnung (PDF)“ und „Rechnung senden“ an einer Shop-Bestellung (nur wenn Rechnungen eingeschaltet sind).
  * @param {any} b @param {HTMLElement} box @param {boolean} aktiv @param {() => void} neu */
 export function rechnungKnoepfe(b, box, aktiv, neu) {
+  if (aktiv && b.status === 'storniert' && b.rechnung_nummer) {
+    const orig = h('a', { class: 'btn sec', href: '/api/kunde/shop/bestellungen/' + b.id + '/rechnung.pdf', target: '_blank', rel: 'noopener' }, 'Rechnung ' + b.rechnung_nummer + ' (PDF)');
+    if (b.storno_nummer) return [orig, h('a', { class: 'btn sec', href: '/api/kunde/shop/bestellungen/' + b.id + '/stornobeleg.pdf', target: '_blank', rel: 'noopener' }, 'Stornobeleg ' + b.storno_nummer + ' (PDF)')];
+    return [orig, h('button', { class: 'btn sec', onclick: async (e) => { e.target.disabled = true;
+      try { const r = await api('/api/kunde/shop/bestellungen/' + b.id + '/stornobeleg', { method: 'POST' }); toast('Stornobeleg ' + r.nummer + ' erstellt.', 'ok'); neu(); } catch (x) { melde(box, x.message); } e.target.disabled = false; } }, 'Stornobeleg erstellen')];
+  }
   if (!aktiv || b.status === 'storniert') return [];
   if (!b.rechnung_nummer) {
     return [h('button', { class: 'btn sec', onclick: async (e) => { e.target.disabled = true;
       try { const r = await api('/api/kunde/shop/bestellungen/' + b.id + '/rechnung', { method: 'POST' }); toast('Rechnung ' + r.nummer + ' erstellt.', 'ok'); neu(); } catch (x) { melde(box, x.message); e.target.disabled = false; } } }, 'Rechnung erstellen')];
   }
-  return [h('a', { class: 'btn sec', href: '/api/kunde/shop/bestellungen/' + b.id + '/rechnung.pdf', target: '_blank', rel: 'noopener' }, 'Rechnung ' + b.rechnung_nummer + ' (PDF)'),
+  return [h('a', { class: 'btn sec', href: '/api/kunde/shop/bestellungen/' + b.id + '/rechnung.pdf', target: '_blank', rel: 'noopener' }, 'Rechnung ' + b.rechnung_nummer + ' (PDF)' + (b.rechnung_altbestand ? ' – Altbestand, Stand nicht nachweisbar' : '')),
     h('button', { class: 'btn sec', onclick: async (e) => { if (!confirm('Rechnung ' + b.rechnung_nummer + ' an ' + b.email + ' senden?')) return; e.target.disabled = true;
       try { await api('/api/kunde/shop/bestellungen/' + b.id + '/rechnung-senden', { method: 'POST' }); melde(box, 'Rechnung wurde gesendet.', 'ok'); } catch (x) { melde(box, x.message); } e.target.disabled = false; } }, 'Rechnung senden')];
 }

@@ -647,7 +647,7 @@ def uebersicht(user: dict = Depends(require_inhaber)):
             "bestellungen": [{"id": str(b["id"]), "ref": b["ref"], "status": b["status"], "name": b["name"], "email": b["email"], "telefon": b["telefon"], "lieferart": b["lieferart"],
                               "adresse": b["adresse"], "zahlungsart": b["zahlungsart"], "zwischensumme": shop.euro(b["zwischensumme_cent"]), "versand": shop.euro(b["versand_cent"]),
                               "summe": shop.euro(b["summe_cent"]), "rabatt_code": b["rabatt_code"] or "", "rabatt": shop.euro(b["rabatt_cent"]), "gutschein_code": b["gutschein_code"] or "", "gutschein": shop.euro(b["gutschein_cent"]), "zu_zahlen": shop.euro(b["summe_cent"] - b["gutschein_cent"]), "anmerkung": b["anmerkung"], "sendungsnummer": b["sendungsnummer"] or "", "abholtermin": b["abholtermin"] or "",
-                              "notiz": b["notiz"] or "", "erstellt_am": b["erstellt_am"], "bezahlt_am": b["bezahlt_am"], "rechnung_nummer": b["rechnung_nummer"] or "", "positionen": pos.get(str(b["id"]), [])} for b in best]}
+                              "notiz": b["notiz"] or "", "erstellt_am": b["erstellt_am"], "bezahlt_am": b["bezahlt_am"], "rechnung_nummer": b["rechnung_nummer"] or "", "rechnung_altbestand": bool(b["rechnung_nummer"]) and not ((b.get("rechnung_stand") or {}).get("version") == 2), "storno_nummer": b["storno_nummer"] or "", "positionen": pos.get(str(b["id"]), [])} for b in best]}
 
 
 @kunde.put("/einstellungen")
