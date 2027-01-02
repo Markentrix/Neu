@@ -20,7 +20,7 @@ EXPORT_TABELLEN = ["aktuelles", "galerie_alben", "galerie_einstellungen", "anfra
 KUNDE_SIEHT = {"ticket_nachrichten": "NOT intern", "belege": "status<>'entwurf'"}
 KUNDE_OHNE_FELDER = {"belege": ("notiz",)}
 # Inhalte, die bei der Löschung entfernt werden (Reihenfolge ist egal, es gibt keine Abhängigkeiten untereinander außer SET NULL / CASCADE)
-LOESCH_TABELLEN = ["umsetzungsuebergaben", "umsetzung_rueckfragen", "kunden_zugaenge", "galerie_alben", "galerie_eintraege", "galerie_einstellungen", "kunden_uebergabe", "aktuelles", "mail_ausgang", "kalender_eintraege", "postfach_eingang", "kunden_kontakte", "zeiteintraege", "login_protokoll", "mail_verlauf", "terminvorschlaege", "gespraechstermine", "empfehlungs_praemien", "kunden_tipps", "ticket_nachrichten", "website_termine", "website_warteliste", "website_gutscheine", "shop_bilder", "shop_produkte", "shop_varianten", "shop_kategorien", "shop_farben", "shop_einstellungen", "shop_rabattcodes", "kunden_betroffene", "website_meldungen", "website_ereignisse", "website_stat", "website_wacht", "website_qualitaet",
+LOESCH_TABELLEN = ["leistung_luecken", "umsetzungsuebergaben", "umsetzung_rueckfragen", "kunden_zugaenge", "galerie_alben", "galerie_eintraege", "galerie_einstellungen", "kunden_uebergabe", "aktuelles", "mail_ausgang", "kalender_eintraege", "postfach_eingang", "kunden_kontakte", "zeiteintraege", "login_protokoll", "mail_verlauf", "terminvorschlaege", "gespraechstermine", "empfehlungs_praemien", "kunden_tipps", "ticket_nachrichten", "website_termine", "website_warteliste", "website_gutscheine", "shop_bilder", "shop_produkte", "shop_varianten", "shop_kategorien", "shop_farben", "shop_einstellungen", "shop_rabattcodes", "kunden_betroffene", "website_meldungen", "website_ereignisse", "website_stat", "website_wacht", "website_qualitaet",
                    "website_leistung_aenderungen", "website_bewertung_sperre", "website_sperrtage", "website_stamm_notizen", "website_leistungen", "website_mitarbeiter", "website_dienste",
                    "domain_pruefung", "statusseiten", "kunden_umfragen", "kundenstimmen", "wissen_vorschlaege", "hilfe_rueckmeldungen", "onboarding_punkte", "workflow_fehler", "kosten_log",
                    "anfragen", "termine", "kontakte", "nachrichten", "anrufe", "chat_verlauf", "wissensbasis", "berichte", "bewertungsanfragen",
@@ -47,6 +47,7 @@ AUFBEWAHREN = {
     "ausgaben": "Eingangsbelege: gesetzliche Aufbewahrung (Zuordnung zum Kunden wird beim Löschen gelöst, der Beleg bleibt)",
     "provisionen": "Provisionsabrechnung gegenüber dem Vertriebler (Buchhaltung)",
     "abrechnungsplaene": "Abrechnung: Buchhaltung",
+    "abrechnung_klaerungen": "Entscheidungen zur Abrechnung (Nachberechnung, Planende): Nachweis zur Buchhaltung (Frist offen)",
     "sepa_mandate": "Lastschriftmandat: Nachweisfrist nach Vorgabe des Anwalts (offen)",
     "kunden_einwilligungen": "Nachweis erteilter Einwilligungen (Rechenschaftspflicht)",
     "uav_mitteilungen": "Nachweis von Änderungen der Unterauftragsverarbeiter",

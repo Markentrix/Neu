@@ -37,11 +37,11 @@ class AufgabeAendernIn(BaseModel):
 
 @router.get("/aufgaben")
 def aufgaben_liste(status: str = "offen", zustaendig: str = "", user: dict = Depends(require_admin)):
-    if status not in ("offen", "erledigt", "alle"):
+    if status not in ("offen", "erledigt", "abgebrochen", "alle"):
         raise HTTPException(400, "Status ungültig.")
     sicht, sp = aufgabenrecht.sichtbar(user)
     with tx("admin") as cur:
-        cur.execute(f"""SELECT a.id, a.titel, a.beschreibung, a.zustaendig, a.faellig_am, a.status, a.quelle, a.ticket_id, a.erstellt_am, a.erledigt_am,
+        cur.execute(f"""SELECT a.id, a.titel, a.beschreibung, a.zustaendig, a.faellig_am, a.status, a.quelle, a.ticket_id, a.erstellt_am, a.erledigt_am, a.abgebrochen_grund, a.abgebrochen_am,
                               k.id AS kunden_id, k.kundennummer, k.firma,
                               (a.status = 'offen' AND a.faellig_am IS NOT NULL AND a.faellig_am < current_date) AS ueberfaellig
                        FROM aufgaben a LEFT JOIN kunden k ON k.id = a.kunden_id
@@ -74,6 +74,8 @@ def aufgabe_aendern(aid: str, data: AufgabeAendernIn, user: dict = Depends(requi
             alt = cur.fetchone()
             if not alt:
                 raise nicht_gefunden()
+            if alt["status"] == "abgebrochen" and data.status:
+                raise HTTPException(409, "Diese Aufgabe wurde abgebrochen, weil die Leistung beendet wurde. Sie gilt nicht als erbracht und kann nicht erledigt oder geöffnet werden.")
             if data.status == "erledigt" and alt["status"] != "erledigt":
                 abhaengigkeiten.vor_abschluss(cur, alt, data.ausnahme_grund, user)
             cur.execute("""UPDATE aufgaben SET titel=coalesce(%s,titel), beschreibung=coalesce(%s,beschreibung), zustaendig=coalesce(%s,zustaendig),

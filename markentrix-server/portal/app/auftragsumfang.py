@@ -316,7 +316,8 @@ def umsetzung_fortschritt(cur, aenderung_id) -> dict:
     cur.execute("SELECT id, titel, status, zustaendig, faellig_am, erledigt_von, erledigt_am, auto_schluessel FROM aufgaben WHERE auto_schluessel LIKE %s ORDER BY auto_schluessel", (f"aend:{aenderung_id}:%",))
     z = cur.fetchall()
     offen = [x for x in z if x["status"] == "offen"]
-    return {"schritte": z, "offen": len(offen), "erledigt": len(z) - len(offen), "vollstaendig": not offen}
+    abgebrochen = [x for x in z if x["status"] == "abgebrochen"]      # Q8: abgebrochene Schritte sind nicht erbracht
+    return {"schritte": z, "offen": len(offen), "erledigt": sum(1 for x in z if x["status"] == "erledigt"), "abgebrochen": len(abgebrochen), "vollstaendig": not offen and not abgebrochen}
 
 
 @router.get("/kunden/{kid}/aenderungen")
@@ -430,6 +431,98 @@ def aufgaben_route(kid: str, bid: str, user: dict = Depends(require_admin)):
     return {"ok": True, **r}
 
 
+def _monate(von: date, bis: date):
+    """Alle Monate (1. Tag) von `von` bis einschließlich `bis`."""
+    m = von.replace(day=1)
+    while m <= bis:
+        yield m
+        m = date(m.year + (m.month == 12), m.month % 12 + 1, 1)
+
+
+def luecken_erkennen(cur, b: dict) -> int:
+    """Q9: Perioden früherer Monate, in denen eine wiederkehrende Aufgabe dieser Leistung fehlt, werden als Lücke zur Klärung festgehalten (einmalig, wiederholungssicher).
+    Untergrenze: der Monat der ersten Aufgabe dieser Leistung (Nachweis, dass sie lief) und nicht vor dem Beginn; Obergrenze: Vormonat bzw. das Leistungsende.
+    Ob technischer Ausfall, vereinbarte Pause oder tatsächlich ausgefallene Leistung vorliegt, ist nicht ableitbar und wird vom Verantwortlichen entschieden."""
+    if b["status"] != "aktiv":
+        return 0
+    cur.execute("SELECT min(erstellt_am)::date AS e FROM aufgaben WHERE buchung_id=%s", (b["id"],))
+    erste = (cur.fetchone() or {}).get("e")
+    if not erste:
+        return 0
+    heute = heute_berlin()
+    von = max(erste, b["beginn"] or erste).replace(day=1)
+    bis = date(heute.year - (heute.month == 1), (heute.month - 2) % 12 + 1, 1)          # Vormonat
+    end = b.get("ende") or b.get("ende_geplant")
+    if end:
+        bis = min(bis, end.replace(day=1))
+    if von > bis:
+        return 0
+    cur.execute("SELECT * FROM leistung_vorlagen WHERE kategorie=%s AND aktiv AND art='laufend' AND (produkt_code IS NULL OR produkt_code=%s)", (b["kategorie"], b.get("produkt_code")))
+    vorl = cur.fetchall()
+    from .umsetzung import fuer_buchung
+    ue = fuer_buchung(cur, b)
+    zust = ue and ue["verantwortlich_name"]
+    neu = 0
+    for v in vorl:
+        cur.execute("SELECT periode FROM aufgaben WHERE buchung_id=%s AND vorlage_schluessel=%s AND periode IS NOT NULL", (b["id"], v["schluessel"]))
+        da = {r["periode"] for r in cur.fetchall()}
+        for m in _monate(von, bis):
+            per = f"{m:%Y-%m}"
+            if per in da:
+                continue
+            cur.execute("""INSERT INTO leistung_luecken (kunden_id, buchung_id, vorlage_schluessel, periode, zustaendig) VALUES (%s,%s,%s,%s,%s)
+                           ON CONFLICT DO NOTHING RETURNING id""", (b["kunden_id"], b["id"], v["schluessel"], per, zust))
+            if cur.fetchone():
+                neu += 1
+    return neu
+
+
+class LueckeIn(BaseModel):
+    entscheidung: str = Field(pattern="^(nachholen|pause|ausgefallen)$")
+    begruendung: str = Field(min_length=10, max_length=1000)
+
+
+@router.get("/leistungsluecken")
+def luecken_liste(status: str = "offen", user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        cur.execute("""SELECT l.*, k.firma, p.name AS produkt FROM leistung_luecken l JOIN kunden k ON k.id=l.kunden_id JOIN buchungen b ON b.id=l.buchung_id JOIN produkte p ON p.code=b.produkt_code
+                       WHERE (%s='alle' OR l.status=%s) ORDER BY l.periode, k.firma LIMIT 300""", (status, status))
+        return cur.fetchall()
+
+
+def luecke_entscheiden(cur, user: dict, lid: str, entscheidung: str, begruendung: str) -> dict:
+    cur.execute("SELECT * FROM leistung_luecken WHERE id=%s FOR UPDATE", (_id(lid),))
+    l = cur.fetchone()
+    if not l:
+        raise HTTPException(404, "Lücke nicht gefunden.")
+    if l["status"] == "geklaert":
+        return {"ok": True, "schon_geklaert": True, "entscheidung": l["entscheidung"]}
+    aufgabe = None
+    if entscheidung == "nachholen":
+        cur.execute("""SELECT b.*, p.name AS produkt_name, p.kategorie FROM buchungen b JOIN produkte p ON p.code=b.produkt_code WHERE b.id=%s""", (l["buchung_id"],))
+        b = cur.fetchone()
+        cur.execute("SELECT * FROM leistung_vorlagen WHERE kategorie=%s AND schluessel=%s AND (produkt_code IS NULL OR produkt_code=%s) ORDER BY produkt_code NULLS LAST LIMIT 1", (b["kategorie"], l["vorlage_schluessel"], b["produkt_code"]))
+        v = cur.fetchone()
+        if not v:
+            raise HTTPException(409, "Die Vorlage gibt es nicht mehr; bitte „ausgefallen“ mit Begründung wählen.")
+        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id, vorlage_status, vorlage_schluessel, periode)
+                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s,%s,%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
+                    (l["kunden_id"], f"{v['titel']} ({b['produkt_name']}) – Nachholung {l['periode']}"[:200],
+                     f"Nachholung der Periode {l['periode']} (Lücke nach Ausfall, Begründung: {begruendung.strip()}).\nHinweis: Es gilt der heutige Vorlagenstand; der damalige Stand ist nicht gespeichert. Bitte den Umfang prüfen.",
+                     l["zustaendig"], heute_berlin(), f"lv:{l['buchung_id']}:{l['vorlage_schluessel']}:{l['periode']}", l["buchung_id"], v["status"], v["schluessel"], l["periode"]))
+        r = cur.fetchone()
+        aufgabe = str(r["id"]) if r else None
+    cur.execute("UPDATE leistung_luecken SET status='geklaert', entscheidung=%s, begruendung=%s, geklaert_von=%s, geklaert_am=now() WHERE id=%s", (entscheidung, begruendung.strip(), user["email"], l["id"]))
+    audit(cur, user, "leistungsluecke_geklaert", str(l["kunden_id"]), {"luecke": str(l["id"]), "periode": l["periode"], "entscheidung": entscheidung, "aufgabe": aufgabe})
+    return {"ok": True, "entscheidung": entscheidung, "aufgabe": aufgabe}
+
+
+@router.post("/leistungsluecken/{lid}/entscheiden")
+def luecke_route(lid: str, data: LueckeIn, user: dict = Depends(require_admin)):
+    with tx("admin") as cur:
+        return luecke_entscheiden(cur, user, lid, data.entscheidung, data.begruendung)
+
+
 STAPEL = 200
 
 
@@ -446,6 +539,7 @@ def lauf(cfg=None, limit: int = STAPEL) -> dict:
         erzeugt = 0
         for b in zeilen:
             erzeugt += aufgaben_erzeugen(cur, b)["erzeugt"]
+            luecken_erkennen(cur, b)
             cur.execute("UPDATE buchungen SET aufgaben_lauf_am=%s WHERE id=%s", (heute, b["id"]))
         cur.execute("""SELECT count(*) AS n FROM buchungen b JOIN kunden k ON k.id=b.kunden_id
                        WHERE b.status = ANY(%s) AND k.status IN ('onboarding','aktiv') AND k.geloescht_am IS NULL AND (b.aufgaben_lauf_am IS NULL OR b.aufgaben_lauf_am < %s)""", (list(AKTIV_STATUS), heute))
@@ -527,11 +621,12 @@ def _wirksam(cur, b: dict, ende: date, grund: str, user: dict | None, status: st
                    WHERE id=%s AND status NOT IN ('gekuendigt','beendet') RETURNING id""", (neu_status, ende, grund.strip()[:500], b["id"]))
     if not cur.fetchone():
         return {"schon_beendet": True, "status": b["status"]}
-    cur.execute("""UPDATE aufgaben SET status='erledigt', erledigt_am=now(), erledigt_von='System (Leistung beendet)', abgebrochen_grund=%s
-                   WHERE buchung_id=%s AND status='offen' AND coalesce(auto_schluessel,'') NOT LIKE 'planende:%%' RETURNING id""", ("Leistung beendet: " + grund.strip()[:300], b["id"]))
+    cur.execute("""UPDATE aufgaben SET status='abgebrochen', abgebrochen_am=now(), abgebrochen_ausloeser=%s, abgebrochen_grund=%s
+                   WHERE buchung_id=%s AND status='offen' AND coalesce(auto_schluessel,'') NOT LIKE 'planende:%%' RETURNING id""",
+                ("Leistung beendet" + (f" von {user['email']}" if user else " (geplantes Ende erreicht)"), "Leistung beendet: " + grund.strip()[:300], b["id"]))
     abgeschlossen = len(cur.fetchall())
-    audit(cur, user, "leistung_beendet", str(b["kunden_id"]), {"buchung": str(b["id"]), "ende": str(ende), "aufgaben_abgeschlossen": abgeschlossen})
-    return {"status": neu_status, "ende": str(ende), "aufgaben_abgeschlossen": abgeschlossen}
+    audit(cur, user, "leistung_beendet", str(b["kunden_id"]), {"buchung": str(b["id"]), "ende": str(ende), "aufgaben_abgebrochen": abgeschlossen})
+    return {"status": neu_status, "ende": str(ende), "aufgaben_abgebrochen": abgeschlossen}
 
 
 def _beenden(cur, b: dict, grund: str, ende: date | None, user: dict) -> dict:
