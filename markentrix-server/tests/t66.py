@@ -76,10 +76,21 @@ chk("Website beim Kunden eingetragen",sql(f"select kunden_id from websites where
 chk("Audit nennt die Demo",sql(f"select count(*) from audit_log where aktion='website_hochgeladen' and details->>'aus_demo'='{demo}'")=="1")
 # ---- freigegeben: ohne Rückfrage, zweites Ziel
 sql(f"update kundenfreigaben set status='freigegeben' where demo_name='{demo}'")
+import os, sys
+sys.path.insert(0,"/home/claude/markentrix-server/portal")
+os.environ.update(DATABASE_URL="postgresql://mk_app:apppw@localhost:54329/markentrix?host=/var/tmp/pgtest",PORTAL_SECRET="testgeheimnis123",PORTAL_JOBS="0")
+from app import db as _db, freigabestand as _fs
+_db.open_pool()
+def festhalten():
+    with _db.tx("system") as cur:      # wie die Kundenentscheidung: den freigegebenen Stand festhalten (ohne Stand gilt eine Freigabe nicht mehr als Nachweis)
+        cur.execute("SELECT id FROM kundenfreigaben WHERE demo_name=%s", (demo,))
+        for x in cur.fetchall():
+            s_,h_=_fs.aktuell(cur,str(x["id"])); _fs.festhalten(cur,str(x["id"]),s_,h_)
+festhalten()
 r=J(demo=demo,domain=dom2,kunden_id=kA); chk("Freigegeben: ohne Rückfrage",r.status_code==200 and r.json()["freigabe"]=="freigegeben",r.text)
 worker()
 # ---- Update einer bestehenden Live-Seite: Kunde bleibt, vorige Version gesichert
-(D/"index.html").write_text('<!doctype html><html><body><h1>Demo NEU</h1></body></html>')
+(D/"index.html").write_text('<!doctype html><html><body><h1>Demo NEU</h1></body></html>'); festhalten()      # bewusste neue Version: erneut freigegeben (Änderung ohne neue Freigabe würde abgewiesen)
 r=J(demo=demo,domain=dom2); chk("Bestehende Domain: Kunde wird erkannt",r.status_code==200,r.text)
 worker(); chk("Neue Version online",("Demo NEU" in open(f"{S}/live/{dom2}/index.html").read()))
 chk("Vorige Version gesichert",bool(glob.glob(S+f"/.vorversionen/*__live__{dom2}")))

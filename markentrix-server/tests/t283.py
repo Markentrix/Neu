@@ -78,6 +78,9 @@ async def main():
             chk(f"@{w} Reiter bleibt nach echtem Neuladen",await pg.locator("#reiter-verwaltung").get_attribute("aria-selected")=="true")
             chk(f"@{w} Tastatur: Reiter sind Schaltflächen mit Rolle tab",await pg.locator(".kundenreiter button[role=tab]").count()==6)
             chk(f"@{w} kein seitliches Überlaufen",await pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1"))
+            for _ in range(80):
+                if await pg.evaluate("document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).every(a=>a.playState==='finished')"): break
+                await pg.wait_for_timeout(250)     # Übergänge abgeschlossen (sonst misst axe halbtransparente Farben)
             await pg.evaluate(AXE); r=await pg.evaluate("axe.run(document.body,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))")
             chk(f"@{w} axe ohne Verstöße",not r,r)
             chk(f"@{w} keine JS-Fehler, keine Browserdialoge",not errs and not native,[errs,native])
