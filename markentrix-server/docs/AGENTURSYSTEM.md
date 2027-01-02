@@ -123,3 +123,6 @@ Entscheidung Inhaber: Die Preise der Website gelten. `SOCIAL_START` 399 € und 
 | 7 | Tabs/Kontowechsel | Warteschlange mit Web Locks, Entfernen per Kennung; Abläufe A–J siehe Abschlussbericht | t338 |
 | 8 | Mobil/Desktop | Shop-Belege in 7 Ansichten (Emulation) | t339 |
 | 9 | Migrationen | Migration 240 erneut lauffähig; Re-Run-Test 240–246 | t337 |
+
+### Ergänzung Q1–Q9 (02.01.2027)
+Siehe `docs/ABNAHMEBERICHT-NACHPRUEFUNG-2.md` (Tabelle Q1–Q9). Kurz: Shop-Belege bleiben beim Offboarding (Migration 247, Frist offen); Zugänge ungeklärt/ohne Eigentümer sperren die Kundenlöschung, begründete Ausnahme nur Volladmin; Abrechnung nach Leistungsmonaten (Beginn/Ende) und vergangene Zeiträume nur nach Klärung (Migration 248, `/api/admin/abrechnung-klaerungen`); Festpläne bei Leistungsende gesperrt bis Entscheidung; Aufgaben beendeter Leistungen „abgebrochen“ und Leistungslücken zur Klärung (Migration 249, `/api/admin/leistungsluecken`); Zusatzangebote → Übernahmeschritt (Migration 250, `/api/admin/angebot-uebernahmen`); Leistung ↔ Auftrag nur ausdrücklich oder bei eindeutigem Bestand. Tests t340–t344.
