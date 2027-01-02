@@ -1,5 +1,5 @@
 """Annahme eines Angebots – egal ob online über den Link oder telefonisch vom Team erfasst: gleicher Ablauf (Verlauf, Aufgabe, Hinweise, Bestätigung an den Kunden)."""
-from . import config, mailer, push
+from . import angebotsuebernahme, config, mailer, push
 from .routes_zusammenarbeit import admin_empfaenger
 from .security import audit
 
@@ -20,7 +20,8 @@ def angenommen(cur, b: dict, name: str, kanal: str, von: str, ip: str | None = N
         l = cur.fetchone()
         info["ids"] = push.admins(cur) + (push.partner(cur, l["vertriebspartner_id"]) if l and l["vertriebspartner_id"] else [])
         info["an_kunde"] = ((b.get("empfaenger") or {}).get("email") or (l and l["email"]) or "").strip() or None
-    else:       # Angebot an einen bestehenden Kunden (ohne Lead)
+    else:       # Angebot an einen bestehenden Kunden (ohne Lead): Übernahme in die Umsetzung
+        angebotsuebernahme.anlegen(cur, b["id"], "angebotslink" if kanal == "online" else "team", von)
         info["ids"] = push.admins(cur)
         info["an_kunde"] = ((b.get("empfaenger") or {}).get("email") or "").strip() or None
     audit(cur, user, "lead_angebot_angenommen", None, {"lead": str(b.get("lead_id")), "nummer": b["nummer"], "name": name, "kanal": kanal, "ip": ip})

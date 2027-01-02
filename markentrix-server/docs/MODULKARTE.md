@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 66 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 305 weitere |
+| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 306 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -28,7 +28,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `pdf` | 1 | 271 | `abnahme`, `angebotpdf`, `anleitung_pdf`, `avv` und 13 weitere |
 | `postfach` | 1 | 124 | `routes_postfach` |
 | `push` | 1 | 176 | `abo`, `angebotserinnerung`, `angebotsfluss`, `closerablauf` und 50 weitere |
-| `security` | 1 | 282 | `abhaengigkeiten`, `abrechnungsklaerung`, `angebotserinnerung`, `angebotsfluss` und 168 weitere |
+| `security` | 1 | 282 | `abhaengigkeiten`, `abrechnungsklaerung`, `angebotserinnerung`, `angebotsfluss` und 170 weitere |
 | `signatur` | 1 | 92 | `routes_signatur`, `t163.py` |
 | `verlauf` | 1 | 98 | `mailer`, `routes_mailverlauf` |
 | `vertretung` | 1 | 164 | `jobs`, `main` |
@@ -188,10 +188,11 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `abrechnungsklaerung` | 2 | 79 | `abo`, `auftragsumfang`, `routes_abrechnungsklaerung` |
 | `angebotpdf` | 2 | 175 | `belege` |
 | `angebotserinnerung` | 2 | 262 | `jobs`, `main`, `routes_belege`, `routes_leadangebot` |
-| `angebotsfluss` | 2 | 38 | `routes_belege`, `routes_leadangebot` |
+| `angebotsfluss` | 2 | 39 | `routes_belege`, `routes_leadangebot` |
 | `angebotsgrund` | 2 | 51 | `main`, `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsseiten` | 2 | 121 | `routes_angebotsplus`, `routes_belege`, `routes_leadangebot` |
 | `angebotsstart` | 2 | 52 | `routes_teilrechnung` |
+| `angebotsuebernahme` | 2 | 81 | `angebotsfluss`, `routes_angebotsuebernahme`, `routes_belege` |
 | `angebotsvorlagen` | 2 | 98 | `routes_belege` |
 | `belege` | 2 | 285 | `abo`, `angebotpdf`, `angebotserinnerung`, `angebotsstart` und 11 weitere |
 | `datev` | 2 | 89 | `routes_belegexport` |
@@ -210,9 +211,10 @@ Angebote, Rechnungen, Quittungen, Wartungsverträge, Zahlungsabgleich, SEPA, Pre
 | `routes_abrechnungsklaerung` | 3 | 44 | `main` |
 | `routes_agb` | 3 | 126 | `main` |
 | `routes_angebotsplus` | 3 | 125 | `main` |
+| `routes_angebotsuebernahme` | 3 | 30 | `main` |
 | `routes_angebottermin` | 3 | 139 | `routes_belege`, `routes_leadangebot`, `routes_terminvorschlag` |
 | `routes_ausgaben` | 3 | 186 | `main` |
-| `routes_belege` | 3 | 550 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
+| `routes_belege` | 3 | 553 | `main`, `routes_teilrechnung`, `routes_werkzeuge` |
 | `routes_belegexport` | 3 | 182 | `main` |
 | `routes_kontakte` | 3 | 78 | `main` |
 | `routes_kundenrechnung` | 3 | 46 | `main` |
@@ -261,7 +263,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `abnahme` | 2 | 69 | `routes_abnahme` |
 | `anleitung_pdf` | 2 | 72 | `routes_hilfe`, `zugang` |
 | `aufgabendetail` | 2 | 68 | `jobs`, `t96.py` |
-| `auftragsakte` | 2 | 234 | `main`, `t342.py` |
+| `auftragsakte` | 2 | 239 | `main`, `t342.py` |
 | `auftragsumfang` | 2 | 688 | `auftragsakte`, `jobs`, `main` |
 | `bankverbindung` | 2 | 121 | `main` |
 | `berechtigungen` | 2 | 75 | `main` |
@@ -284,7 +286,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `sla` | 2 | 95 | `berichte`, `jobs`, `routes_kundengesundheit`, `routes_sla` und 1 weitere |
 | `tagesblick` | 2 | 66 | `jobs`, `routes_dashboard` |
 | `tipps` | 2 | 101 | `main` |
-| `umsetzung` | 2 | 338 | `auftragsakte`, `auftragsumfang`, `main`, `routes_verwaltung` |
+| `umsetzung` | 2 | 354 | `angebotsuebernahme`, `auftragsakte`, `auftragsumfang`, `main` und 1 weitere |
 | `verpflichtung` | 2 | 116 | `main`, `routes_eignung`, `routes_pruefung`, `routes_vertragportal` und 2 weitere |
 | `verzeichnis` | 2 | 136 | `main` |
 | `wartung` | 2 | 72 | `main` |
@@ -342,5 +344,5 @@ Programmstart, Kommandozeile und Hintergrundaufgaben. Dürfen alles laden, werde
 | `jobs` | 4 | 1233 | `main`, `routes_admin`, `routes_einstellungen`, `routes_kalender_plus` und 11 weitere |
 | `jobs_basis` | 4 | 19 | `jobs`, `jobs_vertrieb` |
 | `jobs_vertrieb` | 4 | 221 | `jobs` |
-| `main` | 4 | 435 | `restore-test.sh`, `smoke.py`, `t16.py`, `t28.py` und 3 weitere |
+| `main` | 4 | 436 | `restore-test.sh`, `smoke.py`, `t16.py`, `t28.py` und 3 weitere |
 

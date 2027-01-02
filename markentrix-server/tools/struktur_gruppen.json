@@ -176,6 +176,8 @@
    "module": [
     "abo",
     "abrechnungsklaerung",
+    "angebotsuebernahme",
+    "routes_angebotsuebernahme",
     "routes_abrechnungsklaerung",
     "planvertrag",
     "routes_kundenrechnung",

@@ -38,14 +38,30 @@ def _zeile(cur, kid, auftrag=None, sperre: bool = True) -> dict:
     return u
 
 
+def kandidaten(cur, kid) -> list[dict]:
+    cur.execute("SELECT * FROM umsetzungsuebergaben WHERE kunden_id=%s ORDER BY auftrag_nr", (str(kid),))
+    return cur.fetchall()
+
+
 def fuer_buchung(cur, b: dict) -> dict | None:
-    """Die Umsetzung, zu der eine Leistung gehört (Zuordnung an der Buchung, sonst der aktuelle Auftrag des Kunden)."""
+    """Q6: Der Auftrag, zu dem eine Leistung gehört. Nur eine ausdrückliche Zuordnung an der Buchung (und nur innerhalb desselben Kunden) oder ein eindeutiger Bestand
+    (der Kunde hat genau einen Auftrag) gilt. Bei mehreren Aufträgen ohne Zuordnung gibt es KEINEN Ersatz (nicht der „neueste“ oder „erste offene“): Ergebnis None, die Zuordnung ist zu klären."""
     if b.get("umsetzung_id"):
-        cur.execute("SELECT * FROM umsetzungsuebergaben WHERE id=%s", (str(b["umsetzung_id"]),))
+        cur.execute("SELECT * FROM umsetzungsuebergaben WHERE id=%s AND kunden_id=%s", (str(b["umsetzung_id"]), str(b["kunden_id"])))
         r = cur.fetchone()
         if r:
             return r
-    return aktueller(cur, b["kunden_id"])
+    k = kandidaten(cur, b["kunden_id"])
+    return k[0] if len(k) == 1 else None
+
+
+def unzugeordnet(cur) -> list[dict]:
+    """Q6: Aktive Leistungen ohne gültige Zuordnung, bei denen der Kunde mehrere Aufträge hat (kein eindeutiger Bestand)."""
+    cur.execute("""SELECT b.id, b.kunden_id, k.firma, p.name AS produkt FROM buchungen b JOIN kunden k ON k.id=b.kunden_id JOIN produkte p ON p.code=b.produkt_code
+                   WHERE b.status IN ('beauftragt','in_einrichtung','aktiv','pausiert') AND k.status IN ('onboarding','aktiv','pausiert')
+                     AND (SELECT count(*) FROM umsetzungsuebergaben u WHERE u.kunden_id=b.kunden_id) > 1
+                     AND NOT EXISTS (SELECT 1 FROM umsetzungsuebergaben u WHERE u.id=b.umsetzung_id AND u.kunden_id=b.kunden_id)""")
+    return cur.fetchall()
 
 
 def darf_verantworten(cur, benutzer_id) -> dict | None:

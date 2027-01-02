@@ -141,7 +141,7 @@ def blockaden_ermitteln(cur) -> list[dict]:
         if k:
             grund = "ohne Zuordnung zu einem Auftrag" if not f["buchung_id"] else "ohne festgehaltenen Versionsstand"
             add(f["kunden_id"], k["firma"], "freigabe_klaerung", f"Bestandsfreigabe „{f['titel']}“ {grund}: sie schaltet keine Leistung frei. Erneute Freigabe einholen.", None, "Freigabe dem Auftrag zuordnen bzw. neu anfragen.", "mittel")
-    from .umsetzung import verwaist
+    from .umsetzung import unzugeordnet, verwaist
     for v in verwaist(cur):
         add(v["kunden_id"], v["firma"], "verantwortlicher_verwaist", f"Verantwortlicher ({v['verantwortlich_name']}) von Auftrag {v['auftrag_nr']} ist nicht mehr aktiv oder nicht mehr voll berechtigt.", None, "Neuen Projektverantwortlichen festlegen (Umsetzung → zuweisen, nur Volladmins).", "hoch")
     cur.execute("""SELECT l.kunden_id, k.firma, l.zustaendig, l.periode, l.naechster_schritt, count(*) OVER (PARTITION BY l.kunden_id) AS n FROM leistung_luecken l JOIN kunden k ON k.id=l.kunden_id
@@ -152,6 +152,11 @@ def blockaden_ermitteln(cur) -> list[dict]:
             continue
         gesehen.add(r["kunden_id"])
         add(r["kunden_id"], r["firma"], "leistungsluecke", f"{r['n']} Leistungsperiode(n) ohne Aufgabe (älteste: {r['periode']}).", r["zustaendig"], r["naechster_schritt"] + " (Admin → Leistungslücken).", "mittel")
+    for x in unzugeordnet(cur):
+        add(x["kunden_id"], x["firma"], "leistung_ohne_auftrag", f"Leistung „{x['produkt']}“ ist keinem Auftrag zugeordnet, der Kunde hat mehrere Aufträge.", None, "Leistung einem Auftrag zuordnen (Umsetzung → Leistung zuordnen).", "hoch")
+    cur.execute("""SELECT u.kunden_id, k.firma, u.angebot_nummer, u.zustaendig, u.frist FROM angebot_uebernahmen u JOIN kunden k ON k.id=u.kunden_id WHERE u.status='offen'""")
+    for r in cur.fetchall():
+        add(r["kunden_id"], r["firma"], "angebot_uebernahme", f"Angenommenes Angebot {r['angebot_nummer']} ist noch nicht in die Umsetzung übernommen (Frist {r['frist']:%d.%m.%Y}).", r["zustaendig"], "Angebot einem Auftrag und Leistungen zuordnen (Admin → Angebotsübernahmen).", "hoch" if r["frist"] < heute else "mittel")
     cur.execute("""SELECT q.kunden_id, k.firma, q.an_name, q.an_typ, q.gestellt_am FROM umsetzung_rueckfragen q JOIN kunden k ON k.id=q.kunden_id WHERE q.status='offen'""")
     for r in cur.fetchall():
         alter = (heute - r["gestellt_am"].date()).days

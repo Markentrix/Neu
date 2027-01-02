@@ -47,6 +47,7 @@ AUFBEWAHREN = {
     "ausgaben": "Eingangsbelege: gesetzliche Aufbewahrung (Zuordnung zum Kunden wird beim Löschen gelöst, der Beleg bleibt)",
     "provisionen": "Provisionsabrechnung gegenüber dem Vertriebler (Buchhaltung)",
     "abrechnungsplaene": "Abrechnung: Buchhaltung",
+    "angebot_uebernahmen": "Angenommene Zusatzangebote und ihre Übernahme in die Umsetzung: Vertragsnachweis (Frist offen)",
     "abrechnung_klaerungen": "Entscheidungen zur Abrechnung (Nachberechnung, Planende): Nachweis zur Buchhaltung (Frist offen)",
     "sepa_mandate": "Lastschriftmandat: Nachweisfrist nach Vorgabe des Anwalts (offen)",
     "kunden_einwilligungen": "Nachweis erteilter Einwilligungen (Rechenschaftspflicht)",

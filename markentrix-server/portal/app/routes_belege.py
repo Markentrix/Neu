@@ -6,7 +6,7 @@ from fastapi.responses import Response
 from psycopg import errors
 from pydantic import BaseModel, Field
 
-from . import angebotsfluss, angebotsgrund, angebotsseiten, angebotsvorlagen, routes_angebottermin, belege, mailer, rechnungspruefung, rechtstexte, teilrechnung, zahlungen, zahlungsabgleich
+from . import angebotsfluss, angebotsuebernahme, angebotsgrund, angebotsseiten, angebotsvorlagen, routes_angebottermin, belege, mailer, rechnungspruefung, rechtstexte, teilrechnung, zahlungen, zahlungsabgleich
 from .db import tx
 from .security import audit, require_admin, require_inhaber, require_inhaber_oder_buero
 
@@ -455,6 +455,8 @@ def angebot_status(bid: str, data: AngebotStatus, user: dict = Depends(require_a
             info = angebotsfluss.angenommen(cur, b, "telefonisch/schriftlich bestätigt", "team", user["email"], user=user)
         else:
             cur.execute("UPDATE belege SET status=%s, geaendert_am=now() WHERE id=%s", (data.status, bid))
+            if data.status == "angenommen":
+                angebotsuebernahme.anlegen(cur, bid, "team", user["email"])
             if data.status == "abgelehnt" and data.grund_code in angebotsgrund.GRUENDE:
                 cur.execute("UPDATE belege SET grund_code=%s, grund_text=%s, grund_am=now() WHERE id=%s", (data.grund_code, data.grund_text.strip() or None, bid))
             if data.status == "abgelehnt" and b.get("lead_id"):
@@ -542,6 +544,7 @@ def kunde_annehmen(bid: str, user: dict = Depends(require_inhaber)):
             raise HTTPException(400, "Dieses Angebot ist abgelaufen. Bitte melde dich bei uns.")
         cur.execute("UPDATE belege SET status='angenommen', geaendert_am=now() WHERE id=%s", (bid,))
         audit(cur, user, "angebot_angenommen", user["kunden_id"], {"nummer": b["nummer"]})
+        angebotsuebernahme.anlegen(cur, bid, "kundenportal", user.get("email"))
         cur.execute("SELECT email FROM benutzer WHERE rolle='admin' AND aktiv ORDER BY erstellt_am LIMIT 1")
         r = cur.fetchone()
         mail_an = r and r["email"]
