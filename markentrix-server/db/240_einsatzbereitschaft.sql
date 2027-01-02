@@ -11,7 +11,9 @@ CREATE TABLE IF NOT EXISTS vorgangskennungen (
   erstellt_am timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (benutzer_id, kennung)
 );
-SELECT rls_intern('vorgangskennungen');
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'vorgangskennungen' AND policyname = 'intern') THEN PERFORM rls_intern('vorgangskennungen'); END IF;
+END $$;   -- erneuter Lauf ohne Fehler
 
 -- E07: Rechnungsinhalt als Stand sichern (Betriebsangaben und Rechnungseinstellungen zum Ausstellungszeitpunkt).
 ALTER TABLE shop_bestellungen ADD COLUMN IF NOT EXISTS rechnung_stand jsonb;

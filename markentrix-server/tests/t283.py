@@ -35,7 +35,7 @@ async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(); STATE=None
         ctx0=await br.new_context(); pg0=await ctx0.new_page()
-        await pg0.goto(B+"/admin"); await pg0.fill("#e","chef@test.de"); await pg0.fill("#p",open("/var/tmp/pt/adminpw").read().strip()); await pg0.click("#b"); await pg0.wait_for_timeout(2000)
+        await pg0.goto(B+"/admin"); await pg0.fill("#e","chef@test.de"); await pg0.fill("#p",open("/var/tmp/pt/adminpw").read().strip()); await pg0.click("#b"); await pg0.wait_for_url("**/admin*",timeout=30000); await pg0.wait_for_selector("main",timeout=30000)
         STATE=await ctx0.storage_state(); await ctx0.close()
         for w,hh in ((1280,900),(390,844)):
             ctx=await br.new_context(viewport={"width":w,"height":hh},storage_state=STATE); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e))); native=[]
@@ -49,25 +49,28 @@ async def main():
             ids=[("uebersicht","Übersicht"),("zusammenarbeit","Zusammenarbeit"),("leistungen","Leistungen"),("finanzen","Finanzen"),("verlauf","Verlauf"),("verwaltung","Verwaltung")]
             gesehen=[]
             for key,_ in ids:
-                await pg.locator(f"#reiter-{key}").click(); await pg.wait_for_timeout(350)
+                await pg.locator(f"#reiter-{key}").click(); await pg.wait_for_selector(f"#reiter-{key}[aria-selected=true]",timeout=20000)
+                if ERW[key]: await pg.wait_for_selector(f"main h2:has-text(\"{ERW[key][0]}\")",timeout=20000)     # Zustand statt fester Wartezeit
                 hs=" | ".join(x.strip() for x in await pg.locator("main h2").all_inner_texts()); gesehen.append(hs)
                 fehlt=[e for e in ERW[key] if e not in hs]
                 chk(f"@{w} Reiter {key}: erwartete Karten sind da",not fehlt,[fehlt,hs[:400]])
             # Übersicht enthält nichts Unzugeordnetes
-            await pg.locator("#reiter-uebersicht").click(); await pg.wait_for_timeout(300)
+            await pg.locator("#reiter-uebersicht").click(); await pg.wait_for_selector("#reiter-uebersicht[aria-selected=true]",timeout=20000); await pg.wait_for_selector(".hindernisse",timeout=20000)
             n=await pg.evaluate("[...document.querySelectorAll('.kundenreiter ~ .stack > .stack > .card, .kundenreiter ~ .stack > .stack > div')].filter(c=>!c.dataset.reiter).length")
             chk(f"@{w} jede Karte trägt ihren Reiter (keine ungeordneten)",n==0,n)
             # Hindernisse
             txt=await pg.locator(".hindernisse").inner_text()
             chk(f"@{w} Kopfbereich nennt fehlenden AVV","AVV fehlt" in txt and "Hindernisse" in txt,txt)
-            await pg.locator(".hindernisse a:has-text('Ansehen')").first.click(); await pg.wait_for_timeout(400)
+            await pg.locator(".hindernisse a:has-text('Ansehen')").first.click(); await pg.wait_for_selector("#reiter-finanzen[aria-selected=true]",timeout=20000)
             chk(f"@{w} Klick auf Hindernis springt in den Reiter Finanzen",await pg.locator("#reiter-finanzen").get_attribute("aria-selected")=="true")
             # Kontext erhalten: Stammdaten speichern, kein Neuladen, Reiter bleibt
-            await pg.locator("#reiter-verwaltung").click(); await pg.wait_for_timeout(300)
+            await pg.locator("#reiter-verwaltung").click(); await pg.wait_for_selector("#reiter-verwaltung[aria-selected=true]",timeout=20000); await pg.wait_for_selector("main h2:text-is(\"Stammdaten\")",timeout=20000)
             await pg.evaluate("window.__marker=42")
-            if not await pg.locator("input[name=branche]").is_visible(): await pg.locator("main h2:text-is('Stammdaten')").first.click(); await pg.wait_for_timeout(300)
+            if not await pg.locator("input[name=branche]").is_visible(): await pg.locator("main h2:text-is('Stammdaten')").first.click(); await pg.wait_for_selector("input[name=branche]",state="visible",timeout=20000)
             await pg.fill("input[name=branche]","Kfz-Werkstatt"); await pg.locator("form:has(input[name=branche]) button[type=submit], form:has(input[name=branche]) button.btn").first.click()
-            await pg.wait_for_timeout(2200)
+            for _ in range(60):      # auf den Speicherzustand warten (Datenbank), nicht auf eine feste Zeit
+                if sql(f"select branche from kunden where id='{kA}'")=="Kfz-Werkstatt": break
+                await pg.wait_for_timeout(250)
             chk(f"@{w} nach Speichern: Seite nicht neu geladen und Reiter bleibt",await pg.evaluate("window.__marker")==42 and await pg.locator("#reiter-verwaltung").get_attribute("aria-selected")=="true")
             chk(f"@{w} Speichern wirkt",sql(f"select branche from kunden where id='{kA}'")=="Kfz-Werkstatt")
             # Neu laden der Seite: gemerkter Reiter
