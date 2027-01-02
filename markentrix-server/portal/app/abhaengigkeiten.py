@@ -15,9 +15,17 @@ ART_QUALITAET = {"website": "website"}     # Kategorie -> Art der Qualitätsprü
 def _vorlage(cur, a: dict) -> dict | None:
     if not a.get("buchung_id") or not a.get("vorlage_schluessel"):
         return None
-    cur.execute("SELECT v.vorgaenger, v.braucht, p.kategorie FROM buchungen b JOIN produkte p ON p.code=b.produkt_code JOIN leistung_vorlagen v ON v.kategorie=p.kategorie AND v.schluessel=%s WHERE b.id=%s",
+    cur.execute("""SELECT v.vorgaenger, v.braucht, v.art, p.kategorie,
+                          (SELECT v2.art FROM leistung_vorlagen v2 WHERE v2.kategorie=p.kategorie AND v2.schluessel=v.vorgaenger) AS vorgaenger_art
+                   FROM buchungen b JOIN produkte p ON p.code=b.produkt_code JOIN leistung_vorlagen v ON v.kategorie=p.kategorie AND v.schluessel=%s WHERE b.id=%s""",
                 (a["vorlage_schluessel"], a["buchung_id"]))
     return cur.fetchone()
+
+
+def _periode_lesen(cur, a: dict):
+    cur.execute("SELECT periode FROM aufgaben WHERE id=%s", (str(a["id"]),))
+    r = cur.fetchone()
+    return r["periode"] if r else None
 
 
 def offene_voraussetzungen(cur, a: dict) -> list[dict]:
@@ -26,16 +34,27 @@ def offene_voraussetzungen(cur, a: dict) -> list[dict]:
     if not v:
         return []
     fehlt = []
+    periodisch = v["art"] == "laufend"
+    periode = a.get("periode") if "periode" in a else _periode_lesen(cur, a)
+    if periodisch and not periode:
+        fehlt.append({"art": "klaerung", "text": "Klärung erforderlich: Die Leistungsperiode dieser wiederkehrenden Aufgabe ist nicht bestimmbar (Altbestand)."})
     if v["vorgaenger"]:
-        cur.execute("SELECT titel, status FROM aufgaben WHERE buchung_id=%s AND vorlage_schluessel=%s AND status<>'abgebrochen' ORDER BY erstellt_am LIMIT 1", (a["buchung_id"], v["vorgaenger"]))
+        if periodisch and v["vorgaenger_art"] == "laufend":
+            # Nachprüfung 2: ein wiederkehrender Vorgänger zählt nur in derselben Leistungsperiode (Januar-Vorgänger schaltet keinen Februar-Nachfolger frei)
+            cur.execute("SELECT titel, status FROM aufgaben WHERE buchung_id=%s AND vorlage_schluessel=%s AND periode IS NOT DISTINCT FROM %s AND status<>'abgebrochen' ORDER BY erstellt_am LIMIT 1", (a["buchung_id"], v["vorgaenger"], periode))
+        else:      # einmalige Voraussetzung: die (älteste) nicht abgebrochene Aufgabe dieser Buchung
+            cur.execute("SELECT titel, status FROM aufgaben WHERE buchung_id=%s AND vorlage_schluessel=%s AND status<>'abgebrochen' ORDER BY erstellt_am LIMIT 1", (a["buchung_id"], v["vorgaenger"]))
         r = cur.fetchone()
         if not r:      # E04: ein verlangter, aber nicht vorhandener (oder abgebrochener) Vorgänger gilt nie als erfüllt
             fehlt.append({"art": "vorgaenger", "text": "Die verlangte Vorgängeraufgabe fehlt oder wurde abgebrochen. Erst klären oder mit Begründung eine Ausnahme festhalten."})
         elif r["status"] != "erledigt":
             fehlt.append({"art": "vorgaenger", "text": f"Vorgängeraufgabe „{r['titel']}“ ist noch nicht erledigt."})
     if v["braucht"] == "freigabe":
-        if not any(freigabestand.gueltig(cur, fid)[0] for fid in freigabestand.fuer_leistung(cur, a["kunden_id"], a["buchung_id"])):
-            fehlt.append({"art": "freigabe", "text": "Für diese Leistung liegt keine gültige (nicht überholte) Kundenfreigabe vor."})
+        if not any(freigabestand.gueltig(cur, fid)[0] for fid in freigabestand.fuer_leistung(cur, a["kunden_id"], a["buchung_id"], a.get("id"), periode)):
+            text = "Für diese Leistung" + (f" und Periode {periode}" if periode else "") + " liegt keine gültige (nicht überholte) Kundenfreigabe vor."
+            if freigabestand.klaerfaelle(cur, a["kunden_id"], a["buchung_id"]):
+                text += " Vorhandene Bestandsfreigaben haben keinen verlässlichen Versions- oder Leistungsnachweis: erneute Freigabe erforderlich."
+            fehlt.append({"art": "freigabe", "text": text})
     elif v["braucht"] == "pruefung":
         art = ART_QUALITAET.get(v["kategorie"], "website")
         if pruefstatus(cur, a["kunden_id"], art, a["buchung_id"]) not in ("bestanden", "ausnahme"):

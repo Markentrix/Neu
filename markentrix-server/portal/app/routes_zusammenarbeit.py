@@ -554,6 +554,8 @@ class FreigabeIn(BaseModel):
     inhalt: str | None = Field(default=None, max_length=20000)
     veroeffentlichung_am: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     buchung_id: str | None = Field(default=None, max_length=40)      # Leistung, auf die sich die Freigabe bezieht (Voraussetzungen je Leistung)
+    periode: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}$")  # Leistungsperiode bei wiederkehrenden Leistungen (YYYY-MM)
+    aufgabe_id: str | None = Field(default=None, max_length=40)      # Liefergegenstand: die Freigabe-Aufgabe, der diese Freigabe dient
 
 
 @router.get("/freigabe-kalender")
@@ -597,12 +599,31 @@ def a_freigabe_neu(kid: str, data: FreigabeIn, bg: BackgroundTasks, user: dict =
             k = cur.fetchone()
             if not k:
                 raise nicht_gefunden()
-            if data.buchung_id:
-                cur.execute("SELECT 1 FROM buchungen WHERE id=%s AND kunden_id=%s", (data.buchung_id, kid))
+            bid, periode = data.buchung_id, data.periode
+            if data.aufgabe_id:       # Liefergegenstand serverseitig prüfen: gleicher Kunde, gleicher Auftrag, Periode der Aufgabe
+                try:
+                    cur.execute("SELECT buchung_id, periode FROM aufgaben WHERE id=%s AND kunden_id=%s", (data.aufgabe_id, kid))
+                except errors.InvalidTextRepresentation:
+                    raise HTTPException(400, "Aufgabe ungültig.")
+                t = cur.fetchone()
+                if not t or not t["buchung_id"]:
+                    raise HTTPException(400, "Diese Aufgabe gehört nicht zu diesem Kunden oder hat keinen Auftrag.")
+                if bid and str(t["buchung_id"]) != str(bid):
+                    raise HTTPException(400, "Aufgabe und Leistung passen nicht zusammen.")
+                if periode and t["periode"] and periode != t["periode"]:
+                    raise HTTPException(400, "Die Periode passt nicht zur Aufgabe.")
+                bid, periode = str(t["buchung_id"]), t["periode"] or periode
+            if bid:
+                cur.execute("SELECT 1 FROM buchungen WHERE id=%s AND kunden_id=%s", (bid, kid))
                 if not cur.fetchone():
                     raise HTTPException(400, "Diese Leistung gehört nicht zu diesem Kunden.")
-            cur.execute("INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, veroeffentlichung_am, buchung_id) VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id",
-                        (kid, data.titel.strip(), data.art, (data.inhalt or "").strip() or None, team_name(user), data.veroeffentlichung_am, data.buchung_id))
+                if not periode:       # Leistung mit wiederkehrender Freigabe-Aufgabe: die Freigabe gilt für die laufende Periode
+                    cur.execute("""SELECT 1 FROM buchungen b JOIN produkte p ON p.code=b.produkt_code JOIN leistung_vorlagen v ON v.kategorie=p.kategorie AND (v.produkt_code IS NULL OR v.produkt_code=b.produkt_code)
+                                   WHERE b.id=%s AND v.art='laufend' AND v.braucht='freigabe' AND v.aktiv LIMIT 1""", (bid,))
+                    if cur.fetchone():
+                        periode = date.today().strftime("%Y-%m")
+            cur.execute("INSERT INTO kundenfreigaben (kunden_id, titel, art, inhalt, angefragt_von, veroeffentlichung_am, buchung_id, periode, aufgabe_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                        (kid, data.titel.strip(), data.art, (data.inhalt or "").strip() or None, team_name(user), data.veroeffentlichung_am, bid, periode, data.aufgabe_id))
             fid = cur.fetchone()["id"]
             link = _link_erzeugen(cur, fid)
             ziele = kunden_empfaenger(cur, kid)

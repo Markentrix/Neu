@@ -4,6 +4,17 @@ B="http://localhost:8000"; H={"X-MK":"1"}
 def chk(n,c,i=""): print("OK  " if c else "FAIL",n,"" if c else str(i)[:500])
 def sql(q): return subprocess.run(["su","postgres","-c",f"psql -q -t -A -h /var/tmp/pgtest -p 54329 markentrix -c \"{q}\""],capture_output=True,text=True).stdout.strip()
 a=httpx.Client(base_url=B,headers=H,timeout=60); a.post("/api/login",json={"email":"chef@test.de","password":open("/var/tmp/pt/adminpw").read().strip()})
+import os, sys
+sys.path.insert(0,"/home/claude/markentrix-server/portal")
+os.environ.update(DATABASE_URL="postgresql://mk_app:apppw@localhost:54329/markentrix?host=/var/tmp/pgtest",PORTAL_SECRET="testgeheimnis123",PORTAL_JOBS="0")
+from app import db as _db, freigabestand as _fs
+_db.open_pool()
+def freigeben(fid):
+    """Wie die Kundenentscheidung: Status freigegeben und den freigegebenen Stand festhalten (ohne Stand gilt eine Freigabe nicht mehr als Nachweis)."""
+    sql(f"update kundenfreigaben set status='freigegeben', entschieden_am=now() where id='{fid}'")
+    with _db.tx("system") as cur:
+        s,h=_fs.aktuell(cur,fid); _fs.festhalten(cur,fid,s,h)
+
 sfx=str(int(time.time())+319)
 kid=a.post("/api/admin/kunden",json={"firma":f"B319 {sfx}","email":f"b319{sfx}@kunde-extern.de"}).json()["id"]; P=f"/api/admin/kunden/{kid}"
 a.post(P+"/buchungen",json={"produkt_code":"WEB_LANDING"}); bw=sql(f"select id from buchungen where kunden_id='{kid}'"); sql(f"update buchungen set status='aktiv' where id='{bw}'")
@@ -18,9 +29,9 @@ r=setze("entwurf",ausnahme_grund="kurz"); chk("Zu kurze Begründung reicht nicht
 chk("Unterlagen erledigen (keine Voraussetzung)",setze("unterlagen").status_code==200)
 chk("Entwurf jetzt abschließbar",setze("entwurf").status_code==200)
 r=setze("freigabe"); chk("Freigabe-Aufgabe ohne Kundenfreigabe nicht abschließbar",r.status_code==409 and "Kundenfreigabe" in r.text,r.text)
-f=a.post(P+"/freigaben-kunden",json={"titel":"Entwurf","art":"website","inhalt":"V1"}).json()["id"]
+f=a.post(P+"/freigaben-kunden",json={"titel":"Entwurf","art":"website","inhalt":"V1","buchung_id":bw}).json()["id"]
 chk("Noch wartende Freigabe reicht nicht",setze("freigabe").status_code==409)
-sql(f"update kundenfreigaben set status='freigegeben', entschieden_am=now() where id='{f}'")
+freigeben(f)
 chk("Mit gültiger Kundenfreigabe abschließbar",setze("freigabe").status_code==200)
 r=setze("veroeffentlichung"); chk("Veröffentlichung ohne Prüfung: Vorgänger offen",r.status_code==409,r.text)
 r=setze("pruefung"); chk("Prüfung-Aufgabe ohne bestandene Qualitätsprüfung nicht abschließbar",r.status_code==409 and "Qualitätsprüfung" in r.text,r.text)

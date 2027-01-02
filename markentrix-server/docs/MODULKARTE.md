@@ -15,7 +15,7 @@ Datenbank, Sicherheit, Einstellungen, Mail, PDF, Dateien, KI und Push. Von allen
 | `betrieb` | 1 | 29 | `cli`, `jobs`, `ki`, `mailer` und 2 weitere |
 | `config` | 1 | 33 | `angebotserinnerung`, `angebotsfluss`, `aufgabendetail`, `closerablauf` und 66 weitere |
 | `dateien` | 1 | 94 | `routes_freigabelink`, `routes_zusammenarbeit` |
-| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 297 weitere |
+| `db` | 1 | 34 | `abhaengigkeiten`, `abo`, `agb`, `angebotserinnerung` und 300 weitere |
 | `einstellungen` | 1 | 54 | `angebotserinnerung`, `bankverbindung`, `cli`, `closeruebergabe` und 79 weitere |
 | `fehlerhilfe` | 1 | 143 | `jobs`, `main`, `routes_system`, `sitedienste` und 1 weitere |
 | `ki` | 1 | 465 | `routes_admin`, `routes_angebotsinhalte`, `routes_ausgaben`, `routes_einstellungen` und 6 weitere |
@@ -254,13 +254,13 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 
 | Modul | Schicht | Zeilen | Genutzt von |
 |---|---|---|---|
-| `abhaengigkeiten` | 2 | 83 | `auftragsakte`, `main`, `routes_aufgaben` |
+| `abhaengigkeiten` | 2 | 102 | `auftragsakte`, `main`, `routes_aufgaben` |
 | `ablaeufe` | 2 | 31 | `routes_ablaeufe` |
 | `abnahme` | 2 | 69 | `routes_abnahme` |
 | `anleitung_pdf` | 2 | 72 | `routes_hilfe`, `zugang` |
 | `aufgabendetail` | 2 | 68 | `jobs`, `t96.py` |
-| `auftragsakte` | 2 | 219 | `main` |
-| `auftragsumfang` | 2 | 586 | `auftragsakte`, `jobs`, `main` |
+| `auftragsakte` | 2 | 226 | `main` |
+| `auftragsumfang` | 2 | 587 | `auftragsakte`, `jobs`, `main` |
 | `bankverbindung` | 2 | 121 | `main` |
 | `berechtigungen` | 2 | 75 | `main` |
 | `berichte` | 2 | 232 | `jobs`, `offboarding`, `routes_admin`, `routes_briefing` und 2 weitere |
@@ -270,7 +270,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `einarbeitung_auswertung` | 2 | 60 | `einarbeitung_stillstand`, `main` |
 | `einarbeitung_stillstand` | 2 | 56 | `jobs`, `main` |
 | `ersteswoche` | 2 | 47 | `main` |
-| `freigabestand` | 2 | 118 | `abhaengigkeiten`, `qualitaet`, `routes_freigabelink`, `routes_websites` und 2 weitere |
+| `freigabestand` | 2 | 138 | `abhaengigkeiten`, `auftragsakte`, `qualitaet`, `routes_freigabelink` und 3 weitere |
 | `geldarten` | 2 | 62 | `main` |
 | `gobd` | 2 | 96 | `routes_gobd` |
 | `kundenstimmen` | 2 | 128 | `main` |
@@ -310,7 +310,7 @@ Heute-Seite, Anfragen, Briefing, Onboarding, Zusammenarbeit, Wissen, Berichte, D
 | `routes_wert` | 3 | 56 | `main` |
 | `routes_wissen` | 3 | 329 | `main` |
 | `routes_zeitleiste` | 3 | 157 | `main`, `t176.py` |
-| `routes_zusammenarbeit` | 3 | 725 | `angebotsfluss`, `auftragsumfang`, `bankverbindung`, `closerausfall` und 31 weitere |
+| `routes_zusammenarbeit` | 3 | 746 | `angebotsfluss`, `auftragsumfang`, `bankverbindung`, `closerausfall` und 31 weitere |
 
 ## Admin und Betrieb (`admin`)
 

@@ -410,9 +410,10 @@ def aufgaben_erzeugen(cur, b: dict) -> dict:
         if v["status"] != "bestaetigt":
             beschr.append("Vorlage ungeprüft (Entwurf): Bitte Ablauf fachlich prüfen.")
         basis = b["beginn"] if b["beginn"] and b["beginn"] > heute else heute
-        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id, vorlage_status, vorlage_schluessel)
-                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s,%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
-                    (b["kunden_id"], f"{v['titel']} ({b['produkt_name']})"[:200], "\n".join(beschr), zust, basis + timedelta(days=v["tage"]), schluessel, b["id"], v["status"], v["schluessel"]))
+        cur.execute("""INSERT INTO aufgaben (kunden_id, titel, beschreibung, zustaendig, faellig_am, quelle, auto_schluessel, buchung_id, vorlage_status, vorlage_schluessel, periode)
+                       VALUES (%s,%s,%s,%s,%s,'auto',%s,%s,%s,%s,%s) ON CONFLICT (auto_schluessel) DO NOTHING RETURNING id""",
+                    (b["kunden_id"], f"{v['titel']} ({b['produkt_name']})"[:200], "\n".join(beschr), zust, basis + timedelta(days=v["tage"]), schluessel, b["id"], v["status"], v["schluessel"],
+                     f"{heute:%Y-%m}" if v["art"] == "laufend" else None))
         if cur.fetchone():
             erzeugt += 1
     return {"erzeugt": erzeugt, "vorlagen": len(vorlagen)}

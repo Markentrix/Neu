@@ -134,6 +134,13 @@ def blockaden_ermitteln(cur) -> list[dict]:
     from .abhaengigkeiten import entfallen
     for e in entfallen(cur):
         add(e["kunden_id"], e["firma"], "voraussetzung_entfallen", f"Aufgabe „{e['titel']}“ ist erledigt, aber: " + " ".join(f["text"] for f in e["fehlt"]), None, "Voraussetzung wiederherstellen oder Aufgabe wieder öffnen.", "hoch")
+    from . import freigabestand
+    for f in freigabestand.klaerfaelle(cur):
+        cur.execute("SELECT k.firma FROM kunden k WHERE k.id=%s AND k.status IN ('onboarding','aktiv','pausiert')", (f["kunden_id"],))
+        k = cur.fetchone()
+        if k:
+            grund = "ohne Zuordnung zu einem Auftrag" if not f["buchung_id"] else "ohne festgehaltenen Versionsstand"
+            add(f["kunden_id"], k["firma"], "freigabe_klaerung", f"Bestandsfreigabe „{f['titel']}“ {grund}: sie schaltet keine Leistung frei. Erneute Freigabe einholen.", None, "Freigabe dem Auftrag zuordnen bzw. neu anfragen.", "mittel")
     from .umsetzung import verwaist
     for v in verwaist(cur):
         add(v["kunden_id"], v["firma"], "verantwortlicher_verwaist", f"Verantwortlicher ({v['verantwortlich_name']}) von Auftrag {v['auftrag_nr']} ist nicht mehr aktiv oder nicht mehr voll berechtigt.", None, "Neuen Projektverantwortlichen festlegen (Umsetzung → zuweisen, nur Volladmins).", "hoch")

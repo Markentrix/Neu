@@ -73,9 +73,10 @@ def festhalten(cur, fid, s: dict, h: str) -> None:
 
 
 def gueltig(cur, fid) -> tuple[bool, str]:
-    """B13/B14: Gilt die Freigabe noch für den heutigen Stand? Freigegeben, nicht überholt und der festgehaltene Stand (inkl. Website-Dateien der Demo) stimmt mit dem heutigen überein.
-    Freigaben aus der Zeit vor der Bindung an die Demo-Dateien (ohne „demo“ im festgehaltenen Stand) werden ohne Demo-Anteil verglichen; nichts wird nachträglich ungültig geschrieben."""
-    cur.execute("SELECT status, stand_hash, freigegebener_stand FROM kundenfreigaben WHERE id=%s", (str(fid),))
+    """B13/B14 + Nachprüfung 2: Gilt die Freigabe noch für den heutigen Stand? Freigegeben, nicht überholt und der festgehaltene Stand (inkl. Website-Dateien der Demo) stimmt mit dem heutigen überein.
+    Ohne festgehaltenen Stand (Altbestand) oder bei einer Website-Freigabe ohne Demo-Bindung gibt es keinen Versionsnachweis: sie gilt NICHT als aktueller Nachweis („erneute Freigabe erforderlich“).
+    Der Datensatz bleibt als Historie unverändert erhalten; nichts wird nachträglich behauptet oder umgeschrieben."""
+    cur.execute("SELECT status, stand_hash, freigegebener_stand, demo_name FROM kundenfreigaben WHERE id=%s", (str(fid),))
     f = cur.fetchone()
     if not f:
         return False, "Freigabe nicht gefunden."
@@ -85,33 +86,52 @@ def gueltig(cur, fid) -> tuple[bool, str]:
     if cur.fetchone():
         return False, "Es gibt eine neuere Version; die Freigabe gilt für den alten Stand."
     if not f["stand_hash"]:
-        return True, "Freigabe liegt vor (ohne festgehaltenen Stand, Altbestand)."
+        return False, "Klärung erforderlich: Die Freigabe hat keinen festgehaltenen Versionsstand (Altbestand). Erneute Freigabe erforderlich."
+    if f["demo_name"] and "demo" not in (f["freigegebener_stand"] or {}):
+        return False, "Klärung erforderlich: Die Freigabe war nicht an die Website-Dateien gebunden und kann den heutigen Demo-Stand nicht belegen. Erneute Freigabe erforderlich."
     s, h = aktuell(cur, fid)
-    if "demo" not in (f["freigegebener_stand"] or {}):
-        s.pop("demo", None)
-        h = pruefsumme(s)
     if h != f["stand_hash"]:
         return False, "Der freigegebene Stand (Text, Dateien oder Website-Demo) wurde nach der Freigabe geändert. Neue Freigabe erforderlich."
     return True, "Freigabe liegt zum aktuellen Stand vor."
 
 
-def fuer_leistung(cur, kid, bid) -> list:
-    """E03: Freigaben (Ids, neueste zuerst), die für genau diese Leistung gelten: ausdrücklich mit ihr verknüpft. Eine Freigabe ohne Verknüpfung zählt nur, wenn der Kunde in derselben
-    Kategorie genau eine laufende Leistung hat (eindeutig). Eine passende Kunden-ID allein genügt nicht."""
-    cur.execute("""SELECT f.id FROM kundenfreigaben f WHERE f.kunden_id=%s AND f.status='freigegeben' AND (f.buchung_id=%s OR (f.buchung_id IS NULL AND (
-                     SELECT count(*) FROM buchungen b2 JOIN produkte p2 ON p2.code=b2.produkt_code WHERE b2.kunden_id=f.kunden_id AND b2.status NOT IN ('gekuendigt','beendet')
-                       AND p2.kategorie=(SELECT p1.kategorie FROM buchungen b1 JOIN produkte p1 ON p1.code=b1.produkt_code WHERE b1.id=%s)) = 1))
-                   ORDER BY f.angefragt_am DESC LIMIT 20""", (str(kid), str(bid), str(bid)))
+def fuer_leistung(cur, kid, bid, aufgabe_id=None, periode=None) -> list:
+    """Freigaben (Ids, neueste zuerst), die für genau diese Leistung gelten: ausdrücklich mit dem Auftrag (buchung_id) verknüpft, in derselben Leistungsperiode
+    (bei einmaligen Aufgaben: ohne Periode) und, falls sie an eine bestimmte Aufgabe (Liefergegenstand) gebunden sind, für genau diese Aufgabe.
+    Eine Freigabe ohne Auftragsverknüpfung schaltet nichts frei, auch nicht bei nur einer laufenden Leistung der Kategorie (Klärfall, siehe klaerfaelle)."""
+    cur.execute("""SELECT f.id FROM kundenfreigaben f WHERE f.kunden_id=%s AND f.status='freigegeben' AND f.buchung_id=%s
+                     AND (f.aufgabe_id IS NULL OR f.aufgabe_id IS NOT DISTINCT FROM %s) AND f.periode IS NOT DISTINCT FROM %s
+                   ORDER BY f.angefragt_am DESC LIMIT 20""", (str(kid), str(bid), str(aufgabe_id) if aufgabe_id else None, periode))
     return [r["id"] for r in cur.fetchall()]
 
 
-def leistung_bestimmen(cur, kid, bid) -> str | None:
-    """Leistung für eine neue Freigabe: die angegebene (muss dem Kunden gehören) oder, wenn eindeutig, die einzige laufende Website-Leistung."""
+def klaerfaelle(cur, kid=None, bid=None) -> list:
+    """Bestandsfreigaben, die keine verlässliche Zuordnung oder keinen Versionsnachweis haben (freigegeben, nicht überholt): ohne Auftrag oder ohne festgehaltenen Stand.
+    Mit bid: nur Freigaben dieses Auftrags oder ohne Auftrag des Kunden."""
+    sql = """SELECT f.id, f.kunden_id, f.titel, f.buchung_id, f.stand_hash, f.angefragt_am FROM kundenfreigaben f
+             WHERE f.status='freigegeben' AND (f.buchung_id IS NULL OR f.stand_hash IS NULL)
+               AND NOT EXISTS (SELECT 1 FROM kundenfreigaben n WHERE n.vorgaenger_id=f.id)"""
+    par: list = []
+    if kid:
+        sql += " AND f.kunden_id=%s"
+        par.append(str(kid))
     if bid:
-        cur.execute("SELECT id FROM buchungen WHERE id=%s AND kunden_id=%s", (str(bid), str(kid)))
+        sql += " AND (f.buchung_id=%s OR f.buchung_id IS NULL)"
+        par.append(str(bid))
+    cur.execute(sql + " ORDER BY f.angefragt_am DESC LIMIT 500", par)
+    return cur.fetchall()
+
+
+def leistung_bestimmen(cur, kid, bid) -> str | None:
+    """Leistung für eine neue Website-Freigabe (fachlich eine Website): die angegebene (muss dem Kunden gehören und eine Website-Leistung sein) oder, wenn genau eine laufende
+    Website-Leistung existiert, diese. Sonst keine Zuordnung (Klärfall)."""
+    if bid:
+        cur.execute("SELECT b.id, p.kategorie FROM buchungen b JOIN produkte p ON p.code=b.produkt_code WHERE b.id=%s AND b.kunden_id=%s", (str(bid), str(kid)))
         r = cur.fetchone()
         if not r:
             raise HTTPException(400, "Diese Leistung gehört nicht zu diesem Kunden.")
+        if r["kategorie"] != "website":
+            raise HTTPException(400, "Eine Website-Vorschau kann nur zu einer Website-Leistung freigegeben werden.")
         return str(r["id"])
     cur.execute("""SELECT b.id FROM buchungen b JOIN produkte p ON p.code=b.produkt_code WHERE b.kunden_id=%s AND p.kategorie='website' AND b.status NOT IN ('gekuendigt','beendet')""", (str(kid),))
     z = cur.fetchall()
