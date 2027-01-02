@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from .db import tx
-from .security import audit, require_admin
+from .security import audit, require_admin, require_voll
 
 router = APIRouter(prefix="/api/admin")
 _GEHEIM = re.compile(r"(passwort|password|kennwort|passwd|pwd|pin|token|api[-_ ]?key|apikey|secret|zugangscode|schl(ü|ue)ssel)\s*[:=]\s*\S+", re.I)
@@ -198,3 +198,23 @@ def zugaenge_aus_websites(kid: str, user: dict = Depends(require_admin)):
         if neu:
             audit(cur, user, "zugaenge_aus_websites", kid, {"neu": neu})
     return {"ok": True, "neu": neu}
+
+
+class AusnahmeIn(BaseModel):
+    begruendung: str = Field(min_length=10, max_length=500)
+
+
+@router.post("/kunden/{kid}/zugaenge/{zid}/loeschausnahme")
+def zugang_loeschausnahme(kid: str, zid: str, data: AusnahmeIn, user: dict = Depends(require_voll)):
+    """Begründete Ausnahme: Dieser Zugang blockiert die Kundenlöschung nicht mehr, obwohl Eigentum bzw. Vorgehen ungeklärt oder Übergabe/Entzug offen sind (nur Volladmin, mit Audit).
+    Es wird kein externes Konto gesperrt oder gelöscht; es werden keine Zugangsdaten gespeichert."""
+    _sauber(data.begruendung)
+    kid = _id(kid)
+    with tx("admin") as cur:
+        cur.execute("UPDATE kunden_zugaenge SET loeschausnahme_grund=%s, loeschausnahme_von=%s, loeschausnahme_am=now(), geaendert_am=now() WHERE id=%s AND kunden_id=%s RETURNING bezeichnung",
+                    (data.begruendung.strip(), user["email"], _id(zid), kid))
+        r = cur.fetchone()
+        if not r:
+            raise HTTPException(404, "Eintrag nicht gefunden.")
+        audit(cur, user, "zugang_loeschausnahme", kid, {"id": zid, "bezeichnung": r["bezeichnung"][:80], "grund": data.begruendung.strip()[:200]})
+    return {"ok": True}

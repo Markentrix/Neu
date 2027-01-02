@@ -4,11 +4,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from psycopg import errors
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel
+from datetime import date
+
+from pydantic import BaseModel, Field
 
 from . import offboarding, routes_websites
 from .db import tx
-from .security import audit, darf_bereich, require_admin
+from .security import audit, darf_bereich, require_admin, require_voll
 
 router = APIRouter(prefix="/api/admin")
 
@@ -97,7 +99,7 @@ def loeschen(kid: str, data: LoeschIn, user: dict = Depends(require_admin)):
             if not k["geloescht_am"]:
                 offen_z = offboarding.zugaenge_offen(cur, kid)
                 if offen_z:       # B15: die Zugangsdokumentation darf erst verschwinden, wenn Übergabe bzw. Entzug erledigt ist
-                    raise HTTPException(400, "Bei diesen Zugängen ist die Übergabe bzw. der Entzug noch offen: " + ", ".join(offen_z[:10]) + ". Bitte erst in der Auftragsakte (Zugänge) erledigen, danach löschen.")
+                    raise HTTPException(400, "Vor der Löschung sind diese Zugänge zu klären (übergeben, Zugriff entzogen, bewusst behalten oder begründete Ausnahme): " + "; ".join(offen_z[:10]) + ". Bitte in der Auftragsakte (Zugänge) bearbeiten, danach löschen.")
                 cur.execute("""SELECT nummer FROM belege WHERE kunden_id=%s AND art='rechnung' AND storno_von IS NULL AND status IN ('gestellt','versendet')
                                AND brutto_cent - coalesce(bezahlt_cent,0) > 0 ORDER BY nummer""", (kid,))
                 offen = [r["nummer"] or "Entwurf" for r in cur.fetchall()]
@@ -188,3 +190,67 @@ def loeschpruefung_bereinigen(user: dict = Depends(require_admin)):
             if k["id"] in entfernt or not offboarding._upload_dir(k["id"]).exists():
                 cur.execute("UPDATE kunden SET loeschung_rest = NULL WHERE id=%s AND loeschung_rest IS NOT NULL AND NOT (loeschung_rest ? 'websites' OR loeschung_rest ? 'websites_wartet')", (k["id"],))
     return {"ok": not fehl, "entfernt": len(entfernt), "fehlgeschlagen": fehl, "waisen_websites": p["waisen_websites"]}
+
+
+class BelegFristIn(BaseModel):
+    aufbewahrung_bis: date
+    begruendung: str = Field(min_length=10, max_length=500)
+
+
+@router.get("/kunden/{kid}/shop-belege")
+def shop_belege(kid: str, user: dict = Depends(require_admin)):
+    """Aufbewahrte Shop-Belege (Rechnung, Stornobeleg, Zahlungsnachweis) eines Kunden: nur mit Bereich „finanzen“. Enthält den gespeicherten Ausstellungsstand."""
+    if not darf_bereich(user, "finanzen"):
+        raise HTTPException(403, "Kein Zugriff auf Finanzdaten.")
+    try:
+        with tx("admin") as cur:
+            cur.execute(f"""SELECT id, ref, status, name, email, summe_cent, rechnung_nummer, rechnung_am, storno_nummer, storno_am, bezahlt_am, aufbewahrung_bis, aufbewahrung_grund, aufbewahrung_von,
+                                   rechnung_stand, storno_stand FROM shop_bestellungen WHERE kunden_id=%s AND {offboarding.SHOP_BELEG_BEDINGUNG} ORDER BY erstellt_am""", (kid,))
+            zeilen = cur.fetchall()
+            audit(cur, user, "shop_belege_gelesen", kid, {"anzahl": len(zeilen)})
+    except errors.InvalidTextRepresentation:
+        raise HTTPException(404, "Kunde nicht gefunden.")
+    return {"belege": zeilen, "hinweis": "Aufbewahrungsfristen sind nicht festgelegt. Erst nach Klärung (Steuerberatung/Anwalt) das Ende der Aufbewahrung eintragen."}
+
+
+@router.put("/kunden/{kid}/shop-belege/{bid}/aufbewahrung")
+def shop_beleg_frist(kid: str, bid: str, data: BelegFristIn, user: dict = Depends(require_voll)):
+    """Volladmin trägt das geklärte Ende der Aufbewahrung ein (mit Begründung). Ohne Eintrag wird ein Beleg nie gelöscht."""
+    try:
+        with tx("admin") as cur:
+            cur.execute(f"UPDATE shop_bestellungen SET aufbewahrung_bis=%s, aufbewahrung_grund=%s, aufbewahrung_von=%s WHERE id=%s AND kunden_id=%s AND {offboarding.SHOP_BELEG_BEDINGUNG} RETURNING ref",
+                        (data.aufbewahrung_bis, data.begruendung.strip(), user["email"], bid, kid))
+            r = cur.fetchone()
+            if not r:
+                raise HTTPException(404, "Beleg nicht gefunden.")
+            audit(cur, user, "shop_beleg_aufbewahrung", kid, {"ref": r["ref"], "bis": data.aufbewahrung_bis.isoformat()})
+    except errors.InvalidTextRepresentation:
+        raise HTTPException(404, "Beleg nicht gefunden.")
+    return {"ok": True}
+
+
+class BelegLoeschIn(BaseModel):
+    bestaetigung: str = Field(min_length=1, max_length=40)
+
+
+@router.post("/kunden/{kid}/shop-belege/loeschen")
+def shop_belege_loeschen(kid: str, data: BelegLoeschIn, user: dict = Depends(require_voll)):
+    """Löscht nur Belege, deren eingetragene Aufbewahrung abgelaufen ist (aufbewahrung_bis <= heute). Bestätigung = Kundennummer. Alles andere bleibt."""
+    try:
+        with tx("admin") as cur:
+            cur.execute("SELECT kundennummer, geloescht_am FROM kunden WHERE id=%s", (kid,))
+            k = cur.fetchone()
+            if not k:
+                raise HTTPException(404, "Kunde nicht gefunden.")
+            if data.bestaetigung.strip() != k["kundennummer"]:
+                raise HTTPException(400, "Zur Bestätigung muss die Kundennummer genau eingetippt werden.")
+            cur.execute("DELETE FROM shop_bestellungen WHERE kunden_id=%s AND aufbewahrung_bis IS NOT NULL AND aufbewahrung_bis <= current_date RETURNING ref", (kid,))
+            refs = [r["ref"] for r in cur.fetchall()]
+            cur.execute("SELECT count(*) AS n FROM shop_bestellungen WHERE kunden_id=%s", (kid,))
+            bleiben = cur.fetchone()["n"]
+            if refs:
+                cur.execute("INSERT INTO loeschprotokoll (tabelle, geloescht_anzahl, ausgeloest_durch) VALUES (%s,%s,%s)", (f"shop_bestellungen nach Ablauf der Aufbewahrung (Kunde {kid})", len(refs), user["email"]))
+            audit(cur, user, "shop_belege_geloescht", kid, {"refs": refs})
+    except errors.InvalidTextRepresentation:
+        raise HTTPException(404, "Kunde nicht gefunden.")
+    return {"ok": True, "geloescht": len(refs), "verbleibend": bleiben}

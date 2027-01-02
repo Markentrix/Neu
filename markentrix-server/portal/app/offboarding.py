@@ -20,7 +20,7 @@ EXPORT_TABELLEN = ["aktuelles", "galerie_alben", "galerie_einstellungen", "anfra
 KUNDE_SIEHT = {"ticket_nachrichten": "NOT intern", "belege": "status<>'entwurf'"}
 KUNDE_OHNE_FELDER = {"belege": ("notiz",)}
 # Inhalte, die bei der Löschung entfernt werden (Reihenfolge ist egal, es gibt keine Abhängigkeiten untereinander außer SET NULL / CASCADE)
-LOESCH_TABELLEN = ["umsetzungsuebergaben", "umsetzung_rueckfragen", "kunden_zugaenge", "galerie_alben", "galerie_eintraege", "galerie_einstellungen", "kunden_uebergabe", "aktuelles", "mail_ausgang", "kalender_eintraege", "postfach_eingang", "kunden_kontakte", "zeiteintraege", "login_protokoll", "mail_verlauf", "terminvorschlaege", "gespraechstermine", "empfehlungs_praemien", "kunden_tipps", "ticket_nachrichten", "website_termine", "website_warteliste", "website_gutscheine", "shop_positionen", "shop_bestellungen", "shop_bilder", "shop_produkte", "shop_varianten", "shop_kategorien", "shop_farben", "shop_einstellungen", "shop_rabattcodes", "kunden_betroffene", "website_meldungen", "website_ereignisse", "website_stat", "website_wacht", "website_qualitaet",
+LOESCH_TABELLEN = ["umsetzungsuebergaben", "umsetzung_rueckfragen", "kunden_zugaenge", "galerie_alben", "galerie_eintraege", "galerie_einstellungen", "kunden_uebergabe", "aktuelles", "mail_ausgang", "kalender_eintraege", "postfach_eingang", "kunden_kontakte", "zeiteintraege", "login_protokoll", "mail_verlauf", "terminvorschlaege", "gespraechstermine", "empfehlungs_praemien", "kunden_tipps", "ticket_nachrichten", "website_termine", "website_warteliste", "website_gutscheine", "shop_bilder", "shop_produkte", "shop_varianten", "shop_kategorien", "shop_farben", "shop_einstellungen", "shop_rabattcodes", "kunden_betroffene", "website_meldungen", "website_ereignisse", "website_stat", "website_wacht", "website_qualitaet",
                    "website_leistung_aenderungen", "website_bewertung_sperre", "website_sperrtage", "website_stamm_notizen", "website_leistungen", "website_mitarbeiter", "website_dienste",
                    "domain_pruefung", "statusseiten", "kunden_umfragen", "kundenstimmen", "wissen_vorschlaege", "hilfe_rueckmeldungen", "onboarding_punkte", "workflow_fehler", "kosten_log",
                    "anfragen", "termine", "kontakte", "nachrichten", "anrufe", "chat_verlauf", "wissensbasis", "berichte", "bewertungsanfragen",
@@ -38,6 +38,8 @@ AUFBEWAHREN = {
     "abnahmen": "Abnahmeprotokolle: Nachweis der Abnahme (Gewährleistung, Fälligkeit der Schlussrechnung)",
     "beleg_zahlungen": "Zahlungseingänge zu Rechnungen: gesetzliche Aufbewahrung (mit den Rechnungen)",
     "belege": "Rechnungen und Angebote: gesetzliche Aufbewahrungsfrist (Frist vom Steuerberater/Anwalt bestätigen lassen)",
+    "shop_bestellungen": "Shop-Bestellungen mit ausgestellter Rechnung, Stornobeleg oder Zahlungsnachweis bleiben (Originalnachweis samt Ausstellungsstand); alle übrigen Bestellungen und die Betriebsnotizen werden gelöscht (loeschen()). Frist offen: Steuerberatung/Anwalt",
+    "shop_positionen": "Positionen der aufbewahrten Shop-Bestellungen (Teil des Beleges); Positionen gelöschter Bestellungen entfallen mit ihnen",
     "avv": "Auftragsverarbeitungsvertrag: Nachweis",
     "vertragsdokumente": "Verträge: gesetzliche Aufbewahrung und Nachweis",
     "signaturen": "Digitale Unterschrift: Nachweis zum Vertrag (Aufbewahrung wie der Vertrag)",
@@ -117,9 +119,15 @@ def _auftragsdaten_dazu(z, cur, kid, fuer_kunde: bool) -> None:
 
 
 def zugaenge_offen(cur, kid) -> list[str]:
-    """Zugänge, deren Übergabe/Entzug bei Vertragsende festgelegt, aber noch nicht erledigt ist (die Dokumentation darf vorher nicht gelöscht werden)."""
-    cur.execute("SELECT bezeichnung FROM kunden_zugaenge WHERE kunden_id=%s AND bei_vertragsende IN ('uebergeben','entziehen') AND uebergabe_status='offen' ORDER BY bezeichnung", (kid,))
-    return [r["bezeichnung"] for r in cur.fetchall()]
+    """Zugänge, die vor Löschung der Dokumentation noch geklärt werden müssen: Übergabe/Entzug festgelegt, aber nicht erledigt; Vorgehen bei Vertragsende ungeklärt („unklar“);
+    Eigentümer unbekannt. Mit begründeter Ausnahme (Volladmin, Audit) zählt ein Zugang nicht mehr. „Bewusst behalten“ ist eine Entscheidung und blockiert nicht, sofern der Eigentümer bekannt ist."""
+    cur.execute("""SELECT bezeichnung,
+                          CASE WHEN bei_vertragsende='unklar' THEN 'Vorgehen bei Vertragsende ungeklärt'
+                               WHEN eigentuemer='unbekannt' THEN 'Eigentümer ungeklärt'
+                               ELSE 'Übergabe bzw. Entzug noch offen' END AS grund
+                   FROM kunden_zugaenge WHERE kunden_id=%s AND loeschausnahme_am IS NULL
+                    AND (bei_vertragsende='unklar' OR eigentuemer='unbekannt' OR (bei_vertragsende IN ('uebergeben','entziehen') AND uebergabe_status='offen')) ORDER BY bezeichnung""", (kid,))
+    return [f"{r['bezeichnung']} ({r['grund']})" for r in cur.fetchall()]
 
 
 FINANZ_TABELLEN = ("angebote", "belege", "shop_bestellungen", "shop_positionen")   # B11: nur mit Bereich „finanzen“ im Admin-Export
@@ -261,6 +269,18 @@ def _websites_dazu(z, cur, kid):
                 z.write(p, f"websites/{w['domain']}/{p.relative_to(wurzel).as_posix()}")
 
 
+SHOP_BELEG_BEDINGUNG = "(rechnung_nummer IS NOT NULL OR storno_nummer IS NOT NULL OR bezahlt_am IS NOT NULL)"     # Rechnung, Stornobeleg oder vermerkte Zahlung = Nachweis
+
+
+def shop_bestellungen_bereinigen(cur, kid) -> int:
+    """Erhält Bestellungen mit Rechnung, Stornobeleg oder Zahlungsnachweis samt Positionen unverändert (Ausstellungsstände bleiben) und entfernt nur Betriebsnotizen, Telefon und
+    Lieferdetails, die kein Beleginhalt sind. Alle anderen Bestellungen werden mit ihren Positionen gelöscht. Fristen werden nicht festgelegt (aufbewahrung_bis bleibt leer, bis sie geklärt sind)."""
+    cur.execute(f"DELETE FROM shop_bestellungen WHERE kunden_id=%s AND NOT {SHOP_BELEG_BEDINGUNG}", (kid,))      # Positionen folgen per CASCADE
+    n = cur.rowcount
+    cur.execute(f"UPDATE shop_bestellungen SET telefon=NULL, anmerkung=NULL, notiz=NULL, sendungsnummer=NULL, abholtermin=NULL WHERE kunden_id=%s AND {SHOP_BELEG_BEDINGUNG}", (kid,))
+    return n
+
+
 def loeschen(cur, kid, durch: str) -> dict:
     """Entfernt die Inhalte. Gibt Zähler und die Domains der Websites zurück (deren Ordner räumt der Worker auf). Dateien löscht der Aufrufer NACH dem Commit."""
     cur.execute("SELECT domain, art FROM websites WHERE kunden_id=%s", (kid,))
@@ -269,6 +289,7 @@ def loeschen(cur, kid, durch: str) -> dict:
     for t in LOESCH_TABELLEN:
         cur.execute(f"DELETE FROM {t} WHERE kunden_id=%s", (kid,))  # feste Liste, keine Benutzereingabe
         zaehler[t] = cur.rowcount
+    zaehler["shop_bestellungen"] = shop_bestellungen_bereinigen(cur, kid)
     cur.execute("DELETE FROM benutzer WHERE kunden_id=%s", (kid,))
     zaehler["benutzer"] = cur.rowcount
     cur.execute("""UPDATE kunden SET ansprechpartner=NULL, email=NULL, telefon=NULL, notizen=NULL, benachr_email=NULL, logo=NULL, logo_typ=NULL, branding_farbe=NULL,
